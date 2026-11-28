@@ -94,22 +94,39 @@ mgu.run({
 
         function drawRear(cv, t) {
             G.panel(cv, t, 24, 44, 1552, 468, 'Rear climate');
-
-            // OEM-inspired BMW iDrive temperature scale: no gradient, no numeric
-            // tick labels, blue/cold and red/hot end markers, white pointer.
             cv.text('Rear', 76, 142, 25, '#ff4a25');
             cv.text('Temperature adjustment', 76, 184, 23, t.text);
 
-            const x0 = 112, x1 = 1010, y = 264;
-            cv.fillRect(x0 + 38, y, x1 - x0 - 76, 2, '#858d94');
-            for (let i = 0; i <= 22; i++) {
-                const x = x0 + 38 + ((x1 - x0 - 76) * i / 22);
-                cv.fillRect(x, y, 2, i % 4 === 0 ? 13 : 8, i % 4 === 0 ? '#b7bdc2' : '#858d94');
+            const left = 112, right = 1010, y = 264;
+            const segments = 46, gap = 3;
+            const totalWidth = right - left;
+            const segmentWidth = (totalWidth - gap * (segments - 1)) / segments;
+            for (let i = 0; i < segments; i++) {
+                const x = left + i * (segmentWidth + gap);
+                if (i === 0) {
+                    cv.fillRect(x + 2, y, segmentWidth - 2, 3, '#92999f');
+                    cv.fillRect(x + 1, y + 1, segmentWidth - 1, 2, '#92999f');
+                } else if (i === segments - 1) {
+                    cv.fillRect(x, y, segmentWidth - 2, 2, '#92999f');
+                    cv.fillRect(x + 1, y + 2, segmentWidth - 1, 1, '#92999f');
+                } else {
+                    cv.fillRect(x, y, segmentWidth, 3, '#92999f');
+                }
             }
-            cv.fillRect(x0, y - 2, 25, 13, '#0876c7');
-            cv.fillRect(x1 - 25, y - 2, 25, 13, '#e01e38');
-            cv.text('▼', (x0 + x1) / 2, y - 8, 24, '#f2f3f4', { align: 'center' });
+            // Subtle shadow is only one pixel high (about one third of the strip).
+            cv.fillRect(left, y + 3, totalWidth, 1, '#151b21');
 
+            // Inverted isosceles trapezoid pointer with a short central inset stroke.
+            const markerX = (left + right) / 2;
+            const top = y - 14;
+            for (let row = 0; row < 7; row++) {
+                const inset = Math.floor(row * 0.55);
+                cv.fillRect(markerX - 9 + inset, top + row, 18 - inset * 2, 1, '#f1f2f3');
+            }
+            cv.fillRect(markerX, top + 2, 1, 4, '#697078');
+
+            cv.fillRect(left - 24, y - 1, 22, 6, '#0876c7');
+            cv.fillRect(right + 2, y - 1, 22, 6, '#e01e38');
             cv.text('SYNC', 1130, 174, 26, t.text, { font: 'bold' });
             cv.text('Status / control will be wired after interface validation', 1130, 212, 19, t.dim);
             cv.text('No commands are sent to the vehicle in this build.', 64, 465, 21, t.warn);
