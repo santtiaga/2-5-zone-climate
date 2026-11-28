@@ -70,7 +70,9 @@ mgu.run({
 
         watch('master', SIGNALS.master, {
             statusClimateSystemOn: (v) => state.update('climateSystem', v),
-            statusAirCondAC: (v) => state.update('airConditioning', v)
+            statusAirCondAC: (v) => state.update('airConditioning', v),
+            statusAirCondMaxAC: (v) => state.update('maxAirConditioning', v),
+            statusTemperature: (v) => state.update('zoneTemperatureSetpoints', v)
         });
         watch('climate', SIGNALS.climate, {
             statusSeatHeatingDR: (v) => state.update('seatHeatingDriver', v),
@@ -79,6 +81,8 @@ mgu.run({
             statusSeatHeatingPSR: (v) => state.update('seatHeatingPassengerRear', v)
         });
         watch('climate2', SIGNALS.climate2, {
+            statusTemperatureInside: (v) => state.update('cabinTemperature', v),
+            statusACFrontFunctions: (v) => state.update('acFrontFunctions', v),
             statusACFront: (v) => state.update('acFront', v),
             statusAirConditionDRStatus: (v) => state.update('blower', v),
             statusActualValuePowerACCompressor: (v) => state.update('compressorPower', v)
@@ -118,11 +122,12 @@ mgu.run({
             if (!rows.length) {
                 cv.text('Waiting for climate status values…', 64, 220, 26, t.dim);
             } else {
-                rows.slice(0, 8).forEach((row, index) => {
-                    const y = 204 + index * 31;
-                    cv.text(row.label, 64, y, 18, t.dim);
-                    cv.text(row.value, 700, y, 18, t.text);
-                    cv.fillRect(64, y + 10, 1460, 1, withAlpha(t.tick, 0.22));
+                rows.slice(0, 13).forEach((row, index) => {
+                    const y = 190 + index * 22;
+                    const value = row.value.length > 105 ? row.value.slice(0, 102) + '…' : row.value;
+                    cv.text(row.label, 64, y, 17, t.dim);
+                    cv.text(value, 700, y, 17, t.text);
+                    cv.fillRect(64, y + 8, 1460, 1, withAlpha(t.tick, 0.18));
                 });
             }
 
