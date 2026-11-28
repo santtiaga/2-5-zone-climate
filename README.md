@@ -18,7 +18,7 @@ The app must detect capabilities at runtime where possible. The initial target i
 
 ## Project structure
 
-- `climate_state.js` — climate state model; app helper modules are kept at the app root because the MGU packer treats subdirectories as data archives.
+- `climate_state.js` — climate state model; `catalog_grabber.js` — read-only SOME/IP catalog capture helper. App helper modules are kept at the app root because the MGU packer treats subdirectories as data archives.
 - `diagnostics/` — isolated IHKA diagnostic tools (planned).
 - `docs/` — protocol notes, signal provenance and test procedures, including `climate-signals.md`.
 - `tests/` — host-side tests for state transitions, limits and command encoding.
@@ -37,7 +37,7 @@ The preview build does **not** contain BMW's `oap-sdk`, does not create an insta
 A real installable build still requires the SDK extracted from the target head unit and
 validation against that unit's SOME/IP interface catalog.
 
-## Safety and evidence rules
+## SOME/IP catalog grabber\n\nThe fourth page, **Catalog grabber**, contains an explicit `Grab catalog` action. It reads `/etc/oap/someip/someip-interfaces.json`, validates that it is a JSON object, copies the original bytes unchanged to `ctx.dataDir/someip-interfaces.json`, and writes `someip-interfaces.grab.json` with capture time, size, SHA-256 and top-level keys. The action never writes to the source file. The output path is displayed on-screen so it can be retrieved from the app data directory over the user's existing MGU access method. The app does not upload or transmit the file. Access to the system source path must be verified on the target head unit; permission errors are shown in the app rather than silently ignored.\n\n## Safety and evidence rules
 
 1. Read-only observation is the default. No diagnostic command is sent merely by opening the app.
 2. Every write or actuator command must be initiated by an explicit user action.
@@ -54,14 +54,14 @@ validation against that unit's SOME/IP interface catalog.
 5. Validate RoutineControl A122 and result reading on the target vehicle before enabling actuation.
 6. Add capability checks, command interlocks, logs and regression tests.
 
-## Current status (0.1.1)
+## Current status (0.1.2)
 
 - MGU manifest and canvas UI shell are scaffolded.
 - Rear climate, IHKA status and About pages are present.
-- The signal monitor now distinguishes waiting, provider-available, live and setup-error states using the result returned by the MGU kit's `signals.watch()`.
+- The signal monitor now distinguishes waiting, provider-available, live and setup-error states using the result returned by the MGU kit's `signals.watch()`.\n- A manual SOME/IP catalog grabber page is implemented; actual read permission and file retrieval still require on-car validation.
 - Raw signal payloads are displayed without assuming units or enum meanings. Additional read-only fields include cabin temperature, front A/C functions, MAX A/C and zone temperature setpoints.
 - The app's build workflow uses a pinned upstream MGU App Kit revision and runs a preview-only build plus a stubbed-HMI render.
 - IHKA diagnostic research and safety boundaries are documented in `docs/ihka-diagnostics.md`.
-- Host-side smoke tests cover the raw climate state model (`node tests/state.test.js`).
+- Host-side smoke tests cover the raw climate state model and catalog JSON validation (`node tests/state.test.js`).
 
 No climate-control write, Tasu method call, diagnostic session or actuator command is implemented. A preview build is not an installable MGU package and the app has not been tested on the target head unit. Declared climate signal fields still require validation against the car's actual SOME/IP catalog. Their interfaces are marked optional so a missing field does not block installation.
