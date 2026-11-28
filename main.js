@@ -224,7 +224,8 @@ mgu.run({
             if (page === 0) drawRear(cv, theme);
             else if (page === 1) drawStatus(cv, theme);
             else if (page === 2) drawAbout(cv, theme);
-            else if (page === 3) drawCatalogGrabber(cv, theme);\n            else drawSomeipExplorer(cv, theme);
+            else if (page === 3) drawCatalogGrabber(cv, theme);
+            else drawSomeipExplorer(cv, theme);
             G.frame(cv, theme, PAGES, page);
             await ui.image('MAIN_GFX', cv);
         }
