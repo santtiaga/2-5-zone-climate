@@ -2,7 +2,7 @@
   "id": "zone_climate",
   "title": "2-5 Zone Climate",
   "description": "Rear-zone climate interface and IHKA diagnostics for BMW MGU",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "vendor": "custom",
   "loggingId": "OAZC",
   "iconGlyph": "temp",
@@ -55,6 +55,10 @@
         [
           "BTN_SETTINGS",
           "Settings"
+        ],
+        [
+          "BTN_GRAB_CATALOG",
+          "Grab catalog"
         ]
       ]
     }
