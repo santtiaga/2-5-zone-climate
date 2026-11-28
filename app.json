@@ -18,7 +18,9 @@
     "de.bmw.infotainment.climate.climatemaster.ClimateMaster": {
       "statusClimateSystemOn": "rs",
       "statusAirCondAC": "rs",
-      "_optional": "Optional live climate status data; the app remains read-only without this interface"
+      "_optional": "Optional live climate status data; the app remains read-only without this interface",
+      "statusAirCondMaxAC": "rs",
+      "statusTemperature": "rs"
     },
     "de.bmw.infotainment.climate.Climate": {
       "statusSeatHeatingDR": "rs",
@@ -31,7 +33,9 @@
       "statusACFront": "rs",
       "statusAirConditionDRStatus": "rs",
       "statusActualValuePowerACCompressor": "rs",
-      "_optional": "Optional A/C status data; the app remains read-only without this interface"
+      "_optional": "Optional A/C status data; the app remains read-only without this interface",
+      "statusTemperatureInside": "rs",
+      "statusACFrontFunctions": "rs"
     }
   },
   "screens": [
