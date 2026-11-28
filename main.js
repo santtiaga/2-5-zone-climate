@@ -35,7 +35,9 @@ mgu.run({
         const state = new ClimateState();
         let page = 0;
         const signalStates = { master: 'waiting', climate: 'waiting', climate2: 'waiting' };
-        const signalErrors = Object.create(null);\n        let catalogResult = null;\n        let catalogBusy = false;
+        const signalErrors = Object.create(null);
+        let catalogResult = null;
+        let catalogBusy = false;
 
         const watch = (key, iface, handlers) => {
             if (!signals || typeof signals.watch !== 'function') {
@@ -197,7 +199,8 @@ mgu.run({
             const cv = ctx.canvas(W, H).clear(theme.bg);
             if (page === 0) drawRear(cv, theme);
             else if (page === 1) drawStatus(cv, theme);
-            else if (page === 2) drawAbout(cv, theme);\n            else drawCatalogGrabber(cv, theme);
+            else if (page === 2) drawAbout(cv, theme);
+            else drawCatalogGrabber(cv, theme);
             G.frame(cv, theme, PAGES, page);
             await ui.image('MAIN_GFX', cv);
         }
@@ -210,7 +213,8 @@ mgu.run({
         }
 
         ui.onClick('BTN_PAGE', () => setPage(page + 1));
-        ui.onClick('BTN_PAGE_PREV', () => setPage(page - 1));\n        ui.onClick('BTN_GRAB_CATALOG', runCatalogGrab);
+        ui.onClick('BTN_PAGE_PREV', () => setPage(page - 1));
+        ui.onClick('BTN_GRAB_CATALOG', runCatalogGrab);
         ctx.onTab((index) => { if (index !== page) setPage(index); });
         ctx.loop('MAIN', 4, render);
         render().then(() => log.info('2-5 Zone Climate 0.1.1 ready (read-only)'))
