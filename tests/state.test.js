@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('assert');
-const { ClimateState, formatRaw } = require('../climate/state');
+const { ClimateState, formatRaw } = require('../climate_state');
 
 const state = new ClimateState();
 assert.deepStrictEqual(state.entries(), []);
