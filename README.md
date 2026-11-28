@@ -20,7 +20,7 @@ The app must detect capabilities at runtime where possible. The initial target i
 
 - `climate_state.js` — climate state model; app helper modules are kept at the app root because the MGU packer treats subdirectories as data archives.
 - `diagnostics/` — isolated IHKA diagnostic tools (planned).
-- `docs/` — protocol notes, signal provenance and test procedures.
+- `docs/` — protocol notes, signal provenance and test procedures, including `climate-signals.md`.
 - `tests/` — host-side tests for state transitions, limits and command encoding.
 - `main.js`, `app.json` — MGU application entry point and manifest.
 
@@ -59,7 +59,7 @@ validation against that unit's SOME/IP interface catalog.
 - MGU manifest and canvas UI shell are scaffolded.
 - Rear climate, IHKA status and About pages are present.
 - The signal monitor now distinguishes waiting, provider-available, live and setup-error states using the result returned by the MGU kit's `signals.watch()`.
-- Raw signal payloads are displayed without assuming units or enum meanings.
+- Raw signal payloads are displayed without assuming units or enum meanings. Additional read-only fields include cabin temperature, front A/C functions, MAX A/C and zone temperature setpoints.
 - The app's build workflow uses a pinned upstream MGU App Kit revision and runs a preview-only build plus a stubbed-HMI render.
 - IHKA diagnostic research and safety boundaries are documented in `docs/ihka-diagnostics.md`.
 - Host-side smoke tests cover the raw climate state model (`node tests/state.test.js`).
