@@ -94,15 +94,24 @@ mgu.run({
 
         function drawRear(cv, t) {
             G.panel(cv, t, 24, 44, 1552, 468, 'Rear climate');
-            cv.text('REAR ZONE', 64, 115, 22, t.dim, { font: 'bold', spacing: 1.2 });
-            cv.text('--.-°', 64, 245, 86, t.text, { font: 'num' });
-            cv.text('Temperature control not connected yet', 68, 294, 24, t.dim);
-            cv.text('16°', 68, 365, 22, t.dim);
-            cv.fillRect(130, 350, 620, 3, withAlpha(t.tick, 0.65));
-            cv.text('28°', 760, 365, 22, t.dim, { align: 'right' });
-            cv.roundRect(1000, 130, 500, 112, 12, withAlpha(t.panel, 0.8));
-            cv.text('SYNC', 1040, 180, 26, t.text, { font: 'bold' });
-            cv.text('Status / control will be wired after interface validation', 1040, 218, 19, t.dim);
+
+            // OEM-inspired BMW iDrive temperature scale: no gradient, no numeric
+            // tick labels, blue/cold and red/hot end markers, white pointer.
+            cv.text('Rear', 76, 142, 25, '#ff4a25');
+            cv.text('Temperature adjustment', 76, 184, 23, t.text);
+
+            const x0 = 112, x1 = 1010, y = 264;
+            cv.fillRect(x0 + 38, y, x1 - x0 - 76, 2, '#858d94');
+            for (let i = 0; i <= 22; i++) {
+                const x = x0 + 38 + ((x1 - x0 - 76) * i / 22);
+                cv.fillRect(x, y, 2, i % 4 === 0 ? 13 : 8, i % 4 === 0 ? '#b7bdc2' : '#858d94');
+            }
+            cv.fillRect(x0, y - 2, 25, 13, '#0876c7');
+            cv.fillRect(x1 - 25, y - 2, 25, 13, '#e01e38');
+            cv.text('▼', (x0 + x1) / 2, y - 8, 24, '#f2f3f4', { align: 'center' });
+
+            cv.text('SYNC', 1130, 174, 26, t.text, { font: 'bold' });
+            cv.text('Status / control will be wired after interface validation', 1130, 212, 19, t.dim);
             cv.text('No commands are sent to the vehicle in this build.', 64, 465, 21, t.warn);
         }
 
