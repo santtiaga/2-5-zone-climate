@@ -145,7 +145,30 @@ mgu.run({
             }
         }
 
-        function drawSomeipExplorer(cv, t) {\n            G.panel(cv, t, 24, 44, 1552, 468, 'SOME/IP catalog explorer');\n            if (!catalogAnalysis) {\n                cv.text('No interpreted catalog yet.', 64, 150, 28, t.dim);\n                cv.text('Open Catalog grabber and capture someip-interfaces.json first.', 64, 198, 21, t.dim);\n                cv.text('The explorer is schema-tolerant: it reports raw keys, paths and identifiers.', 64, 244, 19, t.dim);\n                return;\n            }\n            const s = catalogAnalysis.stats;\n            cv.text('JSON STRUCTURE', 64, 112, 17, t.dim, { font: 'bold' });\n            cv.text('Objects: ' + s.objects + '   Arrays: ' + s.arrays + '   Values: ' + s.scalarValues + '   Depth: ' + s.maxDepth, 64, 148, 21, t.text);\n            cv.text('Candidate records: ' + catalogAnalysis.recordCount + '   Numeric / version identifiers: ' + catalogAnalysis.identifierCount, 64, 184, 20, t.accent);\n            cv.text('COMMON KEYS', 64, 230, 17, t.dim, { font: 'bold' });\n            const keys = catalogAnalysis.commonKeys.slice(0, 10).map(x => x.key + ' (' + x.count + ')').join('   ·   ');\n            cv.text(keys.slice(0, 135), 64, 264, 17, t.text);\n            cv.text('DISCOVERED OBJECTS', 64, 312, 17, t.dim, { font: 'bold' });\n            catalogAnalysis.records.slice(0, 5).forEach((r, i) => {\n                const ids = r.identifiers.map(x => x.key + '=' + x.value).join(', ');\n                cv.text((i + 1) + '. ' + String(r.label).slice(0, 52) + '  ' + (ids || r.path).slice(0, 100), 64, 348 + i * 28, 16, t.text);\n            });\n            cv.text('Generic structural interpretation · IDs and semantics are not assumed or written to the vehicle.', 64, 486, 16, t.warn);\n        }\n\n        function drawAbout(cv, t) {
+        function drawSomeipExplorer(cv, t) {
+            G.panel(cv, t, 24, 44, 1552, 468, 'SOME/IP catalog explorer');
+            if (!catalogAnalysis) {
+                cv.text('No interpreted catalog yet.', 64, 150, 28, t.dim);
+                cv.text('Open Catalog grabber and capture someip-interfaces.json first.', 64, 198, 21, t.dim);
+                cv.text('The explorer is schema-tolerant: it reports raw keys, paths and identifiers.', 64, 244, 19, t.dim);
+                return;
+            }
+            const s = catalogAnalysis.stats;
+            cv.text('JSON STRUCTURE', 64, 112, 17, t.dim, { font: 'bold' });
+            cv.text('Objects: ' + s.objects + '   Arrays: ' + s.arrays + '   Values: ' + s.scalarValues + '   Depth: ' + s.maxDepth, 64, 148, 21, t.text);
+            cv.text('Candidate records: ' + catalogAnalysis.recordCount + '   Numeric / version identifiers: ' + catalogAnalysis.identifierCount, 64, 184, 20, t.accent);
+            cv.text('COMMON KEYS', 64, 230, 17, t.dim, { font: 'bold' });
+            const keys = catalogAnalysis.commonKeys.slice(0, 10).map(x => x.key + ' (' + x.count + ')').join('   ·   ');
+            cv.text(keys.slice(0, 135), 64, 264, 17, t.text);
+            cv.text('DISCOVERED OBJECTS', 64, 312, 17, t.dim, { font: 'bold' });
+            catalogAnalysis.records.slice(0, 5).forEach((r, i) => {
+                const ids = r.identifiers.map(x => x.key + '=' + x.value).join(', ');
+                cv.text((i + 1) + '. ' + String(r.label).slice(0, 52) + '  ' + (ids || r.path).slice(0, 100), 64, 348 + i * 28, 16, t.text);
+            });
+            cv.text('Generic structural interpretation · IDs and semantics are not assumed or written to the vehicle.', 64, 486, 16, t.warn);
+        }
+
+        function drawAbout(cv, t) {
             G.panel(cv, t, 24, 44, 1552, 468, 'About this build');
             cv.text('2-5 Zone Climate', 64, 145, 38, t.text, { font: 'bold' });
             cv.text('Initial target: G31 LCI 520d MHEV · IHKA4 / IHKA_G05', 64, 202, 24, t.dim);
