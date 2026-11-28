@@ -16,13 +16,26 @@ Initial development target: BMW G31 LCI 520d MHEV (2021), IHKA4 / diagnostic var
 
 The app must detect capabilities at runtime where possible. The initial target is not a claim that every G-series IHKA variant behaves identically.
 
-## Planned structure
+## Project structure
 
-- `app/` — application entry point, HMI pages and navigation.
 - `climate/` — climate state model and control adapters.
-- `diagnostics/` — isolated IHKA diagnostic tools.
+- `diagnostics/` — isolated IHKA diagnostic tools (planned).
 - `docs/` — protocol notes, signal provenance and test procedures.
 - `tests/` — host-side tests for state transitions, limits and command encoding.
+- `main.js`, `app.json` — MGU application entry point and manifest.
+
+## MGU runtime and build
+
+The app uses the public [iDrive Custom Apps MGU App Kit](https://github.com/cauliflowermossgrape/idrive7-apps).
+The build workflow checks out that project at a pinned revision, stages this app under
+`apps/zone_climate`, runs its `build.py --preview-only`, and launches its stubbed-HMI
+preview. The upstream kit's `kit/runtime` files are packaged as `./kit/*` in the staged
+application; they are not duplicated in this repository.
+
+The preview build does **not** contain BMW's `oap-sdk`, does not create an installable
+`.mgu` package and does not prove that the target car exposes every declared climate signal.
+A real installable build still requires the SDK extracted from the target head unit and
+validation against that unit's SOME/IP interface catalog.
 
 ## Safety and evidence rules
 
@@ -41,12 +54,14 @@ The app must detect capabilities at runtime where possible. The initial target i
 5. Validate RoutineControl A122 and result reading on the target vehicle before enabling actuation.
 6. Add capability checks, command interlocks, logs and regression tests.
 
-## Current status (0.1.0)
+## Current status (0.1.1)
 
-- MGU app manifest and initial canvas UI shell are in place.
-- Rear climate, IHKA status and About pages are scaffolded.
-- Climate SOME/IP status interfaces are observed read-only; raw payloads are displayed without assuming units or enum meanings.
+- MGU manifest and canvas UI shell are scaffolded.
+- Rear climate, IHKA status and About pages are present.
+- The signal monitor now distinguishes waiting, provider-available, live and setup-error states using the result returned by the MGU kit's `signals.watch()`.
+- Raw signal payloads are displayed without assuming units or enum meanings.
+- The app's build workflow uses a pinned upstream MGU App Kit revision and runs a preview-only build plus a stubbed-HMI render.
 - IHKA diagnostic research and safety boundaries are documented in `docs/ihka-diagnostics.md`.
-- A small host-side smoke test covers the raw climate state model (`node tests/state.test.js`).
+- Host-side smoke tests cover the raw climate state model (`node tests/state.test.js`).
 
-No climate-control write, Tasu method call, diagnostic session or actuator command is implemented. The app has not yet been built or tested on an MGU head unit.
+No climate-control write, Tasu method call, diagnostic session or actuator command is implemented. A preview build is not an installable MGU package and the app has not been tested on the target head unit. Declared climate signal fields still require validation against the car's actual SOME/IP catalog.
