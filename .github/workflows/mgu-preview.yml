@@ -39,8 +39,7 @@ jobs:
       - name: Stage app in the upstream kit
         run: |
           mkdir -p upstream/apps/zone_climate
-          cp app.json main.js upstream/apps/zone_climate/
-          cp -R climate upstream/apps/zone_climate/
+          cp app.json main.js climate_state.js upstream/apps/zone_climate/
 
       - name: Build preview package
         working-directory: upstream
