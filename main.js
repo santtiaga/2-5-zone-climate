@@ -100,6 +100,7 @@ mgu.run({
             const left = 112, right = 1010, y = 264;
             const TEMP_MIN = 16, TEMP_MAX = 28, TEMP_STEP = 0.5;
             const positions = Math.round((TEMP_MAX - TEMP_MIN) / TEMP_STEP) + 1;
+            // Exactly one dash for every selectable temperature position (16.0–28.0 °C, 0.5 °C step).
             const segments = positions, gap = 3;
             const totalWidth = right - left;
             const segmentWidth = (totalWidth - gap * (segments - 1)) / segments;
@@ -114,14 +115,14 @@ mgu.run({
             // One-pixel shadow below the 3-pixel segmented strip.
             cv.fillRect(left, y + 3, totalWidth, 1, '#151b21');
 
-            // Four-times-wider inverted trapezoid, lowered to overlap the strip
-            // and extend one pixel beyond its lower edge.
+            // Four-times-wider inverted trapezoid, with 60° sides (to the horizontal),
+            // lowered to overlap the strip and extend one pixel beyond its lower edge.
             const markerX = (left + right) / 2;
             const markerTop = y - 8;
             const markerWidth = 72;
             const markerHeight = 12;
             for (let row = 0; row < markerHeight; row++) {
-                const inset = row;
+                const inset = Math.round(row / Math.sqrt(3));
                 cv.fillRect(markerX - markerWidth / 2 + inset, markerTop + row, markerWidth - inset * 2, 1, '#f1f2f3');
             }
             // Short central engraved line; it does not touch the trapezoid edges.
