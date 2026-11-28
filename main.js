@@ -13,7 +13,7 @@
 const mgu = require('./kit/mgu');
 const G = require('./kit/gauges');
 const { withAlpha } = require('./kit/canvas');
-const { ClimateState } = require('./climate/state');
+const { ClimateState } = require('./climate_state');
 
 const W = 1600, H = 520;
 const PAGES = ['Rear climate', 'IHKA status', 'About'];
