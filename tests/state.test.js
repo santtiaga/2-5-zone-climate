@@ -2,7 +2,7 @@
 
 const assert = require('assert');
 const { ClimateState, formatRaw } = require('../climate_state');
-const { summarizeCatalog } = require('../catalog_grabber');
+const { summarizeCatalog } = require('../catalog_grabber');\nconst { parseCatalog } = require('../someip_interpreter');
 
 const state = new ClimateState();
 assert.deepStrictEqual(state.entries(), []);
@@ -27,6 +27,6 @@ const catalogSummary = summarizeCatalog('{"serviceA":{},"serviceB":{}}');
 assert.strictEqual(catalogSummary.rootEntries, 2);
 assert.deepStrictEqual(catalogSummary.rootKeys, ['serviceA', 'serviceB']);
 assert.throws(() => summarizeCatalog('[]'), /root must be a JSON object/);
-assert.throws(() => summarizeCatalog('{bad json'), SyntaxError);
+assert.throws(() => summarizeCatalog('{bad json'), SyntaxError);\n\nconst interpreted = parseCatalog(JSON.stringify({\n    services: [{ serviceName: 'ClimateMaster', serviceId: 4660, instanceId: 1, majorVersion: 1, events: [{ eventId: 12 }] }],\n    interfaceName: 'Climate2'\n}));\nassert.strictEqual(interpreted.schema, 'generic-json-profiler-v1');\nassert.ok(interpreted.stats.objects >= 3);\nassert.ok(interpreted.identifierCount >= 4);\nassert.ok(interpreted.records.some(x => x.label === 'ClimateMaster'));\nassert.throws(() => parseCatalog('[]'), /root must be a JSON object/);
 
 console.log('climate state and catalog grabber tests: OK');
