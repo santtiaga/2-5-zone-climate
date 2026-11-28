@@ -2,6 +2,7 @@
 
 const assert = require('assert');
 const { ClimateState, formatRaw } = require('../climate_state');
+const { summarizeCatalog } = require('../catalog_grabber');
 
 const state = new ClimateState();
 assert.deepStrictEqual(state.entries(), []);
@@ -22,4 +23,10 @@ assert.strictEqual(formatRaw(null), '—');
 assert.strictEqual(formatRaw(0), '0');
 assert.strictEqual(formatRaw(false), 'false');
 
-console.log('climate state tests: OK');
+const catalogSummary = summarizeCatalog('{"serviceA":{},"serviceB":{}}');
+assert.strictEqual(catalogSummary.rootEntries, 2);
+assert.deepStrictEqual(catalogSummary.rootKeys, ['serviceA', 'serviceB']);
+assert.throws(() => summarizeCatalog('[]'), /root must be a JSON object/);
+assert.throws(() => summarizeCatalog('{bad json'), SyntaxError);
+
+console.log('climate state and catalog grabber tests: OK');
