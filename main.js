@@ -98,7 +98,9 @@ mgu.run({
             cv.text('Temperature adjustment', 76, 184, 23, t.text);
 
             const left = 112, right = 1010, y = 264;
-            const segments = 46, gap = 3;
+            const TEMP_MIN = 16, TEMP_MAX = 28, TEMP_STEP = 0.5;
+            const positions = Math.round((TEMP_MAX - TEMP_MIN) / TEMP_STEP) + 1;
+            const segments = positions, gap = 3;
             const totalWidth = right - left;
             const segmentWidth = (totalWidth - gap * (segments - 1)) / segments;
             // Each dash is a tiny parallelogram: both ends are bevelled at 45 degrees.
