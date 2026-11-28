@@ -18,7 +18,7 @@ The app must detect capabilities at runtime where possible. The initial target i
 
 ## Project structure
 
-- `climate/` — climate state model and control adapters.
+- `climate_state.js` — climate state model; app helper modules are kept at the app root because the MGU packer treats subdirectories as data archives.
 - `diagnostics/` — isolated IHKA diagnostic tools (planned).
 - `docs/` — protocol notes, signal provenance and test procedures.
 - `tests/` — host-side tests for state transitions, limits and command encoding.
