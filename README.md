@@ -64,4 +64,4 @@ validation against that unit's SOME/IP interface catalog.
 - IHKA diagnostic research and safety boundaries are documented in `docs/ihka-diagnostics.md`.
 - Host-side smoke tests cover the raw climate state model (`node tests/state.test.js`).
 
-No climate-control write, Tasu method call, diagnostic session or actuator command is implemented. A preview build is not an installable MGU package and the app has not been tested on the target head unit. Declared climate signal fields still require validation against the car's actual SOME/IP catalog.
+No climate-control write, Tasu method call, diagnostic session or actuator command is implemented. A preview build is not an installable MGU package and the app has not been tested on the target head unit. Declared climate signal fields still require validation against the car's actual SOME/IP catalog. Their interfaces are marked optional so a missing field does not block installation.
