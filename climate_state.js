@@ -17,7 +17,11 @@ class ClimateState {
             seatHeatingPassengerRear: 'Rear passenger seat heating',
             acFront: 'Front A/C status',
             blower: 'Blower status',
-            compressorPower: 'A/C compressor power'
+            compressorPower: 'A/C compressor power',
+            cabinTemperature: 'Cabin temperature (raw)',
+            acFrontFunctions: 'Front A/C functions (raw)',
+            maxAirConditioning: 'MAX A/C state (raw)',
+            zoneTemperatureSetpoints: 'Zone temperature setpoints (raw)'
         };
     }
 
