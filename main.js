@@ -14,9 +14,10 @@ const mgu = require('./kit/mgu');
 const G = require('./kit/gauges');
 const { withAlpha } = require('./kit/canvas');
 const { ClimateState } = require('./climate_state');
+const { grabCatalog, DEFAULT_SOURCE } = require('./catalog_grabber');
 
 const W = 1600, H = 520;
-const PAGES = ['Rear climate', 'IHKA status', 'About'];
+const PAGES = ['Rear climate', 'IHKA status', 'About', 'Catalog grabber'];
 const SIGNALS = {
     master: 'de.bmw.infotainment.climate.climatemaster.ClimateMaster',
     climate: 'de.bmw.infotainment.climate.Climate',
@@ -34,7 +35,7 @@ mgu.run({
         const state = new ClimateState();
         let page = 0;
         const signalStates = { master: 'waiting', climate: 'waiting', climate2: 'waiting' };
-        const signalErrors = Object.create(null);
+        const signalErrors = Object.create(null);\n        let catalogResult = null;\n        let catalogBusy = false;
 
         const watch = (key, iface, handlers) => {
             if (!signals || typeof signals.watch !== 'function') {
@@ -145,9 +146,50 @@ mgu.run({
             G.panel(cv, t, 24, 44, 1552, 468, 'About this build');
             cv.text('2-5 Zone Climate', 64, 145, 38, t.text, { font: 'bold' });
             cv.text('Initial target: G31 LCI 520d MHEV · IHKA4 / IHKA_G05', 64, 202, 24, t.dim);
-            cv.text('Build 0.1.1 · UI shell and read-only signal observation', 64, 246, 22, t.dim);
+            cv.text('Build 0.1.2 · UI shell and read-only signal observation', 64, 246, 22, t.dim);
             cv.text('Next: map verified rear-zone state and controller interfaces.', 64, 322, 22, t.text);
             cv.text('Diagnostic candidate A122 / selector 0x17 remains unvalidated.', 64, 366, 21, t.warn);
+        }
+
+        function drawCatalogGrabber(cv, t) {
+            G.panel(cv, t, 24, 44, 1552, 468, 'SOME/IP catalog grabber');
+            cv.text('SYSTEM FILE', 64, 116, 18, t.dim, { font: 'bold', spacing: 1 });
+            cv.text(DEFAULT_SOURCE, 64, 154, 23, t.text);
+            cv.text('The original file is copied unchanged into this app data directory.', 64, 202, 20, t.dim);
+            if (catalogBusy) {
+                cv.text('Reading and validating catalog…', 64, 282, 27, t.accent);
+            } else if (!catalogResult) {
+                cv.text('Not captured yet. Press “Grab catalog” to start.', 64, 282, 25, t.dim);
+            } else if (catalogResult.error) {
+                cv.text('GRAB FAILED', 64, 270, 24, t.crit, { font: 'bold' });
+                cv.text(catalogResult.error.slice(0, 130), 64, 316, 20, t.warn);
+                cv.text('Check file permissions and the source path on the head unit.', 64, 366, 19, t.dim);
+            } else {
+                cv.text('CAPTURE SUCCESSFUL', 64, 258, 24, t.accent, { font: 'bold' });
+                cv.text('Size: ' + catalogResult.bytes + ' bytes', 64, 304, 21, t.text);
+                cv.text('Top-level entries: ' + catalogResult.rootEntries, 64, 340, 21, t.text);
+                cv.text('SHA-256: ' + catalogResult.sha256.slice(0, 32) + '…', 64, 376, 18, t.dim);
+                cv.text('Saved: ' + catalogResult.outputPath, 64, 418, 17, t.text);
+                cv.text('Metadata: ' + catalogResult.metadataPath, 64, 450, 17, t.dim);
+            }
+            cv.text('Read-only operation · no system file is changed', 64, 486, 17, t.dim);
+        }
+
+        async function runCatalogGrab() {
+            if (catalogBusy) return;
+            catalogBusy = true;
+            catalogResult = null;
+            await render();
+            try {
+                catalogResult = grabCatalog({ destDir: ctx.dataDir, sourcePath: DEFAULT_SOURCE });
+                log.info('SOME/IP catalog copied: ' + catalogResult.bytes + ' bytes, sha256=' + catalogResult.sha256);
+            } catch (error) {
+                catalogResult = { error: String(error && error.message || error) };
+                log.warn('SOME/IP catalog grab failed: ' + catalogResult.error);
+            } finally {
+                catalogBusy = false;
+                await render();
+            }
         }
 
         async function render() {
@@ -155,7 +197,7 @@ mgu.run({
             const cv = ctx.canvas(W, H).clear(theme.bg);
             if (page === 0) drawRear(cv, theme);
             else if (page === 1) drawStatus(cv, theme);
-            else drawAbout(cv, theme);
+            else if (page === 2) drawAbout(cv, theme);\n            else drawCatalogGrabber(cv, theme);
             G.frame(cv, theme, PAGES, page);
             await ui.image('MAIN_GFX', cv);
         }
@@ -168,7 +210,7 @@ mgu.run({
         }
 
         ui.onClick('BTN_PAGE', () => setPage(page + 1));
-        ui.onClick('BTN_PAGE_PREV', () => setPage(page - 1));
+        ui.onClick('BTN_PAGE_PREV', () => setPage(page - 1));\n        ui.onClick('BTN_GRAB_CATALOG', runCatalogGrab);
         ctx.onTab((index) => { if (index !== page) setPage(index); });
         ctx.loop('MAIN', 4, render);
         render().then(() => log.info('2-5 Zone Climate 0.1.1 ready (read-only)'))
