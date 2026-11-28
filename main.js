@@ -108,9 +108,16 @@ mgu.run({
             // The inner marks use mirrored slopes, reversed from the previous draft.
             for (let i = 0; i < segments; i++) {
                 const x = left + i * (segmentWidth + gap);
-                if (i === 0 || i === segments - 1) {
-                    // The two end marks are vertical, unlike the horizontal inner dashes.
-                    cv.fillRect(x + (segmentWidth - 3) / 2, y, 3, 3, '#92999f');
+                if (i === 0) {
+                    // Left end: vertical outer edge, bevel on the inner (right) edge.
+                    cv.fillRect(x, y, segmentWidth - 2, 1, '#92999f');
+                    cv.fillRect(x, y + 1, segmentWidth - 1, 1, '#92999f');
+                    cv.fillRect(x, y + 2, segmentWidth, 1, '#92999f');
+                } else if (i === segments - 1) {
+                    // Right end: bevel on the inner (left) edge, vertical outer edge.
+                    cv.fillRect(x + 2, y, segmentWidth - 2, 1, '#92999f');
+                    cv.fillRect(x + 1, y + 1, segmentWidth - 1, 1, '#92999f');
+                    cv.fillRect(x, y + 2, segmentWidth, 1, '#92999f');
                 } else if (i < (segments - 1) / 2) {
                     cv.fillRect(x, y, segmentWidth - 2, 1, '#92999f');
                     cv.fillRect(x + 1, y + 1, segmentWidth - 1, 1, '#92999f');
