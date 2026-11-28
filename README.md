@@ -58,7 +58,7 @@ The fourth page, **Catalog grabber**, contains an explicit `Grab catalog` action
 5. Validate RoutineControl A122 and result reading on the target vehicle before enabling actuation.
 6. Add capability checks, command interlocks, logs and regression tests.
 
-## Current status (0.1.2)
+## Current status (0.1.3)
 
 - MGU manifest and canvas UI shell are scaffolded.
 - Rear climate, IHKA status and About pages are present.
