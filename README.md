@@ -41,6 +41,12 @@ The app must detect capabilities at runtime where possible. The initial target i
 5. Validate RoutineControl A122 and result reading on the target vehicle before enabling actuation.
 6. Add capability checks, command interlocks, logs and regression tests.
 
-## Status
+## Current status (0.1.0)
 
-Project bootstrap only. No vehicle-control implementation or validated diagnostic command is included yet.
+- MGU app manifest and initial canvas UI shell are in place.
+- Rear climate, IHKA status and About pages are scaffolded.
+- Climate SOME/IP status interfaces are observed read-only; raw payloads are displayed without assuming units or enum meanings.
+- IHKA diagnostic research and safety boundaries are documented in `docs/ihka-diagnostics.md`.
+- A small host-side smoke test covers the raw climate state model (`node tests/state.test.js`).
+
+No climate-control write, Tasu method call, diagnostic session or actuator command is implemented. The app has not yet been built or tested on an MGU head unit.
