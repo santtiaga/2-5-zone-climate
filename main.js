@@ -104,10 +104,10 @@ mgu.run({
             // Each dash is a tiny parallelogram: both ends are bevelled at 45 degrees.
             for (let i = 0; i < segments; i++) {
                 const x = left + i * (segmentWidth + gap);
-                for (let row = 0; row < 3; row++) {
-                    const inset = 2 - row;
-                    cv.fillRect(x + inset, y + row, segmentWidth - inset * 2, 1, '#92999f');
-                }
+                // Parallelogram dash: top edge is shifted right by 2 px.
+                cv.fillRect(x + 2, y, segmentWidth - 2, 1, '#92999f');
+                cv.fillRect(x + 1, y + 1, segmentWidth - 2, 1, '#92999f');
+                cv.fillRect(x, y + 2, segmentWidth - 2, 1, '#92999f');
             }
             // One-pixel shadow below the 3-pixel segmented strip.
             cv.fillRect(left, y + 3, totalWidth, 1, '#151b21');
