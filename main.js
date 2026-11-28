@@ -101,16 +101,24 @@ mgu.run({
             const TEMP_MIN = 16, TEMP_MAX = 28, TEMP_STEP = 0.5;
             const positions = Math.round((TEMP_MAX - TEMP_MIN) / TEMP_STEP) + 1;
             // Exactly one dash for every selectable temperature position (16.0–28.0 °C, 0.5 °C step).
-            const segments = positions, gap = 3;
+            const segments = positions, gap = 1;
             const totalWidth = right - left;
             const segmentWidth = (totalWidth - gap * (segments - 1)) / segments;
-            // Each dash is a tiny parallelogram: both ends are bevelled at 45 degrees.
+            // The first and last marks are square-ended. Other marks lean inward:
+            // left half leans right, right half is mirrored and leans left.
             for (let i = 0; i < segments; i++) {
                 const x = left + i * (segmentWidth + gap);
-                // Parallelogram dash: top edge is shifted right by 2 px.
-                cv.fillRect(x + 2, y, segmentWidth - 2, 1, '#92999f');
-                cv.fillRect(x + 1, y + 1, segmentWidth - 2, 1, '#92999f');
-                cv.fillRect(x, y + 2, segmentWidth - 2, 1, '#92999f');
+                if (i === 0 || i === segments - 1) {
+                    cv.fillRect(x, y, segmentWidth, 3, '#92999f');
+                } else if (i < (segments - 1) / 2) {
+                    cv.fillRect(x + 2, y, segmentWidth - 2, 1, '#92999f');
+                    cv.fillRect(x + 1, y + 1, segmentWidth - 1, 1, '#92999f');
+                    cv.fillRect(x, y + 2, segmentWidth - 2, 1, '#92999f');
+                } else {
+                    cv.fillRect(x, y, segmentWidth - 2, 1, '#92999f');
+                    cv.fillRect(x + 1, y + 1, segmentWidth - 1, 1, '#92999f');
+                    cv.fillRect(x + 2, y + 2, segmentWidth - 2, 1, '#92999f');
+                }
             }
             // One-pixel shadow below the 3-pixel segmented strip.
             cv.fillRect(left, y + 3, totalWidth, 1, '#151b21');
