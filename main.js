@@ -119,7 +119,7 @@ mgu.run({
             const markerWidth = 72;
             const markerHeight = 12;
             for (let row = 0; row < markerHeight; row++) {
-                const inset = Math.round(14 * row / (markerHeight - 1));
+                const inset = row;
                 cv.fillRect(markerX - markerWidth / 2 + inset, markerTop + row, markerWidth - inset * 2, 1, '#f1f2f3');
             }
             // Short central engraved line; it does not touch the trapezoid edges.
