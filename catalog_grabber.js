@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { parseCatalog } = require('./someip_interpreter');
 
 const DEFAULT_SOURCE = '/etc/oap/someip/someip-interfaces.json';
 const OUTPUT_NAME = 'someip-interfaces.json';
@@ -38,6 +39,7 @@ function grabCatalog(options) {
 
     const raw = fs.readFileSync(sourcePath);
     const summary = summarizeCatalog(raw);
+    const interpretation = parseCatalog(raw);
     const sha256 = crypto.createHash('sha256').update(raw).digest('hex');
     const outputPath = path.join(destDir, OUTPUT_NAME);
     const metadataPath = path.join(destDir, META_NAME);
@@ -55,14 +57,16 @@ function grabCatalog(options) {
         bytes: raw.length,
         sha256,
         rootEntries: summary.rootEntries,
-        rootKeys: summary.rootKeys
+        rootKeys: summary.rootKeys,
+        interpretedRecords: interpretation.recordCount,
+        identifierCount: interpretation.identifierCount
     };
     const metaTmp = metadataPath + '.' + process.pid + '.tmp';
     fs.writeFileSync(metaTmp, JSON.stringify(metadata, null, 2) + '\n', { mode: 0o644 });
     try { fs.chmodSync(metaTmp, 0o644); } catch (e) { /* retain platform default */ }
     fs.renameSync(metaTmp, metadataPath);
 
-    return Object.assign({ outputPath, metadataPath }, metadata);
+    return Object.assign({ outputPath, metadataPath, interpretation }, metadata);
 }
 
 module.exports = { DEFAULT_SOURCE, MAX_BYTES, summarizeCatalog, grabCatalog };
