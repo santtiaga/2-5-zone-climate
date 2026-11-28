@@ -1,0 +1,54 @@
+name: MGU preview
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this app
+        uses: actions/checkout@v4
+
+      - name: Check out the MGU App Kit
+        uses: actions/checkout@v4
+        with:
+          repository: cauliflowermossgrape/idrive7-apps
+          ref: 23e128fc4c92d7803ba6daf32ef7c543de31a1d7
+          path: upstream
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test climate state model
+        run: node tests/state.test.js
+
+      - name: Stage app in the upstream kit
+        run: |
+          mkdir -p upstream/apps/zone_climate
+          cp app.json main.js upstream/apps/zone_climate/
+          cp -R climate upstream/apps/zone_climate/
+
+      - name: Build preview package
+        working-directory: upstream
+        run: python3 kit/tools/build.py --preview-only zone_climate
+
+      - name: Run stubbed-HMI preview
+        working-directory: upstream
+        run: node kit/tools/preview.js dist/zone_climate ../preview-out BTN_PAGE BTN_PAGE_PREV render
+
+      - name: Verify rendered frame
+        run: test -s preview-out/main_gfx-0.png
