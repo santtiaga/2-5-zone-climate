@@ -101,29 +101,29 @@ mgu.run({
             const segments = 46, gap = 3;
             const totalWidth = right - left;
             const segmentWidth = (totalWidth - gap * (segments - 1)) / segments;
+            // Each dash is a tiny parallelogram: both ends are bevelled at 45 degrees.
             for (let i = 0; i < segments; i++) {
                 const x = left + i * (segmentWidth + gap);
-                if (i === 0) {
-                    cv.fillRect(x + 2, y, segmentWidth - 2, 3, '#92999f');
-                    cv.fillRect(x + 1, y + 1, segmentWidth - 1, 2, '#92999f');
-                } else if (i === segments - 1) {
-                    cv.fillRect(x, y, segmentWidth - 2, 2, '#92999f');
-                    cv.fillRect(x + 1, y + 2, segmentWidth - 1, 1, '#92999f');
-                } else {
-                    cv.fillRect(x, y, segmentWidth, 3, '#92999f');
+                for (let row = 0; row < 3; row++) {
+                    const inset = 2 - row;
+                    cv.fillRect(x + inset, y + row, segmentWidth - inset * 2, 1, '#92999f');
                 }
             }
-            // Subtle shadow is only one pixel high (about one third of the strip).
+            // One-pixel shadow below the 3-pixel segmented strip.
             cv.fillRect(left, y + 3, totalWidth, 1, '#151b21');
 
-            // Inverted isosceles trapezoid pointer with a short central inset stroke.
+            // Four-times-wider inverted trapezoid, lowered to overlap the strip
+            // and extend one pixel beyond its lower edge.
             const markerX = (left + right) / 2;
-            const top = y - 14;
-            for (let row = 0; row < 7; row++) {
-                const inset = Math.floor(row * 0.55);
-                cv.fillRect(markerX - 9 + inset, top + row, 18 - inset * 2, 1, '#f1f2f3');
+            const markerTop = y - 8;
+            const markerWidth = 72;
+            const markerHeight = 12;
+            for (let row = 0; row < markerHeight; row++) {
+                const inset = Math.round((markerWidth - (row / (markerHeight - 1)) * 27 - 45) / 2);
+                cv.fillRect(markerX - markerWidth / 2 + inset, markerTop + row, markerWidth - inset * 2, 1, '#f1f2f3');
             }
-            cv.fillRect(markerX, top + 2, 1, 4, '#697078');
+            // Short central engraved line; it does not touch the trapezoid edges.
+            cv.fillRect(markerX - 1, markerTop + 2, 2, 7, '#697078');
 
             cv.fillRect(left - 24, y - 1, 22, 6, '#0876c7');
             cv.fillRect(right + 2, y - 1, 22, 6, '#e01e38');
