@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2-5 Zone Climate — Browser preview</title>
+<style>
+:root{color-scheme:dark;--bg:#090d13;--panel:#111923;--panel2:#172330;--line:#263443;--text:#edf3f8;--dim:#8b9aaa;--accent:#5bb7e8;--warn:#e5b45b;--crit:#ef7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b2b3a 0,var(--bg) 60%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:24px}
+.app{max-width:1180px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}.brand{font-weight:750;letter-spacing:.04em}.tag{color:var(--dim);font-size:12px;border:1px solid var(--line);border-radius:20px;padding:6px 10px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.nav button,.action{border:1px solid var(--line);background:#121c27;color:var(--dim);padding:10px 15px;border-radius:9px;cursor:pointer;font:inherit}.nav button.active{background:#18344a;border-color:#367da5;color:#fff}.nav button:hover,.action:hover{border-color:var(--accent);color:var(--text)}
+main{background:linear-gradient(145deg,#131e29,#0d141d);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,42px);min-height:430px;box-shadow:0 20px 70px #0006}
+h1{font-size:clamp(22px,3vw,30px);margin:0 0 30px}h2{font-size:13px;letter-spacing:.13em;color:var(--dim);margin:0 0 12px}
+.big{font-size:clamp(54px,9vw,86px);font-weight:300;letter-spacing:-.05em}.muted{color:var(--dim)}.warning{color:var(--warn)}.accent{color:var(--accent)}
+.climate{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}.tile{background:#101923;border:1px solid var(--line);border-radius:12px;padding:22px}.range{height:4px;background:#354656;border-radius:8px;margin:18px 0}.range:after{content:"";display:block;width:52%;height:100%;background:var(--accent);border-radius:8px}.sync{display:flex;align-items:center;justify-content:space-between;min-height:112px}.sync strong{font-size:24px}.note{font-size:13px;color:var(--dim);margin-top:24px}
+.statuses{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}.status{border:1px solid var(--line);background:#101923;border-radius:10px;padding:14px}.pill{display:inline-block;margin-top:8px;padding:5px 9px;border-radius:6px;background:#1a3b4e;color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.06em}.pill.wait{background:#252c34;color:#9aa8b5}.rows{border-top:1px solid var(--line)}.row{display:grid;grid-template-columns:minmax(170px, .8fr) 2fr;gap:16px;padding:10px 0;border-bottom:1px solid #26344399;overflow-wrap:anywhere}.row span:first-child{color:var(--dim)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.about-grid .tile{min-height:100px}.grab{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:28px}.result{margin-top:22px;padding:16px;background:#101923;border:1px solid var(--line);border-radius:10px;display:none}.foot{display:flex;justify-content:space-between;gap:12px;margin-top:18px;color:#718293;font-size:12px}
+@media(max-width:700px){body{padding:12px}.climate{grid-template-columns:1fr}.statuses{grid-template-columns:1fr}.about-grid{grid-template-columns:1fr}.row{grid-template-columns:1fr;gap:3px}.foot{flex-direction:column}}
+</style>
+</head>
+<body><div class="app">
+<header class="top"><div class="brand">2–5 ZONE CLIMATE</div><div class="tag">BROWSER SIMULATOR · BUILD 0.1.2</div></header>
+<nav class="nav" aria-label="App pages">
+<button class="active" data-page="0">Rear climate</button><button data-page="1">IHKA status</button><button data-page="2">About</button><button data-page="3">Catalog grabber</button>
+</nav>
+<main id="screen" aria-live="polite"></main>
+<div class="foot"><span>G31 LCI 520d MHEV · IHKA4 / IHKA_G05</span><span>Simulation only — no connection to vehicle or SOME/IP</span></div>
+</div>
+<script>
+const screen=document.querySelector('#screen');let page=0,grabbed=false;
+const pages=[
+()=>`<h1>Rear climate</h1><div class="climate"><section class="tile"><h2>REAR ZONE</h2><div class="big">--.-°</div><div class="muted">Temperature control not connected yet</div><div class="range"></div><div class="muted">16° <span style="float:right">28°</span></div></section><section class="tile sync"><div><strong>SYNC</strong><div class="muted">Status / control will be wired after interface validation</div></div></section></div><p class="note warning">No commands are sent to the vehicle in this build.</p>`,
+()=>`<h1>IHKA / climate signal monitor</h1><div class="statuses">${[['ClimateMaster','LIVE'],['Climate','PROVIDER AVAILABLE'],['Climate2','LIVE']].map(([n,s])=>`<div class="status"><div>${n}</div><span class="pill">${s}</span></div>`).join('')}</div><div class="rows">${[['statusClimateSystemOn','true (demo)'],['statusAirCondAC','true (demo)'],['statusAirCondMaxAC','false (demo)'],['statusTemperature','[{ operationZone: "DRIVER", targetTemperature: 21.5 }]'],['statusTemperatureInside','raw: 154 (demo)'],['statusACFrontFunctions','0x0000 (demo)'],['statusAirConditionDRStatus','raw: 3 (demo)'],['statusActualValuePowerACCompressor','raw: 0 (demo)']].map(([k,v])=>`<div class="row"><span>${k}</span><span>${v}</span></div>`).join('')}</div><p class="note">Illustrative values only. They are not read from your BMW.</p>`,
+()=>`<h1>About this build</h1><div class="about-grid"><div class="tile"><h2>APPLICATION</h2><strong>2-5 Zone Climate</strong><p class="muted">Build 0.1.2 · UI shell and read-only signal observation</p></div><div class="tile"><h2>TARGET VEHICLE</h2><strong>G31 LCI 520d MHEV</strong><p class="muted">IHKA4 / IHKA_G05</p></div><div class="tile"><h2>NEXT STEP</h2><p>Map verified rear-zone state and controller interfaces.</p></div><div class="tile"><h2>DIAGNOSTICS</h2><p class="warning">A122 / selector 0x17 remains unvalidated.</p></div></div>`,
+()=>`<h1>SOME/IP catalog grabber</h1><div class="tile"><h2>SYSTEM FILE</h2><strong>/etc/oap/someip/someip-interfaces.json</strong><p class="muted">On the MGU, the original file is copied unchanged into the app data directory.</p><div class="grab"><button class="action" id="grab">Grab catalog (simulated)</button><span class="muted">Browser cannot access the MGU filesystem.</span></div><div class="result" id="result">${grabbed?'<strong class="accent">SIMULATION ONLY</strong><p>This browser preview cannot read the vehicle file or save into ctx.dataDir.</p>':''}</div></div><p class="note">The real grab operation is available only inside the MGU runtime, subject to file permissions.</p>`
+];
+function render(){screen.innerHTML=pages[page]();document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',+b.dataset.page===page));const grab=document.querySelector('#grab');if(grab)grab.addEventListener('click',()=>{grabbed=true;render();});}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{page=+b.dataset.page;render()}));render();
+</script></body></html>
