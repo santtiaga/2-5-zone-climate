@@ -29,6 +29,8 @@ All four layers receive the widget `Opacity`. The `Width` parameter is connected
 
 ## Original shader behavior
 
+Full extracted vertex/fragment source is committed under `assets/oem_id8/cursor/effect_00.vert/.frag` through `effect_02.vert/.frag`.
+
 - `WI_HwShader1`: one sampler; uses sampled red as output alpha and `u_Color1` as colour. Its source contains the optimized constant `u_Selected = 0`.
 - `WI_HwShader2`: one sampler; blends `u_Color1` and `u_Color2` using sampled green, and uses sampled blue as alpha. Its source contains optimized constant `u_Pressed = 0`.
 - `WI_HwShader3`: two samplers; sampled alpha from `tex0` gates opacity, while the RGB channels of `tex1` weight `u_Color1`, `u_Color2`, and `u_Color3`.
