@@ -23,9 +23,9 @@ The research archive also contains all 16 decoded curve nodes, including inner/o
 
 ## Explicit unresolved items
 
-The output references `Opacity_Size`, `OPA_VIS`, `ReflectionOpa`, `WI_booleanOp3` and `WI_booleanOp4` occur in the PBW graph, but their owning node definitions are not present among the 16 SizeX curve nodes. They must not be replaced with guessed formulas.
+The dynamic outputs `Opacity_Size`, `OPA_VIS`, `ReflectionOpa`, `WI_booleanOp3` and `WI_booleanOp4` are separate logic nodes in top-level field 5 of `widget.pbw`, not members of the 16 SizeX animation curves. Their recovered connections and confidence limits are documented in `docs/oem-climate-runtime-graph.md`.
 
-The shader resource containing `u_segments`, `subdivs()` and `u_Opacity - div` is confirmed as the tick-mark shader. Exact object-to-effect and object-to-bitmap assignment still needs the RAMSES material reference chain to be fully resolved.
+The scene's semantic object/material/effect/texture names are decoded. The division shader is conclusively identified as TOC 8 by its `u_segments` and `subdivs()` signature. Remaining effect TOC ambiguities are documented separately; no alphabetical `.ids` ordering is used as a substitute for a binary cross-reference.
 
 ## Example
 
