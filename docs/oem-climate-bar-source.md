@@ -26,6 +26,8 @@ The fragment shader performs three important operations:
 2. Creates the slanted left and right outer edges using `u_angle`, `u_Hardness`, `u_HardnessX`, and the `sstep()` smooth transition.
 3. Cuts the central gap using two mirrored `finalCut` masks driven by `u_Segment`, `u_alphaframe`, `u_gapOffset`, `u_t_cut2`, and `u_gab_0`.
 
+The `baseShape` binding connects both `u_SizeX` and `u_angle` to the same `multiplyDivide16.outputX`. Thus the edge slope follows the bar's width/height scaling rather than using a fixed CSS angle. When `u_SizeX` is the width-to-height ratio, the shader's UV-space slope converts to 45° in screen coordinates.
+
 The vertex shader uses per-vertex colour channels as geometry expansion weights:
 - R expands the left/right X side,
 - B contracts the opposite X side,
