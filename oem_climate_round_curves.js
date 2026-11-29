@@ -24,19 +24,6 @@ const CURVES = Object.freeze({
     { point:[0.8701754212,250], in_handle:[0.0539999977,25], out_handle:[0.1079999954,50] },
     { point:[0.9720000029,300], in_handle:[0.1018245965,50], out_handle:[0.0280000083,20] },
     { point:[1,320], in_handle:[0.0280000083,20], out_handle:[0,0] }
-  ],
-  divisions_Lieber_einzel_elemente_bauen_u_Scale: [
-    { point:[0.0500000007,10], in_handle:[0,0], out_handle:[0.17,40] },
-    { point:[0.2199999988,50], in_handle:[0.17,40], out_handle:[0.1150000096,30] },
-    { point:[0.3350000083,80], in_handle:[0.1150000096,30], out_handle:[0.0499999821,10] },
-    { point:[0.3849999905,90], in_handle:[0.0499999821,10], out_handle:[0.0400000101,10] },
-    { point:[0.4250000119,100], in_handle:[0.0400000101,10], out_handle:[0.1750000119,50] },
-    { point:[0.6000000238,150], in_handle:[0.1750000119,50], out_handle:[0.1499999762,50] },
-    { point:[0.75,200], in_handle:[0.1499999762,50], out_handle:[0.121999979,50] },
-    { point:[0.871999979,250], in_handle:[0.121999979,50], out_handle:[0.0210000271,10] },
-    { point:[0.8930000067,260], in_handle:[0.0210000271,10], out_handle:[0.0824385881,40] },
-    { point:[0.9754385948,300], in_handle:[0.0824385881,40], out_handle:[0.0245614052,20] },
-    { point:[1,320], in_handle:[0.0245614052,20], out_handle:[0,0] }
   ]
 });
 
