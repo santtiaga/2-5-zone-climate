@@ -13,7 +13,7 @@ Each key contains a value/time pair and relative incoming/outgoing Bezier handle
 
 - `progress_u_Scale`
 - `outline_round_u_Scale`
-- `divisions_Lieber_einzel_elemente_bauen_u_Scale`
+- Tick-mark `divisions..._u_Scale` points were extracted, but its point records use a different tangent encoding; it is deliberately not exposed through the Bezier evaluator until that encoding is decoded.
 
 The evaluator solves the cubic Bezier time coordinate with bisection and then evaluates the value coordinate. This preserves the easing encoded in the source handles.
 
