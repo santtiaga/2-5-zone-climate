@@ -1,0 +1,14 @@
+'use strict';
+const assert = require('assert');
+const data = require('../assets/oem_id8/climate_bar_animation_curves.json');
+const c = data.curves;
+assert.strictEqual(c.animCurveTU1.length, 12);
+assert.strictEqual(c.animCurveTU2.length, 12);
+assert.strictEqual(c.animCurveTU3.length, 21);
+assert.strictEqual(c.CenterGap_inPixel.length, 11);
+assert.deepStrictEqual(c.animCurveTU1[0], [1, -5]);
+assert.deepStrictEqual(c.animCurveTU1[c.animCurveTU1.length - 1], [960, 919]);
+assert.deepStrictEqual(c.animCurveTU3[0], [1, -0.007]);
+assert.deepStrictEqual(c.animCurveTU3[c.animCurveTU3.length - 1], [960, 1.526]);
+assert.deepStrictEqual(c.CenterGap_inPixel[c.CenterGap_inPixel.length - 1], [2880, 1441]);
+console.log('OEM climate bar animation-curve keyframe tests passed');
