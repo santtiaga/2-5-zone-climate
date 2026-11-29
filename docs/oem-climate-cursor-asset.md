@@ -1,6 +1,6 @@
-# OEM climate slider cursor asset — geometry and state graph
+# OEM round-slider button cursor asset — geometry and state graph
 
-Source asset: `id8/widgetasset/deliveries/climatesliderbuttoncursor/`.
+Source asset: `id8/widgetasset/deliveries/climatesliderbuttoncursor/`, referenced by `LT_Slider_ClimateRound.pbw` from the `ClimateRoundSliderButtonIncrease` and `ClimateRoundSliderButtonDecrease` controls (`ButtonTop` and `ButtonBottom`). The central round control is a separate `id8_climate_slider_round` asset with its own `ClimateRoundTouchArea`; this button mesh must not be mistaken for the central dial's progress indicator.
 
 ## Exact mesh geometry
 
@@ -60,4 +60,4 @@ The PBX semantic IDs and `.ids` sidecar names match exactly, but the RAMSES TOC 
 
 ## Relevance to the UI recreation
 
-This is the actual OEM cursor artwork and state layering, not a hand-drawn substitute. The marker's protrusion below the baseline follows directly from its mesh Z extents and group translation. The browser implementation should preserve the four layers and their separate state gates instead of collapsing them into one CSS polygon.
+This is the actual OEM artwork and state layering for the round slider's increase/decrease button controls. The protrusion below the local baseline follows directly from its mesh Z extents and group translation. It is not evidence for the geometry of the central dial's progress indicator. The browser implementation should preserve these four button layers and their separate state gates instead of collapsing them into one CSS polygon.
