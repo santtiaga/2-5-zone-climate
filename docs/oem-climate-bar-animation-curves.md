@@ -34,4 +34,4 @@ The serialized keyframe coordinate is stored as output value first and input tim
 
 ## Important distinction
 
-The curve keyframes and connection endpoints are source-decoded. The exact interpolation evaluator still needs the serialized tangent-type enum and handle vectors to be implemented for the bar curves. Likewise, `multiplyDivide16`'s operation enum and the nested `u_HardnessX` graph must be decoded before using these connections as a fully numerical runtime formula. No guessed values are included.
+The curve keyframes and connection endpoints are source-decoded. The keyframes also carry incoming/outgoing tangent records. Their serialized tangent type is `2`; each record contains a two-component vector (delta output, delta input). These are now identified in the binary, but the full tangent arrays have not yet been added to the normalized JSON or used by a browser evaluator. Likewise, `multiplyDivide16`'s operation enum and the nested `u_HardnessX` graph must be decoded before using these connections as a fully numerical runtime formula. No guessed values are included.
