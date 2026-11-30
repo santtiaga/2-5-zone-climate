@@ -18,7 +18,7 @@ const { grabCatalog, DEFAULT_SOURCE } = require('./catalog_grabber');
 const { temperatureTickPolygons } = require('./climate_scale_geometry');
 
 const W = 1600, H = 520;
-const PAGES = ['Rear climate', 'IHKA status', 'About', 'Catalog grabber', 'SOME/IP explorer'];
+const PAGES = ['Climate', 'IHKA status', 'System', 'Catalog', 'SOME/IP explorer'];
 const SIGNALS = {
     master: 'de.bmw.infotainment.climate.climatemaster.ClimateMaster',
     climate: 'de.bmw.infotainment.climate.Climate',
@@ -93,8 +93,34 @@ mgu.run({
             statusActualValuePowerACCompressor: (v) => state.update('compressorPower', v)
         });
 
+        // MGU22 visual tokens: deep blue-black surfaces, cool neutral text and restrained ice-blue accent.
+        // This is a consistent app-level skin, not a claim to reproduce BMW's proprietary HMI assets.
+        const mgu22Theme = Object.assign({}, ctx.theme(), {
+            bg: '#05080d', panelTop: '#1b2632', panelBottom: '#101923',
+            panelEdge: '#344351', track: '#26333f', tick: '#718493',
+            text: '#f2f6fa', dim: '#9ba9b8', accent: '#79c5ef',
+            accent2: '#b0def7', ok: '#69c6a5', warn: '#e7b66e',
+            crit: '#ef6c70', cold: '#4da9e8', sel: '#79c5ef',
+            stripes: ['#79c5ef']
+        });
+
+        function drawPanel(cv, t, title) {
+            const x = 24, y = 44, w = 1552, h = 468;
+            cv.gradientRect(x, y, w, h, [
+                [0, withAlpha('#c6d9e9', 0.075)],
+                [1, withAlpha('#8097ad', 0.025)]
+            ]);
+            cv.fillRect(x, y, w, 1, withAlpha('#d7e8f4', 0.2));
+            cv.fillRect(x, y + h - 1, w, 1, withAlpha('#d7e8f4', 0.12));
+            cv.fillRect(x, y, 1, h, withAlpha('#d7e8f4', 0.12));
+            cv.fillRect(x + w - 1, y, 1, h, withAlpha('#d7e8f4', 0.12));
+            cv.quad([[x, y], [x + 176, y], [x + 166, y + 4], [x, y + 4]], t.accent2);
+            cv.quad([[x + w - 210, y + h], [x + w, y + h - 72], [x + w, y + h], [x + w - 150, y + h]], withAlpha('#a8c9df', 0.035));
+            if (title) cv.text(String(title), x + 18, y + 42, 26, t.text, { font: 'bold' });
+        }
+
         function drawRear(cv, t) {
-            G.panel(cv, t, 24, 44, 1552, 468, 'Rear climate');
+            drawPanel(cv, t, 'Climate');
             cv.text('Rear', 76, 142, 25, '#ff4a25');
             cv.text('Temperature adjustment', 76, 184, 23, t.text);
 
@@ -135,7 +161,7 @@ mgu.run({
         }
 
         function drawStatus(cv, t) {
-            G.panel(cv, t, 24, 44, 1552, 468, 'IHKA / climate signal monitor');
+            drawPanel(cv, t, 'IHKA / climate signal monitor');
 
             Object.keys(SIGNALS).forEach((key, index) => {
                 const x = 64 + index * 496;
@@ -174,7 +200,7 @@ mgu.run({
         }
 
         function drawSomeipExplorer(cv, t) {
-            G.panel(cv, t, 24, 44, 1552, 468, 'SOME/IP catalog explorer');
+            drawPanel(cv, t, 'SOME/IP catalog explorer');
             if (!catalogAnalysis) {
                 cv.text('No interpreted catalog yet.', 64, 150, 28, t.dim);
                 cv.text('Open Catalog grabber and capture someip-interfaces.json first.', 64, 198, 21, t.dim);
@@ -197,7 +223,7 @@ mgu.run({
         }
 
         function drawAbout(cv, t) {
-            G.panel(cv, t, 24, 44, 1552, 468, 'About this build');
+            drawPanel(cv, t, 'System information');
             cv.text('2-5 Zone Climate', 64, 145, 38, t.text, { font: 'bold' });
             cv.text('Initial target: G31 LCI 520d MHEV · IHKA4 / IHKA_G05', 64, 202, 24, t.dim);
             cv.text('Build 0.1.5 · OEM tick geometry and climate research', 64, 246, 22, t.dim);
@@ -206,7 +232,7 @@ mgu.run({
         }
 
         function drawCatalogGrabber(cv, t) {
-            G.panel(cv, t, 24, 44, 1552, 468, 'SOME/IP catalog grabber');
+            drawPanel(cv, t, 'SOME/IP catalog');
             cv.text('SYSTEM FILE', 64, 116, 18, t.dim, { font: 'bold', spacing: 1 });
             cv.text(DEFAULT_SOURCE, 64, 154, 23, t.text);
             cv.text('The original file is copied unchanged into this app data directory.', 64, 202, 20, t.dim);
@@ -247,7 +273,7 @@ mgu.run({
         }
 
         async function render() {
-            const theme = ctx.theme();
+            const theme = mgu22Theme;
             const cv = ctx.canvas(W, H).clear(theme.bg);
             if (page === 0) drawRear(cv, theme);
             else if (page === 1) drawStatus(cv, theme);
