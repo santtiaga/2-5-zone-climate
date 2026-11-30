@@ -153,6 +153,7 @@ The browser preview uses a responsive CSS grid with a 1.8:0.82 primary-to-rail r
 
 - Browser preview: climate page reorganized into primary rear-zone area and secondary utility rail; local temperature readout follows the existing simulator slider; SYNC remains explicitly simulated.
 - Native MGU: primary rear-zone area and secondary data rail; raw setpoint payload shown without decoding assumptions; ClimateMaster availability surfaced separately.
+- Native MGU temperature scale remains a static visual preview and is not bound to the undecoded payload; the screen labels this explicitly.
 - Temperature slider visual geometry is unchanged by this composition pass.
 
 ## Implementation status (2026-11-30)
