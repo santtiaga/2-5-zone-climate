@@ -60,6 +60,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 /* System theme selector — Grey Orange */
 .theme-options{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.theme-option{position:relative;border:1px solid transparent;border-radius:0;background:transparent;color:var(--dim);padding:5px 10px;font:inherit;font-size:12px;line-height:1.4;cursor:pointer;transition:color .18s,background .18s,border-color .18s}.theme-option:hover{color:var(--text);background:rgba(160,160,160,.08)}.theme-option[aria-pressed="true"]{color:var(--accent);border-color:rgba(251,83,38,.32);background:rgba(251,83,38,.10);font-weight:650}.theme-option:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 </style>
+<style id="mguViewportStyles">
+/* Fixed MGU22 logical display: 1920 × 720, uniformly scaled for browser preview. */
+html,body{width:100%;height:100%;min-height:0}
+body{display:grid;place-items:center;overflow:hidden;padding:0!important}
+.app{width:1920px;height:720px;max-width:none;margin:0;padding:26px 30px 32px;display:flex;flex-direction:column;overflow:hidden;transform:scale(var(--mgu-preview-scale,1));transform-origin:center center}
+.layout{flex:1;min-height:0}
+</style>
 <style id="lightBlueStyles" disabled>
 :root{color-scheme:dark;--bg:#05080d;--bg2:#101923;--surface:#17212c;--surface-hi:#202d39;--line:rgba(207,224,240,.15);--line-soft:rgba(207,224,240,.09);--text:#f2f6fa;--dim:#9ba9b8;--muted:#758596;--accent:#79c5ef;--accent-soft:#b0def7;--cold:#4da9e8;--hot:#e45a61;--ok:#69c6a5;--warn:#e7b66e;--crit:#ef6c70}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:26px 30px 32px;background:radial-gradient(ellipse at 50% -24%,#263849 0,transparent 52%),linear-gradient(180deg,#05080d 0%,#0b1119 48%,#121b25 100%);color:var(--text);font:15px/1.48 "BMW Type Next","Helvetica Neue",Arial,sans-serif}
@@ -183,5 +190,7 @@ bind('maxAc',e=>{state.maxAc=e.target.checked;if(state.maxAc){state.ac=true;stat
 const inside=document.getElementById('inside');if(inside){inside.addEventListener('input',e=>{state.inside=Number(e.target.value);document.getElementById('insideLabel').textContent=fmt(state.inside)+' °C';});inside.addEventListener('change',()=>render());}
 const grab=document.querySelector('#grab');if(grab)grab.addEventListener('click',()=>{state.grabbed=true;render()});
 }
+function fitMguViewport(){const scale=Math.min(window.innerWidth/1920,window.innerHeight/720);document.documentElement.style.setProperty('--mgu-preview-scale',String(scale));}
+fitMguViewport();window.addEventListener('resize',fitMguViewport);
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{state.page=+b.dataset.page;render()}));render();
 </script></body></html>
