@@ -5,12 +5,32 @@
 const ECU_IHKA = 0x78;
 const ROUTINE_ID = [0xA1, 0x22];
 const SELECTOR = 0x17;
+const TEMP_MIN_C = 16;
+const TEMP_MAX_C = 28;
+const TEMP_STEP_C = 0.5;
 const POSITIONS = Object.freeze({
     0: 0x00,
     35: 0x23,
     70: 0x46,
     SYNC: 0x64
 });
+
+function temperatureToPositionPercent(temperatureC) {
+    const t = Number(temperatureC);
+    if (!Number.isFinite(t) || t < TEMP_MIN_C || t > TEMP_MAX_C) {
+        throw new RangeError('temperature must be between 16 and 28 °C');
+    }
+    const halfSteps = (t - TEMP_MIN_C) / TEMP_STEP_C;
+    if (Math.abs(halfSteps - Math.round(halfSteps)) > 1e-8) {
+        throw new RangeError('temperature must use 0.5 °C increments');
+    }
+    return Math.round((t - TEMP_MIN_C) * 70 / (TEMP_MAX_C - TEMP_MIN_C));
+}
+
+function temperatureToPosition(temperatureC) {
+    const percent = temperatureToPositionPercent(temperatureC);
+    return { temperatureC: Number(temperatureC), percent, byte: percent };
+}
 
 function positionByte(position) {
     if (position === 'SYNC') return POSITIONS.SYNC;
@@ -41,7 +61,8 @@ function parseRoutineReply(reply) {
 function isEligibleIhka(profile) {
     if (!profile || !['identified', 'discovered'].includes(profile.status)) return false;
     return Array.isArray(profile.units) && profile.units.some((unit) =>
-        Number(unit.address) === ECU_IHKA && !!String(unit.sgbd || '').trim());
+        Number(unit.address) === ECU_IHKA &&
+        String(unit.sgbd || '').trim().toUpperCase() === 'IHKA_G05');
 }
 
 class IhkaActuator {
@@ -79,5 +100,7 @@ class IhkaActuator {
 
 module.exports = {
     ECU_IHKA, ROUTINE_ID, SELECTOR, POSITIONS,
+    TEMP_MIN_C, TEMP_MAX_C, TEMP_STEP_C,
+    temperatureToPositionPercent, temperatureToPosition,
     positionByte, buildRoutineData, parseRoutineReply, isEligibleIhka, IhkaActuator
 };
