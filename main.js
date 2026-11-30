@@ -15,6 +15,7 @@ const G = require('./kit/gauges');
 const { withAlpha } = require('./kit/canvas');
 const { ClimateState } = require('./climate_state');
 const { grabCatalog, DEFAULT_SOURCE } = require('./catalog_grabber');
+const { temperatureTickPolygons } = require('./climate_scale_geometry');
 
 const W = 1600, H = 520;
 const PAGES = ['Rear climate', 'IHKA status', 'About', 'Catalog grabber', 'SOME/IP explorer'];
@@ -101,31 +102,15 @@ mgu.run({
             const TEMP_MIN = 16, TEMP_MAX = 28, TEMP_STEP = 0.5;
             const positions = Math.round((TEMP_MAX - TEMP_MIN) / TEMP_STEP) + 1;
             // Exactly one dash for every selectable temperature position (16.0–28.0 °C, 0.5 °C step).
-            const segments = positions, gap = 1;
             const totalWidth = right - left;
-            const segmentWidth = (totalWidth - gap * (segments - 1)) / segments;
-            // OEM strip marks are parallelograms: both long edges share the same
-            // 45-degree slope. Only the inward-facing edge of each end mark is beveled;
-            // the two outward-facing end edges remain vertical.
-            for (let i = 0; i < segments; i++) {
-                const x = left + i * (segmentWidth + gap);
-                const inset = [2, 1, 0];
-                for (let row = 0; row < 3; row++) {
-                    const dx = inset[row];
-                    let rowX = x + dx;
-                    let rowWidth = segmentWidth - 2;
-                    if (i === 0) {
-                        // First mark: keep its outer (left) edge vertical.
-                        rowX = x;
-                        rowWidth = segmentWidth - dx;
-                    } else if (i === segments - 1) {
-                        // Last mark: keep its outer (right) edge vertical.
-                        rowX = x + dx;
-                        rowWidth = segmentWidth - dx;
-                    }
-                    cv.fillRect(rowX, y + row, rowWidth, 1, '#92999f');
-                }
-            }
+            // The original ID8 divisions shader repeats a segment mask with fract(uvB.x).
+            // Here the 3px / 3px edge vectors reproduce the requested 45-degree mark
+            // geometry; one-pixel visible gaps are maintained even though the mark
+            // bounding boxes overlap. End marks keep only their outward edge vertical.
+            const marks = temperatureTickPolygons({
+                left, right, top: y, count: positions, gap: 1, height: 3, skew: 3
+            });
+            marks.forEach((points) => cv.convex(points, '#92999f'));
             // One-pixel shadow below the 3-pixel segmented strip.
             cv.fillRect(left, y + 3, totalWidth, 1, '#151b21');
 
@@ -215,7 +200,7 @@ mgu.run({
             G.panel(cv, t, 24, 44, 1552, 468, 'About this build');
             cv.text('2-5 Zone Climate', 64, 145, 38, t.text, { font: 'bold' });
             cv.text('Initial target: G31 LCI 520d MHEV · IHKA4 / IHKA_G05', 64, 202, 24, t.dim);
-            cv.text('Build 0.1.4 · catalog grabber and SOME/IP explorer', 64, 246, 22, t.dim);
+            cv.text('Build 0.1.5 · OEM tick geometry and climate research', 64, 246, 22, t.dim);
             cv.text('Next: map verified rear-zone state and controller interfaces.', 64, 322, 22, t.text);
             cv.text('Diagnostic candidate A122 / selector 0x17 remains unvalidated.', 64, 366, 21, t.warn);
         }
@@ -285,7 +270,7 @@ mgu.run({
         ui.onClick('BTN_GRAB_CATALOG', runCatalogGrab);
         ctx.onTab((index) => { if (index !== page) setPage(index); });
         ctx.loop('MAIN', 4, render);
-        render().then(() => log.info('2-5 Zone Climate 0.1.4 ready (read-only)'))
+        render().then(() => log.info('2-5 Zone Climate 0.1.5 ready (read-only)'))
             .catch((error) => log.warn('first render: ' + (error && error.message || error)));
     }
 });
