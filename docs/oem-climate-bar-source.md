@@ -97,7 +97,19 @@ Key geometry checks:
 - Cold and heat gradient meshes share their 12-element colour array. The two touch-gradient meshes share a separate colour array. Their UV and position arrays remain distinct.
 - Vertex positions are stored in the original local coordinate system. The near-zero Y values are preserved as serialized, not rounded away; the runtime vertex shader and mesh transform determine their rendered orientation.
 
-This closes the earlier geometry-extraction gap: the raw vertex coordinates, UVs, per-vertex channel weights and index topology are now available directly from the OEM binary.
+The `scene.pbx` node transforms were also decoded and applied to the companion export. The common `gradients_t` parent translates Z by `+6`. Child transforms are:
+
+| Node | Rotation Z | Translation X |
+|---|---:|---:|
+| `cold_gradient` | 180° | +4.7158498764 |
+| `cold_gradient_touch` | 180° | +4.7158498764 |
+| `heat_gradient` | 0° | −4.5 |
+| `heat_gradient_touch` | 0° | −8.0 |
+| `base` | 0° | 0 |
+
+Scale is `(1,1,1)` for all listed nodes. The JSON export includes both unmodified local positions and positions with these scene transforms applied. Touch meshes deliberately extend much farther in X than the visible gradient meshes; this is present in the source coordinates and must not be cropped as if it were accidental geometry.
+
+This closes the earlier geometry-extraction gap: the raw vertex coordinates, UVs, per-vertex channel weights, index topology and scene-node transforms are now available directly from the OEM binary.
 
 ## 45-degree caveat
 
