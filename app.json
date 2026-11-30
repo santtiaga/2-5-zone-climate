@@ -1,7 +1,7 @@
 {
   "id": "zone_climate",
-  "title": "2-5 Zone Climate",
-  "description": "Rear-zone climate interface and IHKA diagnostics for BMW MGU",
+  "title": "2.5 Zone Climate",
+  "description": "Rear climate control and IHKA diagnostics for BMW MGU",
   "version": "0.1.9",
   "vendor": "custom",
   "loggingId": "OAZC",
@@ -42,7 +42,7 @@
     {
       "name": "MAIN",
       "kind": "canvas",
-      "title": "2-5 Zone Climate",
+      "title": "2.5 Zone Climate",
       "buttons": [
         [
           "BTN_PAGE",
@@ -66,7 +66,7 @@
   "settings": [
     {
       "key": "theme",
-      "label": "Colour theme",
+      "label": "Color theme",
       "type": "choice",
       "default": "m_tricolour",
       "options": [
