@@ -199,3 +199,14 @@ The remaining discrepancy is specifically:
 - decoded WI_Texture2d7_bitmap pixels have varying R only, while the fragment shader reads G and B.
 
 The current evidence does not justify silently renaming tex02 to tex0, applying a channel swizzle, or substituting another bitmap. The next verification target is the Ramses material-to-effect binding/serialization convention (including whether tex02 is a scene-side slot identifier rather than the GLSL uniform name) and the bitmap's original GPU pixel format/swizzle metadata. Until those are resolved, keep the exact shader source and exact scene material binding as separate verified facts, and do not claim a pixel-identical base layer.
+
+
+## Texture channel interpretation — important qualification
+
+The PNG preview's RGBA channel values are not, by themselves, proof of the channels presented to the GLSL sampler at runtime. Ramses Composer's documented texture import path allows the texture object's `format` property to select the channels exposed to the shader; a single-channel R image configured as RGBA is exposed as `RRR1`, while the same source configured as R is exposed as `R001`. Therefore an R-only extracted preview can correspond to different shader-visible G/B values depending on the original texture format setting. The current climate-bar extraction does not yet decode that setting from the legacy bitmap resource header, so the earlier inference “G/B are zero at runtime” is withdrawn.
+
+This narrows the open issue to two independent metadata questions:
+1. Which legacy texture format/swizzle is serialized for `WI_Texture2d7_bitmap`, and therefore what values does the shader actually receive for `.g` and `.b`?
+2. How does the scene's texture binding label `tex02` resolve to the effect's sampler uniform `tex0`? The scene record visibly stores `tex02`; the effect payload and GLSL visibly declare `tex0`. The current evidence does not establish whether `tex02` is a scene-side slot label mapped by ordinal, a legacy alias, or a genuine mismatch.
+
+The authoritative Ramses Composer documentation for texture-channel conversion is https://ramses-composer.readthedocs.io/en/latest/basics/conventions/README.html#texture-loading-and-conversion. It documents the `R` → `RGBA` shader view as `RRR1`, and the `R` → `R` view as `R001`. This is a useful format-level precedent, not proof that this older BMW asset uses the same serialized setting or exact implementation.
