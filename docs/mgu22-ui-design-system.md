@@ -130,6 +130,31 @@ The browser preview may expose additional engineering-only pages such as the rou
 - Browser switch uses a custom track/thumb; state continues to be managed by the existing simulator state model.
 - Native controls remain constrained by the existing MGU app-kit input model; decorative visual primitives do not create new vehicle commands.
 
+
+## Climate screen composition
+
+The primary Climate page uses a two-part composition:
+
+- **Primary zone area (approximately 68%)** — rear-zone identity and the existing temperature scale occupy the main visual field. The current scale artwork and its geometry are intentionally unchanged in this pass.
+- **Utility rail (approximately 32%)** — zone coordination / simulated SYNC state and connection state sit in a quieter secondary column.
+- **Safety/evidence footer** — a low-emphasis warning makes the browser simulator and read-only limitations explicit.
+
+The large temperature readout in the browser preview reflects only its local simulator state. It is not presented as a value received from the vehicle. The native MGU Climate screen instead shows the raw statusTemperature payload when available and labels it as undecoded; no unit, zone mapping or write operation is inferred.
+
+The native 1600 × 520 composition uses:
+- content surface: x=24, y=44, width=1552, height=468;
+- primary zone region: x=64 through x=1010;
+- secondary data rail begins at x=1120, separated by a subtle vertical rule;
+- bottom read-only notice at y=465.
+
+The browser preview uses a responsive CSS grid with a 1.8:0.82 primary-to-rail ratio, collapsing to a single column on narrow viewports.
+
+## Composition implementation status (2026-11-30)
+
+- Browser preview: climate page reorganized into primary rear-zone area and secondary utility rail; local temperature readout follows the existing simulator slider; SYNC remains explicitly simulated.
+- Native MGU: primary rear-zone area and secondary data rail; raw setpoint payload shown without decoding assumptions; ClimateMaster availability surfaced separately.
+- Temperature slider visual geometry is unchanged by this composition pass.
+
 ## Implementation status (2026-11-30)
 
 - Browser preview: horizontal navigation, shared dark graphite surfaces, restrained borders, MGU22-oriented palette.
