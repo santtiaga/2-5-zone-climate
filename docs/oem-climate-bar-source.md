@@ -30,7 +30,7 @@ The vertex shader uses per-vertex colour channels as geometry expansion weights:
 - B expands/contracts the opposite X side,
 - G expands Z height.
 
-The base mesh has **4 vertices and 2 indexed primitives** in the attribute manifest. The gradient and touch-gradient meshes each have 12 vertices and 6 indices. This confirms that the base is a compact quad whose silhouette is produced by shader/vertex deformation, while the other layers use denser meshes.
+The base mesh has **4 vertices** in the attribute manifest. Its index-array metadata reports a count of 2, but the meaning of that count in this resource format has not yet been verified, so it is not interpreted here as a primitive count. The gradient and touch-gradient meshes each expose 12 vertices and index-array metadata count 6. The four-vertex base is consistent with a compact quad whose silhouette is produced by shader/vertex deformation.
 
 ## Runtime graph connections
 
