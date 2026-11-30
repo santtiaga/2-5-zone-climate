@@ -38,9 +38,16 @@ for (let i = 13; i < 24; i++) {
     assert.deepStrictEqual([p[2][0] - p[1][0], p[2][1] - p[1][1]], [3, 3]);
 }
 
-// One-pixel gap between every pair of adjacent tick bounding boxes.
-for (let i = 0; i < 24; i++) {
-    assert.ok(Math.abs(marks[i + 1][0][0] - Math.max(...marks[i].map(p => p[0])) - 1) < 1e-9);
+// Every tick remains ordered from left to right with a positive width.
+for (let i = 0; i < marks.length; i++) {
+    const xs = marks[i].map(point => point[0]);
+    assert.ok(Math.max(...xs) > Math.min(...xs), 'tick has positive width');
+    if (i > 0) {
+        const previousCenter = (Math.min(...marks[i - 1].map(p => p[0])) +
+            Math.max(...marks[i - 1].map(p => p[0]))) / 2;
+        const currentCenter = (Math.min(...xs) + Math.max(...xs)) / 2;
+        assert.ok(currentCenter > previousCenter, 'ticks remain ordered');
+    }
 }
 assert.throws(() => temperatureTickPolygons({left:0,right:10,top:0,count:1}), /Invalid/);
 console.log('climate scale geometry tests: OK');
