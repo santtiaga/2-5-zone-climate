@@ -297,7 +297,7 @@ mgu.run({
             drawPanel(cv, t, 'SOME/IP catalog');
             cv.text('SYSTEM FILE', 64, 116, 18, t.dim, { font: 'bold', spacing: 1 });
             cv.text(DEFAULT_SOURCE, 64, 154, 23, t.text);
-            cv.text('The original file is copied unchanged to this app's data directory.', 64, 202, 20, t.dim);
+            cv.text('The original file is copied unchanged to the app data directory.', 64, 202, 20, t.dim);
             if (catalogBusy) {
                 cv.text('Reading and validating catalog…', 64, 282, 27, t.accent);
             } else if (!catalogResult) {
