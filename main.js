@@ -52,6 +52,7 @@ mgu.run({
         let ihkaArmed = false;
         let ihkaBusy = false;
         let ihkaLastResult = 'No command sent';
+        let ihkaOrdinaryAccepted = false;
 
         const watch = (key, iface, handlers) => {
             if (!signals || typeof signals.watch !== 'function') {
@@ -453,6 +454,11 @@ mgu.run({
                 return;
             }
             ihkaArmed = false;
+            if (position === 'SYNC' && !ihkaOrdinaryAccepted) {
+                ihkaLastResult = 'SYNC blocked: first obtain a positive response for 0%, 35% or 70%';
+                await render();
+                return;
+            }
             if (!isEligibleIhka(vehicleProfile)) {
                 ihkaLastResult = 'Blocked: discovered IHKA at 0x78 is required';
                 await render();
@@ -464,6 +470,7 @@ mgu.run({
             try {
                 const result = await ihkaActuator.setPosition(vehicleProfile, position);
                 if (result.status === 'accepted') {
+                    if (position !== 'SYNC') ihkaOrdinaryAccepted = true;
                     ihkaLastResult = 'ECU positive response · ' + result.bytes.map((b) => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
                 } else if (result.status === 'rejected') {
                     ihkaLastResult = 'ECU negative response · NRC 0x' + result.nrc.toString(16).padStart(2, '0').toUpperCase();
