@@ -290,3 +290,38 @@ Both were materialized to the working container under `/mnt/data/mgu_archives/`.
 - The 25-position count follows directly from `(28 - 16) / 0.5 + 1`.
 - Runtime screenshot / pixel comparison and automated build/test execution have not been performed in this work segment.
 - Next: resume binary inspection of `bitmaps.res` from the already located archive; then implement a lossless texture decoder and compare the rendered bar against the OEM resources before further styling changes.
+
+
+## 0.1.5 interface implementation — repeated tick geometry
+
+The extracted ID8 division shader is now preserved as source under
+`assets/oem_id8/fx_divisions.vert` and `assets/oem_id8/fx_divisions.frag`.
+The vertex shader multiplies the horizontal texture coordinate by
+`u_segments`; the fragment shader applies `fract(uvB.x)` and the
+`subdivs()` boundary mask. The mask width depends on `v_scale` and the
+segment count, and final alpha also depends on the sampled texture red
+channel, `fade1`, scroll-area fading and `u_Opacity`. Therefore the
+extracted GLSL confirms periodic segment construction, but does not by itself
+give a pixel-exact tick silhouette without the matching texture and runtime
+uniform values.
+
+The app's current rear temperature strip uses a separate explicit geometry
+contract established during interface review:
+
+- 25 positions from 16.0 to 28.0 °C, inclusive, in 0.5 °C increments.
+- Interior marks are parallelograms with 3 px vertical height and 3 px horizontal
+  edge displacement (45-degree sides).
+- The visible gap is 1 px at both top and bottom; bounding boxes overlap to
+  compensate for the skew.
+- The first mark keeps its outer left edge vertical; the last keeps its outer
+  right edge vertical.
+- The MGU canvas uses anti-aliased `Canvas.convex()` polygons. This method is
+  present in the exact MGU App Kit revision pinned by the build workflow.
+- The browser preview uses the same dimensions, skew, spacing and end-edge
+  rules. A shared test validates mark count, side vectors, endpoint alignment
+  and visible gaps.
+
+This is an implementation of the agreed UI geometry, **not** a claim that the
+OEM division shader or bitmap output has been fully reproduced. Exact texture
+sampling, alpha/fade behavior, shader uniform values and runtime animation
+remain separate reconstruction tasks.
