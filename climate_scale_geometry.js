@@ -1,8 +1,9 @@
 'use strict';
 
-// Geometry for the rear temperature strip. End ticks have one vertical
-// outside edge; the interior ticks mirror toward the center. The center tick
-// has two bevels at the top.
+// Rear temperature ticks. All bevels are 45 degrees. The end ticks have
+// one vertical outer edge and one bevel with its sharp corner at the bottom.
+// Interior ticks are mirrored parallelograms; the center has two top corners
+// that are acute (its lower edge is shorter than its upper edge).
 function temperatureTickPolygons(options) {
     const o = options || {};
     const left = Number(o.left), right = Number(o.right), top = Number(o.top);
@@ -15,60 +16,44 @@ function temperatureTickPolygons(options) {
         throw new RangeError('Invalid temperature tick geometry');
     }
 
-    // Adjacent boxes overlap by skew-gap so the visible polygon gap remains exact.
     const totalWidth = right - left;
-    const markWidth = (totalWidth - (count - 1) * (gap - skew)) / count;
-    const step = markWidth + gap - skew;
-    if (markWidth <= skew || step <= 0) {
+    const markWidth = (totalWidth - (count - 1) * gap) / count;
+    if (markWidth <= skew) {
         throw new RangeError('Temperature tick width must exceed its bevel');
     }
-
+    const step = markWidth + gap;
     const middle = Math.floor(count / 2);
+
     return Array.from({ length: count }, (_, index) => {
         const x = left + index * step;
         const first = index === 0;
         const last = index === count - 1;
         const center = count % 2 === 1 && index === middle;
-        let topLeft, topRight, bottomRight, bottomLeft;
+        let tl, tr, br, bl;
 
         if (first) {
-            // Left end: vertical outside edge, bevel at lower-right.
-            topLeft = x;
-            topRight = x + markWidth;
-            bottomRight = x + markWidth - skew;
-            bottomLeft = x;
+            // Leftmost: left edge vertical; right edge slopes outward down.
+            tl = x;              tr = x + markWidth - skew;
+            br = x + markWidth;  bl = x;
         } else if (last) {
-            // Right end: bevel at upper-left, vertical outside edge.
-            topLeft = x + skew;
-            topRight = x + markWidth;
-            bottomRight = x + markWidth;
-            bottomLeft = x;
+            // Rightmost: right edge vertical; left edge slopes outward down.
+            tl = x + skew;       tr = x + markWidth;
+            br = x + markWidth;  bl = x;
         } else if (center) {
-            // Center: both bevels meet the top edge; both sharp corners are above.
-            topLeft = x + skew;
-            topRight = x + markWidth - skew;
-            bottomRight = x + markWidth;
-            bottomLeft = x;
+            // Center: top is wider; both upper corners are acute.
+            tl = x;              tr = x + markWidth;
+            br = x + markWidth - skew; bl = x + skew;
         } else if (index < middle) {
-            // Left half: parallelograms share the left-end bevel orientation.
-            topLeft = x + skew;
-            topRight = x + markWidth;
-            bottomRight = x + markWidth - skew;
-            bottomLeft = x;
+            // Left-side parallelograms: same bevel direction as left end.
+            tl = x + skew;       tr = x + markWidth;
+            br = x + markWidth - skew; bl = x;
         } else {
-            // Right half: mirrored parallelograms.
-            topLeft = x;
-            topRight = x + markWidth - skew;
-            bottomRight = x + markWidth;
-            bottomLeft = x + skew;
+            // Right-side parallelograms: exact mirror of the left side.
+            tl = x;              tr = x + markWidth - skew;
+            br = x + markWidth;  bl = x + skew;
         }
 
-        return [
-            [topLeft, top],
-            [topRight, top],
-            [bottomRight, top + height],
-            [bottomLeft, top + height]
-        ];
+        return [[tl, top], [tr, top], [br, top + height], [bl, top + height]];
     });
 }
 
