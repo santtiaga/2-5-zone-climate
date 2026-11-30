@@ -181,6 +181,12 @@ This is a reversible visual experiment. The previous palette is preserved at bra
 
 - Neutral charcoal backgrounds and graphite panels replace the blue-grey surfaces.
 - Secondary labels, borders and disabled states use neutral greys.
-- Primary focus, selection, enabled switches and active values use signal orange `#FF941F`, with `#FFC06A` for lighter highlights.
+- Primary focus, selection, enabled switches and active values use vermilion-orange `#FB5326`, with `#FF8766` for lighter highlights.
 - Cooling blue, heating red, success green, warning amber and critical red retain their semantic roles unless later visual review calls for a separate change.
 - Geometry, spacing, state logic and slider construction are intentionally unchanged.
+
+
+### Accent and tab surface refinement (2026-11-30)
+
+- Primary interaction accent refined to `#FB5326`; lighter accent is `#FF8766`.
+- Browser preview navigation tabs use solid neutral graphite surfaces (`#303030` active, `#242424` hover) with no blue-tinted gradient.
