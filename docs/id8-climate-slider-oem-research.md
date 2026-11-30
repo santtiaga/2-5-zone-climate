@@ -339,3 +339,18 @@ The browser preview evaluates each cubic segment by solving its graph-time coord
 - Verified/source-derived: both curve point sets, tangent vectors, graph-time endpoints, and curve evaluation method already committed in `oem_climate_round_curves.js`.
 - Provisional visualization only: circular 360° track, tick positions/count, ring radii, and the temperature-to-progress mapping. These are scaffolding to inspect the recovered curve outputs, not recovered OEM geometry or touch calibration.
 - The new page does not alter the existing rear climate strip or MGU read-only implementation.
+
+
+## 0.1.7 — layered round-slider study
+
+Expanded the browser Round slider lab using the already decoded ID8 round-slider scene graph and effect research:
+
+- Added separate visual layers for progress background, progress, round outline, reflection, reflection frame/mid, and edit-mode glow.
+- Added browser controls for `Opacity`, `ReflectionOpacity`, and `IsEditMode`.
+- The displayed reflection output follows the recovered arithmetic connection `ReflectionOpa = ReflectionOpacity × Opacity`.
+- The two glow layers are represented by one combined SVG glow visualization and are enabled by the `IsEditMode` control; the recovered PBW connects `u_Glow <- IsEditMode` and gates both objects through `WI_booleanOp3`.
+- Added a 48-division radial preview. Its spacing/opacity is a shader-inspired approximation based on the recovered `fx_divisions` logic: `u_segments`, `fract(uvB.x)`, `subdivs()`, `scaleWidth = mix(0.007, 0.002, v_scale)`, and `hardness = 800/num`.
+
+**Evidence boundary:** scene object names/material/effect/texture relationships and runtime graph connections are source-derived from the PBX/PBW and are documented in `docs/oem-climate-round-scene-bindings.md`, `docs/oem-climate-runtime-graph.md`, and `docs/oem-climate-effect-toc-map.md`. The reflection multiplication and edit-mode glow gate are recovered graph facts. However, the browser does not yet have the OEM bitmap textures, exact meshes, all resolved shader-to-effect name bindings, or live uniform values. All SVG layer radii, paths, colours, angular placement, 48-division count, glow blur, and the division shader's 2D-to-radial adaptation are provisional presentation scaffolding. This is not a pixel-exact reconstruction and does not change the read-only MGU app.
+
+Static JavaScript syntax check of `web-preview/index.html` passed after this change. No browser runtime screenshot or visual comparison against the BMW OEM screen was performed.
