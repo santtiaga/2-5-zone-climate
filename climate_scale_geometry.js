@@ -1,9 +1,9 @@
 'use strict';
 
-// Original OEM-style rear temperature tick silhouette:
-// interior marks are uniform 45-degree parallelograms, all with the same
-// lean. The end marks retain their outside vertical edge. Adjacent polygons
-// overlap in their nominal cells so the visible contour gap stays exactly 1px.
+// Climate page OEM-style segmented temperature scale.
+// The left and right halves mirror each other: the outer end keeps a straight
+// outside edge, intermediate marks are parallel-sided parallelograms, and
+// the centre mark is a top-wide trapezoid with two upper acute corners.
 function temperatureTickPolygons(options) {
     const o = options || {};
     const left = Number(o.left), right = Number(o.right), top = Number(o.top);
@@ -23,20 +23,36 @@ function temperatureTickPolygons(options) {
         throw new RangeError('Temperature tick width must exceed its bevel');
     }
 
+    const centre = Math.floor(count / 2);
     return Array.from({ length: count }, (_, index) => {
         const x = left + index * step;
         const first = index === 0;
         const last = index === count - 1;
-        const topLeft = first ? x : x + skew;
-        const topRight = x + markWidth;
-        const bottomLeft = x;
-        const bottomRight = last ? x + markWidth : x + markWidth - skew;
-        return [
-            [topLeft, top],
-            [topRight, top],
-            [bottomRight, top + height],
-            [bottomLeft, top + height]
-        ];
+        const middle = index === centre;
+
+        if (first) {
+            // Left edge vertical; right edge slopes inward to a sharp lower corner.
+            return [[x, top], [x + markWidth, top],
+                [x + markWidth - skew, top + height], [x, top + height]];
+        }
+        if (last) {
+            // Mirror of the first mark: right edge vertical, left edge bevelled.
+            return [[x + skew, top], [x + markWidth, top],
+                [x + markWidth, top + height], [x, top + height]];
+        }
+        if (middle) {
+            // Both upper corners are acute; the top edge is wider than the bottom.
+            return [[x, top], [x + markWidth, top],
+                [x + markWidth - skew, top + height], [x + skew, top + height]];
+        }
+        if (index < centre) {
+            // Left half: both bevels are parallel to the left outer mark's bevel.
+            return [[x + skew, top], [x + markWidth, top],
+                [x + markWidth - skew, top + height], [x, top + height]];
+        }
+        // Right half mirrors the left half, with bevels parallel to the right end.
+        return [[x, top], [x + markWidth - skew, top],
+            [x + markWidth, top + height], [x + skew, top + height]];
     });
 }
 
