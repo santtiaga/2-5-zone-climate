@@ -28,7 +28,7 @@ assert.strictEqual(isEligibleIhka({ status: 'identified', units: [{ address: 0x1
 (async () => {
     const calls = [];
     class MockDiag {
-        constructor() { this.p = null; }
+        constructor() { this.p = null; this.available = true; }
         async init() { this.p = {}; }
         async physical(...args) {
             calls.push(args);
