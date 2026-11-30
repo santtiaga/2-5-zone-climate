@@ -15,13 +15,15 @@ const G = require('./kit/gauges');
 const { withAlpha } = require('./kit/canvas');
 const { ClimateState } = require('./climate_state');
 const { ReadOnlyDiag } = require('./kit/readonly-diag');
+const { Diag } = require('./kit/diag');
+const { IhkaActuator, isEligibleIhka } = require('./ihka_actuator');
 const { ECU } = require('./kit/ecus');
 const { identifyVehicle, createInitialProfile } = require('./vehicle_profile');
 const { grabCatalog, DEFAULT_SOURCE } = require('./catalog_grabber');
 const { temperatureTickPolygons } = require('./climate_scale_geometry');
 
 const W = 1600, H = 520;
-const PAGES = ['Climate', 'IHKA status', 'System', 'Catalog', 'SOME/IP explorer'];
+const PAGES = ['Climate', 'IHKA status', 'System', 'Catalog', 'SOME/IP explorer', 'IHKA test'];
 const SIGNALS = {
     master: 'de.bmw.infotainment.climate.climatemaster.ClimateMaster',
     climate: 'de.bmw.infotainment.climate.Climate',
@@ -45,6 +47,11 @@ mgu.run({
         let catalogAnalysis = null;
         let vehicleProfile = createInitialProfile();
         let vehicleScanStarted = false;
+        const ihkaActuator = new IhkaActuator(signals, log, Diag);
+        let ihkaTransportStatus = 'initializing';
+        let ihkaArmed = false;
+        let ihkaBusy = false;
+        let ihkaLastResult = 'No command sent';
 
         const watch = (key, iface, handlers) => {
             if (!signals || typeof signals.watch !== 'function') {
@@ -263,6 +270,31 @@ mgu.run({
             }
         }
 
+
+        function drawIhkaActuator(cv, t) {
+            drawPanel(cv, t, 'IHKA rear flap · experimental RoutineControl');
+            const unit = (vehicleProfile.units || []).find((item) => Number(item.address) === 0x78);
+            drawSectionLabel(cv, t, 64, 120, 'Target ECU');
+            drawStatusPill(cv, t, 64, 138, 300,
+                unit ? 'IHKA · 0x78 DISCOVERED' : 'IHKA · NOT DISCOVERED',
+                unit ? 'available' : 'error');
+            cv.text('SGBD index: ' + (unit && unit.sgbd ? unit.sgbd : 'not available'),
+                64, 190, 18, t.text);
+            cv.text('TASU transport: ' + ihkaTransportStatus, 64, 226, 17, t.dim);
+            drawSectionLabel(cv, t, 64, 286, 'RoutineControl request');
+            cv.text('31 01 A1 22 17 XX', 64, 324, 30, t.text, { font: 'bold' });
+            cv.text('0%  00     ·     35%  23     ·     70%  46     ·     SYNC  64',
+                64, 362, 20, t.text);
+            drawStatusPill(cv, t, 64, 398, 260,
+                ihkaArmed ? 'ARMED · ONE COMMAND' : 'DISARMED',
+                ihkaArmed ? 'warning' : 'waiting');
+            cv.text(ihkaBusy ? 'Sending one request…' : ihkaLastResult,
+                360, 418, 18, ihkaBusy ? t.warn : t.text);
+            drawNotice(cv, t, 64, 486,
+                'Test only while safely parked · each command requires arming · no automatic write retries',
+                'warning');
+        }
+
         function drawSomeipExplorer(cv, t) {
             drawPanel(cv, t, 'SOME/IP catalog explorer');
             if (!catalogAnalysis) {
@@ -328,7 +360,7 @@ mgu.run({
             if (vehicleProfile.error) {
                 cv.text(String(vehicleProfile.error).slice(0, 110), 650, 372, 15, t.warn);
             }
-            cv.text('UDS access is restricted to read-only services 0x22, 0x01 and 0x09.', 650, 440, 15, t.dim);
+            cv.text('UDS: read-only discovery plus manually armed IHKA RoutineControl 0x31.', 650, 440, 15, t.dim);
             drawNotice(cv, t, 64, 486,
                 'No diagnostic writes, coding, actuator routines or IHKA commands are sent', 'neutral');
         }
@@ -381,7 +413,8 @@ mgu.run({
             else if (page === 1) drawStatus(cv, theme);
             else if (page === 2) drawAbout(cv, theme);
             else if (page === 3) drawCatalogGrabber(cv, theme);
-            else drawSomeipExplorer(cv, theme);
+            else if (page === 4) drawSomeipExplorer(cv, theme);
+            else drawIhkaActuator(cv, theme);
             G.frame(cv, theme, PAGES, page);
             await ui.image('MAIN_GFX', cv);
         }
@@ -391,6 +424,60 @@ mgu.run({
             ui.text('BTN_PAGE', 'Next page');
             ui.text('BTN_PAGE_PREV', 'Previous page');
             return render();
+        }
+
+
+        async function initIhkaTransport() {
+            try {
+                await ihkaActuator.init();
+                ihkaTransportStatus = ihkaActuator.diag.available ? 'available' : 'waiting for TASU';
+            } catch (error) {
+                ihkaTransportStatus = 'unavailable: ' + String(error && error.message || error);
+            }
+            await render();
+        }
+
+        function armIhkaTest() {
+            if (ihkaBusy) return;
+            ihkaArmed = true;
+            ihkaLastResult = 'Armed. Select exactly one target position.';
+            log.warn('IHKA test armed by user; target ECU 0x78, routine A122/17');
+            return render();
+        }
+
+        async function sendIhkaPosition(position) {
+            if (ihkaBusy) return;
+            if (!ihkaArmed) {
+                ihkaLastResult = 'Blocked: press Arm IHKA test first';
+                await render();
+                return;
+            }
+            ihkaArmed = false;
+            if (!isEligibleIhka(vehicleProfile)) {
+                ihkaLastResult = 'Blocked: discovered IHKA at 0x78 is required';
+                await render();
+                return;
+            }
+            ihkaBusy = true;
+            ihkaLastResult = 'Request: ' + (position === 'SYNC' ? 'SYNC' : position + '%');
+            await render();
+            try {
+                const result = await ihkaActuator.setPosition(vehicleProfile, position);
+                if (result.status === 'accepted') {
+                    ihkaLastResult = 'ECU positive response · ' + result.bytes.map((b) => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+                } else if (result.status === 'rejected') {
+                    ihkaLastResult = 'ECU negative response · NRC 0x' + result.nrc.toString(16).padStart(2, '0').toUpperCase();
+                } else {
+                    ihkaLastResult = 'No valid ECU response · ' + result.status;
+                }
+                log.info('IHKA RoutineControl result: ' + JSON.stringify(result));
+            } catch (error) {
+                ihkaLastResult = 'Request failed: ' + String(error && error.message || error);
+                log.warn('IHKA RoutineControl: ' + ihkaLastResult);
+            } finally {
+                ihkaBusy = false;
+                await render();
+            }
         }
 
         function startVehicleIdentification() {
@@ -411,13 +498,19 @@ mgu.run({
         }
 
         startVehicleIdentification();
+        initIhkaTransport();
 
         ui.onClick('BTN_PAGE', () => setPage(page + 1));
         ui.onClick('BTN_PAGE_PREV', () => setPage(page - 1));
         ui.onClick('BTN_GRAB_CATALOG', runCatalogGrab);
+        ui.onClick('BTN_IHKA_ARM', armIhkaTest);
+        ui.onClick('BTN_IHKA_0', () => sendIhkaPosition(0));
+        ui.onClick('BTN_IHKA_35', () => sendIhkaPosition(35));
+        ui.onClick('BTN_IHKA_70', () => sendIhkaPosition(70));
+        ui.onClick('BTN_IHKA_SYNC', () => sendIhkaPosition('SYNC'));
         ctx.onTab((index) => { if (index !== page) setPage(index); });
         ctx.loop('MAIN', 4, render);
-        render().then(() => log.info('2.5 Zone Climate 0.1.9 ready (read-only)'))
+        render().then(() => log.info('2.5 Zone Climate ready (read-only monitor + manually armed IHKA routine test)'))
             .catch((error) => log.warn('first render: ' + (error && error.message || error)));
     }
 });
