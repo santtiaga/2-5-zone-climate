@@ -212,60 +212,37 @@ mgu.run({
         }
 
         function drawStatus(cv, t) {
-            drawPanel(cv, t, 'Climate status');
+            drawPanel(cv, t, 'IHKA / climate signal monitor');
 
-            // Provider availability is kept separate from the values below:
-            // a subscribed interface does not imply that every field is live.
             Object.keys(SIGNALS).forEach((key, index) => {
                 const x = 64 + index * 496;
                 const status = signalStates[key];
+                const colour = status === 'live' || status === 'available' ? t.accent :
+                    status === 'error' ? t.crit : t.dim;
                 const label = status === 'live' ? 'LIVE' :
-                    status === 'available' ? 'AVAILABLE' :
+                    status === 'available' ? 'PROVIDER AVAILABLE' :
                     status === 'error' ? 'ERROR' : 'WAITING';
-                drawSectionLabel(cv, t, x, 112, SIGNAL_LABELS[key]);
+                cv.text(SIGNAL_LABELS[key], x, 112, 18, t.dim, { font: 'bold' });
                 drawStatusPill(cv, t, x, 126, 440, label, status);
             });
 
-            const entries = state.entries();
-            const valueFor = (key) => {
-                const item = entries.find((entry) => entry.key === key);
-                if (!item) return null;
-                return item.value.length > 54 ? item.value.slice(0, 51) + '…' : item.value;
-            };
-            const groups = [
-                { x: 64, y: 205, width: 690, title: 'Climate operation',
-                    keys: ['climateSystem', 'airConditioning', 'maxAirConditioning'] },
-                { x: 824, y: 205, width: 690, title: 'Zone & cabin',
-                    keys: ['zoneTemperatureSetpoints', 'cabinTemperature'] },
-                { x: 824, y: 310, width: 690, title: 'Air delivery & compressor',
-                    keys: ['acFront', 'acFrontFunctions', 'blower', 'compressorPower'] },
-                { x: 64, y: 335, width: 690, title: 'Seat comfort',
-                    keys: ['seatHeatingDriver', 'seatHeatingDriverRear',
-                        'seatHeatingPassenger', 'seatHeatingPassengerRear'] }
-            ];
-            groups.forEach((group) => {
-                drawSectionLabel(cv, t, group.x, group.y, group.title);
-                const present = group.keys.filter((key) => valueFor(key) !== null);
-                if (!present.length) {
-                    cv.text('No values received', group.x, group.y + 32, 16, t.dim);
-                } else {
-                    present.forEach((key, index) => {
-                        const label = entries.find((entry) => entry.key === key).label;
-                        drawDataRow(cv, t, group.x, group.y + 31 + index * 25,
-                            group.width, label, valueFor(key));
-                    });
-                }
-            });
+            const rows = state.entries();
+            if (!rows.length) {
+                cv.text('Waiting for climate status values…', 64, 220, 26, t.dim);
+            } else {
+                rows.slice(0, 13).forEach((row, index) => {
+                    const y = 190 + index * 22;
+                    const value = row.value.length > 105 ? row.value.slice(0, 102) + '…' : row.value;
+                    drawDataRow(cv, t, 64, y, 1460, row.label, value);
+                });
+            }
 
             const errors = Object.keys(signalErrors).map((key) =>
                 SIGNAL_LABELS[key] + ': ' + signalErrors[key]);
             if (errors.length) {
-                drawNotice(cv, t, 64, 486,
-                    'Provider setup warning: ' + errors.join(' | '), 'warning');
+                drawNotice(cv, t, 64, 486, 'Signal setup warning: ' + errors.join(' | '), 'warning');
             } else {
-                drawNotice(cv, t, 64, 486,
-                    'Read-only status · raw values grouped by function · no actuator commands',
-                    'neutral');
+                drawNotice(cv, t, 64, 486, 'Read-only monitor · raw values · no diagnostic requests or actuator commands', 'neutral');
             }
         }
 
