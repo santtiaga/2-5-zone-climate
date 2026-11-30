@@ -215,7 +215,7 @@ mgu.run({
             G.panel(cv, t, 24, 44, 1552, 468, 'About this build');
             cv.text('2-5 Zone Climate', 64, 145, 38, t.text, { font: 'bold' });
             cv.text('Initial target: G31 LCI 520d MHEV · IHKA4 / IHKA_G05', 64, 202, 24, t.dim);
-            cv.text('Build 0.1.3 · catalog grabber and SOME/IP explorer', 64, 246, 22, t.dim);
+            cv.text('Build 0.1.4 · catalog grabber and SOME/IP explorer', 64, 246, 22, t.dim);
             cv.text('Next: map verified rear-zone state and controller interfaces.', 64, 322, 22, t.text);
             cv.text('Diagnostic candidate A122 / selector 0x17 remains unvalidated.', 64, 366, 21, t.warn);
         }
@@ -285,7 +285,7 @@ mgu.run({
         ui.onClick('BTN_GRAB_CATALOG', runCatalogGrab);
         ctx.onTab((index) => { if (index !== page) setPage(index); });
         ctx.loop('MAIN', 4, render);
-        render().then(() => log.info('2-5 Zone Climate 0.1.3 ready (read-only)'))
+        render().then(() => log.info('2-5 Zone Climate 0.1.4 ready (read-only)'))
             .catch((error) => log.warn('first render: ' + (error && error.message || error)));
     }
 });
