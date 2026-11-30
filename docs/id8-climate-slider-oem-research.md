@@ -1,0 +1,125 @@
+# BMW ID8 climate slider — OEM resource research
+
+> Research log for the OEM horizontal climate temperature bar in BMW MGU22 / ID8.
+> This document is the persistent record of findings. Update it when new evidence is extracted; do not repeat completed extraction work without first checking this file.
+
+## Source and scope
+
+- Local source dump used: `bmw mgu22 filesystem`.
+- Relevant resource package:
+  `rootfs/id8/widgetasset/deliveries/climatecontrol/id8_climatecontrol/`
+- Companion package:
+  `rootfs/id8/widgetasset/deliveries/climatecontrol/id8_climatecontrol_menutouchfeedback/`
+- Main package files: `widget.pbw`, `scene.pbx`, `meshes.res`, `meshes.res.attributes`, `bitmaps.res`, `bitmaps.res.ids`, `effects.res`, `effects.res.ids`.
+- The main `widget.pbw` identifies the component as `WIDGET_CLIMATE_BAR`. The package does not contain a file named `LT_Slider_ClimateBar.pbw`; that name should not be used as the package filename for this dump.
+- The package is a Ramses resource set. The resource header reports Ramses version `27.0.140` and GitHash `30966`.
+
+## Scene structure and effect bindings
+
+The scene contains the climate bar's gradient layers and a base shape:
+
+| Scene object / material | Effect | Texture sampler binding |
+|---|---|---|
+| `cold_gradient` / `mat_cold_gradient` | `fx_cold_gradient` | `tex_cold_gradient_bitmap` → `tex0`; `tex_cold_gradient_pulse_bitmap` → `tex1` |
+| `heat_gradient` / `mat_heat_gradient` | `fx_heat_gradient` | `tex_cold_gradient2_bitmap` → `tex0`; `tex_cold_gradient_pulse2_bitmap` → `tex1` |
+| `cold_gradient_touch` / `mat_cold_gradient3` | `fx_cold_gradient3` | `tex_cool_touch3_bitmap` → `tex3` |
+| `heat_gradient_touch` / `mat_heat_gradient1` | `fx_heat_gradient_touch` | `tex_cool_touch4_bitmap` → `tex3` |
+| `baseShape` | `WI_HwShader8` | `WI_Texture2d7_bitmap` → scene-side name `tex02` |
+
+Effect IDs from `effects.res.ids`:
+
+- `0x47443C011FD57BCA451FAD18B4019F53` — `fx_cold_gradient`
+- `0x5317E4ED2D64BFC4AD70948545BD3208` — `fx_cold_gradient3`
+- `0xB3F1D651421606867B16087BFC64B5A9` — `WI_HwShader8`
+- `0xC7E99DED3517B6E17C138C3BB72E4C0F` — `fx_heat_gradient_touch`
+- `0xE2C5A8D85C27886EB629C142000282B5` — `fx_heat_gradient`
+
+The scene references shader source paths for all five effects under `shaders/`, including `shaders/WI_HwShader8.vert` and `shaders/WI_HwShader8.frag`. These paths are evidence of the referenced source names, not proof that the GLSL source files have already been extracted as standalone files.
+
+## Bitmap inventory
+
+Names and dimensions are derived from the package's bitmap ID table and resource descriptors.
+
+| Bitmap | Dimensions | Ramses format enum value |
+|---|---:|---:|
+| `tex_cool_touch3_bitmap` | 128 × 4 | 5 |
+| `tex_cool_touch4_bitmap` | 128 × 4 | 5 |
+| `tex_cold_gradient_pulse2_bitmap` | 128 × 4 | 5 |
+| `tex_cold_gradient_pulse_bitmap` | 128 × 4 | 3 |
+| `tex_cold_gradient2_bitmap` | 254 × 105 | 5 |
+| `tex_cold_gradient_bitmap` | 254 × 105 | 3 |
+| `WI_Texture2d7_bitmap` | 512 × 512 | 3 |
+
+The inspected texture descriptors report channel swizzle `0,1,2,3` (identity order: Red, Green, Blue, Alpha, assuming the Ramses enum ordering).
+
+### Format enum interpretation — version caveat
+
+The public Ramses `ETextureFormat` enum is zero-based and ordered:
+`R8=0, RG8=1, RGB8=2, RGB565=3, RGBA8=4, RGBA4=5, ...`.
+Therefore values `3` and `5` correspond to `RGB565` and `RGBA4` respectively, **if** the MGU22 serialization uses the same enum ordering.
+
+Reference inspected: Ramses `TextureEnums.h`, revision
+`068163a64bde899c55e05bfbc99fbfe379ccec7b`:
+https://github.com/bmwcarit/ramses/blob/068163a64bde899c55e05bfbc99fbfe379ccec7b/include/ramses/framework/TextureEnums.h
+
+That source revision reports a nearby Ramses 27.0.130 codebase, whereas the MGU resource header says 27.0.140. Treat the enum mapping as strongly indicated but not yet version-matched to the exact MGU build. Verify against the matching 27.0.140 serialization/runtime source before relying on it in a decoder.
+
+## Bitmap resource block offsets
+
+The following offsets and lengths were previously parsed from `bitmaps.res`. They are useful for repeatable extraction, but should be revalidated against the raw file before implementing a production decoder.
+
+| Bitmap | Block offset | Block length |
+|---|---:|---:|
+| `tex_cool_touch4_bitmap` | 993 | 470 |
+| `tex_cool_touch3_bitmap` | 1463 | 468 |
+| `tex_cold_gradient2_bitmap` | 1931 | 17199 |
+| `WI_Texture2d7_bitmap` | 19130 | 3459 |
+| `tex_cold_gradient_pulse2_bitmap` | 22589 | 507 |
+| `tex_cold_gradient_pulse_bitmap` | 23096 | 397 |
+| `tex_cold_gradient_bitmap` | 23493 | 16018 |
+
+The prior parser observed a 49-byte per-block header in the examined records. Standard zlib decompression attempts on the payloads did not decode them. Do not assume the payload is zlib; the compression/encoding is still unidentified.
+
+## WI_HwShader8 findings
+
+The effect descriptor exposes parameters with these names:
+
+- Matrices and dimensions: `u_MVPMatrix`, `u_SizeX`, `u_SizeZ`
+- Opacity and segment: `u_opacity`, `u_Segment`
+- Center-gap controls: `u_alphaframe`, `u_gapOffset`, `u_gab_0`, `u_t_cut2`
+- Edge controls: `u_Hardness`, `u_HardnessX`, `u_angle`
+- Colors: `u_Color1`, `u_Color2`
+- Texture sampler observed in effect descriptor: `tex0`
+
+Previously extracted shader logic indicates that the shader computes two softened side boundaries (`triLeft` and `triRight`) and two center-cut masks (`finalCut_1`, `finalCut_2`), rather than using a fully pre-rendered bar image. This is a working extraction result; preserve the original shader source and verify it against the effect binary before treating any transcribed GLSL as byte-for-byte authoritative.
+
+### Open sampler-name discrepancy
+
+The scene material binding for `WI_HwShader8` uses the scene-side name `tex02`, while the effect descriptor reports sampler `tex0`. This is unresolved. Possible causes include a scene/resource binding alias or Ramses effect-input indexing. Do not rename the sampler or hard-code a mapping until the serialized effect input layout and material binding indices have been decoded.
+
+## Mesh inventory already identified
+
+The scene and `meshes.res.attributes` reference these mesh names:
+
+- `BDA7F8AE99514FA7cold_gradientShape`
+- `D7C4E3F1DE9BAB6Fcold_gradient_touchShape`
+- `7AA7D89D6ECF96C3heat_gradientShape`
+- `5245B1545BD7FDD3heat_gradient_touchShape`
+- `C04DC8C7F5C544E9baseShape`
+
+Earlier mesh parsing identified `baseShape` as a four-vertex quad with UVs spanning the unit square and indices `[0,1,3,1,2,3]`. Re-check the raw `meshes.res` if mesh parsing code is changed.
+
+## Next tasks — do not repeat completed work
+
+1. Find the exact Ramses 27.0.140 texture serialization / bitmap payload decoder used by this MGU build.
+2. Decode all seven bitmaps to lossless images while preserving original channel values; prioritize `WI_Texture2d7_bitmap`.
+3. Decode the effect descriptor's input/sampler layout and resolve scene `tex02` versus effect `tex0`.
+4. Extract or reconstruct all five effect vertex/fragment shader sources and verify their hashes/IDs against `effects.res`.
+5. Add a reproducible extraction/inspection script and record its invocation and output hashes here.
+6. Only after these steps, implement the OEM-equivalent shader and texture pipeline in the web climate app.
+
+## Working rules for this research
+
+- Check this document before re-running an extraction or repeating a conclusion.
+- Record every new verified result, command, parser version, source revision, and unresolved discrepancy here in the same change that introduces it.
+- Label evidence as **verified**, **inferred**, or **unresolved**. Do not silently promote a hypothesis to a fact.
