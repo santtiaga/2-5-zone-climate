@@ -210,3 +210,20 @@ This narrows the open issue to two independent metadata questions:
 2. How does the scene's texture binding label `tex02` resolve to the effect's sampler uniform `tex0`? The scene record visibly stores `tex02`; the effect payload and GLSL visibly declare `tex0`. The current evidence does not establish whether `tex02` is a scene-side slot label mapped by ordinal, a legacy alias, or a genuine mismatch.
 
 The authoritative Ramses Composer documentation for texture-channel conversion is https://ramses-composer.readthedocs.io/en/latest/basics/conventions/README.html#texture-loading-and-conversion. It documents the `R` → `RGBA` shader view as `RRR1`, and the `R` → `R` view as `R001`. This is a useful format-level precedent, not proof that this older BMW asset uses the same serialized setting or exact implementation.
+
+
+## Texture channel format versus PNG channels — important distinction
+
+Ramses Composer's documented texture conversion rules establish that the decoded PNG channel count is not, by itself, the channel layout seen by GLSL. The Texture object's `format` property controls the Ramses data-buffer format and the shader-visible channel values. For a one-channel (R-only) PNG:
+
+| Texture format | Shader-visible RGBA |
+|---|---|
+| RGBA or RGB | RRR1 |
+| RG | RR01 |
+| R | R001 |
+
+Therefore `WI_Texture2d7_bitmap` (the extracted PNG has R-only pixel variation) is compatible with a shader reading `.g` and `.b` **if and only if** its original Texture format expands R into RGB (for example `RGBA`/`RGB`). In that case both G and B receive the same grayscale mask. If its format is `R`, then G and B are constants zero and the shader cannot obtain the two masks from that texture. The PNG inspection alone cannot distinguish these cases.
+
+This also clarifies what evidence is still required: recover the Texture object's serialized format (and any explicit swizzle, if present) from the original Ramses resource/scene metadata. Do not infer the format from PNG mode, the extracted RGBA preview, or the shader's sampler declaration. Ramses Core exposes texture format and swizzle as separate properties; the documented Composer conversion table explicitly describes the channel values seen by GLSL.
+
+The `tex02` versus `tex0` name mismatch remains a separate serialization/binding question. The public documentation confirms that a texture sampler is bound to an effect sampler input, but it does not explain this legacy scene's `tex02` field encoding. No rename or alias is assumed here.
