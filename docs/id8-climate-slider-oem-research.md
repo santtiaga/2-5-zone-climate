@@ -235,3 +235,25 @@ https://github.com/bmwcarit/ramses/blob/068163a64bde899c55e05bfbc99fbfe379ccec7b
 ### Current decoder state
 
 The codec is now identified for the inspected Ramses implementation: raw LZ4 block, with expected output length supplied externally. The remaining blocker is locating the exact metadata and payload boundaries in the MGU bitmap package and confirming the 27.0.140 build uses the same serialization path. Next inspection should target the package reader/writer and the raw bytes around one known bitmap record, rather than trying alternative compression algorithms.
+
+
+## Located source archives in ChatGPT Library (2026-11-30)
+
+The user asked to reuse previously uploaded archives rather than request another upload. Located and materialized these existing Library files:
+
+1. `id8_climatecontrol_oem.zip` — 56,175 bytes. ZIP inventory confirms it contains:
+   - `id8_climatecontrol/bitmaps.res` — 39,511 bytes
+   - `bitmaps.res.ids`, `effects.res`, `effects.res.ids`, `meshes.res`, `meshes.res.attributes`, `scene.pbx`, `widget.pbw`
+   - companion `id8_climatecontrol_menutouchfeedback` resources.
+   This is the exact resource package previously analyzed for the seven climate-bar textures.
+
+2. `mgu22_climate_payload.zip` — 10,405,421 bytes. ZIP inventory includes the broader MGU22 payload, including:
+   - `ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_Slider_ClimateBar.pbw`
+   - `LT_Slider_ClimateRound.pbw` and other climate widgets
+   - the `swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/climatesliderround/...` resources and related climate assets.
+
+Both archives were successfully materialized to the current working container:
+- `/mnt/data/mgu_archives/id8_climatecontrol_oem.zip`
+- `/mnt/data/mgu_archives/mgu22_climate_payload.zip`
+
+The binary extraction/decompression pass was **not completed in this turn** because the data-analysis capability was temporarily unavailable. No claim is made that the 39,511-byte bitmap payload has now been decoded. Next action: extract the exact `bitmaps.res` from the already-materialized OEM ZIP, inspect the raw bytes and metadata, and validate the LZ4 block boundaries against the Ramses serialization findings above. No new user upload should be requested.
