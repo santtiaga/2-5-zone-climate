@@ -58,9 +58,10 @@ The fourth page, **Catalog grabber**, contains an explicit `Grab catalog` action
 5. Validate RoutineControl A122 and result reading on the target vehicle before enabling actuation.
 6. Add capability checks, command interlocks, logs and regression tests.
 
-## Current status (0.1.3)
+## Current status (0.1.4)
 
 - MGU manifest and canvas UI shell are scaffolded.
+- Rear climate temperature strip now uses 25 selectable marks for 16.0–28.0 °C at 0.5 °C steps. Marks are rendered as 45-degree parallelograms; only the inward-facing edge of each end mark is beveled. The selection marker uses 45-degree sides. This is a geometry correction based on the project's established visual requirements, not yet a pixel-verified extraction of the OEM shader/texture.
 - Rear climate, IHKA status and About pages are present.
 - The signal monitor now distinguishes waiting, provider-available, live and setup-error states using the result returned by the MGU kit's `signals.watch()`.
 - A manual SOME/IP catalog grabber and schema-tolerant explorer are implemented; actual read permission and file retrieval still require on-car validation. The explorer intentionally labels results as structural candidates until the real catalog schema is examined.
