@@ -20,39 +20,49 @@ The asset scene contains a base shape plus separate cold/heat gradient and cold/
 
 `assets/oem_id8/climate_bar_base.vert/.frag` are the original TOC-2 shader source, identified by its unique uniform signature and the scene's `WI_HwShader8` material.
 
-The fragment shader performs three important operations:
-
-1. Mixes cold and hot colour masks from texture channels G and B, using alpha-aware `colMix()`.
-2. Creates the slanted left and right outer edges using `u_angle`, `u_Hardness`, `u_HardnessX`, and the `sstep()` smooth transition.
-3. Cuts the central gap using two mirrored `finalCut` masks driven by `u_Segment`, `u_alphaframe`, `u_gapOffset`, `u_t_cut2`, and `u_gab_0`.
-
-The `baseShape` binding connects both `u_SizeX` and `u_angle` to `multiplyDivide16.outputX`. The latter is `Composition * (SizeX + animCurveTU1(SizeZ))`. The same scalar participates in further inline arithmetic for `u_gapOffset` and `u_alphaframe`, so those uniforms must not be described as direct connections to that scalar or to `CenterGap_inPixel`.
+The fragment shader:
+1. Mixes cold/hot colour masks from texture channels G/B using alpha-aware `colMix()`.
+2. Creates slanted left/right outer edges using `u_angle`, `u_Hardness`, `u_HardnessX`, and `sstep()`.
+3. Cuts the central gap using mirrored `finalCut` masks driven by `u_Segment`, `u_alphaframe`, `u_gapOffset`, `u_t_cut2`, and `u_gab_0`.
 
 The vertex shader uses per-vertex colour channels as geometry expansion weights:
-- R expands the left X side,
+- R expands one X side,
 - B expands/contracts the opposite X side,
 - G expands Z height.
 
-This confirms the slanted sides and central gap are shader-generated and mesh-expanded, not ordinary CSS borders or a simple rectangular fill.
+The base mesh has **4 vertices and 2 indexed primitives** in the attribute manifest. The gradient and touch-gradient meshes each have 12 vertices and 6 indices. This confirms that the base is a compact quad whose silhouette is produced by shader/vertex deformation, while the other layers use denser meshes.
 
 ## Runtime graph connections
 
-Directly verified bindings:
+Let:
 
-- Base `u_Color1` = `Content_Climate_Cold2_V4`
-- Base `u_Color2` = `Content_Climate_Hot2_V4`
-- Base `u_gab_0` = `CenterGap`
-- Base `u_opacity` = `Opacity`
-- Base `u_SizeZ` = `SizeZ`
-- Base `u_SizeX`, `u_angle` = `multiplyDivide16.outputX`
-- Base `u_t_cut2` = `animCurveTU3(SizeZ)`
-- Base `u_gapOffset` = inline arithmetic node combining constant 4 and `multiplyDivide16.outputX`; exact operator still to be decoded
-- Base `u_alphaframe` = inline arithmetic node combining `CenterGap_inPixel(CenterGap)` with `multiplyDivide16.outputX`; exact operator still to be decoded
+```text
+A = SizeX + animCurveTU1(SizeZ)
+G = Composition * A
+```
 
-The exact source graph for `u_Hardness` and `u_HardnessX` is not yet confirmed. Do not infer their drivers from the neighbouring geometry graph.
+Direct base bindings:
+- `u_SizeX` = `G`
+- `u_angle` = `G`
+- `u_gab_0` = `CenterGap`
+- `u_opacity` = `Opacity`
+- `u_SizeZ` = `SizeZ`
+- `u_t_cut2` = `animCurveTU3(SizeZ)`
+
+The two intermediate arithmetic nodes are now decoded:
+- `u_gapOffset = 4 * G`
+- `u_alphaframe = CenterGap_inPixel(CenterGap) * G`
+
+The scene default for `u_Hardness` is approximately `0.995`; no dynamic connection is serialized for that uniform.
+
+`u_HardnessX` is dynamically connected to a nested node-type-8 expression containing `Composition`, `SizeX`, constants `300`, `1`, `0`, and `addDoubleLinear1.output`. Its complete operation nesting has not yet been decoded; no simplified formula is claimed.
 
 Cold gradient `u_uvX` is driven by `MDL_Composition_Progress_forGradient.output`; heat gradient `u_uvX` is driven by `Progress`. Cold/heat touch layers are separately gated by `Cool_Touch` / `Heat_Touch` and composition comparisons.
 
-## What this establishes
+## Animation curve handles
 
-The original horizontal bar is a shader-composed base/gradient system with a parametrically generated slanted outline, dynamically expanded mesh, and central cutout. The exact numeric `u_angle` value depends on the runtime `SizeX`, `SizeZ`, `Composition`, and animation-curve evaluation; it must not be hardcoded as 45 degrees without evaluating that graph.
+The PBW stores incoming/outgoing tangent records alongside every curve key. For most adjacent keys, the previous key's outgoing coordinate is byte-for-byte identical to the next key's incoming coordinate. This strongly suggests shared segment control-point coordinates, but it does not yet prove the exact runtime interpolation convention. The full values are retained in the research archive; the repository's compact curve JSON currently contains keyframe values only.
+
+## 45-degree caveat
+
+The shader supports slanted edges whose apparent angle depends on the runtime scalar and rendered aspect ratio. The binary proves that `u_angle` and `u_SizeX` share `G`; it does not prove a universal fixed 45-degree angle.
