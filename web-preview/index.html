@@ -175,6 +175,22 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
 .temp-scale.sync-active .scale-knob{display:none}
 </style>
+<style id="sharedClimateGeometry">
+/* One geometry definition for both themes; palette remains theme-specific. */
+.oem-climate-row{padding:22px 18px 26px}
+.climate-primary .oem-climate-row{padding:17px 18px 20px}
+.temp-scale{height:38px;margin:0 2px;padding:0 28px}
+.scale-segments{left:28px;right:28px;top:23px;height:3px}
+.scale-segments span{top:0;height:3px}
+.scale-cold,.scale-hot{top:20px;width:22px;height:6px}
+.scale-input{left:28px;top:0;width:calc(100% - 56px);height:36px;margin:0}
+.scale-knob{top:19px;left:50%;width:77px;height:8px;clip-path:polygon(0 0,100% 0,90.37% 100%,9.63% 100%);transform:translateX(-50%)}
+.scale-knob:after{left:50%;top:1.5px;height:5px;width:2px;transform:translateX(-50%)}
+.rear-foot{margin:12px 2px 0}
+.climate-primary .rear-foot{margin-top:13px}
+.sync-control{display:flex;justify-content:center;margin-top:0}
+.sync-button{font-size:10px;min-height:26px;padding:4px 10px;letter-spacing:.11em}
+</style>
 </head>
 <body><div class="app">
 <header class="top"><div class="brand-wrap"><span class="brand-mark" aria-hidden="true"></span><div class="brand">2.5 ZONE CLIMATE</div></div><div class="tag">MGU22 HMI STUDY&nbsp; · &nbsp;BUILD 0.1.9</div></header>
