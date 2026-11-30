@@ -327,3 +327,15 @@ This is an implementation of the agreed UI geometry, **not** a claim that the
 OEM division shader or bitmap output has been fully reproduced. Exact texture
 sampling, alpha/fade behavior, shader uniform values and runtime animation
 remain separate reconstruction tasks.
+
+
+## 0.1.6 — round-slider curve study in browser preview
+
+Added a dedicated **Round slider lab** page to the browser simulator. It uses the already extracted `progress_u_Scale` and `outline_round_u_Scale` keyframes and their relative incoming/outgoing Bezier handles from the original `id8_climate_slider_round/widget.pbw` (see `oem_climate_round_curves.js` and `docs/oem-climate-round-curves.md`).
+
+The browser preview evaluates each cubic segment by solving its graph-time coordinate with 36-step bisection, then evaluates the value coordinate. The graph-time scrubber spans the source key range 0–320. Temperature is independently adjustable from 16–28 °C.
+
+**Evidence boundary:**
+- Verified/source-derived: both curve point sets, tangent vectors, graph-time endpoints, and curve evaluation method already committed in `oem_climate_round_curves.js`.
+- Provisional visualization only: circular 360° track, tick positions/count, ring radii, and the temperature-to-progress mapping. These are scaffolding to inspect the recovered curve outputs, not recovered OEM geometry or touch calibration.
+- The new page does not alter the existing rear climate strip or MGU read-only implementation.
