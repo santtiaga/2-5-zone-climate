@@ -28,11 +28,12 @@ for (let i = 1; i < centre; i++) {
     near(p[1][0] - p[2][0], skew);
 }
 
-// Right intermediate marks mirror the left half.
+// Right intermediate marks keep the same bevel direction as the left half
+// and remain parallel to the bevels on both outer end ticks.
 for (let i = centre + 1; i < count - 1; i++) {
     const p = marks[i];
-    near(p[2][0] - p[1][0], skew);
-    near(p[3][0] - p[0][0], skew);
+    near(p[0][0] - p[3][0], skew);
+    near(p[1][0] - p[2][0], skew);
 }
 
 // Centre mark: both upper corners are acute and top is wider than bottom.
