@@ -136,11 +136,22 @@ mgu.run({
                 { font: 'bold', spacing: 0.8 });
         }
 
-        function drawDataRow(cv, t, x, y, width, label, value, valueColour) {
+        function drawDataRow(cv, t, x, y, width, label, value, valueColour, active) {
+            if (active) {
+                cv.fillRect(x - 8, y - 17, width + 16, 22, withAlpha(t.ok, 0.10));
+                cv.fillRect(x - 8, y - 17, 3, 22, t.ok);
+                cv.fillRect(x - 5, y - 17, width + 13, 1, withAlpha(t.ok, 0.24));
+            }
             cv.text(String(label), x, y, 16, t.dim);
             cv.text(String(value), x + Math.round(width * 0.44), y, 17,
-                valueColour || t.text);
-            cv.fillRect(x, y + 8, width, 1, withAlpha(t.tick, 0.2));
+                active ? t.ok : (valueColour || t.text));
+            cv.fillRect(x, y + 8, width, 1, withAlpha(active ? t.ok : t.tick, active ? 0.28 : 0.2));
+        }
+
+        function isEnabledStatus(value) {
+            const normalized = String(value).trim().replace(/^["']|["']$/g, '').toUpperCase();
+            return normalized === 'ON' || normalized === 'ACTIVE' ||
+                normalized === 'TRUE' || normalized === '1';
         }
 
         function drawMetric(cv, t, x, y, label, value, unit) {
@@ -233,7 +244,7 @@ mgu.run({
                 rows.slice(0, 13).forEach((row, index) => {
                     const y = 190 + index * 22;
                     const value = row.value.length > 105 ? row.value.slice(0, 102) + '…' : row.value;
-                    drawDataRow(cv, t, 64, y, 1460, row.label, value);
+                    drawDataRow(cv, t, 64, y, 1460, row.label, value, null, isEnabledStatus(row.value));
                 });
             }
 
