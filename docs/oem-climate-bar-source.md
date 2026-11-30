@@ -130,3 +130,29 @@ This mapping is cross-checked against the seven hashes in `bitmaps.res.ids` and 
 ## 45-degree caveat
 
 The shader supports slanted edges whose apparent angle depends on the runtime scalar and rendered aspect ratio. The binary proves that `u_angle` and `u_SizeX` share `G`; it does not prove a universal fixed 45-degree angle.
+
+
+## Texture pixel inspection and shader sampling — verified
+
+The extracted PNG dimensions and active channels are:
+
+| PNG | Dimensions | Non-constant channels | Observed role |
+|---|---:|---|---|
+| `bitmap_00.png` | 128×4 | R, A | Cool-touch mask/gradient; touch shader samples R |
+| `bitmap_01.png` | 128×4 | R, A | Heat-touch mask/gradient; touch shader samples R |
+| `bitmap_02.png` | 254×105 | R (A fully opaque) | Red-channel pulse/gradient field |
+| `bitmap_03.png` | 512×512 | G, B (A fully opaque) | Two-channel mask; shader samples G and B independently |
+| `bitmap_04.png` | 128×4 | R, A | Red-channel gradient field |
+| `bitmap_05.png` | 128×4 | B (A fully opaque) | Blue-channel gradient field |
+| `bitmap_06.png` | 254×105 | R (A fully opaque) | Base-shape texture; shader samples R |
+
+These channel facts are measured directly from the decoded PNG pixels. They are distinct from semantic labels inferred from resource names. In particular, `bitmap_03` has no R data; its G and B channels contain separate spatial masks, while A is 255 everywhere. `bitmap_06` has only R varying; G and B are zero and A is 255 everywhere. `bitmap_02` is opaque and uses R only; its far-right column is zero, so the ramp does not wrap continuously at that edge.
+
+The 128×4 touch strips (`bitmap_00`, `bitmap_01`) have identical pixel rows within each image; their R and A channels vary together. `bitmap_04` is a red/alpha strip, whereas `bitmap_05` is a separate blue-only strip with opaque alpha. They must not be reduced to one interchangeable grayscale texture.
+
+The shader source clarifies the sampling paths:
+- `effect_02.frag` samples G and B from its texture and applies `u_Color1` / `u_Color2` to those masks before alpha-aware `colMix()`.
+- `effect_00.frag` and `effect_01.frag` sample only R from their touch texture and multiply it by the supplied colour. Their vertex shaders attenuate alpha using vertex-colour R.
+- `effect_03.vert` rotates its secondary UV by −0.26 radians and offsets it by `u_uvB`; `effect_04.vert` uses a different −3.4-radian transform. These are separate UV sampling paths, not a reason to pre-rotate the source PNGs.
+
+The scene material-to-texture mapping remains the authority for assigning each bitmap to a layer. The channel measurements above deliberately avoid claiming a more specific visual role where the material graph and shader sampler association have not yet been fully cross-joined.
