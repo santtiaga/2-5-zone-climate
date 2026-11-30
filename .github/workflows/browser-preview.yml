@@ -35,3 +35,5 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+# A fresh push run avoids duplicate github-pages artifacts from a partial rerun.
