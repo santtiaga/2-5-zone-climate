@@ -100,7 +100,7 @@ mgu.run({
             panelEdge: '#344351', track: '#26333f', tick: '#718493',
             text: '#f2f6fa', dim: '#9ba9b8', accent: '#79c5ef',
             accent2: '#b0def7', ok: '#69c6a5', warn: '#e7b66e',
-            crit: '#ef6c70', cold: '#4da9e8', sel: '#79c5ef',
+            crit: '#ef6c70', hot: '#e45a61', cold: '#4da9e8', sel: '#79c5ef',
             stripes: ['#79c5ef']
         });
 
@@ -119,9 +119,46 @@ mgu.run({
             if (title) cv.text(String(title), x + 18, y + 42, 26, t.text, { font: 'bold' });
         }
 
+        // Shared MGU22 component primitives. Keep geometry and state semantics
+        // consistent across the vehicle-facing screen and diagnostic pages.
+        function drawSectionLabel(cv, t, x, y, label) {
+            cv.text(String(label).toUpperCase(), x, y, 15, t.dim,
+                { font: 'bold', spacing: 1.1 });
+        }
+
+        function drawStatusPill(cv, t, x, y, width, label, status) {
+            const colour = status === 'live' || status === 'available' ? t.ok :
+                status === 'error' ? t.crit :
+                status === 'warning' ? t.warn : t.dim;
+            cv.roundRect(x, y, width, 30, 5, withAlpha(colour, 0.13));
+            cv.fillRect(x, y, 2, 30, colour);
+            cv.text(String(label).toUpperCase(), x + 12, y + 20, 15, colour,
+                { font: 'bold', spacing: 0.8 });
+        }
+
+        function drawDataRow(cv, t, x, y, width, label, value, valueColour) {
+            cv.text(String(label), x, y, 16, t.dim);
+            cv.text(String(value), x + Math.round(width * 0.44), y, 17,
+                valueColour || t.text);
+            cv.fillRect(x, y + 8, width, 1, withAlpha(t.tick, 0.2));
+        }
+
+        function drawMetric(cv, t, x, y, label, value, unit) {
+            drawSectionLabel(cv, t, x, y, label);
+            cv.text(String(value), x, y + 58, 38, t.text);
+            if (unit) cv.text(String(unit), x + 2, y + 82, 15, t.dim);
+        }
+
+        function drawNotice(cv, t, x, y, label, status) {
+            const colour = status === 'error' ? t.crit :
+                status === 'warning' ? t.warn : t.dim;
+            cv.fillRect(x, y - 16, 3, 24, colour);
+            cv.text(String(label), x + 14, y, 16, colour);
+        }
+
         function drawRear(cv, t) {
             drawPanel(cv, t, 'Climate');
-            cv.text('Rear', 76, 142, 25, '#ff4a25');
+            cv.text('Rear', 76, 142, 25, t.hot, { font: 'bold' });
             cv.text('Temperature adjustment', 76, 184, 23, t.text);
 
             const left = 112, right = 1010, y = 264;
@@ -155,9 +192,10 @@ mgu.run({
 
             cv.fillRect(left - 24, y - 1, 22, 6, '#0876c7');
             cv.fillRect(right + 2, y - 1, 22, 6, '#e01e38');
-            cv.text('SYNC', 1130, 174, 26, t.text, { font: 'bold' });
-            cv.text('Status / control will be wired after interface validation', 1130, 212, 19, t.dim);
-            cv.text('No commands are sent to the vehicle in this build.', 64, 465, 21, t.warn);
+            drawSectionLabel(cv, t, 1130, 150, 'Zone synchronization');
+            cv.text('SYNC', 1130, 190, 25, t.text, { font: 'bold' });
+            drawStatusPill(cv, t, 1130, 210, 104, 'Not linked', 'waiting');
+            drawNotice(cv, t, 64, 465, 'Read-only preview · no commands are sent to the vehicle', 'warning');
         }
 
         function drawStatus(cv, t) {
@@ -172,8 +210,7 @@ mgu.run({
                     status === 'available' ? 'PROVIDER AVAILABLE' :
                     status === 'error' ? 'ERROR' : 'WAITING';
                 cv.text(SIGNAL_LABELS[key], x, 112, 18, t.dim, { font: 'bold' });
-                cv.roundRect(x, 126, 440, 34, 7, withAlpha(colour, 0.16));
-                cv.text(label, x + 14, 150, 17, colour, { font: 'bold', spacing: 0.8 });
+                drawStatusPill(cv, t, x, 126, 440, label, status);
             });
 
             const rows = state.entries();
@@ -183,19 +220,16 @@ mgu.run({
                 rows.slice(0, 13).forEach((row, index) => {
                     const y = 190 + index * 22;
                     const value = row.value.length > 105 ? row.value.slice(0, 102) + '…' : row.value;
-                    cv.text(row.label, 64, y, 17, t.dim);
-                    cv.text(value, 700, y, 17, t.text);
-                    cv.fillRect(64, y + 8, 1460, 1, withAlpha(t.tick, 0.18));
+                    drawDataRow(cv, t, 64, y, 1460, row.label, value);
                 });
             }
 
             const errors = Object.keys(signalErrors).map((key) =>
                 SIGNAL_LABELS[key] + ': ' + signalErrors[key]);
             if (errors.length) {
-                cv.text('Signal setup warning: ' + errors.join(' | '), 64, 486, 15, t.warn);
+                drawNotice(cv, t, 64, 486, 'Signal setup warning: ' + errors.join(' | '), 'warning');
             } else {
-                cv.text('Read-only monitor · raw values · no diagnostic requests or actuator commands',
-                    64, 486, 17, t.dim);
+                drawNotice(cv, t, 64, 486, 'Read-only monitor · raw values · no diagnostic requests or actuator commands', 'neutral');
             }
         }
 
@@ -208,9 +242,12 @@ mgu.run({
                 return;
             }
             const s = catalogAnalysis.stats;
-            cv.text('JSON STRUCTURE', 64, 112, 17, t.dim, { font: 'bold' });
-            cv.text('Objects: ' + s.objects + '   Arrays: ' + s.arrays + '   Values: ' + s.scalarValues + '   Depth: ' + s.maxDepth, 64, 148, 21, t.text);
-            cv.text('Candidate records: ' + catalogAnalysis.recordCount + '   Numeric / version identifiers: ' + catalogAnalysis.identifierCount, 64, 184, 20, t.accent);
+            drawSectionLabel(cv, t, 64, 112, 'JSON structure');
+            drawMetric(cv, t, 64, 126, 'Objects', s.objects, '');
+            drawMetric(cv, t, 270, 126, 'Arrays', s.arrays, '');
+            drawMetric(cv, t, 476, 126, 'Values', s.scalarValues, '');
+            drawMetric(cv, t, 682, 126, 'Depth', s.maxDepth, '');
+            drawStatusPill(cv, t, 930, 126, 300, 'Candidate records: ' + catalogAnalysis.recordCount, 'available');
             cv.text('COMMON KEYS', 64, 230, 17, t.dim, { font: 'bold' });
             const keys = catalogAnalysis.commonKeys.slice(0, 10).map(x => x.key + ' (' + x.count + ')').join('   ·   ');
             cv.text(keys.slice(0, 135), 64, 264, 17, t.text);
@@ -241,18 +278,18 @@ mgu.run({
             } else if (!catalogResult) {
                 cv.text('Not captured yet. Press “Grab catalog” to start.', 64, 282, 25, t.dim);
             } else if (catalogResult.error) {
-                cv.text('GRAB FAILED', 64, 270, 24, t.crit, { font: 'bold' });
+                drawStatusPill(cv, t, 64, 230, 180, 'Grab failed', 'error');
                 cv.text(catalogResult.error.slice(0, 130), 64, 316, 20, t.warn);
                 cv.text('Check file permissions and the source path on the head unit.', 64, 366, 19, t.dim);
             } else {
-                cv.text('CAPTURE SUCCESSFUL', 64, 258, 24, t.accent, { font: 'bold' });
+                drawStatusPill(cv, t, 64, 230, 260, 'Capture successful', 'available');
                 cv.text('Size: ' + catalogResult.bytes + ' bytes', 64, 304, 21, t.text);
                 cv.text('Top-level entries: ' + catalogResult.rootEntries, 64, 340, 21, t.text);
                 cv.text('SHA-256: ' + catalogResult.sha256.slice(0, 32) + '…', 64, 376, 18, t.dim);
                 cv.text('Saved: ' + catalogResult.outputPath, 64, 418, 17, t.text);
                 cv.text('Metadata: ' + catalogResult.metadataPath, 64, 450, 17, t.dim);
             }
-            cv.text('Read-only operation · no system file is changed', 64, 486, 17, t.dim);
+            drawNotice(cv, t, 64, 486, 'Read-only operation · no system file is changed', 'neutral');
         }
 
         async function runCatalogGrab() {
