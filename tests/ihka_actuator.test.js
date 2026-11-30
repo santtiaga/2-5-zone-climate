@@ -30,8 +30,13 @@ temperatureCases.forEach(([temperature, percent]) => {
 assert.strictEqual(positionByte(0), 0x00);
 assert.strictEqual(positionByte(35), 0x23);
 assert.strictEqual(positionByte(70), 0x46);
+assert.strictEqual(positionByte(3), 0x03);
+assert.strictEqual(positionByte(64), 0x40);
+assert.throws(() => positionByte(70.5), RangeError);
+assert.throws(() => positionByte(71), RangeError);
 assert.strictEqual(positionByte('SYNC'), 0x64);
 assert.deepStrictEqual(buildRoutineData(35), [0x01, 0xA1, 0x22, 0x17, 0x23]);
+assert.deepStrictEqual(buildRoutineData(3), [0x01, 0xA1, 0x22, 0x17, 0x03]);
 assert.throws(() => positionByte(1), RangeError);
 assert.throws(() => positionByte(100), RangeError);
 assert.deepStrictEqual(parseRoutineReply([0x71, 0x01, 0xA1, 0x22, 0x17]), {
@@ -41,6 +46,8 @@ assert.deepStrictEqual(parseRoutineReply([0x7F, 0x31, 0x22]), {
     status: 'rejected', nrc: 0x22, bytes: [0x7F, 0x31, 0x22]
 });
 assert.strictEqual(parseRoutineReply(null).status, 'timeout');
+assert.strictEqual(parseRoutineReply([0x71, 0x01, 0xA1, 0x22]).status, 'unexpected');
+assert.strictEqual(parseRoutineReply([0x71, 0x01, 0xA1, 0x22, 0x18]).status, 'unexpected');
 assert.strictEqual(isEligibleIhka({ status: 'identified', units: [{ address: 0x78, sgbd: 'IHKA_G05' }] }), true);
 assert.strictEqual(isEligibleIhka({ status: 'identified', units: [{ address: 0x78, sgbd: 'IHKA_G11' }] }), false);
 assert.strictEqual(isEligibleIhka({ status: 'waiting', units: [{ address: 0x78, sgbd: 'IHKA_G05' }] }), false);
