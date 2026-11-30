@@ -18,7 +18,7 @@ The app must detect capabilities at runtime where possible. The initial target i
 
 ## Project structure
 
-- `climate_state.js` — climate state model; `catalog_grabber.js` — read-only SOME/IP catalog capture helper; `someip_interpreter.js` — schema-tolerant catalog profiler. App helper modules are kept at the app root because the MGU packer treats subdirectories as data archives.
+- `climate_state.js` — climate state model; `climate_scale_geometry.js` — tested 45-degree rear temperature tick geometry; `catalog_grabber.js` — read-only SOME/IP catalog capture helper; `someip_interpreter.js` — schema-tolerant catalog profiler. App helper modules are kept at the app root because the MGU packer treats subdirectories as data archives.
 - `diagnostics/` — isolated IHKA diagnostic tools (planned).
 - `docs/` — protocol notes, signal provenance and test procedures, including `climate-signals.md`.
 - `tests/` — host-side tests for state transitions, limits and command encoding.
@@ -58,16 +58,16 @@ The fourth page, **Catalog grabber**, contains an explicit `Grab catalog` action
 5. Validate RoutineControl A122 and result reading on the target vehicle before enabling actuation.
 6. Add capability checks, command interlocks, logs and regression tests.
 
-## Current status (0.1.4)
+## Current status (0.1.5)
 
 - MGU manifest and canvas UI shell are scaffolded.
-- Rear climate temperature strip now uses 25 selectable marks for 16.0–28.0 °C at 0.5 °C steps. Marks are rendered as 45-degree parallelograms; only the inward-facing edge of each end mark is beveled. The selection marker uses 45-degree sides. This is a geometry correction based on the project's established visual requirements, not yet a pixel-verified extraction of the OEM shader/texture.
+- Rear climate temperature strip uses 25 selectable marks for 16.0–28.0 °C at 0.5 °C steps. A shared geometry helper now produces true 45-degree parallelograms with a constant one-pixel visible gap; only the inward-facing edge of each end mark is beveled. The MGU renderer uses anti-aliased convex polygons, and the browser preview uses the same dimensions and end-cap rules. This is a geometry implementation, not yet a pixel-verified reconstruction of the OEM bitmap/shader output.
 - Rear climate, IHKA status and About pages are present.
 - The signal monitor now distinguishes waiting, provider-available, live and setup-error states using the result returned by the MGU kit's `signals.watch()`.
 - A manual SOME/IP catalog grabber and schema-tolerant explorer are implemented; actual read permission and file retrieval still require on-car validation. The explorer intentionally labels results as structural candidates until the real catalog schema is examined.
 - Raw signal payloads are displayed without assuming units or enum meanings. Additional read-only fields include cabin temperature, front A/C functions, MAX A/C and zone temperature setpoints.
 - The app's build workflow uses a pinned upstream MGU App Kit revision and runs a preview-only build plus a stubbed-HMI render.
 - IHKA diagnostic research and safety boundaries are documented in `docs/ihka-diagnostics.md`.
-- Host-side smoke tests cover the raw climate state model and catalog JSON validation (`node tests/state.test.js`).
+- Host-side tests cover the raw climate state model/catalog JSON validation (`node tests/state.test.js`) and temperature-strip polygon geometry (`node tests/climate_scale_geometry.test.js`). Both are run in the MGU preview workflow.
 
 No climate-control write, Tasu method call, diagnostic session or actuator command is implemented. A preview build is not an installable MGU package and the app has not been tested on the target head unit. Declared climate signal fields still require validation against the car's actual SOME/IP catalog. Their interfaces are marked optional so a missing field does not block installation.
