@@ -25,6 +25,16 @@ function addressNumber(value) {
     return Number.isInteger(n) && n >= 0 && n <= 0xFF ? n : null;
 }
 
+function wait(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function waitForAvailability(link, timeoutMs) {
+    const deadline = Date.now() + timeoutMs;
+    while (!link.available && Date.now() < deadline) await wait(100);
+    return !!link.available;
+}
+
 function createInitialProfile() {
     return { status: 'waiting', vin: null, vinEcu: null, units: [], error: null, updatedAt: null };
 }
@@ -62,7 +72,9 @@ async function identifyVehicle(ReadOnlyDiag, signals, log, onUpdate, options) {
         link = new ReadOnlyDiag(signals, log, { gapMs: 50, silentAfter: 2 });
         await link.init();
         if (!link.ready) return unavailable(link.error || 'TASU proxy could not be initialized');
-        if (!link.available) return unavailable('TASU service is not currently available');
+        if (!await waitForAvailability(link, opts.availabilityTimeoutMs || 3000)) {
+            return unavailable('TASU service is not currently available');
+        }
 
         profile.status = 'scanning';
         publish();
@@ -111,6 +123,7 @@ module.exports = {
     bytesOf,
     parseVinReply,
     addressNumber,
+    waitForAvailability,
     createInitialProfile,
     identifyVehicle
 };
