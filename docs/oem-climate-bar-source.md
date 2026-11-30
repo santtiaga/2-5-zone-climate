@@ -156,3 +156,15 @@ The shader source clarifies the sampling paths:
 - `effect_03.vert` rotates its secondary UV by −0.26 radians and offsets it by `u_uvB`; `effect_04.vert` uses a different −3.4-radian transform. These are separate UV sampling paths, not a reason to pre-rotate the source PNGs.
 
 The scene material-to-texture mapping remains the authority for assigning each bitmap to a layer. The channel measurements above deliberately avoid claiming a more specific visual role where the material graph and shader sampler association have not yet been fully cross-joined.
+
+
+### Spatial layout of the two-channel base mask
+
+A pixel-weighted analysis of `bitmap_03.png` confirms the two masks are arranged horizontally, not vertically:
+
+- G occupies the left side (nonzero X range 0–306; weighted centroid X ≈129.21).
+- B occupies the right side (nonzero X range 205–511; weighted centroid X ≈381.79).
+- Both channels are constant along Y (all 512 rows have the same per-row channel mean).
+- Their overlap from X=205 through X=306 is the smooth transition band; the masks are not disjoint at a hard seam.
+
+This matches the shader's use of the two channels as independently coloured portions of one horizontal bar. The UV orientation in the mesh still determines the final on-screen left/right orientation, so the channel order should be checked together with the actual UVs and scene transforms when reproducing the rendered result.
