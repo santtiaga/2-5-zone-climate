@@ -110,7 +110,7 @@ mgu.run({
             const marks = temperatureTickPolygons({
                 left, right, top: y, count: positions, gap: 1, height: 3, skew: 3
             });
-            marks.forEach((points) => cv.convex(points, '#92999f'));
+            marks.forEach((points) => cv.quad(points, '#92999f'));
             // One-pixel shadow below the 3-pixel segmented strip.
             cv.fillRect(left, y + 3, totalWidth, 1, '#151b21');
 
