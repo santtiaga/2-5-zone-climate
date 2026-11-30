@@ -315,8 +315,10 @@ contract established during interface review:
   compensate for the skew.
 - The first mark keeps its outer left edge vertical; the last keeps its outer
   right edge vertical.
-- The MGU canvas uses anti-aliased `Canvas.convex()` polygons. This method is
-  present in the exact MGU App Kit revision pinned by the build workflow.
+- The MGU app's `ctx.canvas()` returns a `Recorder`, not the lower-level pixel
+  `Canvas`. The renderer records anti-aliased `Recorder.quad()` operations for
+  each mark; this primitive is present in the exact MGU App Kit revision pinned
+  by the build workflow.
 - The browser preview uses the same dimensions, skew, spacing and end-edge
   rules. A shared test validates mark count, side vectors, endpoint alignment
   and visible gaps.
