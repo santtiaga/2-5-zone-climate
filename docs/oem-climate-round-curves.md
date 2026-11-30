@@ -33,3 +33,10 @@ The scene's semantic object/material/effect/texture names are decoded. The divis
 const { evaluateSizeXCurve } = require('./oem_climate_round_curves');
 const scale = evaluateSizeXCurve('progress_u_Scale', 200);
 ```
+
+
+## Evaluator hardening and regression coverage
+
+The shared evaluateCurve() helper now rejects non-finite graph times, malformed point/handle records, and non-increasing keyframe time coordinates instead of silently returning a misleading endpoint or NaN. The regression test samples both recovered SizeX curves at every integer graph-time value from 0 through 320 and checks finite, non-decreasing output, in addition to keyframe values, endpoint clamping and invalid-input behavior.
+
+This hardens the source-derived animation data path; it does not add missing ring mesh or bitmap information. The browser preview still carries a local copy of the two curves and the SVG ring's scale-to-radius mapping remains provisional.
