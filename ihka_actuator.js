@@ -34,9 +34,11 @@ function temperatureToPosition(temperatureC) {
 
 function positionByte(position) {
     if (position === 'SYNC') return POSITIONS.SYNC;
-    if (!Object.prototype.hasOwnProperty.call(POSITIONS, String(position)) ||
-        position === 'SYNC') throw new RangeError('position must be 0, 35, 70 or SYNC');
-    return POSITIONS[position];
+    const value = Number(position);
+    if (!Number.isInteger(value) || value < 0 || value > 70) {
+        throw new RangeError('position must be an integer from 0 to 70, or SYNC');
+    }
+    return value;
 }
 
 function buildRoutineData(position) {
@@ -52,7 +54,8 @@ function parseRoutineReply(reply) {
         return { status: 'rejected', nrc: bytes[2], bytes };
     }
     if (bytes[0] === 0x71 && bytes[1] === 0x01 &&
-        bytes[2] === ROUTINE_ID[0] && bytes[3] === ROUTINE_ID[1]) {
+        bytes[2] === ROUTINE_ID[0] && bytes[3] === ROUTINE_ID[1] &&
+        bytes[4] === SELECTOR) {
         return { status: 'accepted', bytes };
     }
     return { status: 'unexpected', bytes };
@@ -90,7 +93,8 @@ class IhkaActuator {
         const reply = await this.diag.physical(
             ECU_IHKA, 0x31, data, 5000,
             (uds) => (uds[0] === 0x71 && uds[1] === 0x01 &&
-                uds[2] === ROUTINE_ID[0] && uds[3] === ROUTINE_ID[1]) ||
+                uds[2] === ROUTINE_ID[0] && uds[3] === ROUTINE_ID[1] &&
+                uds[4] === SELECTOR) ||
                 (uds[0] === 0x7F && uds[1] === 0x31),
             { maxRetries: 0, callTimeoutMs: 8000, hardTimeoutMs: 12000 }
         );
