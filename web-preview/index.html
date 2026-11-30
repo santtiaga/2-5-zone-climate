@@ -59,6 +59,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
 /* System theme selector — Grey Orange */
 .theme-options{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.theme-option{position:relative;border:1px solid transparent;border-radius:0;background:transparent;color:var(--dim);padding:5px 10px;font:inherit;font-size:12px;line-height:1.4;cursor:pointer;transition:color .18s,background .18s,border-color .18s}.theme-option:hover{color:var(--text);background:rgba(160,160,160,.08)}.theme-option[aria-pressed="true"]{color:var(--accent);border-color:rgba(251,83,38,.32);background:rgba(251,83,38,.10);font-weight:650}.theme-option:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.temp-scale.sync-active .scale-knob{display:none}
 </style>
 <style id="mguViewportStyles">
 /* Fixed MGU22 logical display: 1920 × 720. Browser dimensions affect scale only. */
@@ -165,6 +167,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .temp-scale.sync-active .scale-knob{background:rgba(190,190,190,.32)}
 .temp-scale.sync-active .scale-knob:after{background:rgba(90,90,90,.5)}
 .temp-scale.sync-active .scale-input{cursor:grab}
+
+.temp-scale.sync-active .scale-knob{display:none}
 </style>
 </head>
 <body><div class="app">
