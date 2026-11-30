@@ -14,6 +14,9 @@ const mgu = require('./kit/mgu');
 const G = require('./kit/gauges');
 const { withAlpha } = require('./kit/canvas');
 const { ClimateState } = require('./climate_state');
+const { ReadOnlyDiag } = require('./kit/readonly-diag');
+const { ECU } = require('./kit/ecus');
+const { identifyVehicle, createInitialProfile } = require('./vehicle_profile');
 const { grabCatalog, DEFAULT_SOURCE } = require('./catalog_grabber');
 const { temperatureTickPolygons } = require('./climate_scale_geometry');
 
@@ -40,6 +43,8 @@ mgu.run({
         let catalogResult = null;
         let catalogBusy = false;
         let catalogAnalysis = null;
+        let vehicleProfile = createInitialProfile();
+        let vehicleScanStarted = false;
 
         const watch = (key, iface, handlers) => {
             if (!signals || typeof signals.watch !== 'function') {
@@ -287,10 +292,45 @@ mgu.run({
         function drawAbout(cv, t) {
             drawPanel(cv, t, 'System information');
             cv.text('2.5 Zone Climate', 64, 145, 38, t.text, { font: 'bold' });
-            cv.text('Initial target: G31 LCI 520d MHEV · IHKA4 / IHKA_G05', 64, 202, 24, t.dim);
-            cv.text('Build 0.1.9 · OEM tick geometry and climate research', 64, 246, 22, t.dim);
-            cv.text('Next: map verified rear-zone state and controller interfaces.', 64, 322, 22, t.text);
-            cv.text('Diagnostic candidate A122 / selector 0x17 remains unvalidated.', 64, 366, 21, t.warn);
+            cv.text('Reference target: G31 LCI 520d MHEV · IHKA4 / IHKA_G05', 64, 202, 21, t.dim);
+            cv.text('Build 0.1.10 · read-only SOME/IP + UDS vehicle discovery', 64, 238, 20, t.dim);
+
+            drawSectionLabel(cv, t, 64, 294, 'Detected vehicle');
+            const statusLabels = {
+                waiting: 'WAITING',
+                scanning: 'SCANNING ECUS',
+                'reading-vin': 'READING VIN',
+                identified: 'IDENTIFIED',
+                discovered: 'ECUS FOUND · VIN NOT READ',
+                unavailable: 'TASU UNAVAILABLE',
+                error: 'IDENTIFICATION ERROR'
+            };
+            const profileStatus = vehicleProfile.status || 'waiting';
+            drawStatusPill(cv, t, 64, 310, 330,
+                statusLabels[profileStatus] || profileStatus, profileStatus === 'identified' ? 'live' :
+                    profileStatus === 'error' ? 'error' : 'waiting');
+
+            cv.text('VIN', 64, 386, 15, t.dim, { font: 'bold' });
+            cv.text(vehicleProfile.vin || 'Not available', 64, 414, 23,
+                vehicleProfile.vin ? t.text : t.dim);
+            if (vehicleProfile.vinEcu !== null && vehicleProfile.vinEcu !== undefined) {
+                cv.text('Read from ' + (ECU[vehicleProfile.vinEcu] || ('ECU 0x' + vehicleProfile.vinEcu.toString(16).toUpperCase())),
+                    64, 440, 15, t.dim);
+            }
+
+            const units = vehicleProfile.units || [];
+            const unitText = units.slice(0, 7).map((unit) => {
+                const label = ECU[unit.address] || ('ECU 0x' + unit.address.toString(16).toUpperCase().padStart(2, '0'));
+                return label + (unit.sgbd ? ' [' + unit.sgbd + ']' : '');
+            }).join(' · ');
+            cv.text('ECU inventory · ' + units.length + ' detected', 650, 294, 17, t.dim, { font: 'bold' });
+            cv.text(unitText || 'No ECU inventory yet', 650, 330, 17, units.length ? t.text : t.dim);
+            if (vehicleProfile.error) {
+                cv.text(String(vehicleProfile.error).slice(0, 110), 650, 372, 15, t.warn);
+            }
+            cv.text('UDS access is restricted to read-only services 0x22, 0x01 and 0x09.', 650, 440, 15, t.dim);
+            drawNotice(cv, t, 64, 486,
+                'No diagnostic writes, coding, actuator routines or IHKA commands are sent', 'neutral');
         }
 
         function drawCatalogGrabber(cv, t) {
@@ -352,6 +392,25 @@ mgu.run({
             ui.text('BTN_PAGE_PREV', 'Previous page');
             return render();
         }
+
+        function startVehicleIdentification() {
+            if (vehicleScanStarted) return;
+            vehicleScanStarted = true;
+            identifyVehicle(ReadOnlyDiag, signals, log, (profile) => {
+                vehicleProfile = profile;
+            }).then((profile) => {
+                vehicleProfile = profile;
+                log.info('vehicle profile: ' + profile.status +
+                    ', ECUs=' + profile.units.length +
+                    (profile.vin ? ', VIN=' + profile.vin : ''));
+            }).catch((error) => {
+                vehicleProfile.status = 'error';
+                vehicleProfile.error = String(error && error.message || error);
+                log.warn('vehicle profile: ' + vehicleProfile.error);
+            });
+        }
+
+        startVehicleIdentification();
 
         ui.onClick('BTN_PAGE', () => setPage(page + 1));
         ui.onClick('BTN_PAGE_PREV', () => setPage(page - 1));
