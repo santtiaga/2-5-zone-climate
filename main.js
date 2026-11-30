@@ -139,7 +139,7 @@ mgu.run({
         function drawDataRow(cv, t, x, y, width, label, value, valueColour, active) {
             cv.text(String(label), x, y, 16, t.dim);
             cv.text(String(value), x + Math.round(width * 0.44), y, 17,
-                active ? t.ok : (valueColour || t.text));
+                active ? t.accent : (valueColour || t.text));
             cv.fillRect(x, y + 8, width, 1, withAlpha(t.tick, 0.2));
         }
 
