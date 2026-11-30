@@ -111,6 +111,22 @@ Scale is `(1,1,1)` for all listed nodes. The JSON export includes both unmodifie
 
 This closes the earlier geometry-extraction gap: the raw vertex coordinates, UVs, per-vertex channel weights, index topology and scene-node transforms are now available directly from the OEM binary.
 
+## Texture resource mapping
+
+The seven `bitmaps.res` TOC entries map to the seven extracted PNGs in TOC order:
+
+| PNG | Original bitmap resource |
+|---|---|
+| `bitmap_00.png` | `tex_cool_touch3_bitmap` |
+| `bitmap_01.png` | `tex_cool_touch4_bitmap` |
+| `bitmap_02.png` | `tex_cold_gradient_pulse2_bitmap` |
+| `bitmap_03.png` | `tex_cold_gradient_pulse_bitmap` |
+| `bitmap_04.png` | `tex_cold_gradient2_bitmap` |
+| `bitmap_05.png` | `tex_cold_gradient_bitmap` |
+| `bitmap_06.png` | `WI_Texture2d7_bitmap` (base-shape texture) |
+
+This mapping is cross-checked against the seven hashes in `bitmaps.res.ids` and the texture names referenced by the scene materials. It distinguishes the two pulse textures from the static cold/heat gradient and touch textures; the similarly named `cold_gradient` and `cold_gradient2` resources are not interchangeable.
+
 ## 45-degree caveat
 
 The shader supports slanted edges whose apparent angle depends on the runtime scalar and rendered aspect ratio. The binary proves that `u_angle` and `u_SizeX` share `G`; it does not prove a universal fixed 45-degree angle.
