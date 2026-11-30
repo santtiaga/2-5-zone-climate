@@ -14,35 +14,38 @@ const marks = temperatureTickPolygons({
 });
 assert.strictEqual(marks.length, 25);
 
-// Left end: vertical left edge; the right bevel has its sharp corner below.
+// Left end: vertical left edge; sloping right edge ends at the lower right.
 assert.deepStrictEqual(marks[0][0], [112, 264]);
 assert.deepStrictEqual(marks[0][3], [112, 267]);
 assert.deepStrictEqual(marks[0][1], [marks[0][2][0] - 3, 264]);
 assert.deepStrictEqual(marks[0][2], [marks[0][1][0] + 3, 267]);
 
-// Right end: vertical right edge; the left bevel has its sharp corner below.
-assert.ok(Math.abs(marks[24][1][0] - 1010) < 1e-9);
-assert.ok(Math.abs(marks[24][2][0] - 1010) < 1e-9);
-assert.deepStrictEqual(marks[24][0], [marks[24][3][0] + 3, 264]);
-assert.deepStrictEqual(marks[24][3], [marks[24][0][0] - 3, 267]);
+// Right end: vertical right edge; sloping left edge ends at the lower left.
+near(marks[24][1][0], 1010);
+near(marks[24][2][0], 1010);
+near(marks[24][0][0], marks[24][3][0] + 3);
+near(marks[24][3][0], marks[24][0][0] - 3);
 
-// Center tick: both sides bevel inward toward the bottom; acute corners are above.
+// Center tick: narrower top and wider bottom; both upper corners are acute.
 const center = marks[12];
-assert.deepStrictEqual(center[0], [center[3][0] - 3, 264]);
-assert.deepStrictEqual(center[1], [center[2][0] + 3, 264]);
+near(center[0][0], center[3][0] + 3);
+near(center[1][0], center[2][0] - 3);
+assert.strictEqual(center[0][1], 264);
+assert.strictEqual(center[1][1], 264);
 assert.strictEqual(center[2][1], 267);
 assert.strictEqual(center[3][1], 267);
 
-// Left and right interior marks are mirrored parallelograms.
+// Left interior bevels lean right downward, parallel to the left end bevel.
 for (let i = 1; i < 12; i++) {
+    const p = marks[i];
+    nearPoint([p[3][0] - p[0][0], p[3][1] - p[0][1]], [3, 3]);
+    nearPoint([p[2][0] - p[1][0], p[2][1] - p[1][1]], [3, 3]);
+}
+// Right interior bevels lean left downward, parallel to the right end bevel.
+for (let i = 13; i < 24; i++) {
     const p = marks[i];
     nearPoint([p[3][0] - p[0][0], p[3][1] - p[0][1]], [-3, 3]);
     nearPoint([p[2][0] - p[1][0], p[2][1] - p[1][1]], [-3, 3]);
-}
-for (let i = 13; i < 24; i++) {
-    const p = marks[i];
-    nearPoint([p[3][0] - p[0][0], p[3][1] - p[1][1]], [3, 3]);
-    nearPoint([p[2][0] - p[1][0], p[2][1] - p[1][1]], [3, 3]);
 }
 
 // Every tick remains ordered from left to right with a positive width.
