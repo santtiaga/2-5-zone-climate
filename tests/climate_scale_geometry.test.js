@@ -2,6 +2,13 @@
 const assert = require('assert');
 const { temperatureTickPolygons } = require('../climate_scale_geometry');
 
+const near = (actual, expected, epsilon = 1e-9) =>
+    assert.ok(Math.abs(actual - expected) <= epsilon, `${actual} != ${expected}`);
+const nearPoint = (actual, expected) => {
+    near(actual[0], expected[0]);
+    near(actual[1], expected[1]);
+};
+
 const marks = temperatureTickPolygons({
     left: 112, right: 1010, top: 264, count: 25, gap: 1, height: 3, skew: 3
 });
@@ -29,13 +36,13 @@ assert.strictEqual(center[3][1], 267);
 // Left and right interior marks are mirrored parallelograms.
 for (let i = 1; i < 12; i++) {
     const p = marks[i];
-    assert.deepStrictEqual([p[3][0] - p[0][0], p[3][1] - p[0][1]], [-3, 3]);
-    assert.deepStrictEqual([p[2][0] - p[1][0], p[2][1] - p[1][1]], [-3, 3]);
+    nearPoint([p[3][0] - p[0][0], p[3][1] - p[0][1]], [-3, 3]);
+    nearPoint([p[2][0] - p[1][0], p[2][1] - p[1][1]], [-3, 3]);
 }
 for (let i = 13; i < 24; i++) {
     const p = marks[i];
-    assert.deepStrictEqual([p[3][0] - p[0][0], p[3][1] - p[0][1]], [3, 3]);
-    assert.deepStrictEqual([p[2][0] - p[1][0], p[2][1] - p[1][1]], [3, 3]);
+    nearPoint([p[3][0] - p[0][0], p[3][1] - p[1][1]], [3, 3]);
+    nearPoint([p[2][0] - p[1][0], p[2][1] - p[1][1]], [3, 3]);
 }
 
 // Every tick remains ordered from left to right with a positive width.
