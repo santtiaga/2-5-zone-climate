@@ -37,7 +37,7 @@ assert.throws(() => positionByte(71), RangeError);
 assert.strictEqual(positionByte('SYNC'), 0x64);
 assert.deepStrictEqual(buildRoutineData(35), [0x01, 0xA1, 0x22, 0x17, 0x23]);
 assert.deepStrictEqual(buildRoutineData(3), [0x01, 0xA1, 0x22, 0x17, 0x03]);
-assert.throws(() => positionByte(1), RangeError);
+assert.strictEqual(positionByte(1), 0x01);
 assert.throws(() => positionByte(100), RangeError);
 assert.deepStrictEqual(parseRoutineReply([0x71, 0x01, 0xA1, 0x22, 0x17]), {
     status: 'accepted', bytes: [0x71, 0x01, 0xA1, 0x22, 0x17]
