@@ -2,7 +2,7 @@
   "id": "zone_climate",
   "title": "2.5 Zone Climate",
   "description": "Rear climate control and IHKA diagnostics for BMW MGU",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "vendor": "custom",
   "loggingId": "OAZC",
   "iconGlyph": "temp",
@@ -38,7 +38,7 @@
       "statusACFrontFunctions": "rs"
     },
     "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
-      "_optional": "Optional read-only vehicle identification and ECU inventory; climate status monitoring remains available if TASU is absent",
+      "_optional": "TASU transport for read-only vehicle identification and manually armed IHKA RoutineControl tests",
       "_instances": "SystemFunctionsInternalTasuInst1",
       "_methods": [
         "sendTasuRequest"
@@ -69,6 +69,26 @@
         [
           "BTN_GRAB_CATALOG",
           "Grab catalog"
+        ],
+        [
+          "BTN_IHKA_ARM",
+          "Arm IHKA test"
+        ],
+        [
+          "BTN_IHKA_0",
+          "IHKA 0%"
+        ],
+        [
+          "BTN_IHKA_35",
+          "IHKA 35%"
+        ],
+        [
+          "BTN_IHKA_70",
+          "IHKA 70%"
+        ],
+        [
+          "BTN_IHKA_SYNC",
+          "IHKA SYNC"
         ]
       ]
     }
