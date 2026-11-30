@@ -290,14 +290,14 @@ mgu.run({
             drawSectionLabel(cv, t, 64, 270, 'Rear temperature · 0.5 °C increments');
             const trackLeft = 120, trackRight = 1020, trackY = 316;
             const trackWidth = trackRight - trackLeft;
-            // 25 selectable values: 16.0..28.0 °C in exact 0.5 °C steps.
-            // Every tick has identical height; the marker snaps to each tick centre.
+            // 13 visible ticks mark whole degrees; 25 selectable positions retain 0.5 °C steps.
+            // Half-degree selections sit exactly midway between adjacent whole-degree ticks.
             const selectedIndex = Math.round((ihkaTemperatureC - 16) / 0.5);
             const fraction = selectedIndex / 24;
             cv.fillRect(trackLeft, trackY, trackWidth, 6, '#303840');
             cv.fillRect(trackLeft, trackY, Math.round(trackWidth * fraction), 6, t.accent);
-            for (let i = 0; i <= 24; i++) {
-                const tickCenterX = trackLeft + trackWidth * i / 24;
+            for (let i = 0; i <= 12; i++) {
+                const tickCenterX = trackLeft + trackWidth * i / 12;
                 cv.fillRect(Math.round(tickCenterX) - 1, trackY - 8, 2, 22, '#aeb5bb');
             }
             const markerX = trackLeft + trackWidth * fraction;
