@@ -26,26 +26,33 @@ The fragment shader performs three important operations:
 2. Creates the slanted left and right outer edges using `u_angle`, `u_Hardness`, `u_HardnessX`, and the `sstep()` smooth transition.
 3. Cuts the central gap using two mirrored `finalCut` masks driven by `u_Segment`, `u_alphaframe`, `u_gapOffset`, `u_t_cut2`, and `u_gab_0`.
 
-The `baseShape` binding connects both `u_SizeX` and `u_angle` to the same `multiplyDivide16.outputX`. Thus the edge slope follows the bar's width/height scaling rather than using a fixed CSS angle. When `u_SizeX` is the width-to-height ratio, the shader's UV-space slope converts to 45° in screen coordinates.
+The `baseShape` binding connects both `u_SizeX` and `u_angle` to `multiplyDivide16.outputX`. The latter is `Composition * (SizeX + animCurveTU1(SizeZ))`. The same scalar participates in further inline arithmetic for `u_gapOffset` and `u_alphaframe`, so those uniforms must not be described as direct connections to that scalar or to `CenterGap_inPixel`.
 
 The vertex shader uses per-vertex colour channels as geometry expansion weights:
-- R expands the left/right X side,
-- B contracts the opposite X side,
+- R expands the left X side,
+- B expands/contracts the opposite X side,
 - G expands Z height.
 
-This confirms the slanted sides and central gap are shader-generated, not ordinary CSS borders or a simple rectangular fill.
+This confirms the slanted sides and central gap are shader-generated and mesh-expanded, not ordinary CSS borders or a simple rectangular fill.
 
 ## Runtime graph connections
+
+Directly verified bindings:
 
 - Base `u_Color1` = `Content_Climate_Cold2_V4`
 - Base `u_Color2` = `Content_Climate_Hot2_V4`
 - Base `u_gab_0` = `CenterGap`
 - Base `u_opacity` = `Opacity`
 - Base `u_SizeZ` = `SizeZ`
-- Base `u_SizeX`, `u_gapOffset`, `u_angle`, `u_HardnessX` and related geometry controls are driven by the `multiplyDivide16` / `addDoubleLinear1` graph.
-- Cold gradient `u_uvX` is driven by `MDL_Composition_Progress_forGradient.output`; heat gradient `u_uvX` is driven by `Progress`.
-- Cold/heat touch layers are separately gated by `Cool_Touch` / `Heat_Touch` and composition comparisons.
+- Base `u_SizeX`, `u_angle` = `multiplyDivide16.outputX`
+- Base `u_t_cut2` = `animCurveTU3(SizeZ)`
+- Base `u_gapOffset` = inline arithmetic node combining constant 4 and `multiplyDivide16.outputX`; exact operator still to be decoded
+- Base `u_alphaframe` = inline arithmetic node combining `CenterGap_inPixel(CenterGap)` with `multiplyDivide16.outputX`; exact operator still to be decoded
+
+The exact source graph for `u_Hardness` and `u_HardnessX` is not yet confirmed. Do not infer their drivers from the neighbouring geometry graph.
+
+Cold gradient `u_uvX` is driven by `MDL_Composition_Progress_forGradient.output`; heat gradient `u_uvX` is driven by `Progress`. Cold/heat touch layers are separately gated by `Cool_Touch` / `Heat_Touch` and composition comparisons.
 
 ## What this establishes
 
-The original horizontal bar is not a set of independent rectangular tick marks. It is a shader-composed base/gradient system with a parametrically generated slanted outline and a central cutout. The exact numeric `u_angle` value still depends on the decoded SizeX/Composition graph and runtime parent parameters; it must not be hardcoded as 45 degrees without evaluating that graph.
+The original horizontal bar is a shader-composed base/gradient system with a parametrically generated slanted outline, dynamically expanded mesh, and central cutout. The exact numeric `u_angle` value depends on the runtime `SizeX`, `SizeZ`, `Composition`, and animation-curve evaluation; it must not be hardcoded as 45 degrees without evaluating that graph.
