@@ -186,3 +186,32 @@ The wrapper then dispatches Texture2D/Texture3D/TextureCube metadata parsing to 
 ### Next focused step
 
 Inspect `ResourceBase` / resource compression implementation and the resource-file reader/writer to determine the exact compression codec and how the generic metadata fields map onto the observed MGU bitmap block header. Do not retry generic zlib guessing without evidence of the codec.
+
+
+## New finding — Ramses resource compression codec
+
+Inspected:
+- `src/framework/internal/SceneGraph/Resource/ResourceBase.cpp`
+- `src/framework/internal/SceneGraph/Resource/ResourceBase.h`
+- `src/framework/internal/SceneGraph/Resource/LZ4CompressionUtils.cpp`
+- `src/framework/internal/SceneGraph/Resource/LZ4CompressionUtils.h`
+
+at Ramses source commit `068163a64bde899c55e05bfbc99fbfe379ccec7b`.
+
+**Verified for this source revision:** Ramses resource compression uses the LZ4 block API:
+- compression: `LZ4_compress_default` (Realtime) or `LZ4_compress_HC` (Offline);
+- decompression: `LZ4_decompress_safe`, with the expected uncompressed byte count supplied separately;
+- the compressed payload is an LZ4 block, not an LZ4 frame (the implementation calls the block API directly).
+
+The generic resource metadata's compression status and compressed/decompressed sizes determine whether a resource payload is stored compressed. `ResourceBase::compress` only attempts compression when the resource data exceeds 1000 bytes, and keeps compressed data only if it is available; `getCompressedDataSize()` returns zero when not compressed.
+
+**Decoder implication:** if the MGU bitmap block's compression status says compressed, decode its payload using an LZ4 block decoder with the metadata's decompressed-size field. Do not expect a frame header or use zlib. The mapping from the previously observed 49-byte MGU block header to the generic resource metadata fields is not yet byte-offset verified, and exact 27.0.140 source parity remains unconfirmed.
+
+Source references:
+- https://github.com/bmwcarit/ramses/blob/068163a64bde899c55e05bfbc99fbfe379ccec7b/src/framework/internal/SceneGraph/Resource/ResourceBase.cpp
+- https://github.com/bmwcarit/ramses/blob/068163a64bde899c55e05bfbc99fbfe379ccec7b/src/framework/internal/SceneGraph/Resource/LZ4CompressionUtils.cpp
+- https://github.com/bmwcarit/ramses/blob/068163a64bde899c55e05bfbc99fbfe379ccec7b/src/framework/internal/SceneGraph/Resource/ResourceBase.h
+
+### Next focused step
+
+Inspect the Ramses resource-file writer/reader serialization code and compare its field order and sizes to the 49-byte MGU bitmap block header. Then test LZ4 block decompression using the actual per-resource compressed size and decompressed size, not guessed offsets.
