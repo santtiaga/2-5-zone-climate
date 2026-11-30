@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * 2-5 Zone Climate
+ * 2.5 Zone Climate
  *
  * Bootstrap UI only. This build observes climate-related SOME/IP status
  * interfaces and displays the raw reported state. It does not write signals,
@@ -173,7 +173,7 @@ mgu.run({
 
             // Primary content: one clearly dominant rear-zone area.
             drawSectionLabel(cv, t, 64, 130, 'Rear zone');
-            cv.text('Temperature scale · visual preview', 64, 174, 23, t.text);
+            cv.text('Temperature scale · preview only', 64, 174, 23, t.text);
 
             // Keep the existing segmented scale geometry untouched in this pass.
             const left = 112, right = 1010, y = 264;
@@ -261,9 +261,9 @@ mgu.run({
         function drawSomeipExplorer(cv, t) {
             drawPanel(cv, t, 'SOME/IP catalog explorer');
             if (!catalogAnalysis) {
-                cv.text('No interpreted catalog yet.', 64, 150, 28, t.dim);
-                cv.text('Open Catalog grabber and capture someip-interfaces.json first.', 64, 198, 21, t.dim);
-                cv.text('The explorer is schema-tolerant: it reports raw keys, paths and identifiers.', 64, 244, 19, t.dim);
+                cv.text('No catalog has been analyzed yet.', 64, 150, 28, t.dim);
+                cv.text('Open Catalog grabber and capture someip-interfaces.json to get started.', 64, 198, 21, t.dim);
+                cv.text('The explorer is schema-tolerant and reports raw keys, paths, and identifiers.', 64, 244, 19, t.dim);
                 return;
             }
             const s = catalogAnalysis.stats;
@@ -281,14 +281,14 @@ mgu.run({
                 const ids = r.identifiers.map(x => x.key + '=' + x.value).join(', ');
                 cv.text((i + 1) + '. ' + String(r.label).slice(0, 52) + '  ' + (ids || r.path).slice(0, 100), 64, 348 + i * 28, 16, t.text);
             });
-            cv.text('Generic structural interpretation · IDs and semantics are not assumed or written to the vehicle.', 64, 486, 16, t.warn);
+            cv.text('Structural overview only · IDs and meanings are not inferred, and nothing is written to the vehicle.', 64, 486, 16, t.warn);
         }
 
         function drawAbout(cv, t) {
             drawPanel(cv, t, 'System information');
-            cv.text('2-5 Zone Climate', 64, 145, 38, t.text, { font: 'bold' });
+            cv.text('2.5 Zone Climate', 64, 145, 38, t.text, { font: 'bold' });
             cv.text('Initial target: G31 LCI 520d MHEV · IHKA4 / IHKA_G05', 64, 202, 24, t.dim);
-            cv.text('Build 0.1.5 · OEM tick geometry and climate research', 64, 246, 22, t.dim);
+            cv.text('Build 0.1.9 · OEM tick geometry and climate research', 64, 246, 22, t.dim);
             cv.text('Next: map verified rear-zone state and controller interfaces.', 64, 322, 22, t.text);
             cv.text('Diagnostic candidate A122 / selector 0x17 remains unvalidated.', 64, 366, 21, t.warn);
         }
@@ -297,11 +297,11 @@ mgu.run({
             drawPanel(cv, t, 'SOME/IP catalog');
             cv.text('SYSTEM FILE', 64, 116, 18, t.dim, { font: 'bold', spacing: 1 });
             cv.text(DEFAULT_SOURCE, 64, 154, 23, t.text);
-            cv.text('The original file is copied unchanged into this app data directory.', 64, 202, 20, t.dim);
+            cv.text('The original file is copied unchanged to this app's data directory.', 64, 202, 20, t.dim);
             if (catalogBusy) {
                 cv.text('Reading and validating catalog…', 64, 282, 27, t.accent);
             } else if (!catalogResult) {
-                cv.text('Not captured yet. Press “Grab catalog” to start.', 64, 282, 25, t.dim);
+                cv.text('No catalog captured yet. Select “Grab catalog” to begin.', 64, 282, 25, t.dim);
             } else if (catalogResult.error) {
                 drawStatusPill(cv, t, 64, 230, 180, 'Grab failed', 'error');
                 cv.text(catalogResult.error.slice(0, 130), 64, 316, 20, t.warn);
@@ -314,7 +314,7 @@ mgu.run({
                 cv.text('Saved: ' + catalogResult.outputPath, 64, 418, 17, t.text);
                 cv.text('Metadata: ' + catalogResult.metadataPath, 64, 450, 17, t.dim);
             }
-            drawNotice(cv, t, 64, 486, 'Read-only operation · no system file is changed', 'neutral');
+            drawNotice(cv, t, 64, 486, 'Read-only operation · the source file is never modified', 'neutral');
         }
 
         async function runCatalogGrab() {
@@ -358,7 +358,7 @@ mgu.run({
         ui.onClick('BTN_GRAB_CATALOG', runCatalogGrab);
         ctx.onTab((index) => { if (index !== page) setPage(index); });
         ctx.loop('MAIN', 4, render);
-        render().then(() => log.info('2-5 Zone Climate 0.1.5 ready (read-only)'))
+        render().then(() => log.info('2.5 Zone Climate 0.1.9 ready (read-only)'))
             .catch((error) => log.warn('first render: ' + (error && error.message || error)));
     }
 });
