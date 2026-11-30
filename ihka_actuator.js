@@ -63,6 +63,7 @@ class IhkaActuator {
             throw new Error('IHKA at 0x78 was not positively discovered; command blocked');
         }
         if (!this.ready) throw new Error('TASU diagnostic transport is not ready');
+        if (!this.diag.available) throw new Error('TASU service is not available');
         const value = positionByte(position);
         const data = [0x01, ROUTINE_ID[0], ROUTINE_ID[1], SELECTOR, value];
         const reply = await this.diag.physical(
