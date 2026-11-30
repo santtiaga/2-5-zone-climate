@@ -227,3 +227,28 @@ Therefore `WI_Texture2d7_bitmap` (the extracted PNG has R-only pixel variation) 
 This also clarifies what evidence is still required: recover the Texture object's serialized format (and any explicit swizzle, if present) from the original Ramses resource/scene metadata. Do not infer the format from PNG mode, the extracted RGBA preview, or the shader's sampler declaration. Ramses Core exposes texture format and swizzle as separate properties; the documented Composer conversion table explicitly describes the channel values seen by GLSL.
 
 The `tex02` versus `tex0` name mismatch remains a separate serialization/binding question. The public documentation confirms that a texture sampler is bound to an effect sampler input, but it does not explain this legacy scene's `tex02` field encoding. No rename or alias is assumed here.
+
+
+## Texture2D binary format fields — serialization layout recovered from Ramses source
+
+The public Ramses 27 implementation gives the exact `Texture2DImpl` payload order after the base `ResourceImpl` header. `Texture2DImpl::serialize()` writes, in order:
+
+1. `width` — uint32
+2. `height` — uint32
+3. `textureFormat` — uint32 (the numeric value of `ETextureFormat`)
+4. `swizzle.channelRed` — one-byte enum
+5. `swizzle.channelGreen` — one-byte enum
+6. `swizzle.channelBlue` — one-byte enum
+7. `swizzle.channelAlpha` — one-byte enum
+
+The deserializer reads the same fields in the same order. The enum values in `TextureEnums.h` are `R8=0`, `RG8=1`, `RGB8=2`, `RGB565=3`, `RGBA8=4`, `RGBA4=5`, `RGBA5551=6`, `ETC2RGB=7`, `ETC2RGBA=8`, followed by the float and sRGB formats. `ETextureChannelColor` values are `Red=0`, `Green=1`, `Blue=2`, `Alpha=3`, `One=4`, `Zero=5`.
+
+This means the target fields are not an opaque guess: once the `ResourceImpl` prefix length and stream endianness are confirmed for the legacy `.res` wrapper, the format and swizzle can be decoded directly from the texture resource record. The format alone is not enough; the four explicit swizzle bytes must also be read. For the grayscale PNG case, a stored `R8` plus swizzle `(Red,Red,Red,One)` yields shader-visible `RRR1`, whereas `R8` plus `(Red,Zero,Zero,One)` yields `R001`.
+
+### Sampler name versus serialized binding index
+
+Ramses `AppearanceImpl` does not serialize a GLSL sampler's text name alongside each texture binding. It serializes the effect object reference, uniform layout/instance, then each bindable input as a numeric `inputIndex`, referenced data object ID, and data-reference handle. `setInputTexture()` validates the supplied `EffectInput` against the effect hash and sampler data type, then writes the texture-sampler handle into the uniform data field identified by that input's data-field index.
+
+Consequently, a scene-side label such as `tex02` is not, by itself, proof that the GLSL uniform is named `tex02`. It may be an intermediate serialized field/slot identifier. The correct cross-check is to resolve the scene material's referenced effect, enumerate that effect's sampler `UniformInput` names and indices, and compare the serialized appearance uniform-layout field/index to the scene texture-sampler handle. The text label and GLSL name must not be equated until this index-level join is made.
+
+Source implementation references: Ramses `Texture2DImpl.cpp` (`serialize`/`deserialize`), `TextureEnums.h` (format and swizzle enum values), and `AppearanceImpl.cpp` (`serialize`, `setInputTextureInternal`).
