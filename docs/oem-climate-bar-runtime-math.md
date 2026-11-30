@@ -1,20 +1,19 @@
 # ID8 horizontal climate bar — decoded runtime math
 
-This note separates direct material bindings from intermediate arithmetic nodes. That distinction matters: the horizontal bar does not feed every geometry uniform directly from the same scalar.
+This note records direct material bindings and the arithmetic nodes recovered from the original `id8_climatecontrol/widget.pbw`.
 
-## Proven geometry scalar
+## Common geometry scalar
 
-`addDoubleLinear1` is node type 6 with inputs `SizeX` and `animCurveTU1`:
+`addDoubleLinear1.output` is node type 6 with inputs `SizeX` and `animCurveTU1(SizeZ)`:
 
 ```text
-addDoubleLinear1.output = SizeX + animCurveTU1(SizeZ)
+A = SizeX + animCurveTU1(SizeZ)
 ```
 
-`multiplyDivide16` is node type 8 with inputs `Composition` and `addDoubleLinear1.output`:
+`multiplyDivide16.outputX` is node type 8 with inputs `Composition` and `A`:
 
 ```text
-G = multiplyDivide16.outputX
-  = Composition * (SizeX + animCurveTU1(SizeZ))
+G = Composition * A
 ```
 
 Direct material bindings:
@@ -22,48 +21,55 @@ Direct material bindings:
 - `baseShape.u_SizeX` ← `G`
 - `baseShape.u_angle` ← `G`
 
-Important correction: `u_gapOffset` is **not** directly bound to `G`. It is fed by an inline arithmetic node whose inputs include the constant `4` and `G`. The available decoded connection record establishes those operands, but not a verified operator/output expression; do not silently replace it with `G` or assume `G+4` until the inline node opcode is decoded.
+## Central gap: intermediate operations now decoded
 
-Likewise, `u_alphaframe` is **not** a direct binding of `CenterGap_inPixel`. It is fed by an inline arithmetic node combining the `CenterGap_inPixel` result with `G`. The exact operator and operand order still require binary-level confirmation.
+The two material connections previously described as unresolved inline arithmetic nodes are both node type 9 with two scalar operands. The serialized operands establish multiplication:
 
-## Recovered animation curves
-
-The curve records are repeated top-level field 19 entries in `widget.pbw`. Their serialized coordinate pair is `[output value, input time]`; the keyframe export normalizes it to `[input time, output value]`.
-
-- `animCurveTU1`: 12 keys; input `SizeZ`; output starts at -5 for SizeZ=1, reaches 0 at 6, and 919 at 960.
-- `animCurveTU2`: 12 keys; input `SizeZ`; output starts at 2.5 at 6 and settles near 2.09 by 900–960. No consumer binding is confirmed yet.
-- `animCurveTU3`: 21 keys; input `SizeZ`; output starts at -0.007 at 1, reaches 0 at 6, and 1.526 at 960. It is bound to `baseShape.u_t_cut2`.
-- `CenterGap_inPixel`: 11 keys; input `CenterGap`; nonlinear remap from -2 at 0 to 1441 at 2880.
-
-The complete keyframe coordinates are in `assets/oem_id8/climate_bar_animation_curves.json`. The separate research archive contains the full Bezier tangent records; the checked-in keyframe JSON does **not** include tangent vectors. Do not claim pixel-accurate intermediate curve values until the original tangent interpolation semantics are implemented.
-
-## Shader-space consequence
-
-The original fragment shader computes both outer-edge masks from:
-
-```glsl
-(uv.x) + (uv.y * u_angle)
-(1.0 - uv.x) + (uv.y * u_angle)
+```text
+baseShape.u_gapOffset = 4 * G
+baseShape.u_alphaframe = CenterGap_inPixel(CenterGap) * G
 ```
 
-The edge correction is normalized by `v_SizeX`:
+This corrects two earlier inaccuracies:
+- `u_gapOffset` is not directly equal to `G`; it is four times `G`.
+- `u_alphaframe` is not directly equal to `CenterGap_inPixel`; it is the remapped gap multiplied by `G`.
 
-```glsl
-(0.5 - u_HardnessX) / clamp(v_SizeX, 0.005, 2880.0)
-```
+The curve `CenterGap_inPixel` has 11 keyframes and Bezier tangent records in the original PBW. Its input is `CenterGap`.
 
-The central cut masks use `u_angle`, `u_t_cut2`, `u_gab_0`, `u_alphaframe`, and `u_gapOffset`. The shader therefore depends on the full upstream parameter graph, not just the visible temperature progress.
+## Other base-shape uniforms
 
-## Other direct bindings
+Verified direct connections and scene defaults:
 
 - `u_gab_0` ← `CenterGap`
 - `u_SizeZ` ← `SizeZ`
 - `u_opacity` ← `Opacity`
 - `u_Color1` / `u_Color2` ← cold/hot theme colour parameters
+- `u_t_cut2` ← `animCurveTU3(SizeZ)`
+- `u_Hardness` has a scene default of approximately `0.995`; no dynamic connection is serialized for it.
+- `u_HardnessX` is dynamically connected to a nested node-type-8 expression. Its graph contains `Composition`, `SizeX`, constants `300`, `1`, `0`, and `addDoubleLinear1.output`. The nesting/opcode semantics have not yet been fully decoded, so no simplified formula is asserted.
 
-## Still unresolved
+## Shader-space consequence
 
-The remaining work is to decode the inline arithmetic nodes for `u_gapOffset` and `u_alphaframe`, then recover the source graph for `u_Hardness` and `u_HardnessX`. The exact Bezier evaluator semantics also remain to be verified. Until then, this is a source-faithful partial reconstruction, not a pixel-exact implementation.
+The fragment shader computes both outer-edge masks from:
+
+```glsl
+uv.x + uv.y * u_angle
+(1.0 - uv.x) + uv.y * u_angle
+```
+
+and normalizes the edge correction using `v_SizeX`:
+
+```glsl
+(0.5 - u_HardnessX) / clamp(v_SizeX, 0.005, 2880.0)
+```
+
+The central cut masks use `u_angle`, `u_t_cut2`, `u_gab_0`, `u_alphaframe`, and `u_gapOffset`. The central gap therefore depends on both the curve remap and the common composition/size scalar.
+
+## Animation curve data
+
+The curves are stored in repeated top-level field 19 records of `widget.pbw`. The normalized keyframes and the full Bezier tangent records are preserved in `climate_bar/runtime_curves.json` in the research archive. The keyframe export in the repository is a compact index, not a replacement for the original tangent data.
+
+RAMSES publicly documents cubic animation channels with separate incoming and outgoing tangent arrays. That supports the likely interpolation family, but the proprietary PBW tangent-type-to-RAMSES mapping and time scaling remain unverified. Do not claim pixel-exact interpolation until validated against a known OEM output.
 
 ## 45-degree caveat
 
