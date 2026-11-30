@@ -36,10 +36,13 @@ jobs:
       - name: Test climate state model
         run: node tests/state.test.js
 
+      - name: Test OEM temperature tick geometry
+        run: node tests/climate_scale_geometry.test.js
+
       - name: Stage app in the upstream kit
         run: |
           mkdir -p upstream/apps/zone_climate
-          cp app.json main.js climate_state.js catalog_grabber.js someip_interpreter.js upstream/apps/zone_climate/
+          cp app.json main.js climate_state.js climate_scale_geometry.js catalog_grabber.js someip_interpreter.js upstream/apps/zone_climate/
 
       - name: Build preview package
         working-directory: upstream
