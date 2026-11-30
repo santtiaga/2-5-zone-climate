@@ -9,47 +9,31 @@ assert.strictEqual(marks.length, count);
 
 const markWidth = (right - left - (count - 1) * (gap - skew)) / count;
 const step = markWidth + gap - skew;
-const centre = Math.floor(count / 2);
 
-// Left end: vertical outer edge, bevel on the right, acute lower-right corner.
+// First and last marks retain their outward vertical edges.
 near(marks[0][0][0], left);
 near(marks[0][3][0], left);
-near(marks[0][1][0] - marks[0][2][0], skew);
-
-// Right end is the mirror: vertical outer edge, bevel on the left.
 near(marks[count - 1][1][0], right);
 near(marks[count - 1][2][0], right);
-near(marks[count - 1][0][0] - marks[count - 1][3][0], skew);
 
-// Left intermediate marks have bevels parallel to the left end.
-for (let i = 1; i < centre; i++) {
+// Every interior mark is the same 45-degree parallelogram, not a rectangle.
+for (let i = 1; i < count - 1; i++) {
     const p = marks[i];
     near(p[0][0] - p[3][0], skew);
     near(p[1][0] - p[2][0], skew);
+    near(p[0][1], top);
+    near(p[3][1], top + height);
 }
 
-// Right intermediate marks keep the same bevel direction as the left half
-// and remain parallel to the bevels on both outer end ticks.
-for (let i = centre + 1; i < count - 1; i++) {
-    const p = marks[i];
-    near(p[0][0] - p[3][0], skew);
-    near(p[1][0] - p[2][0], skew);
+// Adjacent visible contours have a constant gap at both top and bottom.
+// The nominal x-cells overlap to compensate for the diagonal bevel.
+for (let i = 1; i < count; i++) {
+    const prev = marks[i - 1], curr = marks[i];
+    near(curr[0][0] - prev[1][0], gap);
+    near(curr[3][0] - prev[2][0], gap);
+    near(curr[0][0], left + i * step + skew);
 }
-
-// Centre mark: both upper corners are acute and top is wider than bottom.
-const c = marks[centre];
-near(c[0][0], left + centre * step);
-near(c[1][0] - c[0][0], markWidth);
-near(c[2][0] - c[3][0], markWidth - 2 * skew);
-near(c[0][1], top);
-near(c[1][1], top);
-near(c[2][1], top + height);
-near(c[3][1], top + height);
-
-for (const polygon of marks) {
-    assert.strictEqual(polygon.length, 4);
-    near(polygon[0][1], top);
-    near(polygon[2][1], top + height);
-}
+near(marks[0][0][0], left);
+near(marks[count - 1][1][0], right);
 assert.throws(() => temperatureTickPolygons({left:0,right:10,top:0,count:1}), /Invalid/);
 console.log('climate scale geometry tests: OK');
