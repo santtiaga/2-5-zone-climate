@@ -91,6 +91,11 @@ main{padding:clamp(22px,3vw,38px)!important;min-height:470px!important}
 .climate-primary{padding:22px 24px!important}
 .climate-zone-head{align-items:flex-end!important}
 .climate-current strong{font-size:35px!important}
+/* Browser preview: keep the MGU frame fixed, but make long page content scrollable. */
+.layout{min-height:0!important}
+.layout>main{height:100%!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgba(190,190,190,.35) transparent}
+.layout>main::-webkit-scrollbar{width:8px}
+.layout>main::-webkit-scrollbar-thumb{background:rgba(190,190,190,.35);border-radius:8px}
 
 /* Dedicated rear-zone SYNC control below the temperature scale. */
 .sync-control{display:flex;justify-content:center;margin-top:18px}
