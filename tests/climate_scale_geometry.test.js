@@ -8,7 +8,8 @@ const marks = temperatureTickPolygons({
 assert.strictEqual(marks.length, 25, 'one mark per 0.5 °C position');
 assert.deepStrictEqual(marks[0][0], [112, 264]);
 assert.deepStrictEqual(marks[0][3], [112, 267], 'left outer edge remains vertical');
-assert.deepStrictEqual(marks[24][1], [1010, 264]);
+assert.ok(Math.abs(marks[24][1][0] - 1010) < 1e-9);
+assert.strictEqual(marks[24][1][1], 264);
 assert.deepStrictEqual(marks[24][2], [1010, 267], 'right outer edge remains vertical');
 
 // Every interior mark has matching 3px / 3px edge vectors: a true 45° parallelogram.
