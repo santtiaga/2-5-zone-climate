@@ -54,42 +54,12 @@
       "kind": "canvas",
       "title": "2.5 Zone Climate",
       "buttons": [
-        [
-          "BTN_PAGE",
-          "Next page"
-        ],
-        [
-          "BTN_PAGE_PREV",
-          "Previous page"
-        ],
-        [
-          "BTN_SETTINGS",
-          "Settings"
-        ],
-        [
-          "BTN_GRAB_CATALOG",
-          "Grab catalog"
-        ],
-        [
-          "BTN_IHKA_ARM",
-          "Arm IHKA test"
-        ],
-        [
-          "BTN_IHKA_0",
-          "IHKA 0%"
-        ],
-        [
-          "BTN_IHKA_35",
-          "IHKA 35%"
-        ],
-        [
-          "BTN_IHKA_70",
-          "IHKA 70%"
-        ],
-        [
-          "BTN_IHKA_SYNC",
-          "IHKA SYNC"
-        ]
+        ["BTN_PAGE", "Next page"],
+        ["BTN_PAGE_PREV", "Previous page"],
+        ["BTN_SETTINGS", "Settings"],
+        ["BTN_GRAB_CATALOG", "Grab catalog"],
+        ["BTN_IHKA_ARM", "Arm / recover IHKA"],
+        ["BTN_IHKA_SYNC", "IHKA SYNC"]
       ]
     }
   ],
