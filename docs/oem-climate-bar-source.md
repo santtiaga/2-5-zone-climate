@@ -168,3 +168,20 @@ A pixel-weighted analysis of `bitmap_03.png` confirms the two masks are arranged
 - Their overlap from X=205 through X=306 is the smooth transition band; the masks are not disjoint at a hard seam.
 
 This matches the shader's use of the two channels as independently coloured portions of one horizontal bar. The UV orientation in the mesh still determines the final on-screen left/right orientation, so the channel order should be checked together with the actual UVs and scene transforms when reproducing the rendered result.
+
+
+## Material sampler bindings — binary cross-check and open mismatch
+
+The scene material records expose the sampler names as well as the bitmap resources:
+
+| Scene material | Texture resource | Sampler name in scene |
+|---|---|---|
+| `mat_cold_gradient` | `tex_cold_gradient_bitmap` | `tex0` |
+| `mat_cold_gradient` | `tex_cold_gradient_pulse_bitmap` | `tex1` |
+| `mat_heat_gradient` | `tex_cold_gradient2_bitmap` | `tex0` |
+| `mat_heat_gradient` | `tex_cold_gradient_pulse2_bitmap` | `tex1` |
+| `mat_cold_gradient3` | `tex_cool_touch3_bitmap` | `tex3` |
+| `mat_heat_gradient1` | `tex_cool_touch4_bitmap` | `tex3` |
+| `baseShape` / `WI_HwShader8` | `WI_Texture2d7_bitmap` | `tex02` |
+
+Important unresolved cross-check: the extracted `WI_Texture2d7_bitmap` PNG has only its R channel varying, whereas the currently extracted base-shader fragment source samples G and B. In addition, the scene material binds the texture to sampler name `tex02`, while the extracted generic shader source declares `tex0`. These facts do not line up, so the generic `effect_02.frag` must not yet be treated as a fully verified, sampler-for-sampler copy of the scene's named `WI_HwShader8.frag`. The source asset explicitly names `shaders/WI_HwShader8.vert` and `shaders/WI_HwShader8.frag`; a correct final reconstruction must reconcile that named shader source (including any uniform renaming/swizzle) against the scene material before reproducing its texture sampling. This is now tracked as an explicit verification gap rather than silently assuming the channel mapping is correct.
