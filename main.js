@@ -16,7 +16,7 @@ const { withAlpha } = require('./kit/canvas');
 const { ClimateState } = require('./climate_state');
 const { ReadOnlyDiag } = require('./kit/readonly-diag');
 const { Diag } = require('./kit/diag');
-const { IhkaActuator, isEligibleIhka } = require('./ihka_actuator');
+const { IhkaActuator, isEligibleIhka, temperatureToPosition } = require('./ihka_actuator');
 const { ECU } = require('./kit/ecus');
 const { identifyVehicle, createInitialProfile } = require('./vehicle_profile');
 const { grabCatalog, DEFAULT_SOURCE } = require('./catalog_grabber');
@@ -53,6 +53,11 @@ mgu.run({
         let ihkaBusy = false;
         let ihkaLastResult = 'No command sent';
         let ihkaOrdinaryAccepted = false;
+        let ihkaTemperatureC = 22;
+        let ihkaLocked = false;
+        let ihkaLockReason = '';
+        let ihkaTouching = false;
+        let ihkaDebounce = null;
 
         const watch = (key, iface, handlers) => {
             if (!signals || typeof signals.watch !== 'function') {
@@ -282,17 +287,36 @@ mgu.run({
             cv.text('SGBD index: ' + (unit && unit.sgbd ? unit.sgbd : 'not available'),
                 64, 190, 18, t.text);
             cv.text('TASU transport: ' + ihkaTransportStatus, 64, 226, 17, t.dim);
-            drawSectionLabel(cv, t, 64, 286, 'RoutineControl request');
-            cv.text('31 01 A1 22 17 XX', 64, 324, 30, t.text, { font: 'bold' });
-            cv.text('0%  00     ·     35%  23     ·     70%  46     ·     SYNC  64',
-                64, 362, 20, t.text);
-            drawStatusPill(cv, t, 64, 398, 260,
-                ihkaArmed ? 'ARMED · ONE COMMAND' : 'DISARMED',
-                ihkaArmed ? 'warning' : 'waiting');
-            cv.text(ihkaBusy ? 'Sending one request…' : ihkaLastResult,
-                360, 418, 18, ihkaBusy ? t.warn : t.text);
+            drawSectionLabel(cv, t, 64, 270, 'Rear temperature · 0.5 °C increments');
+            const trackLeft = 120, trackRight = 1020, trackY = 316;
+            const trackWidth = trackRight - trackLeft;
+            const fraction = (ihkaTemperatureC - 16) / 12;
+            cv.fillRect(trackLeft, trackY, trackWidth, 6, '#303840');
+            cv.fillRect(trackLeft, trackY, Math.round(trackWidth * fraction), 6, t.accent);
+            for (let i = 0; i <= 24; i++) {
+                const x = trackLeft + trackWidth * i / 24;
+                cv.fillRect(Math.round(x), trackY - (i % 2 === 0 ? 10 : 5), 2,
+                    i % 2 === 0 ? 22 : 12, '#aeb5bb');
+            }
+            const markerX = trackLeft + trackWidth * fraction;
+            cv.fillRect(Math.round(markerX) - 5, trackY - 15, 10, 36, t.text);
+            cv.text('16 °C', trackLeft - 8, 354, 17, t.dim);
+            cv.text('28 °C', trackRight - 50, 354, 17, t.dim);
+            cv.text(ihkaTemperatureC.toFixed(1) + ' °C', 1100, 310, 38, t.text, { font: 'bold' });
+            const mapped = temperatureToPosition(ihkaTemperatureC);
+            cv.text('Flap: ' + mapped.percent + '%  ·  XX: ' +
+                mapped.byte.toString(16).padStart(2, '0').toUpperCase(), 1100, 344, 18, t.dim);
+            cv.text('31 01 A1 22 17 ' + mapped.byte.toString(16).padStart(2, '0').toUpperCase(),
+                64, 408, 24, t.text, { font: 'bold' });
+            drawStatusPill(cv, t, 64, 430, 250,
+                ihkaBusy ? 'WAITING FOR IHKA' : ihkaLocked ? 'LOCKED · RECOVERY' :
+                    ihkaArmed ? 'ARMED' : 'DISARMED',
+                ihkaBusy || ihkaLocked ? 'warning' : ihkaArmed ? 'available' : 'waiting');
+            cv.text(ihkaBusy ? 'Awaiting positive ECU response…' :
+                ihkaLockReason || ihkaLastResult, 340, 450, 17,
+                ihkaBusy || ihkaLocked ? t.warn : t.text);
             drawNotice(cv, t, 64, 486,
-                'Test only while safely parked · each command requires arming · no automatic write retries',
+                'Touch the scale · 500 ms debounce · slider locks until positive IHKA response · parked testing only',
                 'warning');
         }
 
@@ -440,14 +464,81 @@ mgu.run({
 
         function armIhkaTest() {
             if (ihkaBusy) return;
+            // Explicit user recovery after an NRC/timeout; never unlock automatically.
+            ihkaLocked = false;
+            ihkaLockReason = '';
             ihkaArmed = true;
-            ihkaLastResult = 'Armed. Select exactly one target position.';
+            ihkaLastResult = 'Armed. Select a temperature on the scale.';
             log.warn('IHKA test armed by user; target ECU 0x78, routine A122/17');
             return render();
         }
 
+        function updateIhkaTemperatureFromX(x) {
+            if (ihkaBusy || ihkaLocked) return;
+            const left = 120, right = 1020;
+            const ratio = Math.max(0, Math.min(1, (x - left) / (right - left)));
+            const halfDegreeIndex = Math.round(ratio * 24);
+            ihkaTemperatureC = 16 + halfDegreeIndex * 0.5;
+            ihkaLastResult = 'Selected ' + ihkaTemperatureC.toFixed(1) + ' °C';
+            render();
+        }
+
+        function scheduleIhkaTemperature() {
+            if (ihkaDebounce !== null) clearTimeout(ihkaDebounce);
+            if (!ihkaArmed || ihkaBusy || ihkaLocked) {
+                if (!ihkaArmed) ihkaLastResult = 'Press Arm IHKA test before changing temperature';
+                render();
+                return;
+            }
+            ihkaDebounce = setTimeout(() => {
+                ihkaDebounce = null;
+                if (!ihkaTouching) sendIhkaTemperature();
+            }, 500);
+        }
+
+        async function sendIhkaTemperature() {
+            if (ihkaBusy || ihkaLocked || !ihkaArmed) return;
+            if (!isEligibleIhka(vehicleProfile)) {
+                ihkaLastResult = 'Blocked: exact IHKA_G05 at 0x78 is required';
+                await render();
+                return;
+            }
+            const target = temperatureToPosition(ihkaTemperatureC);
+            ihkaArmed = false;
+            ihkaBusy = true;
+            ihkaLocked = true;
+            ihkaLockReason = 'Waiting for IHKA acknowledgement';
+            ihkaLastResult = 'Request ' + target.temperatureC.toFixed(1) + ' °C → ' +
+                target.percent + '%';
+            await render();
+            try {
+                const result = await ihkaActuator.setPosition(vehicleProfile, target.percent);
+                if (result.status === 'accepted') {
+                    ihkaLocked = false;
+                    ihkaLockReason = '';
+                    ihkaLastResult = 'Positive UDS response · requested position acknowledged';
+                    ihkaOrdinaryAccepted = true;
+                } else {
+                    ihkaLocked = true;
+                    ihkaLockReason = result.status === 'rejected' ?
+                        'IHKA rejected request · NRC 0x' + result.nrc.toString(16).padStart(2, '0').toUpperCase() :
+                        'No positive IHKA response · manual recovery required';
+                    ihkaLastResult = ihkaLockReason;
+                }
+                log.info('IHKA temperature request ' + target.temperatureC + ' °C: ' + JSON.stringify(result));
+            } catch (error) {
+                ihkaLocked = true;
+                ihkaLockReason = 'Request failed · manual recovery required';
+                ihkaLastResult = ihkaLockReason + ': ' + String(error && error.message || error);
+                log.warn('IHKA temperature request: ' + ihkaLastResult);
+            } finally {
+                ihkaBusy = false;
+                await render();
+            }
+        }
+
         async function sendIhkaPosition(position) {
-            if (ihkaBusy) return;
+            if (ihkaBusy || ihkaLocked) return;
             if (!ihkaArmed) {
                 ihkaLastResult = 'Blocked: press Arm IHKA test first';
                 await render();
@@ -465,20 +556,30 @@ mgu.run({
                 return;
             }
             ihkaBusy = true;
+            ihkaLocked = true;
+            ihkaLockReason = 'Waiting for IHKA acknowledgement';
             ihkaLastResult = 'Request: ' + (position === 'SYNC' ? 'SYNC' : position + '%');
             await render();
             try {
                 const result = await ihkaActuator.setPosition(vehicleProfile, position);
                 if (result.status === 'accepted') {
+                    ihkaLocked = false;
+                    ihkaLockReason = '';
                     if (position !== 'SYNC') ihkaOrdinaryAccepted = true;
                     ihkaLastResult = 'ECU positive response · ' + result.bytes.map((b) => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
                 } else if (result.status === 'rejected') {
+                    ihkaLocked = true;
+                    ihkaLockReason = 'IHKA rejected request · manual recovery required';
                     ihkaLastResult = 'ECU negative response · NRC 0x' + result.nrc.toString(16).padStart(2, '0').toUpperCase();
                 } else {
+                    ihkaLocked = true;
+                    ihkaLockReason = 'No positive IHKA response · manual recovery required';
                     ihkaLastResult = 'No valid ECU response · ' + result.status;
                 }
                 log.info('IHKA RoutineControl result: ' + JSON.stringify(result));
             } catch (error) {
+                ihkaLocked = true;
+                ihkaLockReason = 'Request failed · manual recovery required';
                 ihkaLastResult = 'Request failed: ' + String(error && error.message || error);
                 log.warn('IHKA RoutineControl: ' + ihkaLastResult);
             } finally {
@@ -511,11 +612,29 @@ mgu.run({
         ui.onClick('BTN_PAGE_PREV', () => setPage(page - 1));
         ui.onClick('BTN_GRAB_CATALOG', runCatalogGrab);
         ui.onClick('BTN_IHKA_ARM', armIhkaTest);
-        ui.onClick('BTN_IHKA_0', () => sendIhkaPosition(0));
-        ui.onClick('BTN_IHKA_35', () => sendIhkaPosition(35));
-        ui.onClick('BTN_IHKA_70', () => sendIhkaPosition(70));
         ui.onClick('BTN_IHKA_SYNC', () => sendIhkaPosition('SYNC'));
         ctx.onTab((index) => { if (index !== page) setPage(index); });
+        ctx.onTouch((phase, x, y) => {
+            if (page !== 5) return false;
+            if (phase === 1) {
+                if (y < 285 || y > 350 || ihkaBusy || ihkaLocked) return false;
+                ihkaTouching = true;
+                updateIhkaTemperatureFromX(x);
+                return true;
+            }
+            if (!ihkaTouching) return false;
+            if (phase === 2) {
+                updateIhkaTemperatureFromX(x);
+                return true;
+            }
+            if (phase === 3) {
+                updateIhkaTemperatureFromX(x);
+                ihkaTouching = false;
+                scheduleIhkaTemperature();
+                return true;
+            }
+            return true;
+        });
         ctx.loop('MAIN', 4, render);
         render().then(() => log.info('2.5 Zone Climate ready (read-only monitor + manually armed IHKA routine test)'))
             .catch((error) => log.warn('first render: ' + (error && error.message || error)));
