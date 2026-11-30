@@ -1,9 +1,9 @@
 'use strict';
 
-// Rear temperature ticks. All bevels are 45 degrees. The end ticks have
-// one vertical outer edge and one bevel with its sharp corner at the bottom.
-// Interior ticks are mirrored parallelograms; the center has two top corners
-// that are acute (its lower edge is shorter than its upper edge).
+// Rear temperature ticks. All bevels are 45 degrees.
+// End ticks keep their outer edge vertical. Interior ticks follow the
+// bevel direction of the nearest end. The center is a trapezoid whose
+// top edge is shorter than its bottom edge (acute upper corners).
 function temperatureTickPolygons(options) {
     const o = options || {};
     const left = Number(o.left), right = Number(o.right), top = Number(o.top);
@@ -32,25 +32,25 @@ function temperatureTickPolygons(options) {
         let tl, tr, br, bl;
 
         if (first) {
-            // Leftmost: left edge vertical; right edge slopes outward down.
+            // Leftmost: vertical left edge; right edge moves right downward.
             tl = x;              tr = x + markWidth - skew;
             br = x + markWidth;  bl = x;
         } else if (last) {
-            // Rightmost: right edge vertical; left edge slopes outward down.
+            // Rightmost: vertical right edge; left edge moves left downward.
             tl = x + skew;       tr = x + markWidth;
             br = x + markWidth;  bl = x;
         } else if (center) {
-            // Center: top is wider; both upper corners are acute.
-            tl = x;              tr = x + markWidth;
-            br = x + markWidth - skew; bl = x + skew;
+            // Center: narrower top, wider bottom; both upper corners acute.
+            tl = x + skew;       tr = x + markWidth - skew;
+            br = x + markWidth;  bl = x;
         } else if (index < middle) {
-            // Left-side parallelograms: same bevel direction as left end.
-            tl = x + skew;       tr = x + markWidth;
-            br = x + markWidth - skew; bl = x;
-        } else {
-            // Right-side parallelograms: exact mirror of the left side.
+            // Left half: both bevels parallel to the left end's sloping edge.
             tl = x;              tr = x + markWidth - skew;
             br = x + markWidth;  bl = x + skew;
+        } else {
+            // Right half: mirrored direction, parallel to the right end.
+            tl = x + skew;       tr = x + markWidth;
+            br = x + markWidth - skew; bl = x;
         }
 
         return [[tl, top], [tr, top], [br, top + height], [bl, top + height]];
