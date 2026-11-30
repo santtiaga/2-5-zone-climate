@@ -257,3 +257,36 @@ Both archives were successfully materialized to the current working container:
 - `/mnt/data/mgu_archives/mgu22_climate_payload.zip`
 
 The binary extraction/decompression pass was **not completed in this turn** because the data-analysis capability was temporarily unavailable. No claim is made that the 39,511-byte bitmap payload has now been decoded. Next action: extract the exact `bitmaps.res` from the already-materialized OEM ZIP, inspect the raw bytes and metadata, and validate the LZ4 block boundaries against the Ramses serialization findings above. No new user upload should be requested.
+
+
+## Project application — climate strip geometry update (app 0.1.4)
+
+Applied the already-established strip geometry requirements to the rear-climate canvas in `main.js`:
+
+- Retained 25 selectable positions for 16.0–28.0 °C at 0.5 °C increments.
+- Replaced the previous centre-dependent tick drawing with a consistent 3-row parallelogram construction. Each inner mark has a constant width and both long edges share the same 45-degree slope.
+- The first and last marks keep their outward-facing edge vertical; only their inward-facing edge is beveled.
+- Changed the selection marker's side inset from a 60-degree slope approximation (`row / sqrt(3)`) to one pixel per row, producing 45-degree sides.
+- Preserved the existing 4x marker width, lowered overlap with the strip, colours, dimensions, and all climate read-only behavior.
+
+Files changed:
+- `main.js` — strip and marker geometry; displayed build label/log updated to 0.1.4.
+- `app.json` — version bumped to 0.1.4.
+- `README.md` — documented the geometry change and its evidence status.
+
+**Evidence boundary:** this is a code-level geometry correction from the previously recorded UI requirements. It is not yet a pixel-verified reproduction of the OEM climate bar. OEM textures, exact shader parameters, and effect/material binding are still pending extraction from the resource archives. No OEM shader or texture values have been fabricated or hard-coded.
+
+### Archive availability
+
+Located two existing Library archives (no re-upload requested):
+- `id8_climatecontrol_oem.zip` — 56,175 bytes.
+- `mgu22_climate_payload.zip` — 10,405,421 bytes.
+
+Both were materialized to the working container under `/mnt/data/mgu_archives/`. The raw archive bytes have not yet been inspected in this work segment, so no new claims are made about their internal file inventory or texture contents.
+
+### Verification status for 0.1.4
+
+- Static source edits committed successfully.
+- The 25-position count follows directly from `(28 - 16) / 0.5 + 1`.
+- Runtime screenshot / pixel comparison and automated build/test execution have not been performed in this work segment.
+- Next: resume binary inspection of `bitmaps.res` from the already located archive; then implement a lossless texture decoder and compare the rendered bar against the OEM resources before further styling changes.
