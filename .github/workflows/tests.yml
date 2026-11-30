@@ -19,6 +19,7 @@ jobs:
       - name: Run regression tests
         run: |
           node tests/state.test.js
+          node tests/vehicle_profile.test.js
           node tests/climate_scale_geometry.test.js
           node tests/oem_climate_bar_curves.test.js
           node tests/oem_cursor_geometry.test.js
