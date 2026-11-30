@@ -34,6 +34,14 @@ function bezier(a, b, c, d, t) {
 
 function evaluateCurve(points, graphTime) {
   if (!Array.isArray(points) || points.length < 2) throw new TypeError('Curve needs at least two points');
+  if (!Number.isFinite(graphTime)) throw new TypeError('Graph time must be a finite number');
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i];
+    if (!p || !Array.isArray(p.point) || p.point.length !== 2 || !Array.isArray(p.in_handle) || p.in_handle.length !== 2 || !Array.isArray(p.out_handle) || p.out_handle.length !== 2 || ![...p.point, ...p.in_handle, ...p.out_handle].every(Number.isFinite)) {
+      throw new TypeError('Malformed curve point at index ' + i);
+    }
+    if (i && p.point[1] <= points[i - 1].point[1]) throw new RangeError('Curve graph times must be strictly increasing');
+  }
   if (graphTime <= points[0].point[1]) return points[0].point[0];
   const last = points[points.length - 1].point;
   if (graphTime >= last[1]) return last[0];
