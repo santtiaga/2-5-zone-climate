@@ -98,10 +98,10 @@ mgu.run({
         const mgu22Theme = Object.assign({}, ctx.theme(), {
             bg: '#090909', panelTop: '#242424', panelBottom: '#171717',
             panelEdge: '#414141', track: '#303030', tick: '#777777',
-            text: '#f2f2f2', dim: '#a3a3a3', accent: '#ff941f', off: '#626262',
-            accent2: '#ffc06a', ok: '#69c6a5', warn: '#e7b66e',
-            crit: '#ef6c70', hot: '#e45a61', cold: '#4da9e8', sel: '#ff941f',
-            stripes: ['#ff941f']
+            text: '#f2f2f2', dim: '#a3a3a3', accent: '#e58a24', off: '#626262',
+            accent2: '#f2b45f', ok: '#69c6a5', warn: '#e7b66e',
+            crit: '#ef6c70', hot: '#e45a61', cold: '#4da9e8', sel: '#e58a24',
+            stripes: ['#e58a24']
         });
 
         function drawPanel(cv, t, title) {
