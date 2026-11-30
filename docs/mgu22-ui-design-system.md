@@ -1,0 +1,86 @@
+# MGU22 UI design system
+
+## Scope
+
+This document defines the application-wide visual language and screen architecture for 2–5 Zone Climate. It deliberately excludes the detailed OEM reconstruction of the round temperature slider; that work remains isolated in the slider research log and lab.
+
+The target is the BMW MGU22 / iDrive 8 visual language used by the climate application, not the later OS 8.5 QuickSelect redesign. This is an inspired app-level implementation, not a claim of pixel-exact reproduction of proprietary BMW assets.
+
+## Design principles
+
+1. **Quiet hierarchy.** One clear page title, one primary content area, then supporting information. Avoid stacked headings, excessive card nesting and decorative labels.
+2. **Dark depth, not flat black.** Use a blue-black base, subtle vertical/radial luminance, graphite surfaces and restrained translucent highlights.
+3. **Cool neutral typography.** Main values and labels are near-white; secondary information is desaturated blue-grey. Avoid pure-white body copy everywhere.
+4. **Functional colour.** Ice-blue indicates focus, selection and primary interaction. Blue and red indicate cooling/heating only. Amber is reserved for warnings; red for faults.
+5. **Geometric restraint.** Thin separators, small bevels and angled/faceted highlights may add depth, but avoid generic rounded SaaS cards, large drop shadows and gradients on every control.
+6. **Vehicle-first architecture.** Normal climate operation is the primary screen. Signal monitoring, catalog capture and protocol exploration remain secondary diagnostic destinations.
+
+## Colour tokens
+
+| Token | Value | Use |
+|---|---|---|
+| background | `#05080D` | Main screen background |
+| background lift | `#101923` | Lower/background gradient |
+| surface | `#17212C` | Main content surface |
+| surface highlight | `#202D39` | Raised / focused surface |
+| border | `rgba(207,224,240,.15)` | Primary separators |
+| border subtle | `rgba(207,224,240,.09)` | Secondary separators |
+| text | `#F2F6FA` | Primary text |
+| secondary text | `#9BA9B8` | Supporting labels |
+| muted text | `#758596` | Tertiary metadata |
+| ice blue | `#79C5EF` | Primary accent, focus, selection |
+| ice blue light | `#B0DEF7` | Fine highlights |
+| cooling blue | `#4DA9E8` | Cooling indication |
+| heating red | `#E45A61` | Heating indication |
+| success | `#69C6A5` | Confirmed live/available state |
+| warning | `#E7B66E` | Warning only |
+| critical | `#EF6C70` | Fault/error only |
+
+The browser preview CSS and the native MGU renderer use equivalent tokens. Minor differences are allowed where the renderer's colour/alpha API requires them.
+
+## Component rules
+
+### Navigation
+- Use a single horizontal page strip.
+- Selected page: brighter text, subtle surface lift and a narrow ice-blue indicator.
+- Unselected pages: quiet secondary text.
+- Do not use a permanent left sidebar in the vehicle-facing UI.
+
+### Surfaces and panels
+- Main content surface uses a low-contrast graphite gradient and a thin cool border.
+- A short angled highlight may identify the upper edge; it must not become a repeated decorative stripe.
+- Avoid heavy shadows, large radii and nested cards.
+- Diagnostic data can use simple rows with fine separators rather than one card per value.
+
+### Typography
+- Page title: medium weight, restrained size.
+- Main setpoint/value: large, light weight, tabular numerals.
+- Labels: compact, medium weight, moderate tracking.
+- Metadata: secondary or muted colour.
+- Avoid all-caps for user-facing functional labels; reserve it for short technical section labels.
+
+### States
+- Focus/selection: ice-blue.
+- Cooling/heating: blue/red respectively.
+- Live/available: success colour, only when the provider state supports it.
+- Waiting: muted neutral.
+- Error: critical colour.
+- Warning: amber.
+- Never communicate state by colour alone; retain text or a recognizable shape.
+
+## Screen architecture
+
+1. **Climate** — the primary vehicle-facing screen. Keep the rear-zone setpoint and its state visually dominant. Place SYNC and other verified controls in a stable secondary action area. Do not mix protocol diagnostics into this screen.
+2. **IHKA status** — read-only signal/provider status and reported values.
+3. **System** — app/runtime information and evidence caveats.
+4. **Catalog** — explicit read-only capture action and result.
+5. **SOME/IP** — structural catalog exploration, clearly marked as diagnostic.
+
+The browser preview may expose additional engineering-only pages such as the round-slider lab. They must be visually subordinate and must not redefine the vehicle UI architecture.
+
+## Implementation status (2026-11-30)
+
+- Browser preview: horizontal navigation, shared dark graphite surfaces, restrained borders, MGU22-oriented palette.
+- Native MGU canvas: app-level palette override and common faceted panel primitive; existing page/controller navigation retained.
+- Round slider geometry, mesh, UVs, bitmaps and OEM animation appearance remain provisional and are explicitly outside this visual-system pass.
+- Exact typography, icon glyphs, spacing and material treatment still require comparison against actual MGU22 screenshots or an on-device capture. Do not label the current result pixel-exact.
