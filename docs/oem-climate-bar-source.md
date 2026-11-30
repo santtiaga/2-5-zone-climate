@@ -30,7 +30,7 @@ The vertex shader uses per-vertex colour channels as geometry expansion weights:
 - B expands/contracts the opposite X side,
 - G expands Z height.
 
-The base mesh has **4 vertices** in the attribute manifest. Its index-array metadata reports a count of 2, but the meaning of that count in this resource format has not yet been verified, so it is not interpreted here as a primitive count. The gradient and touch-gradient meshes each expose 12 vertices and index-array metadata count 6. The four-vertex base is consistent with a compact quad whose silhouette is produced by shader/vertex deformation.
+The base mesh has **4 vertices** and 2 triangles. Each gradient/touch-gradient mesh has **12 vertices** and 6 triangles. The `.attributes` manifest's `indexArray.count` is the triangle count, not the number of UInt16 indices: the base stores 6 indices and each gradient mesh stores 18.
 
 ## Runtime graph connections
 
@@ -80,9 +80,24 @@ The binary section starts at byte 41. Its first 24 bytes are three little-endian
 
 The third field is the number of table entries. It is followed by exactly 20 records, each 24 bytes long: a 16-byte resource hash and a 64-bit file offset. The table therefore ends at byte 545, which matches the first resource offset. All recorded offsets are monotonic and remain within the 12,427-byte file. The second header field equals the start offset of the final resource in this particular file; the meaning of the first field and whether the second field is a general size/offset field still require cross-file validation.
 
-The resource records are serialized payloads, not zlib streams. At least two resource header tags occur in this file (`0x33` and `0x0e`); their meanings have not been mapped to the current public RAMSES enum and must not be guessed from the current SDK. The final resource (table entry 20, byte offset 3341) contains a nested mesh/array structure and raw binary data. Its internal array records and payload boundaries are not yet fully decoded, so vertex coordinates and indices are not published as extracted values.
+The resource records are serialized payloads, not zlib streams. At least two resource header tags occur in this file (`0x33` and `0x0e`); their meanings have not been mapped to the current public RAMSES enum and must not be guessed from the current SDK. The final resource (table entry 20, byte offset 3341) is the mesh container. Its 20-entry descriptor table maps 15 unique vertex/index array resources and 5 shader/effect resources. Each array descriptor is 36 bytes: internal hash, decompressed byte count, a zero/reserved field, absolute file offset, serialized resource size, and a resource-kind field. Array resource headers are 32 bytes when unnamed and 53 bytes for the named `GFXIDENTIFIER_INVALID` index arrays; raw array data follows the header.
 
 Cross-check: the same 41-byte text header and 24-byte table-entry layout were observed in the climate-bar, cursor, and round-air `meshes.res` files, with different entry counts and offsets. This confirms that the layout is not a one-off corruption of the climate-bar file.
+
+## Extracted geometry — verified
+
+All 15 unique array payloads were decoded as little-endian float32 or UInt16 data. The type codes are consistent with the manifest: `3 = Vector2f`, `4 = Vector3f`, `5 = Vector4f`, `0 = UInt16`. Each extracted payload length equals `elementCount × elementSize`.
+
+The complete per-mesh arrays (positions, colours, UVs and indices), retaining source float precision, are exported in [`climate_bar_meshes_extracted.json`](../assets/oem_id8/climate_bar_meshes_extracted.json).
+
+Key geometry checks:
+
+- `baseShape`: 4 positions at X = −0.5/+0.5 and Z = 0/1; UVs are the four unit-square corners; colour weights are `(0,1,1,1)`, `(1,1,0,1)`, `(1,0,0,1)`, `(0,0,1,1)`; indices are `[0,1,3,1,2,3]`.
+- All four gradient meshes use 12 vertices and the same 18-index topology: `[0,1,3,1,2,3,4,5,7,5,6,7,8,9,11,9,10,11]`.
+- Cold and heat gradient meshes share their 12-element colour array. The two touch-gradient meshes share a separate colour array. Their UV and position arrays remain distinct.
+- Vertex positions are stored in the original local coordinate system. The near-zero Y values are preserved as serialized, not rounded away; the runtime vertex shader and mesh transform determine their rendered orientation.
+
+This closes the earlier geometry-extraction gap: the raw vertex coordinates, UVs, per-vertex channel weights and index topology are now available directly from the OEM binary.
 
 ## 45-degree caveat
 
