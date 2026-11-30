@@ -1,84 +1,37 @@
 # ID8 horizontal climate bar — recovered animation curves
 
-The first pass missed an important part of the PBW structure: animation curves are stored in repeated top-level field 19 records, not in the field-5 logic-node list. The three curves referenced by the horizontal climate bar are therefore recoverable directly from the same `id8_climatecontrol/widget.pbw`.
+The climate asset's curve records are stored in repeated top-level field 19 entries in `id8_climatecontrol/widget.pbw`. All full keyframes and handle coordinates are preserved in the research archive at `climate_bar/runtime_curves.json`.
 
-## Curve input and coordinate order
+## Curve inputs and consumers
 
-All three curves take `SizeZ` as their input. The serialized key coordinate pair is `[output value, input time]`; the recovered data is normalized to `[input time, output value]`. Tangent handles are also preserved in the full `climate_bar/runtime_curves.json` file in the research archive.
+| Curve | Input | Confirmed consumer |
+|---|---|---|
+| `CenterGap_inPixel` | `CenterGap` | `u_alphaframe`, multiplied by geometry scalar `G` |
+| `animCurveTU1` | `SizeZ` | `addDoubleLinear1.input2` |
+| `animCurveTU2` | `SizeZ` | Appears inside the nested `u_HardnessX` expression |
+| `animCurveTU3` | `SizeZ` | `u_t_cut2` |
+| `heat_static_gradient_translateX` | `Pulse` | Heat gradient `u_uvB` |
+| `heat_static_gradient_translateX1` | `Pulse` | Cold gradient `u_uvB` |
 
-## animCurveTU1
+## Coordinate order
 
-Used by `addDoubleLinear1`, which feeds the common geometry scalar:
+The serialized key pair is `[output value, input time]`. The research export normalizes points to `[input time, output value]`.
 
-```text
-addDoubleLinear1.output = SizeX + animCurveTU1(SizeZ)
-multiplyDivide16.outputX = Composition * addDoubleLinear1.output
-```
+Each key also has separate incoming and outgoing 2D tangent records. Across adjacent keys, the previous key's outgoing coordinate is identical to the next key's incoming coordinate in the extracted records. This is strong evidence that the stored coordinates describe shared segment handles/control points, rather than independent derivative values.
 
-Recovered keyframes (SizeZ → output):
+That observation is not, by itself, proof of the runtime interpolation algorithm. In particular, do not feed these coordinates directly into a RAMSES Hermite tangent array without converting and validating their representation.
 
-| SizeZ | Output |
-|---:|---:|
-| 1 | -5 |
-| 6 | 0 |
-| 100 | 86 |
-| 200 | 183 |
-| 300 | 280 |
-| 400 | 377 |
-| 500 | 474 |
-| 600 | 571 |
-| 700 | 668 |
-| 800 | 764 |
-| 900 | 862 |
-| 960 | 919 |
+## Keyframe extents
 
-## animCurveTU2
+| Curve | Key count | Input range | Output range |
+|---|---:|---:|---:|
+| `CenterGap_inPixel` | 11 | 0–2880 | -2–1441 |
+| `animCurveTU1` | 12 | 1–960 | -5–919 |
+| `animCurveTU2` | 12 | 6–960 | 2.09–2.5 |
+| `animCurveTU3` | 21 | 1–960 | -0.007–1.526 |
 
-Recovered keyframes (SizeZ → output):
+## Runtime interpolation
 
-| SizeZ | Output |
-|---:|---:|
-| 6 | 2.5 |
-| 50 | 2.23 |
-| 100 | 2.24 |
-| 200 | 2.165 |
-| 300 | 2.135 |
-| 400 | 2.12 |
-| 500 | 2.115 |
-| 600 | 2.10 |
-| 700 | 2.096 |
-| 800 | 2.095 |
-| 900 | 2.09 |
-| 960 | 2.09 |
+Public RAMSES documentation confirms that cubic animation channels use separate incoming/outgoing tangent arrays. This is compatible with the general structure found in the PBW, but does not prove that the private PBW handle records map directly to RAMSES tangents or establish their time scaling.
 
-## animCurveTU3
-
-Recovered keyframes (SizeZ → output):
-
-| SizeZ | Output |
-|---:|---:|
-| 1 | -0.007 |
-| 6 | 0 |
-| 50 | 0.062 |
-| 100 | 0.141 |
-| 150 | 0.220 |
-| 200 | 0.301 |
-| 250 | 0.381 |
-| 300 | 0.462 |
-| 350 | 0.542 |
-| 400 | 0.623 |
-| 450 | 0.702 |
-| 500 | 0.782 |
-| 550 | 0.864 |
-| 600 | 0.947 |
-| 650 | 1.027 |
-| 700 | 1.108 |
-| 750 | 1.188 |
-| 800 | 1.268 |
-| 850 | 1.349 |
-| 900 | 1.430 |
-| 960 | 1.526 |
-
-## What remains
-
-The keyframes and tangent coordinates are now recovered. The remaining work is to establish the engine's exact tangent/interpolation semantics and decode the remaining parameter connections (notably `CenterGap_inPixel`, `u_Hardness`, `u_HardnessX`, and `u_t_cut2`) before claiming pixel-exact output. Do not replace these curves with straight-line interpolation if matching the OEM widget.
+The next safe step is to implement the PBW curve format as a separate candidate evaluator, preserving all original handle coordinates, then validate intermediate outputs against an OEM runtime capture. Until that comparison exists, the exact interpolation remains unverified.
