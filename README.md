@@ -58,7 +58,7 @@ The fourth page, **Catalog grabber**, contains an explicit `Grab catalog` action
 5. Validate RoutineControl A122 and result reading on the target vehicle before enabling actuation.
 6. Add capability checks, command interlocks, logs and regression tests.
 
-## Current status (0.1.6)
+## Current status (0.1.7)
 
 - MGU manifest and canvas UI shell are scaffolded.
 - Rear climate temperature strip uses 25 selectable marks for 16.0–28.0 °C at 0.5 °C steps. A shared geometry helper now produces true 45-degree parallelograms with a constant one-pixel visible gap; only the inward-facing edge of each end mark is beveled. The MGU renderer uses anti-aliased convex polygons, and the browser preview uses the same dimensions and end-cap rules. This is a geometry implementation, not yet a pixel-verified reconstruction of the OEM bitmap/shader output.
@@ -73,4 +73,7 @@ The fourth page, **Catalog grabber**, contains an explicit `Grab catalog` action
 No climate-control write, Tasu method call, diagnostic session or actuator command is implemented. A preview build is not an installable MGU package and the app has not been tested on the target head unit. Declared climate signal fields still require validation against the car's actual SOME/IP catalog. Their interfaces are marked optional so a missing field does not block installation.
 
 
-Browser preview 0.1.6 adds a Round slider lab for scrubbing the extracted ID8 `progress_u_Scale` and `outline_round_u_Scale` curves. The circular drawing is explicitly provisional; OEM ring geometry and touch mapping remain unresolved.
+Browser preview 0.1.7 adds a Round slider lab for scrubbing the extracted ID8 `progress_u_Scale` and `outline_round_u_Scale` curves. The circular drawing is explicitly provisional; OEM ring geometry and touch mapping remain unresolved.
+
+
+Browser preview 0.1.7 expands the round-slider lab with separate progress, outline, reflection and edit-glow layers plus adjustable widget opacity inputs. Layer relationships and the reflection multiply are sourced from the decoded PBW/PBX; SVG artwork and shader-to-radial adaptation remain provisional.
