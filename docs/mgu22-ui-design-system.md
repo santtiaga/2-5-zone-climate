@@ -9,9 +9,9 @@ The target is the BMW MGU22 / iDrive 8 visual language used by the climate appli
 ## Design principles
 
 1. **Quiet hierarchy.** One clear page title, one primary content area, then supporting information. Avoid stacked headings, excessive card nesting and decorative labels.
-2. **Dark depth, not flat black.** Use a blue-black base, subtle vertical/radial luminance, graphite surfaces and restrained translucent highlights.
-3. **Cool neutral typography.** Main values and labels are near-white; secondary information is desaturated blue-grey. Avoid pure-white body copy everywhere.
-4. **Functional colour.** Ice-blue indicates focus, selection and primary interaction. Blue and red indicate cooling/heating only. Amber is reserved for warnings; red for faults.
+2. **Dark depth, not flat black.** Use a neutral charcoal base, subtle vertical/radial luminance, graphite surfaces and restrained translucent highlights.
+3. **Cool neutral typography.** Main values and labels are near-white; secondary information is neutral grey. Avoid pure-white body copy everywhere.
+4. **Functional colour.** Warm orange indicates focus, selection and primary interaction. Blue and red indicate cooling/heating only. Amber is reserved for warnings; red for faults.
 5. **Geometric restraint.** Thin separators, small bevels and angled/faceted highlights may add depth, but avoid generic rounded SaaS cards, large drop shadows and gradients on every control.
 6. **Vehicle-first architecture.** Normal climate operation is the primary screen. Signal monitoring, catalog capture and protocol exploration remain secondary diagnostic destinations.
 
@@ -19,17 +19,17 @@ The target is the BMW MGU22 / iDrive 8 visual language used by the climate appli
 
 | Token | Value | Use |
 |---|---|---|
-| background | `#05080D` | Main screen background |
-| background lift | `#101923` | Lower/background gradient |
-| surface | `#17212C` | Main content surface |
-| surface highlight | `#202D39` | Raised / focused surface |
-| border | `rgba(207,224,240,.15)` | Primary separators |
-| border subtle | `rgba(207,224,240,.09)` | Secondary separators |
+| background | `#090909` | Main screen background |
+| background lift | `#171717` | Lower/background gradient |
+| surface | `#1C1C1C` | Main content surface |
+| surface highlight | `#292929` | Raised / focused surface |
+| border | `rgba(210,210,210,.15)` | Primary separators |
+| border subtle | `rgba(210,210,210,.09)` | Secondary separators |
 | text | `#F2F6FA` | Primary text |
-| secondary text | `#9BA9B8` | Supporting labels |
-| muted text | `#758596` | Tertiary metadata |
+| secondary text | `#A3A3A3` | Supporting labels |
+| muted text | `#777777` | Tertiary metadata |
 | ice blue | `#79C5EF` | Primary accent, focus, selection |
-| ice blue light | `#B0DEF7` | Fine highlights |
+| orange light | `#FFC06A` | Fine highlights |
 | cooling blue | `#4DA9E8` | Cooling indication |
 | heating red | `#E45A61` | Heating indication |
 | success | `#69C6A5` | Confirmed live/available state |
@@ -42,7 +42,7 @@ The browser preview CSS and the native MGU renderer use equivalent tokens. Minor
 
 ### Navigation
 - Use a single horizontal page strip.
-- Selected page: brighter text, subtle surface lift and a narrow ice-blue indicator.
+- Selected page: brighter text, subtle surface lift and a narrow orange indicator.
 - Unselected pages: quiet secondary text.
 - Do not use a permanent left sidebar in the vehicle-facing UI.
 
@@ -107,9 +107,9 @@ The browser preview may expose additional engineering-only pages such as the rou
 
 ### Switch
 - Custom two-state track and thumb; no browser-default checkbox appearance in the preview.
-- Ice-blue track only when enabled; neutral graphite when disabled.
+- Orange track only when enabled; neutral graphite when disabled.
 - Label and description remain visible independent of state.
-- Keyboard focus has a visible ice-blue outline.
+- Keyboard focus has a visible orange outline.
 - A switch must only be used when the underlying state is actually interactive. Read-only state uses a status pill.
 
 ### Notice
@@ -173,3 +173,14 @@ The browser preview retains its earlier simulator layout: demo inputs are visibl
 - Native MGU canvas: app-level palette override and common faceted panel primitive; existing page/controller navigation retained.
 - Round slider geometry, mesh, UVs, bitmaps and OEM animation appearance remain provisional and are explicitly outside this visual-system pass.
 - Exact typography, icon glyphs, spacing and material treatment still require comparison against actual MGU22 screenshots or an on-device capture. Do not label the current result pixel-exact.
+
+
+## Experimental ID7-inspired palette (2026-11-30)
+
+This is a reversible visual experiment. The previous palette is preserved at branch `checkpoint/id7-palette-before-neutral-orange` (commit `f03128a0633d979618b9de5205a56699c8df7a5c`).
+
+- Neutral charcoal backgrounds and graphite panels replace the blue-grey surfaces.
+- Secondary labels, borders and disabled states use neutral greys.
+- Primary focus, selection, enabled switches and active values use signal orange `#FF941F`, with `#FFC06A` for lighter highlights.
+- Cooling blue, heating red, success green, warning amber and critical red retain their semantic roles unless later visual review calls for a separate change.
+- Geometry, spacing, state logic and slider construction are intentionally unchanged.
