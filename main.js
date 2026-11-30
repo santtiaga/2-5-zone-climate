@@ -104,41 +104,39 @@ mgu.run({
             const segments = positions, gap = 1;
             const totalWidth = right - left;
             const segmentWidth = (totalWidth - gap * (segments - 1)) / segments;
-            // End marks are beveled only on their outside edge; inner edges stay square.
-            // The inner marks use mirrored slopes, reversed from the previous draft.
+            // OEM strip marks are parallelograms: both long edges share the same
+            // 45-degree slope. Only the inward-facing edge of each end mark is beveled;
+            // the two outward-facing end edges remain vertical.
             for (let i = 0; i < segments; i++) {
                 const x = left + i * (segmentWidth + gap);
-                if (i === 0) {
-                    // Left end: vertical outer edge, bevel on the inner (right) edge.
-                    cv.fillRect(x, y, segmentWidth - 2, 1, '#92999f');
-                    cv.fillRect(x, y + 1, segmentWidth - 1, 1, '#92999f');
-                    cv.fillRect(x, y + 2, segmentWidth, 1, '#92999f');
-                } else if (i === segments - 1) {
-                    // Right end: bevel on the inner (left) edge, vertical outer edge.
-                    cv.fillRect(x + 2, y, segmentWidth - 2, 1, '#92999f');
-                    cv.fillRect(x + 1, y + 1, segmentWidth - 1, 1, '#92999f');
-                    cv.fillRect(x, y + 2, segmentWidth, 1, '#92999f');
-                } else if (i < (segments - 1) / 2) {
-                    cv.fillRect(x, y, segmentWidth - 2, 1, '#92999f');
-                    cv.fillRect(x + 1, y + 1, segmentWidth - 1, 1, '#92999f');
-                    cv.fillRect(x + 2, y + 2, segmentWidth - 2, 1, '#92999f');
-                } else {
-                    cv.fillRect(x + 2, y, segmentWidth - 2, 1, '#92999f');
-                    cv.fillRect(x + 1, y + 1, segmentWidth - 1, 1, '#92999f');
-                    cv.fillRect(x, y + 2, segmentWidth - 2, 1, '#92999f');
+                const inset = [2, 1, 0];
+                for (let row = 0; row < 3; row++) {
+                    const dx = inset[row];
+                    let rowX = x + dx;
+                    let rowWidth = segmentWidth - 2;
+                    if (i === 0) {
+                        // First mark: keep its outer (left) edge vertical.
+                        rowX = x;
+                        rowWidth = segmentWidth - dx;
+                    } else if (i === segments - 1) {
+                        // Last mark: keep its outer (right) edge vertical.
+                        rowX = x + dx;
+                        rowWidth = segmentWidth - dx;
+                    }
+                    cv.fillRect(rowX, y + row, rowWidth, 1, '#92999f');
                 }
             }
             // One-pixel shadow below the 3-pixel segmented strip.
             cv.fillRect(left, y + 3, totalWidth, 1, '#151b21');
 
-            // Four-times-wider inverted trapezoid, with 60° sides (to the horizontal),
+            // Four-times-wider selection marker with 45-degree sides,
             // lowered to overlap the strip and extend one pixel beyond its lower edge.
             const markerX = (left + right) / 2;
             const markerTop = y - 8;
             const markerWidth = 32;
             const markerHeight = 12;
             for (let row = 0; row < markerHeight; row++) {
-                const inset = Math.round(row / Math.sqrt(3));
+                const inset = Math.min(row, Math.floor((markerWidth - 1) / 2));
                 cv.fillRect(markerX - markerWidth / 2 + inset, markerTop + row, markerWidth - inset * 2, 1, '#f1f2f3');
             }
             // Short central engraved line; it does not touch the trapezoid edges.
