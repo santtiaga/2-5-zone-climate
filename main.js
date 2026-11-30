@@ -96,26 +96,26 @@ mgu.run({
         // MGU22 visual tokens: deep blue-black surfaces, cool neutral text and restrained ice-blue accent.
         // This is a consistent app-level skin, not a claim to reproduce BMW's proprietary HMI assets.
         const mgu22Theme = Object.assign({}, ctx.theme(), {
-            bg: '#05080d', panelTop: '#1b2632', panelBottom: '#101923',
-            panelEdge: '#344351', track: '#26333f', tick: '#718493',
-            text: '#f2f6fa', dim: '#9ba9b8', accent: '#79c5ef', off: '#59636d',
-            accent2: '#b0def7', ok: '#69c6a5', warn: '#e7b66e',
-            crit: '#ef6c70', hot: '#e45a61', cold: '#4da9e8', sel: '#79c5ef',
-            stripes: ['#79c5ef']
+            bg: '#090909', panelTop: '#242424', panelBottom: '#171717',
+            panelEdge: '#414141', track: '#303030', tick: '#777777',
+            text: '#f2f2f2', dim: '#a3a3a3', accent: '#ff941f', off: '#626262',
+            accent2: '#ffc06a', ok: '#69c6a5', warn: '#e7b66e',
+            crit: '#ef6c70', hot: '#e45a61', cold: '#4da9e8', sel: '#ff941f',
+            stripes: ['#ff941f']
         });
 
         function drawPanel(cv, t, title) {
             const x = 24, y = 44, w = 1552, h = 468;
             cv.gradientRect(x, y, w, h, [
-                [0, withAlpha('#c6d9e9', 0.075)],
-                [1, withAlpha('#8097ad', 0.025)]
+                [0, withAlpha('#d0d0d0', 0.075)],
+                [1, withAlpha('#888888', 0.025)]
             ]);
-            cv.fillRect(x, y, w, 1, withAlpha('#d7e8f4', 0.2));
-            cv.fillRect(x, y + h - 1, w, 1, withAlpha('#d7e8f4', 0.12));
-            cv.fillRect(x, y, 1, h, withAlpha('#d7e8f4', 0.12));
-            cv.fillRect(x + w - 1, y, 1, h, withAlpha('#d7e8f4', 0.12));
+            cv.fillRect(x, y, w, 1, withAlpha('#d0d0d0', 0.2));
+            cv.fillRect(x, y + h - 1, w, 1, withAlpha('#d0d0d0', 0.12));
+            cv.fillRect(x, y, 1, h, withAlpha('#d0d0d0', 0.12));
+            cv.fillRect(x + w - 1, y, 1, h, withAlpha('#d0d0d0', 0.12));
             cv.quad([[x, y], [x + 176, y], [x + 166, y + 4], [x, y + 4]], t.accent2);
-            cv.quad([[x + w - 210, y + h], [x + w, y + h - 72], [x + w, y + h], [x + w - 150, y + h]], withAlpha('#a8c9df', 0.035));
+            cv.quad([[x + w - 210, y + h], [x + w, y + h - 72], [x + w, y + h], [x + w - 150, y + h]], withAlpha('#b0b0b0', 0.035));
             if (title) cv.text(String(title), x + 18, y + 42, 26, t.text, { font: 'bold' });
         }
 
