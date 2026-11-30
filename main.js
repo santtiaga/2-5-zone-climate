@@ -98,7 +98,7 @@ mgu.run({
         const mgu22Theme = Object.assign({}, ctx.theme(), {
             bg: '#05080d', panelTop: '#1b2632', panelBottom: '#101923',
             panelEdge: '#344351', track: '#26333f', tick: '#718493',
-            text: '#f2f6fa', dim: '#9ba9b8', accent: '#79c5ef',
+            text: '#f2f6fa', dim: '#9ba9b8', accent: '#79c5ef', off: '#59636d',
             accent2: '#b0def7', ok: '#69c6a5', warn: '#e7b66e',
             crit: '#ef6c70', hot: '#e45a61', cold: '#4da9e8', sel: '#79c5ef',
             stripes: ['#79c5ef']
@@ -136,10 +136,10 @@ mgu.run({
                 { font: 'bold', spacing: 0.8 });
         }
 
-        function drawDataRow(cv, t, x, y, width, label, value, valueColour, active) {
+        function drawDataRow(cv, t, x, y, width, label, value, valueColour, active, inactive) {
             cv.text(String(label), x, y, 16, t.dim);
             cv.text(String(value), x + Math.round(width * 0.44), y, 17,
-                active ? t.accent : (valueColour || t.text));
+                active ? t.accent : inactive ? t.off : (valueColour || t.text));
             cv.fillRect(x, y + 8, width, 1, withAlpha(t.tick, 0.2));
         }
 
@@ -147,6 +147,12 @@ mgu.run({
             const normalized = String(value).trim().replace(/^["']|["']$/g, '').toUpperCase();
             return normalized === 'ON' || normalized === 'ACTIVE' ||
                 normalized === 'TRUE' || normalized === '1';
+        }
+
+        function isDisabledStatus(value) {
+            const normalized = String(value).trim().replace(/^[\"']|[\"']$/g, '').toUpperCase();
+            return normalized === 'OFF' || normalized === 'INACTIVE' ||
+                normalized === 'FALSE' || normalized === '0';
         }
 
         function drawMetric(cv, t, x, y, label, value, unit) {
@@ -239,7 +245,7 @@ mgu.run({
                 rows.slice(0, 13).forEach((row, index) => {
                     const y = 190 + index * 22;
                     const value = row.value.length > 105 ? row.value.slice(0, 102) + '…' : row.value;
-                    drawDataRow(cv, t, 64, y, 1460, row.label, value, null, isEnabledStatus(row.value));
+                    drawDataRow(cv, t, 64, y, 1460, row.label, value, null, isEnabledStatus(row.value), isDisabledStatus(row.value));
                 });
             }
 
