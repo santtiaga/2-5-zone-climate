@@ -159,22 +159,13 @@ The browser preview uses a responsive CSS grid with a 1.8:0.82 primary-to-rail r
 
 ## IHKA status screen composition
 
-The status screen is organized as a functional overview rather than a flat diagnostic dump.
+The status screen returns to the previous read-only monitor layout:
 
-1. **Provider availability** — ClimateMaster, Climate and Climate2 are shown as separate interface states. Provider availability is not conflated with receipt of every individual field.
-2. **Climate operation** — system, A/C and MAX A/C status.
-3. **Zone & cabin** — temperature-setpoint payload and cabin-temperature value.
-4. **Air delivery & compressor** — front A/C status/functions, blower and compressor-power values.
-5. **Seat comfort** — driver/passenger and rear seat-heating fields.
+1. **Provider availability** — ClimateMaster, Climate and Climate2 are shown as separate interface states.
+2. **Reported values** — received climate fields are displayed in their original raw form, without interpreting enum values, units, zone order or bit fields. The list is limited to the first 13 entries for the native display.
+3. **Status notice** — provider setup errors are shown at the bottom; otherwise the screen states that it is a read-only monitor with no diagnostic requests or actuator commands.
 
-Native MGU displays the values exactly as received, without interpreting enum values, units, zone order or bit fields. Empty groups explicitly show that no values have been received. Provider errors remain visible in the bottom notice.
-
-The browser page uses the same functional grouping but is a simulator, not a live signal monitor. Its generated values are clearly marked as simulated. Seat-comfort fields are explicitly identified as not represented by the browser simulator. Simulator controls are placed in a collapsed engineering section so they do not dominate the vehicle-style status overview.
-
-## IHKA status implementation status (2026-11-30)
-
-- Native MGU: provider states separated from grouped values; raw field values retained; no new decoding or vehicle writes.
-- Browser preview: summary metrics and functional groups; simulator controls moved into a collapsed secondary section; unsupported seat-comfort values are not fabricated.
+The browser preview retains its earlier simulator layout: demo inputs are visible above the reported-value list. Its values are generated locally and are not read from the BMW. This screen is not a live signal monitor.
 
 ## Implementation status (2026-11-30)
 
