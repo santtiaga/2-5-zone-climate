@@ -46,7 +46,7 @@ Verified direct connections and scene defaults:
 - `u_Color1` / `u_Color2` ← cold/hot theme colour parameters
 - `u_t_cut2` ← `animCurveTU3(SizeZ)`
 - `u_Hardness` has a scene default of approximately `0.995`; no dynamic connection is serialized for it.
-- `u_HardnessX` is dynamically connected to a nested node-type-8 expression. Its graph contains `Composition`, `SizeX`, constants `300`, `1`, `0`, and `addDoubleLinear1.output`. The nesting/opcode semantics have not yet been fully decoded, so no simplified formula is asserted.
+- `u_HardnessX` is dynamically connected to a nested node-type-8 expression. Its graph contains `Composition`, `SizeX`, constants `300`, `1`, `0`, `animCurveTU2(SizeZ)`, and `addDoubleLinear1.output`. The nesting/opcode semantics have not yet been fully decoded, so no simplified formula is asserted.
 
 ## Shader-space consequence
 
