@@ -354,3 +354,28 @@ Expanded the browser Round slider lab using the already decoded ID8 round-slider
 **Evidence boundary:** scene object names/material/effect/texture relationships and runtime graph connections are source-derived from the PBX/PBW and are documented in `docs/oem-climate-round-scene-bindings.md`, `docs/oem-climate-runtime-graph.md`, and `docs/oem-climate-effect-toc-map.md`. The reflection multiplication and edit-mode glow gate are recovered graph facts. However, the browser does not yet have the OEM bitmap textures, exact meshes, all resolved shader-to-effect name bindings, or live uniform values. All SVG layer radii, paths, colours, angular placement, 48-division count, glow blur, and the division shader's 2D-to-radial adaptation are provisional presentation scaffolding. This is not a pixel-exact reconstruction and does not change the read-only MGU app.
 
 Static JavaScript syntax check of `web-preview/index.html` passed after this change. No browser runtime screenshot or visual comparison against the BMW OEM screen was performed.
+
+
+## 0.1.8 — division shader inspector and parent-input controls
+
+Added a division-shader diagnostic panel to the browser Round slider lab. It exposes `NumSegments`, division `u_Scale`, and `u_Opacity`, and plots the one-dimensional alpha mask implied by the extracted `fx_divisions` fragment shader.
+
+The plot follows the recovered shader equations directly:
+
+- `hardness = 800.0 / num`
+- `scaleWidth = mix(0.007, 0.002, v_scale)`
+- `width = scaleWidth * num`
+- `sep = clamp((fract(uvB.x) - width) * hardness, 0, 1) * clamp(((1 - fract(uvB.x)) - width) * hardness, 0, 1)`
+- final division multiplier: `u_Opacity - sep`
+
+The controls use the parent PBW's `NumSegments` input and the effect uniforms `u_Scale` and `u_Opacity`. The shader's `u_segments` is the vertex-side value receiving that segment count. The current SVG radial ticks remain only a schematic layout; the diagnostic plot is the part that reproduces the scalar mask equation.
+
+### New parent-widget evidence recorded
+
+The decoded `LT_Slider_ClimateRound.pbw` parent topology identifies `ClimateRoundSlider` as the round-slider asset instance and `ClimateRoundTouchArea` as a separate input widget. Parent inputs include `SizeX`, `Opacity`, `Composition`, `NumSegments`, `CurrentStateComputed`, `AutomaticMode`, `IsEditMode`, `Darken`, `Heating`, `Cooling`, `Active`, and `ReflectionOpacity`. The plus/minus controls are separate button widgets and their cursor mesh is not the round progress-ring mesh. See `docs/oem-climate-parent-widget-topology.md`.
+
+### Evidence boundary / texture and mesh status
+
+The repository currently contains the decoded shader text, curve records, scene binding tables and a cursor mesh record. It does **not** contain the round widget's decoded bitmap payloads or its progress-ring mesh vertex/UV/index buffers. The scene binding names identify the bitmap resources semantically, but the exact resource TOC cross-reference is unresolved for several effects and textures. No OEM texture pixels, ring dimensions, mesh silhouette, or UV-to-angle mapping have been fabricated in this iteration. The already located source archives remain the required source for the binary texture/mesh extraction pass; until that pass can be run and validated, the SVG ring remains explicitly provisional.
+
+Static JavaScript syntax validation passed for the updated browser preview. No browser runtime capture, pixel comparison, MGU build, or on-car validation was performed for 0.1.8.
