@@ -226,10 +226,22 @@ const grab=document.querySelector('#grab');if(grab)grab.addEventListener('click'
 }
 /* iDrive controller keyboard emulation */
 const navButtons=Array.from(document.querySelectorAll('.nav [data-page]'));
+const pageHistory=[];
+function navigateToPage(page){
+  if(page!==state.page) pageHistory.push(state.page);
+  state.page=page;
+  render();
+}
+function goBack(){
+  if(!pageHistory.length) return;
+  state.page=pageHistory.pop();
+  render();
+  const current=navButtons.find(button=>Number(button.dataset.page)===state.page);
+  if(current) current.focus({preventScroll:true});
+}
 function activateNavPage(index){
   const next=(index+navButtons.length)%navButtons.length;
-  state.page=Number(navButtons[next].dataset.page);
-  render();
+  navigateToPage(Number(navButtons[next].dataset.page));
   navButtons[next].focus({preventScroll:true});
 }
 document.addEventListener('keydown',event=>{
@@ -262,6 +274,11 @@ document.addEventListener('keydown',event=>{
     const current=navButtons.find(button=>Number(button.dataset.page)===state.page);
     if(current&&target===document.body){event.preventDefault();current.click();}
   }
+  if(event.key==='Backspace'){
+    event.preventDefault();
+    goBack();
+    return;
+  }
   if(event.key==='Escape'){
     if(target.matches('input[type="range"],input[type="checkbox"]')){
       event.preventDefault();
@@ -272,5 +289,5 @@ document.addEventListener('keydown',event=>{
 });
 function fitMguViewport(){const scale=Math.min(window.innerWidth/1920,window.innerHeight/720);document.documentElement.style.setProperty('--mgu-preview-scale',String(scale));}
 fitMguViewport();window.addEventListener('resize',fitMguViewport);
-document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{state.page=+b.dataset.page;render()}));render();
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigateToPage(+b.dataset.page)));render();
 </script></body></html>
