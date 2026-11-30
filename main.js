@@ -296,9 +296,13 @@ mgu.run({
             const fraction = selectedIndex / 24;
             cv.fillRect(trackLeft, trackY, trackWidth, 6, '#303840');
             cv.fillRect(trackLeft, trackY, Math.round(trackWidth * fraction), 6, t.accent);
-            for (let i = 0; i <= 12; i++) {
-                const tickCenterX = trackLeft + trackWidth * i / 12;
-                cv.fillRect(Math.round(tickCenterX) - 1, trackY - 8, 2, 22, '#aeb5bb');
+            // Restore the original 25 half-degree ticks and alternating
+            // major/minor tick silhouette from before the count was reduced.
+            for (let i = 0; i <= 24; i++) {
+                const tickCenterX = trackLeft + trackWidth * i / 24;
+                const major = i % 2 === 0;
+                cv.fillRect(Math.round(tickCenterX), trackY - (major ? 10 : 5), 2,
+                    major ? 22 : 12, '#aeb5bb');
             }
             const markerX = trackLeft + trackWidth * fraction;
             cv.fillRect(Math.round(markerX) - 5, trackY - 15, 10, 36, t.text);
