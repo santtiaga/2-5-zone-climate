@@ -290,13 +290,15 @@ mgu.run({
             drawSectionLabel(cv, t, 64, 270, 'Rear temperature · 0.5 °C increments');
             const trackLeft = 120, trackRight = 1020, trackY = 316;
             const trackWidth = trackRight - trackLeft;
-            const fraction = (ihkaTemperatureC - 16) / 12;
+            // 25 selectable values: 16.0..28.0 °C in exact 0.5 °C steps.
+            // Every tick has identical height; the marker snaps to each tick centre.
+            const selectedIndex = Math.round((ihkaTemperatureC - 16) / 0.5);
+            const fraction = selectedIndex / 24;
             cv.fillRect(trackLeft, trackY, trackWidth, 6, '#303840');
             cv.fillRect(trackLeft, trackY, Math.round(trackWidth * fraction), 6, t.accent);
             for (let i = 0; i <= 24; i++) {
-                const x = trackLeft + trackWidth * i / 24;
-                cv.fillRect(Math.round(x), trackY - (i % 2 === 0 ? 10 : 5), 2,
-                    i % 2 === 0 ? 22 : 12, '#aeb5bb');
+                const tickCenterX = trackLeft + trackWidth * i / 24;
+                cv.fillRect(Math.round(tickCenterX) - 1, trackY - 8, 2, 22, '#aeb5bb');
             }
             const markerX = trackLeft + trackWidth * fraction;
             cv.fillRect(Math.round(markerX) - 5, trackY - 15, 10, 36, t.text);
