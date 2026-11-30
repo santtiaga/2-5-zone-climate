@@ -123,3 +123,66 @@ Earlier mesh parsing identified `baseShape` as a four-vertex quad with UVs spann
 - Check this document before re-running an extraction or repeating a conclusion.
 - Record every new verified result, command, parser version, source revision, and unresolved discrepancy here in the same change that introduces it.
 - Label evidence as **verified**, **inferred**, or **unresolved**. Do not silently promote a hypothesis to a fact.
+
+
+## New source-code findings — Ramses texture metadata and format enum
+
+Inspected BMW Car IT Ramses source at commit
+`068163a64bde899c55e05bfbc99fbfe379ccec7b` (public source tree identifies as the nearby 27.0.130 line, not the exact MGU 27.0.140 build).
+
+### Important correction: serialized format enum
+
+The earlier interpretation of bitmap format values `3` and `5` as `RGB565` and `RGBA4` was based on the public API `ETextureFormat` enum and is incorrect for the internal texture-resource metadata.
+
+Verified in:
+- `src/framework/internal/SceneGraph/Resource/TextureResource.h`
+- `src/framework/internal/SceneGraph/SceneAPI/TextureEnums.h`
+
+`TextureResource::CreateResourceFromMetadataStream` reads the serialized uint32 directly into internal `EPixelStorageFormat`. In that internal enum, `Invalid=0` is present at the beginning, so:
+- value `3` = `RGB8`
+- value `5` = `RGBA8`
+
+This changes the likely raw pixel sizes:
+- format 3: 3 bytes/pixel
+- format 5: 4 bytes/pixel
+
+**Status:** verified for the inspected Ramses source revision; strongly indicated, but not yet version-matched to the exact 27.0.140 MGU build. The previous table's interpretation as RGB565/RGBA4 is superseded.
+
+### Texture metadata serialization layout
+
+Verified in `TextureResource.h`:
+- Texture2D metadata serializes width, height, then uint32 pixel-storage format.
+- Then four swizzle channel enum values are serialized.
+- Then uint32 mip-level count.
+- Then one uint32 byte size per mip level.
+- Then the generate-mip-chain boolean.
+
+The generic resource metadata wrapper in
+`src/framework/internal/Components/ResourceSerializationHelper.cpp`
+serializes, before type-specific metadata:
+- uint32 resource type ID
+- resource name
+- uint32 compression-status enum
+- uint32 compressed data size
+- uint32 decompressed data size
+
+The wrapper then dispatches Texture2D/Texture3D/TextureCube metadata parsing to `TextureResource::CreateResourceFromMetadataStream`.
+
+**Important limitation:** this is the resource metadata stream layout. It does not by itself establish the exact on-disk framing of the MGU `bitmaps.res` blocks or identify their payload compression codec.
+
+### Decoder implications
+
+- Do not interpret bitmap format enum values using the public `ETextureFormat` enum.
+- For format values 3 and 5, expect uncompressed RGB8 and RGBA8 pixel payloads respectively if MGU 27.0.140 retains this internal enum.
+- Use the serialized mip data sizes as authoritative payload lengths once the bitmap block's metadata region has been located.
+- The observed 49-byte block header and unknown payload encoding remain unresolved; the generic Ramses resource wrapper's compression status and compressed/uncompressed sizes are promising fields to correlate with that header, but the mapping has not yet been proven.
+
+### Source references inspected
+
+- `TextureResource.h`: https://github.com/bmwcarit/ramses/blob/068163a64bde899c55e05bfbc99fbfe379ccec7b/src/framework/internal/SceneGraph/Resource/TextureResource.h
+- `TextureEnums.h`: https://github.com/bmwcarit/ramses/blob/068163a64bde899c55e05bfbc99fbfe379ccec7b/src/framework/internal/SceneGraph/SceneAPI/TextureEnums.h
+- `ResourceSerializationHelper.cpp`: https://github.com/bmwcarit/ramses/blob/068163a64bde899c55e05bfbc99fbfe379ccec7b/src/framework/internal/Components/ResourceSerializationHelper.cpp
+
+### Next focused step
+
+Inspect `ResourceBase` / resource compression implementation and the resource-file reader/writer to determine the exact compression codec and how the generic metadata fields map onto the observed MGU bitmap block header. Do not retry generic zlib guessing without evidence of the codec.
