@@ -161,7 +161,7 @@ mgu.run({
 
             // Primary content: one clearly dominant rear-zone area.
             drawSectionLabel(cv, t, 64, 130, 'Rear zone');
-            cv.text('Temperature adjustment', 64, 174, 23, t.text);
+            cv.text('Temperature scale · visual preview', 64, 174, 23, t.text);
 
             // Keep the existing segmented scale geometry untouched in this pass.
             const left = 112, right = 1010, y = 264;
