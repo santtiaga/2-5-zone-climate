@@ -39,5 +39,33 @@ the correct vehicle-side command has been identified and validated.
 4. Verify behavior on the target vehicle with the engine/ignition state and vehicle stationary.
 5. Add strict bounds, explicit confirmation, timeout handling, read-back and an audit log.
 
-Until then, this application remains read-only. Do not copy the candidate bytes into a live diagnostic
-tool or send them to the car based only on this note.
+## Experimental first-pass test implementation
+
+The app now has a separately isolated experimental writer. It uses the pinned App Kit Diag
+transport directly; ReadOnlyDiag remains unchanged and is still used for discovery and VIN reads.
+
+The manually armed test page sends one physical request to discovered ECU address 0x78:
+
+```
+31 01 A1 22 17 XX
+```
+
+Candidate values implemented from the working table:
+
+| UI target | XX |
+|---|---:|
+| 0% | `00` |
+| 35% | `23` |
+| 70% | `46` |
+| SYNC | `64` |
+
+The writer requires a discovered IHKA entry at 0x78, an explicit arm action before each command,
+and disables transport-level retries for the write. It displays the raw positive/negative response
+or timeout. A positive `71 01 A1 22` means the ECU accepted the routine request; it does not prove
+that the flap physically reached the requested position. The exact IHKA variant and selector
+semantics are still not independently confirmed by a captured target-car exchange.
+
+For the first vehicle test, keep the car safely stationary, ignition on, and observe the rear flap.
+Start with a small/known target, then compare the reported response and physical movement. Do not
+send SYNC until ordinary position commands have been observed and the meaning of `0x64` is confirmed.
+No automatic retries are performed, to avoid repeating an actuator command after an uncertain result.
