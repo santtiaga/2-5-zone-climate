@@ -88,7 +88,7 @@ Cross-check: the same 41-byte text header and 24-byte table-entry layout were ob
 
 All 15 unique array payloads were decoded as little-endian float32 or UInt16 data. The type codes are consistent with the manifest: `3 = Vector2f`, `4 = Vector3f`, `5 = Vector4f`, `0 = UInt16`. Each extracted payload length equals `elementCount × elementSize`.
 
-The complete per-mesh arrays (positions, colours, UVs and indices), retaining source float precision, are exported in [`climate_bar_meshes_extracted.json`](../assets/oem_id8/climate_bar_meshes_extracted.json).
+The complete per-mesh arrays (positions, colours, UVs and indices), retaining source float32 precision, are included in the companion JSON extraction artifact.
 
 Key geometry checks:
 
