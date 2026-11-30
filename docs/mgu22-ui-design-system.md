@@ -78,6 +78,58 @@ The browser preview CSS and the native MGU renderer use equivalent tokens. Minor
 
 The browser preview may expose additional engineering-only pages such as the round-slider lab. They must be visually subordinate and must not redefine the vehicle UI architecture.
 
+
+## Shared component specification
+
+### Page header
+- One page title with a small uppercase category label above it.
+- Optional right-aligned mode/evidence label (for example, READ-ONLY DEMO).
+- No repeated page title inside the main content surface.
+
+### Metric
+- Four-column responsive grid in the browser preview; native MGU screens use a fixed grid appropriate to the 1600 × 520 canvas.
+- Compact uppercase label, large light-weight tabular value, optional quiet unit.
+- Metrics are reserved for high-value state summaries, not every raw signal.
+
+### Status pill
+- Compact, low-height outlined surface with a small state marker and short label.
+- Neutral/waiting: muted grey-blue.
+- Live/available: restrained green.
+- Focus/selected: ice-blue.
+- Warning: amber.
+- Error: muted red.
+- Status text always accompanies the colour.
+
+### Data row
+- Label column uses secondary text; value column uses primary text and tabular numerals where relevant.
+- One-pixel separator; no individual card per row.
+- Long identifiers wrap instead of forcing horizontal overflow.
+
+### Switch
+- Custom two-state track and thumb; no browser-default checkbox appearance in the preview.
+- Ice-blue track only when enabled; neutral graphite when disabled.
+- Label and description remain visible independent of state.
+- Keyboard focus has a visible ice-blue outline.
+- A switch must only be used when the underlying state is actually interactive. Read-only state uses a status pill.
+
+### Notice
+- Narrow semantic edge and quiet tinted background.
+- Info uses ice-blue; warning uses amber; error uses red.
+- No large alert cards and no colour-only communication.
+
+### Action button
+- Thin ice-blue border and restrained tinted surface.
+- Hover/focus state increases contrast without a large glow.
+- Disabled state is visibly muted.
+- Never style a non-functional label as a button.
+
+## Component implementation status (2026-11-30)
+
+- Native MGU: shared primitives for section labels, status pills, data rows, metrics and notices are used by climate/status/system/catalog screens.
+- Browser preview: shared page header, status pill, metric card, data row, notice and switch templates are defined and applied across the corresponding pages.
+- Browser switch uses a custom track/thumb; state continues to be managed by the existing simulator state model.
+- Native controls remain constrained by the existing MGU app-kit input model; decorative visual primitives do not create new vehicle commands.
+
 ## Implementation status (2026-11-30)
 
 - Browser preview: horizontal navigation, shared dark graphite surfaces, restrained borders, MGU22-oriented palette.
