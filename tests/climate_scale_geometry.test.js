@@ -11,15 +11,16 @@ assert.deepStrictEqual(marks[0][3], [112, 267], 'left outer edge remains vertica
 assert.deepStrictEqual(marks[24][1], [1010, 264]);
 assert.deepStrictEqual(marks[24][2], [1010, 267], 'right outer edge remains vertical');
 
-// Every interior mark has matching 3px / 3px edge vectors: a true parallelogram.
+// Every interior mark has matching 3px / 3px edge vectors: a true 45° parallelogram.
 for (let i = 1; i < 24; i++) {
     const p = marks[i];
     assert.deepStrictEqual([p[3][0] - p[0][0], p[3][1] - p[0][1]], [-3, 3]);
     assert.deepStrictEqual([p[2][0] - p[1][0], p[2][1] - p[1][1]], [-3, 3]);
 }
-// Neighbouring marks keep the specified one-pixel gap.
+// Visible gap is exactly one pixel at both top and bottom of adjacent marks.
 for (let i = 0; i < 24; i++) {
     assert.ok(Math.abs(marks[i + 1][0][0] - marks[i][1][0] - 1) < 1e-9);
+    assert.ok(Math.abs(marks[i + 1][3][0] - marks[i][2][0] - 1) < 1e-9);
 }
 assert.throws(() => temperatureTickPolygons({left:0,right:10,top:0,count:1}), /Invalid/);
 console.log('climate scale geometry tests: OK');
