@@ -185,3 +185,17 @@ The scene material records expose the sampler names as well as the bitmap resour
 | `baseShape` / `WI_HwShader8` | `WI_Texture2d7_bitmap` | `tex02` |
 
 Important unresolved cross-check: the extracted `WI_Texture2d7_bitmap` PNG has only its R channel varying, whereas the currently extracted base-shader fragment source samples G and B. In addition, the scene material binds the texture to sampler name `tex02`, while the extracted generic shader source declares `tex0`. These facts do not line up, so the generic `effect_02.frag` must not yet be treated as a fully verified, sampler-for-sampler copy of the scene's named `WI_HwShader8.frag`. The source asset explicitly names `shaders/WI_HwShader8.vert` and `shaders/WI_HwShader8.frag`; a correct final reconstruction must reconcile that named shader source (including any uniform renaming/swizzle) against the scene material before reproducing its texture sampling. This is now tracked as an explicit verification gap rather than silently assuming the channel mapping is correct.
+
+
+## Effects resource TOC cross-check — resolved shader identity, sampler gap remains
+
+The earlier wording that the named WI_HwShader8 source was absent was too strong. The five entries in effects.res can be matched to the five IDs in effects.res.ids by the same reversed-half hash convention used for the other Ramses resource tables. The WI_HwShader8 entry is TOC entry 4 (zero-based), and its payload contains the distinctive base-shader uniform set: u_Segment, u_alphaframe, u_Hardness, u_angle, u_gapOffset, u_t_cut2, u_HardnessX, and u_gab_0.
+
+That payload is the base shader represented by the extracted effect_02.vert/.frag pair. Its binary shader metadata declares sampler tex0; the extracted fragment source also samples tex0.g and tex0.b. Thus the shader identity is confirmed by its resource identity and uniform signature, not merely by guessing from the filename. The earlier “not yet verified copy” wording should be narrowed: the base shader is correctly identified, but its texture binding is still inconsistent with the scene record.
+
+The remaining discrepancy is specifically:
+- scene material baseShape / WI_HwShader8 associates WI_Texture2d7_bitmap with sampler label tex02;
+- the WI_HwShader8 effect payload declares tex0;
+- decoded WI_Texture2d7_bitmap pixels have varying R only, while the fragment shader reads G and B.
+
+The current evidence does not justify silently renaming tex02 to tex0, applying a channel swizzle, or substituting another bitmap. The next verification target is the Ramses material-to-effect binding/serialization convention (including whether tex02 is a scene-side slot identifier rather than the GLSL uniform name) and the bitmap's original GPU pixel format/swizzle metadata. Until those are resolved, keep the exact shader source and exact scene material binding as separate verified facts, and do not claim a pixel-identical base layer.
