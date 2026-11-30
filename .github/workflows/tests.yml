@@ -1,0 +1,35 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run regression tests
+        run: |
+          node tests/state.test.js
+          node tests/climate_scale_geometry.test.js
+          node tests/oem_climate_bar_curves.test.js
+          node tests/oem_cursor_geometry.test.js
+          node tests/oem_curve.test.js
+      - name: Check browser preview JavaScript syntax
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('web-preview/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+          if (!scripts.length) throw new Error('No inline browser script found');
+          for (const script of scripts) new Function(script[1]);
+          console.log('Browser preview JavaScript syntax passed');
+          NODE
