@@ -28,8 +28,20 @@ jobs:
           node - <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('web-preview/index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+          const scripts = [];
+          const openTag = '<script>';
+          const closeTag = '</script>';
+          let cursor = 0;
+          while (true) {
+            const start = html.indexOf(openTag, cursor);
+            if (start === -1) break;
+            const bodyStart = start + openTag.length;
+            const end = html.indexOf(closeTag, bodyStart);
+            if (end === -1) throw new Error('Unclosed inline browser script');
+            scripts.push(html.slice(bodyStart, end));
+            cursor = end + closeTag.length;
+          }
           if (!scripts.length) throw new Error('No inline browser script found');
-          for (const script of scripts) new Function(script[1]);
+          for (const script of scripts) new Function(script);
           console.log('Browser preview JavaScript syntax passed');
           NODE
