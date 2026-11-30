@@ -158,44 +158,57 @@ mgu.run({
 
         function drawRear(cv, t) {
             drawPanel(cv, t, 'Climate');
-            cv.text('Rear', 76, 142, 25, t.hot, { font: 'bold' });
-            cv.text('Temperature adjustment', 76, 184, 23, t.text);
 
+            // Primary content: one clearly dominant rear-zone area.
+            drawSectionLabel(cv, t, 64, 130, 'Rear zone');
+            cv.text('Temperature adjustment', 64, 174, 23, t.text);
+
+            // Keep the existing segmented scale geometry untouched in this pass.
             const left = 112, right = 1010, y = 264;
             const TEMP_MIN = 16, TEMP_MAX = 28, TEMP_STEP = 0.5;
             const positions = Math.round((TEMP_MAX - TEMP_MIN) / TEMP_STEP) + 1;
-            // Exactly one dash for every selectable temperature position (16.0–28.0 °C, 0.5 °C step).
             const totalWidth = right - left;
-            // The original ID8 divisions shader repeats a segment mask with fract(uvB.x).
-            // Here the 3px / 3px edge vectors reproduce the requested 45-degree mark
-            // geometry; one-pixel visible gaps are maintained even though the mark
-            // bounding boxes overlap. End marks keep only their outward edge vertical.
             const marks = temperatureTickPolygons({
                 left, right, top: y, count: positions, gap: 1, height: 3, skew: 3
             });
             marks.forEach((points) => cv.quad(points, '#92999f'));
-            // One-pixel shadow below the 3-pixel segmented strip.
             cv.fillRect(left, y + 3, totalWidth, 1, '#151b21');
 
-            // Four-times-wider selection marker with 45-degree sides,
-            // lowered to overlap the strip and extend one pixel beyond its lower edge.
             const markerX = (left + right) / 2;
             const markerTop = y - 8;
             const markerWidth = 32;
             const markerHeight = 12;
             for (let row = 0; row < markerHeight; row++) {
                 const inset = Math.min(row, Math.floor((markerWidth - 1) / 2));
-                cv.fillRect(markerX - markerWidth / 2 + inset, markerTop + row, markerWidth - inset * 2, 1, '#f1f2f3');
+                cv.fillRect(markerX - markerWidth / 2 + inset, markerTop + row,
+                    markerWidth - inset * 2, 1, '#f1f2f3');
             }
-            // Short central engraved line; it does not touch the trapezoid edges.
             cv.fillRect(markerX - 1, markerTop + 2, 2, 7, '#697078');
-
             cv.fillRect(left - 24, y - 1, 22, 6, '#0876c7');
             cv.fillRect(right + 2, y - 1, 22, 6, '#e01e38');
-            drawSectionLabel(cv, t, 1130, 150, 'Zone synchronization');
-            cv.text('SYNC', 1130, 190, 25, t.text, { font: 'bold' });
-            drawStatusPill(cv, t, 1130, 210, 104, 'Not linked', 'waiting');
-            drawNotice(cv, t, 64, 465, 'Read-only preview · no commands are sent to the vehicle', 'warning');
+
+            // Secondary information column: provider availability and raw,
+            // un-decoded setpoint payload. No assumed units or write controls.
+            cv.fillRect(1080, 124, 1, 286, withAlpha(t.tick, 0.28));
+            drawSectionLabel(cv, t, 1120, 132, 'Zone data');
+            const masterStatus = signalStates.master || 'waiting';
+            const masterLabel = masterStatus === 'live' ? 'LIVE' :
+                masterStatus === 'available' ? 'AVAILABLE' :
+                masterStatus === 'error' ? 'ERROR' : 'WAITING';
+            drawStatusPill(cv, t, 1120, 150, 360, 'ClimateMaster · ' + masterLabel, masterStatus);
+
+            drawSectionLabel(cv, t, 1120, 222, 'Reported temperature setpoints');
+            const setpointEntry = state.entries().find((entry) => entry.key === 'zoneTemperatureSetpoints');
+            const setpointValue = setpointEntry ? setpointEntry.value : 'Waiting for data';
+            cv.text(setpointValue.length > 39 ? setpointValue.slice(0, 36) + '…' : setpointValue,
+                1120, 258, 18, setpointEntry ? t.text : t.dim);
+            cv.text('Raw payload · decoding not validated', 1120, 286, 14, t.dim);
+
+            drawSectionLabel(cv, t, 1120, 342, 'Interface mode');
+            drawStatusPill(cv, t, 1120, 360, 170, 'Read only', 'waiting');
+            drawNotice(cv, t, 64, 465,
+                'Read-only preview · no temperature changes or actuator commands are sent',
+                'warning');
         }
 
         function drawStatus(cv, t) {
