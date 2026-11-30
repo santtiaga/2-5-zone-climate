@@ -46,7 +46,7 @@ This project deliberately keeps that signal raw until it is checked against the 
 - Subscribes read-only to the additional fields above.
 - Displays raw values, truncating only the on-screen string if it is unusually long; the state model retains the full received value.
 - Does not infer rear-left/rear-right from `operationZone` values.
-- Does not send SOME/IP writes, Tasu methods or IHKA RoutineControl commands.
+- Does not send SOME/IP field writes or IHKA RoutineControl commands. The separate vehicle-profile layer uses the App Kit ReadOnlyDiag wrapper for UDS 22 F1 50 ECU discovery and physical 22 F1 90 VIN reads only.
 
 ## Required target-car validation
 
