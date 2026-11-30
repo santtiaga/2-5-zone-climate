@@ -15,4 +15,26 @@ for (const [name, time, expected] of cases) {
   const actual = evaluateSizeXCurve(name, time);
   assert(Math.abs(actual - expected) < 1e-6, name + '@' + time + ': ' + actual);
 }
+// Clamp behavior at both ends.
+assert.strictEqual(evaluateSizeXCurve('progress_u_Scale', -10), 0);
+assert.strictEqual(evaluateSizeXCurve('outline_round_u_Scale', 400), 1);
+
+// The curves must remain finite and non-decreasing throughout their source domain.
+for (const name of ['progress_u_Scale', 'outline_round_u_Scale']) {
+  let previous = -Infinity;
+  for (let time = 0; time <= 320; time += 1) {
+    const value = evaluateSizeXCurve(name, time);
+    assert(Number.isFinite(value), name + ' produced a non-finite value at ' + time);
+    assert(value >= previous - 1e-9, name + ' is not monotonic at ' + time);
+    previous = value;
+  }
+}
+assert.throws(() => evaluateSizeXCurve('missing_curve', 10), RangeError);
+assert.throws(() => evaluateSizeXCurve('progress_u_Scale', NaN), TypeError);
+assert.throws(() => evaluateSizeXCurve('progress_u_Scale', Infinity), TypeError);
+assert.throws(() => require('../oem_climate_round_curves').evaluateCurve([{point:[0,0]}], 0), TypeError);
+assert.throws(() => require('../oem_climate_round_curves').evaluateCurve([
+  {point:[0,10],in_handle:[0,0],out_handle:[0,0]},
+  {point:[1,10],in_handle:[0,0],out_handle:[0,0]}
+], 10), RangeError);
 console.log('OEM climate curve tests passed');
