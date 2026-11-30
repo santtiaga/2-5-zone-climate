@@ -215,3 +215,23 @@ Source references:
 ### Next focused step
 
 Inspect the Ramses resource-file writer/reader serialization code and compare its field order and sizes to the 49-byte MGU bitmap block header. Then test LZ4 block decompression using the actual per-resource compressed size and decompressed size, not guessed offsets.
+
+
+## New finding — serialized resource payload framing
+
+Inspected `src/framework/internal/Components/SingleResourceSerialization.cpp` at Ramses source commit `068163a64bde899c55e05bfbc99fbfe379ccec7b`.
+
+**Verified for this source revision:**
+- `SingleResourceSerialization::SerializeResource` writes the generic resource metadata header first, then writes exactly one data blob.
+- If compressed data is available, the blob written is `getCompressedResourceData()`; otherwise it writes `getResourceData()`.
+- `DeserializeResource` first parses the metadata header, then reads exactly `compressedSize` bytes for compressed resources, or `decompressedSize` bytes for uncompressed resources.
+- Compressed resources are restored with compression level `Offline`, the metadata's decompressed size, and the resource hash.
+
+This confirms the conceptual payload framing and the fact that the generic metadata sizes directly bound the following blob. It does **not** yet prove that the local `bitmaps.res` is byte-for-byte a direct concatenation of these single-resource records, nor does it map the prior 49-byte observation to a complete metadata header. The file may have additional package/index framing around these records.
+
+Source:
+https://github.com/bmwcarit/ramses/blob/068163a64bde899c55e05bfbc99fbfe379ccec7b/src/framework/internal/Components/SingleResourceSerialization.cpp
+
+### Current decoder state
+
+The codec is now identified for the inspected Ramses implementation: raw LZ4 block, with expected output length supplied externally. The remaining blocker is locating the exact metadata and payload boundaries in the MGU bitmap package and confirming the 27.0.140 build uses the same serialization path. Next inspection should target the package reader/writer and the raw bytes around one known bitmap record, rather than trying alternative compression algorithms.
