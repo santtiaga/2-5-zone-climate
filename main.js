@@ -137,15 +137,10 @@ mgu.run({
         }
 
         function drawDataRow(cv, t, x, y, width, label, value, valueColour, active) {
-            if (active) {
-                cv.fillRect(x - 8, y - 17, width + 16, 22, withAlpha(t.ok, 0.10));
-                cv.fillRect(x - 8, y - 17, 3, 22, t.ok);
-                cv.fillRect(x - 5, y - 17, width + 13, 1, withAlpha(t.ok, 0.24));
-            }
             cv.text(String(label), x, y, 16, t.dim);
             cv.text(String(value), x + Math.round(width * 0.44), y, 17,
                 active ? t.ok : (valueColour || t.text));
-            cv.fillRect(x, y + 8, width, 1, withAlpha(active ? t.ok : t.tick, active ? 0.28 : 0.2));
+            cv.fillRect(x, y + 8, width, 1, withAlpha(t.tick, 0.2));
         }
 
         function isEnabledStatus(value) {
