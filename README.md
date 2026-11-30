@@ -37,6 +37,19 @@ The preview build does **not** contain BMW's `oap-sdk`, does not create an insta
 A real installable build still requires the SDK extracted from the target head unit and
 validation against that unit's SOME/IP interface catalog.
 
+## MGU22 visual system
+
+The application shell and browser preview follow a shared MGU22-oriented visual system:
+- deep blue-black background with a restrained vertical/radial luminance gradient;
+- translucent graphite surfaces with fine cool-grey separators and subtle faceted highlights;
+- high-contrast neutral typography, with secondary labels kept deliberately quiet;
+- ice-blue as the primary interaction/focus accent; blue and red are reserved for cooling/heating semantics, while warning/error colours remain status-only;
+- horizontal page navigation and a consistent content surface; diagnostic tools remain separate from the normal climate screen.
+
+This is an app-level design system inspired by the visual language of BMW iDrive 8 / MGU22, not a pixel-exact reproduction of proprietary BMW HMI resources. OS 8.5 / QuickSelect layouts are not treated as the target. The round climate slider's mesh, texture, radius and animation appearance remain a separate research task and are intentionally not used to define the global design language.
+
+See [MGU22 UI design system](docs/mgu22-ui-design-system.md) for tokens, component rules and implementation boundaries.
+
 ## SOME/IP catalog grabber
 
 The fourth page, **Catalog grabber**, contains an explicit `Grab catalog` action. It reads `/etc/oap/someip/someip-interfaces.json`, validates that it is a JSON object, copies the original bytes unchanged to `ctx.dataDir/someip-interfaces.json`, and writes `someip-interfaces.grab.json` with capture time, size, SHA-256 and top-level keys. The action never writes to the source file. After capture, `someip_interpreter.js` traverses the JSON structure and reports object/array counts, common keys, candidate interface/service records, and explicit ID/version fields with their original JSON paths. It does not infer unknown enum meanings or claim that a catalog declaration is a live provider. The output path is displayed on-screen so it can be retrieved from the app data directory over the user's existing MGU access method. The app does not upload or transmit the file. Access to the system source path must be verified on the target head unit; permission errors are shown in the app rather than silently ignored.
