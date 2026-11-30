@@ -50,9 +50,10 @@ function temperatureTickPolygons(options) {
             return [[x + skew, top], [x + markWidth, top],
                 [x + markWidth - skew, top + height], [x, top + height]];
         }
-        // Right half mirrors the left half, with bevels parallel to the right end.
-        return [[x, top], [x + markWidth - skew, top],
-            [x + markWidth, top + height], [x + skew, top + height]];
+        // Same bevel direction across both halves: every intermediate tick
+        // stays parallel to the bevels on both outer end ticks.
+        return [[x + skew, top], [x + markWidth, top],
+            [x + markWidth - skew, top + height], [x, top + height]];
     });
 }
 
