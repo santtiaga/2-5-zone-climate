@@ -15,21 +15,27 @@ function temperatureTickPolygons(options) {
         throw new RangeError('Invalid temperature tick geometry');
     }
 
+    // The boxes overlap horizontally by (skew - gap), but their visible
+    // polygons retain the requested gap. This keeps the complete strip width
+    // exact while preserving a 45-degree side on a height-pixel mark.
     const totalWidth = right - left;
-    const markWidth = (totalWidth - gap * (count - 1)) / count;
-    if (markWidth <= skew) throw new RangeError('Temperature tick width must exceed its bevel');
+    const markWidth = (totalWidth - (count - 1) * (gap - skew)) / count;
+    const step = markWidth + gap - skew;
+    if (markWidth <= skew || step <= 0) throw new RangeError('Temperature tick width must exceed its bevel');
 
     return Array.from({ length: count }, (_, index) => {
-        const x = left + index * (markWidth + gap);
-        const x0 = index === 0 ? x : x + skew;
-        const x1 = x + markWidth;
-        const bottomX0 = index === 0 ? x : x;
-        const bottomX1 = index === count - 1 ? x1 : x1 - skew;
+        const x = left + index * step;
+        const first = index === 0;
+        const last = index === count - 1;
+        const topLeft = first ? x : x + skew;
+        const topRight = x + markWidth;
+        const bottomLeft = x;
+        const bottomRight = last ? x + markWidth : x + markWidth - skew;
         return [
-            [x0, top],
-            [x1, top],
-            [bottomX1, top + height],
-            [bottomX0, top + height]
+            [topLeft, top],
+            [topRight, top],
+            [bottomRight, top + height],
+            [bottomLeft, top + height]
         ];
     });
 }
