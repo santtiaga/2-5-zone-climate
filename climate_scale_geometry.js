@@ -1,9 +1,8 @@
 'use strict';
 
 // Rear temperature ticks. All bevels are 45 degrees.
-// End ticks keep their outer edge vertical. Interior ticks follow the
-// bevel direction of the nearest end. The center is a trapezoid whose
-// top edge is shorter than its bottom edge (acute upper corners).
+// End ticks keep their outer edge vertical. Interior ticks are mirrored
+// parallelograms. The center trapezoid is wider at the top than at the bottom.
 function temperatureTickPolygons(options) {
     const o = options || {};
     const left = Number(o.left), right = Number(o.right), top = Number(o.top);
@@ -32,23 +31,23 @@ function temperatureTickPolygons(options) {
         let tl, tr, br, bl;
 
         if (first) {
-            // Leftmost: vertical left edge; right edge moves right downward.
+            // Left end: vertical left side; right bevel reaches its point below.
             tl = x;              tr = x + markWidth - skew;
             br = x + markWidth;  bl = x;
         } else if (last) {
-            // Rightmost: vertical right edge; left edge moves left downward.
+            // Right end: vertical right side; left bevel reaches its point below.
             tl = x + skew;       tr = x + markWidth;
             br = x + markWidth;  bl = x;
         } else if (center) {
-            // Center: narrower top, wider bottom; both upper corners acute.
-            tl = x + skew;       tr = x + markWidth - skew;
-            br = x + markWidth;  bl = x;
+            // Center: both bevels start at the top; top edge is wider.
+            tl = x;              tr = x + markWidth;
+            br = x + markWidth - skew; bl = x + skew;
         } else if (index < middle) {
-            // Left half: both bevels parallel to the left end's sloping edge.
+            // Left interior: parallelogram bevels lean right toward the bottom.
             tl = x;              tr = x + markWidth - skew;
             br = x + markWidth;  bl = x + skew;
         } else {
-            // Right half: mirrored direction, parallel to the right end.
+            // Right interior: exact mirror of the left interior marks.
             tl = x + skew;       tr = x + markWidth;
             br = x + markWidth - skew; bl = x;
         }
