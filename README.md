@@ -1,6 +1,6 @@
-# 2-5 Zone Climate
+# 2.5 Zone Climate
 
-Custom climate-control app for BMW MGU (iDrive 7), developed from a clean repository.
+A custom climate-control app for BMW MGU (iDrive 7), built from scratch.
 
 ## Project goals
 
@@ -52,14 +52,14 @@ See [MGU22 UI design system](docs/mgu22-ui-design-system.md) for tokens, compone
 
 ## SOME/IP catalog grabber
 
-The fourth page, **Catalog grabber**, contains an explicit `Grab catalog` action. It reads `/etc/oap/someip/someip-interfaces.json`, validates that it is a JSON object, copies the original bytes unchanged to `ctx.dataDir/someip-interfaces.json`, and writes `someip-interfaces.grab.json` with capture time, size, SHA-256 and top-level keys. The action never writes to the source file. After capture, `someip_interpreter.js` traverses the JSON structure and reports object/array counts, common keys, candidate interface/service records, and explicit ID/version fields with their original JSON paths. It does not infer unknown enum meanings or claim that a catalog declaration is a live provider. The output path is displayed on-screen so it can be retrieved from the app data directory over the user's existing MGU access method. The app does not upload or transmit the file. Access to the system source path must be verified on the target head unit; permission errors are shown in the app rather than silently ignored.
+The **Catalog grabber** page provides an explicit `Grab catalog` action. It reads `/etc/oap/someip/someip-interfaces.json`, validates that it is a JSON object, copies the original bytes unchanged to `ctx.dataDir/someip-interfaces.json`, and writes `someip-interfaces.grab.json` with capture time, size, SHA-256 and top-level keys. The action never writes to the source file. After capture, `someip_interpreter.js` traverses the JSON structure and reports object/array counts, common keys, candidate interface/service records, and explicit ID/version fields with their original JSON paths. It does not infer unknown enum meanings or claim that a catalog declaration is a live provider. The output path is shown on screen so the file can be retrieved from the app data directory using the user's existing MGU access method. The app does not upload or transmit the file. Access to the system source path must be verified on the target head unit; permission errors are shown in the app rather than silently ignored.
 
 ## Safety and evidence rules
 
 1. Read-only observation is the default. No diagnostic command is sent merely by opening the app.
 2. Every write or actuator command must be initiated by an explicit user action.
 3. A command acknowledgement is not treated as proof that the requested physical position was reached; read back the reported state.
-4. The rear temperature/air-volume actuator has a vehicle-observed working range of 0–70%. The 100% value is treated as a SYNC/special state, not as an ordinary end-stop. The UI and command layer must prevent accidental use of 100% as a normal target.
+4. The observed operating range of the rear temperature/air-volume actuator is 0–70%. The 100% value is treated as a SYNC/special state, not as an ordinary end-stop. The UI and command layer must prevent accidental use of 100% as a normal target.
 5. The candidate IHKA routine selector `0x17` (SGBD label `TEMPERATUR_LUFTVERTEILUNG_HINTEN`) and routine `A122` are documented as a hypothesis pending on-vehicle confirmation. No actuator command is considered validated until its request, response and physical effect are captured on the target car.
 
 ## Development stages
@@ -71,7 +71,7 @@ The fourth page, **Catalog grabber**, contains an explicit `Grab catalog` action
 5. Validate RoutineControl A122 and result reading on the target vehicle before enabling actuation.
 6. Add capability checks, command interlocks, logs and regression tests.
 
-## Current status (0.1.8)
+## Current status (0.1.9)
 
 - MGU manifest and canvas UI shell are scaffolded.
 - Rear climate temperature strip uses 25 selectable marks for 16.0–28.0 °C at 0.5 °C steps. A shared geometry helper now produces true 45-degree parallelograms with a constant one-pixel visible gap; only the inward-facing edge of each end mark is beveled. The MGU renderer uses anti-aliased convex polygons, and the browser preview uses the same dimensions and end-cap rules. This is a geometry implementation, not yet a pixel-verified reconstruction of the OEM bitmap/shader output.
@@ -86,10 +86,10 @@ The fourth page, **Catalog grabber**, contains an explicit `Grab catalog` action
 No climate-control write, Tasu method call, diagnostic session or actuator command is implemented. A preview build is not an installable MGU package and the app has not been tested on the target head unit. Declared climate signal fields still require validation against the car's actual SOME/IP catalog. Their interfaces are marked optional so a missing field does not block installation.
 
 
-Browser preview 0.1.8 adds a Round slider lab for scrubbing the extracted ID8 `progress_u_Scale` and `outline_round_u_Scale` curves. The circular drawing is explicitly provisional; OEM ring geometry and touch mapping remain unresolved.
+Browser preview 0.1.9 adds a Round slider lab for scrubbing the extracted ID8 `progress_u_Scale` and `outline_round_u_Scale` curves. The circular drawing is explicitly provisional; OEM ring geometry and touch mapping remain unresolved.
 
 
-Browser preview 0.1.8 expands the round-slider lab with separate progress, outline, reflection and edit-glow layers plus adjustable widget opacity inputs. Layer relationships and the reflection multiply are sourced from the decoded PBW/PBX; SVG artwork and shader-to-radial adaptation remain provisional.
+Browser preview 0.1.9 expands the round-slider lab with separate progress, outline, reflection and edit-glow layers plus adjustable widget opacity inputs. Layer relationships and the reflection multiply are sourced from the decoded PBW/PBX; SVG artwork and shader-to-radial adaptation remain provisional.
 
 
 The Round slider lab includes a division shader inspector exposing `NumSegments`, `u_Scale`, and `u_Opacity`. Its 1D alpha-mask plot follows the recovered `fx_divisions` equations; the SVG radial tick arrangement remains provisional because the OEM ring mesh and bitmap payloads are not yet present in the repository.
