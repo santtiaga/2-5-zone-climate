@@ -516,6 +516,7 @@ mgu.run({
                 if (result.status === 'accepted') {
                     ihkaLocked = false;
                     ihkaLockReason = '';
+                    ihkaArmed = true; // keep the slider active after a confirmed command
                     ihkaLastResult = 'Positive UDS response · requested position acknowledged';
                     ihkaOrdinaryAccepted = true;
                 } else {
