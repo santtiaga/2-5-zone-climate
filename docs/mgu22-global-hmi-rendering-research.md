@@ -286,3 +286,27 @@ This closes a gap in the earlier tests: those exercised the diff function using 
 The PBA diff now also reports changes in the serialized order of top-level component instances and child widget instances. These are exposed separately from additions/removals and parameter changes, with before/after identity sequences and summary counts. Two regression cases cover component reordering and child-widget reordering.
 
 This is deliberately an observation about decoded PBA structure only. It does not claim that serialized order equals draw order, z-order, layout stacking or runtime execution order. Those semantics still require corroboration from the renderer/runtime or additional independent samples.
+
+
+## Cross-artifact inventory builder (2026-12-01)
+
+Added `tools/build_mgu22_cross_artifact_inventory.py`, which consumes JSON exports from the existing PBA parser, PBW logic-graph inspector and RAMSES bitmap decoder. It emits one machine-readable inventory containing:
+- PBA child widget instances, component context and parameter mappings;
+- PBA resource FID observations, retaining the 32-bit value and wrapper-field provenance;
+- PBW named logic nodes, node/port type IDs and named source references;
+- RAMSES bitmap names, sidecar IDs, TOC/data hashes, TOC indices and payload-order indices;
+- candidate PBA-child → PBW-file edges only when the child widget name matches the PBW source filename stem after case/punctuation normalization;
+- unmatched and ambiguous widget-name candidates.
+
+The builder intentionally does **not** join PBA FIDs to RAMSES bitmap identities: the observed PBA FID is a 32-bit value, while the RAMSES bitmap sidecar/TOC/data identities are 128-bit values, and no verified mapping is currently available. PBW numeric node/port IDs also remain in their own namespace. Exact-name PBA→PBW matches are labelled candidate-only, not confirmed runtime dependencies.
+
+Usage:
+```bash
+python tools/build_mgu22_cross_artifact_inventory.py \
+  --pba-json decoded/screen.pba.json \
+  --pbw-json decoded/LT_Button.pbw.json \
+  --ramses-manifest decoded/icons/manifest.json \
+  --out reports/mgu22-cross-artifact-inventory.json
+```
+
+Seven standard-library tests cover exact and normalized name matching, no substring matching, ambiguous duplicate PBW stems, namespace separation for FIDs and RAMSES identities, PBW named references, and empty input. The test is included in GitHub Actions.
