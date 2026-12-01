@@ -149,5 +149,6 @@ Research references:
 - `research/oem_buttonbarslider_inventory.json` — source file sizes and SHA-256 values for both buttonbarslider deliveries.
 - `tools/verify_oem_resource_hashes.py` — verifies recovered source files against the inventory.
 - `tests/test_verify_oem_resource_hashes.py`
+- `docs/oem-climate-applet-native-services.md` — native plugin registration and climate SOME/IP proxy-library leads from the full archive report.
 
 The manual and automatic scene assets are OEM visual resources. The PBA parameter names are verified parent/child interface fields; their underlying live SOME/IP signals, units and ECU providers remain a separate validation task.
