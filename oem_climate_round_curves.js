@@ -1,7 +1,7 @@
 'use strict';
 
 // BMW MGU22 ID8 climate round: SizeX response curves decoded from widget.pbw.
-// Points are [value, input-coordinate]. Handles are relative [value, graph-time] vectors.
+// Points are [value, input-coordinate]. Handles are relative [delta-output, delta-input] vectors.
 // Segment controls: C1=P0+P0.out_handle, C2=P1-P1.in_handle.
 const CURVES = Object.freeze({
   progress_u_Scale: [
@@ -42,13 +42,13 @@ function evaluateCurve(points, inputValue) {
     }
     if (i && p.point[1] <= points[i - 1].point[1]) throw new RangeError('Curve input coordinates must be strictly increasing');
   }
-  if (graphTime <= points[0].point[1]) return points[0].point[0];
+  if (inputValue <= points[0].point[1]) return points[0].point[0];
   const last = points[points.length - 1].point;
-  if (graphTime >= last[1]) return last[0];
+  if (inputValue >= last[1]) return last[0];
 
   for (let i = 0; i < points.length - 1; i++) {
     const p0 = points[i], p1 = points[i + 1];
-    if (graphTime < p0.point[1] || graphTime > p1.point[1]) continue;
+    if (inputValue < p0.point[1] || inputValue > p1.point[1]) continue;
     const c1 = [p0.point[0] + p0.out_handle[0], p0.point[1] + p0.out_handle[1]];
     const c2 = [p1.point[0] - p1.in_handle[0], p1.point[1] - p1.in_handle[1]];
     let lo = 0, hi = 1, t = 0.5;
@@ -56,17 +56,17 @@ function evaluateCurve(points, inputValue) {
     for (let n = 0; n < 36; n++) {
       t = (lo + hi) / 2;
       const x = bezier(p0.point[1], c1[1], c2[1], p1.point[1], t);
-      if (x < graphTime) lo = t; else hi = t;
+      if (x < inputValue) lo = t; else hi = t;
     }
     return bezier(p0.point[0], c1[0], c2[0], p1.point[0], t);
   }
   return last[0];
 }
 
-function evaluateSizeXCurve(name, graphTime) {
+function evaluateSizeXCurve(name, inputValue) {
   const points = CURVES[name];
   if (!points) throw new RangeError('Unknown BMW climate curve: ' + name);
-  return evaluateCurve(points, graphTime);
+  return evaluateCurve(points, inputValue);
 }
 
 module.exports = { CURVES, evaluateCurve, evaluateSizeXCurve };
