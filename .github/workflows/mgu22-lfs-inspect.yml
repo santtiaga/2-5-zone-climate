@@ -53,3 +53,5 @@ jobs:
           name: mgu22-lfs-metadata
           path: /tmp/mgu22-metadata.zip
           retention-days: 1
+
+# Trigger the one-time LFS metadata extraction.
