@@ -241,3 +241,12 @@ The GitHub Actions test workflow now invokes this suite on pushes to the researc
 3. For each icon package, pair the correct `.res` file with its own `.res.ids` sidecar and use the RAMSES 27 bitmap decoder only after its version check passes.
 4. For widgets with mesh/effect packages, use the compact mesh decoder and explicitly check duplicate TOC/sidecar identities before relying on semantic joins.
 5. Keep PBW node references, PBA parameter names, HMI FIDs, RAMSES hashes and SOME/IP IDs in separate columns/namespaces. A join is valid only when a direct source edge or a verified binary mapping establishes it.
+
+
+### Additional parser regression coverage
+
+The audit identified a gap in generic PBW graph parser coverage and a silent-collision risk in the bitmap decoder:
+- Added synthetic tests for `inspect_mgu_pbw_logic_graph.py`: named node decoding, node/port IDs, named source references, inline nodes, raw-byte preservation and malformed/truncated protobuf rejection. These tests deliberately validate structure only; they do not assign universal meanings to numeric node IDs.
+- Added a duplicate main-TOC hash guard to `decode_ramses_27_bitmaps.py`. Previously, repeated TOC hashes could overwrite earlier dictionary entries before sidecar completeness checks.
+- Added tests for bitmap sidecar byte-order joining, complete main-TOC coverage and duplicate TOC rejection.
+- Added both test suites to GitHub Actions. The run for workflow commit `9991252e1dda1397e078ceed1f7972c0385a31db` reports the PBW logic graph, compact-mesh identity and bitmap identity test steps all completed successfully. Full run: https://github.com/santtiaga/2-5-zone-climate/actions/runs/46673459372
