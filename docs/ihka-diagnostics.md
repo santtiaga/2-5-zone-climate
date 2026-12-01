@@ -44,7 +44,7 @@ the correct vehicle-side command has been identified and validated.
 The app now has a separately isolated experimental writer. It uses the pinned App Kit Diag
 transport directly; ReadOnlyDiag remains unchanged and is still used for discovery and VIN reads.
 
-The manually armed test page sends one physical request to discovered ECU address 0x78:
+The manually armed test page sends one physical request to discovered ECU address 0x78. The slider can issue integer positions throughout 0–70; the table below lists only the three reference positions used by the SYNC interlock:
 
 ```
 31 01 A1 22 17 XX
@@ -59,8 +59,7 @@ Candidate values implemented from the working table:
 | 70% | `46` |
 | SYNC | `64` |
 
-The writer requires a discovered IHKA entry at 0x78 and an explicit Arm action before the first test command. After a positive ordinary response, the temperature slider remains armed for subsequent user touch/release actions; the separate SYNC action requires a fresh Arm action. Transport-level retries are disabled. The page displays the raw positive/negative response or timeout. A positive `71 01 A1 22` means the ECU accepted the routine request; it does not prove
-that the flap physically reached the requested position. The exact IHKA variant and selector
+The writer requires a discovered IHKA entry at 0x78 and an explicit Arm action before the first test command. After a positive ordinary response, the temperature slider remains armed for subsequent user touch/release actions; the separate SYNC action requires a fresh Arm action. Transport-level retries are disabled. The page displays the raw positive/negative response or timeout. The current parser accepts only a positive response beginning `71 01 A1 22 17`; a shorter `71 01 A1 22` response is classified as unexpected. This response shape is implementation-specific and still requires a target-car/ISTA capture. An accepted response does not prove that the flap physically reached the requested position. The exact IHKA variant and selector
 semantics are still not independently confirmed by a captured target-car exchange.
 
 For the first vehicle test, keep the car safely stationary, ignition on, and observe the rear flap.
