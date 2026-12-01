@@ -111,3 +111,5 @@ jobs:
 # Trigger climate SOME-IP proxy inspection.
 
 # Trigger CommonAPI climate deployment path search.
+
+# Trigger MGU CommonAPI/SOME-IP config extraction.
