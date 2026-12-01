@@ -206,3 +206,8 @@ The research branch now combines decoded OEM visual resources with a first nativ
 Continue from the Hmi8 `ClimateProvider::ClimateProvider()` body at build-specific address range `0x7c660e4..0x7c66ec0`. Recover the constructor's service binding, plugin acquisition, proxy references, event subscriptions and status callback registration. Then follow one control end-to-end (preferably AirBlowLevel or temperature) from provider callback to PBA/widget parameter. Do not infer the meaning of `Value` from widget names or authored defaults.
 
 Every research pass should add a dated summary under `docs/`, update the relevant index/README, and preserve explicit confirmed-versus-unresolved distinctions. Research changes belong on `research/mgu22-resource-id-joins`; the app's primary development branch is not changed by this research work.
+
+
+## MGU22 HMI applet loader manifest recovery
+
+The complete 1,909-byte `plugins.txt` LFS payload and all 99 applet XML descriptors have now been recovered and hash-verified through a temporary, targeted GitHub Actions LFS export. The manifest is an ordered list of descriptor filenames (99 unique entries; 36 `car_` descriptors; `car_climate.xml` is entry 43), **not** a plugin-to-DSO mapping. Parsing the XML corpus yields 401 plugin registrations across the four HMI interfaces. The descriptors contain no library/ELF path fields, so binary export ownership remains the next loader-research task. See [the recovery report](docs/oem-hmi-applet-manifest-and-descriptor-recovery-2026-12-02.md).
