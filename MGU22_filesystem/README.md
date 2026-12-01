@@ -33,3 +33,21 @@ The upload was completed on the `research/mgu22-resource-id-joins` branch. The p
 ## Verification notes
 
 The successful push and presence of LFS pointer files in the remote branch were confirmed after upload. The figures above describe the prepared and uploaded extracted filesystem; they are not a claim that every LFS object has been independently downloaded and re-hashed from GitHub after the push.
+
+## HMI climate research cross-reference
+
+The uploaded `ivi_fs` tree also contains the native HMI climate applet resources:
+- `rootfs/usr/lib/hmi/applet/car_climate.xml`
+- `rootfs/usr/lib/hmi/applet/plugins.txt`
+- `rootfs/usr/bin/Hmi8`
+- `rootfs/usr/share/hmi/data/ro/applet/car_climate/` — production climate PBA resources
+- `rootfs/usr/share/hmi/data/ro/common/id8/widget/` — shared climate widget PBWs
+
+The applet directory contains 99 XML descriptors. `car_climate.xml`, `plugins.txt` and `Hmi8` are Git LFS objects; their object hashes and exact sizes are documented in [the HMI applet loader inventory](../docs/oem-hmi-applet-loader-inventory-2026-12-01.md). The GitHub file API returns LFS pointers for these objects, not their payload bytes.
+
+Related provider and resource analysis:
+- [Hmi8 ClimateProvider and filesystem cross-check](../docs/oem-climate-hmi8-provider-filesystem-crosscheck-2026-12-01.md)
+- [Hmi8 applet resource list and provider entry points](../docs/oem-climate-applet-hmi8-resource-list-and-provider.md)
+- [ClimateMaster proxy ELF deployment analysis](../docs/oem-climatemaster-elf-deployment-analysis.md)
+
+These path records establish that the resources and LFS objects are represented in the repository. They do not prove that every LFS payload has been independently downloaded and re-hashed after upload.
