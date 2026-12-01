@@ -85,3 +85,5 @@ jobs:
 # Re-run after archive path correction.
 
 # Trigger expanded climate asset export.
+
+# Trigger cross-filesystem climate path inventory.
