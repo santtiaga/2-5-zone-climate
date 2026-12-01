@@ -165,8 +165,18 @@ The 72-byte bitmap metadata record stores width, height, numeric format code and
 
 All seven horizontal-bar bitmap metadata records carry identity swizzle bytes `[0, 1, 2, 3]`. This is direct evidence from this firmware resource set; do not generalize the numeric codes to other RAMSES versions without checking their metadata.
 
-### Sampler-name discrepancy still open
+### Sampler names — verified, apparent suffix was a protobuf tag
 
-The scene material record names the base bitmap input `tex02`, while the linked `WI_HwShader8` effect declares sampler `tex0`. The texture-content/index error is now resolved, but this sampler-field discrepancy is not. Ramses appearance serialization may bind effect inputs by numeric input index; a scene-side label is not sufficient proof of the GLSL uniform name. The next step is to resolve the material's serialized effect input index and texture-sampler handle against the effect's sampler input layout.
+The apparent `tex02` / `tex12` / `tex32` strings in earlier hex/strings output were a parsing artifact. The PBX uses field 9, tag `0x4A`, as a length-delimited sampler-name string. For the base material the bytes are:
 
-The exact bitmap/effect hash joins and decoder are documented in `docs/mgu22-resource-index-mapping.md`. A reproducible pack containing original resources, semantically named textures, maps and the decoder accompanies this research.
+```text
+4a 04 74 65 78 30 32 24 ...
+   len=4  "tex0"  ^ 
+                  0x32 is the next protobuf tag (field 6, wire type 2)
+```
+
+A protobuf-aware walk of all sampler-name fields gives exactly:
+- Horizontal climate bar: 7 bindings — `tex0` (3), `tex1` (2), `tex3` (2).
+- Round climate slider: 14 bindings — `tex0` (14).
+
+The names match the sampler names in the extracted effect shaders. There is no `tex02` uniform and no texture-to-sampler mismatch here. The earlier warning about `tex02` versus `tex0` is withdrawn.
