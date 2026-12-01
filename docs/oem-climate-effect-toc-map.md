@@ -1,36 +1,49 @@
-# Effect TOC identity map — ID8 climate round
+# ID8 climate round — exact effect TOC identity map
 
-The effect TOC is indexed by the RAMSES resource table. The scene's PBX separately stores named effect references. Exact one-to-one name-to-TOC mapping is only asserted where the shader signature is unique.
+**Status: all 14 semantic effect names are now mapped to their exact main-TOC entries.**
 
-| Scene effect | Candidate TOC | Evidence | Status |
-|---|---:|---|---|
-| `fx_background` | 5 | Only shader with `u_Color3`; matches the scene material's three colour inputs | Strong/unique |
-| `fx_progress_background` | 1 | Only shader with `u_heating` and `u_offscale` | Strong/unique |
-| `fx_glow` | 7 | Only shader with both `u_Glow` and `u_Reflection` | Strong/unique |
-| `fx_divisions_Lieber_einzel_elemente_bauen` | 8 | `u_segments`, `subdivs()`, periodic `fract(uvB.x)`, alpha subtraction `u_Opacity - div` | Confirmed |
-| `fx_reflection_frame` / `fx_reflection_mid` | 2 / 13 | Both expose `u_vis`; TOC 2 applies an additional 0.7 alpha multiplier, TOC 13 does not | Pair identified; per-name assignment not proven |
-| `fx_progress_innerglow` / `fx_progress_outerglow` | 3 / 11 | Both expose `u_progress`, `u_Scale`, `u_Glow`; shader 11 additionally samples green into RGB | Pair identified; per-name assignment not proven |
-| `fx_progress` / `fx_progress_outline` | 10 / 12 | Same uniform interface; the two shaders swap red/green texture-channel use | Pair identified; per-name assignment not proven |
-| `fx_reflection` / `fx_outline_mid` | 0 / 6 | Same uniform interface; shaders differ in RGB texture-channel use and alpha channel | Pair identified; per-name assignment not proven |
-| `fx_outline_left` / `fx_outline_round` | 4 / 9 | Shader sources are byte-for-byte equivalent after extraction | Functionally interchangeable; TOC identity unresolved |
+The mapping comes from the original MGU22 `effects.res` and `effects.res.ids`, not from shader appearance or alphabetical ordering.
 
-## TOC hash reference
+## Join method
 
-| TOC | Resource hash |
-|---:|---|
-| 0 | `7828f41b6a5ddc421ab734711cd35460` |
-| 1 | `fe9a93552bccc19523ca15a0b7bfa161` |
-| 2 | `a81996728a73c17e2fca42e5024cab61` |
-| 3 | `9855dc4cd39764bf964320d406a3d261` |
-| 4 | `01b39a392fa7e6b9494226829fda6d62` |
-| 5 | `36aecf1e37709b843566289db59b6c63` |
-| 6 | `de0c881be214e49a66110ade521aee66` |
-| 7 | `8bce01bf22b3ad9dd5c855d457932b67` |
-| 8 | `dce0467a182a98d002d5f60c0cccc468` |
-| 9 | `6ca9726cf27da51563cb92517738a06a` |
-| 10 | `9cf5c8173ef3931aaa726b95e7570c6b` |
-| 11 | `fefda2b2bc47544f46f0af99ee07996d` |
-| 12 | `5f725e5913f8d3d917c2e51e959baf6d` |
-| 13 | `5354756fcdedc2c5094c39cc6f73b26e` |
+1. Read the 128-bit ID from each `.ids` line.
+2. Reverse bytes 0–7 and bytes 8–15 independently. The result exactly matches one 16-byte hash in the main `.res` TOC.
+3. Read the matched effect metadata record. Its embedded shader-resource hash links to the previously extracted effect payload manifest.
+4. Use that hash to associate the semantic effect name with the extracted vertex/fragment GLSL pair.
 
-The `.ids` sidecar hashes are 128-bit semantic IDs, not the TOC payload hashes. The PBX's nested two-varint ID fields can be reconstructed into those sidecar IDs by packing the two uint64 values little-endian and reversing the 16-byte sequence. That resolves name-to-ID identity, but the ID-to-TOC cross-reference is not directly present in the decoded scene records. The table therefore records shader-interface matches and unresolved equivalent variants rather than assuming sorted sidecar order equals TOC order.
+The number labelled `toc_index` below is the zero-based main TOC position. `data_resource_index` is the separate position used by the extracted shader-payload collection. They are not interchangeable.
+
+## Exact map
+
+| Main TOC | Semantic effect | Extracted shader pair | Data-resource index |
+|---:|---|---|---:|
+| 0 | `fx_reflection_mid` | `effect_resource_02.vert/.frag` | 2 |
+| 1 | `fx_progress_outline` | `effect_resource_12.vert/.frag` | 12 |
+| 2 | `fx_reflection_frame` | `effect_resource_13.vert/.frag` | 13 |
+| 3 | `fx_outline_round` | `effect_resource_04.vert/.frag` | 4 |
+| 4 | `fx_outline_mid` | `effect_resource_00.vert/.frag` | 0 |
+| 5 | `fx_glow` | `effect_resource_07.vert/.frag` | 7 |
+| 6 | `fx_progress_outerglow` | `effect_resource_03.vert/.frag` | 3 |
+| 7 | `fx_divisions_Lieber_einzel_elemente_bauen` | `effect_resource_08.vert/.frag` | 8 |
+| 8 | `fx_progress_background` | `effect_resource_01.vert/.frag` | 1 |
+| 9 | `fx_outline_left` | `effect_resource_09.vert/.frag` | 9 |
+| 10 | `fx_progress_innerglow` | `effect_resource_11.vert/.frag` | 11 |
+| 11 | `fx_background` | `effect_resource_05.vert/.frag` | 5 |
+| 12 | `fx_progress` | `effect_resource_10.vert/.frag` | 10 |
+| 13 | `fx_reflection` | `effect_resource_06.vert/.frag` | 6 |
+
+## Corrections to the earlier candidate table
+
+The old candidate table used the shader payload sequence as though it were the main TOC. That made several earlier pairings appear ambiguous and shifted the unique matches too. The direct hash join resolves the full set:
+
+- `fx_background` is main TOC **11**, with shader payload index **5**.
+- `fx_progress_background` is main TOC **8**, with shader payload index **1**.
+- `fx_glow` is main TOC **5**, with shader payload index **7**.
+- `fx_divisions_Lieber_einzel_elemente_bauen` is main TOC **7**, with shader payload index **8**.
+- The five formerly ambiguous pairs are each resolved by the same direct hash join.
+
+The semantic name → main TOC index → shader payload hash → GLSL pair chain is also recorded in `climate_round/resources/resource_toc_map.json` in the companion research archive.
+
+## What this does and does not prove
+
+This establishes exact resource identity and file association. It does not by itself prove the correctness of every scene uniform value, runtime logic-node operation, or the final on-screen rasterization. Those remain separate reconstruction tasks.
