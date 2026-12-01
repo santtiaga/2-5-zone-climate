@@ -29,7 +29,87 @@ def sample(name="sample", text="Hello", mappings=None, children=None):
     }
 
 
+def wire_varint(number):
+    out = bytearray()
+    while number > 0x7F:
+        out.append((number & 0x7F) | 0x80)
+        number >>= 7
+    out.append(number)
+    return bytes(out)
+
+
+def wire_field(number, wire, payload):
+    tag = (number << 3) | wire
+    if wire == 0:
+        return wire_varint(tag) + wire_varint(payload)
+    if wire == 2:
+        return wire_varint(tag) + wire_varint(len(payload)) + payload
+    raise ValueError(wire)
+
+
+def wrapped(value):
+    return wire_field(2, 2, value.encode("utf-8"))
+
+
+def encode_pba(mapping_target="Label", override_value="Old"):
+    """Build the observed PBA subset consumed by the production parser."""
+    override_value_wire = wire_field(9, 2, override_value.encode("utf-8"))
+    override = (
+        wire_field(1, 2, wrapped("Text")) +
+        wire_field(2, 2, override_value_wire)
+    )
+    override_item = wire_field(3, 2, override)
+    override_group = wire_field(1, 2, override_item)
+    child_override_container = wire_field(11, 2, override_group)
+
+    mapping = (
+        wire_field(1, 2, wrapped("Text")) +
+        wire_field(2, 2, wrapped(mapping_target))
+    )
+    mapping_entry = wire_field(2, 2, mapping)
+    child_mapping_container = wire_field(10, 2, mapping_entry)
+
+    child = (
+        wire_field(1, 2, wrapped("Button")) +
+        child_mapping_container +
+        child_override_container
+    )
+    component = (
+        wire_field(1, 2, wrapped("Main")) +
+        wire_field(6, 2, child)
+    )
+    pba_body = (
+        wire_field(1, 2, wrapped("FixturePba")) +
+        wire_field(9, 2, component)
+    )
+    return wire_field(1, 2, pba_body)
+
+
 class PbaDiffTests(unittest.TestCase):
+
+    def test_binary_pba_parser_output_flows_into_structural_diff(self):
+        import tempfile
+
+        parser = diffmod.PARSER
+        with tempfile.TemporaryDirectory() as directory:
+            left_path = Path(directory) / "baseline.pba"
+            right_path = Path(directory) / "candidate.pba"
+            left_path.write_bytes(encode_pba("Label", "Old"))
+            right_path.write_bytes(encode_pba("Caption", "New"))
+
+            left = parser.parse_pba(left_path)
+            right = parser.parse_pba(right_path)
+            result = diffmod.diff_pba(left, right)
+
+        self.assertEqual(left["pba_name"], "FixturePba")
+        self.assertEqual(left["components"][0]["instance_name"], "Main")
+        self.assertEqual(left["components"][0]["children"][0]["widget_name"], "Button")
+        self.assertEqual(result["summary"]["changed_children"], 1)
+        self.assertEqual(result["summary"]["added_parameter_mappings"], 1)
+        self.assertEqual(result["summary"]["removed_parameter_mappings"], 1)
+        self.assertEqual(result["summary"]["added_overrides"], 1)
+        self.assertEqual(result["summary"]["removed_overrides"], 1)
+
     def test_identical_structures_have_empty_delta(self):
         result = diffmod.diff_pba(sample(), sample())
         self.assertEqual(result["summary"]["modified_components"], 0)
