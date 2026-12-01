@@ -168,3 +168,25 @@ Therefore the icon assets are confirmed to exist, but **the mapping from the
 PBA FIDs to ArrowDown / ArrowUp / Minus / Plus is not established**. The
 semantic names are suggestive and should not be used as an ID join. A global
 HMI FID registry or the missing runtime/widget metadata is still required.
+
+
+## Additional reuse of FID 0x50000137 in the climate selection bar
+
+The payload also contains the separate applet PBA
+**st_car_climate_2023_sb_haxn.pba**. Its selection-bar component creates
+multiple LT_Button_SelectionBar instances. The first visible button instance
+has an authored Icon value of 0x50000137.
+
+This adds a third source-level use of the same PBA FID:
+
+| PBA / widget context | Parameter | FID |
+|---|---|---|
+| st_car_climate_2023_main_player_haxn.pba / LT_Table_Climate_8_2_Manual | IconVentilation | 0x50000137 |
+| st_car_climate_2023_main_player_haxn.pba / LT_Slider_ClimateMenu_8_2 | IconRight | 0x50000137 |
+| st_car_climate_2023_sb_haxn.pba / LT_Button_SelectionBar | Icon | 0x50000137 |
+
+This demonstrates reuse of the same FID across separate climate UI contexts.
+It still does not identify the referenced bitmap, icon widget or visual
+meaning: the selected asset registry is not present in the recovered payload,
+and the bitmap .ids hashes are a different identifier layer. The earlier
+candidate link to ArrowDown / ArrowUp / Minus / Plus remains unproven.
