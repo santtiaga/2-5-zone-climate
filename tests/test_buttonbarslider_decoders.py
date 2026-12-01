@@ -113,9 +113,9 @@ class ModelCurveExtractorTests(unittest.TestCase):
         by_name = {item["name"]: item for item in data["curves"]}
         for name in ("ProgressValue_Colorfill", "GlowProgressValue_colorfill"):
             keys = by_name[name]["keys"]
-            self.assertEqual([item["input"] for item in keys], [1, 2, 3, 4, 5])
-            self.assertAlmostEqual(keys[0]["output"], 0.19 if name == "ProgressValue_Colorfill" else 0.2, places=6)
-            self.assertEqual(keys[-1]["output"], 1.0)
+            self.assertEqual([item[1] for item in keys], [1, 2, 3, 4, 5])
+            self.assertAlmostEqual(keys[0][0], 0.19 if name == "ProgressValue_Colorfill" else 0.2, places=6)
+            self.assertEqual(keys[-1][0], 1.0)
 
 
 if __name__ == "__main__":
