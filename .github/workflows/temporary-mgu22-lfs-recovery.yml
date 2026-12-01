@@ -1,0 +1,53 @@
+name: Temporary MGU22 LFS recovery
+
+on:
+  push:
+    branches:
+      - research/mgu22-resource-id-joins
+    paths:
+      - .github/workflows/temporary-mgu22-lfs-recovery.yml
+
+permissions:
+  contents: read
+
+jobs:
+  export-lfs-object:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout research branch with Git LFS
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          lfs: true
+          fetch-depth: 1
+
+      - name: Fetch and verify exact LFS object
+        shell: bash
+        run: |
+          set -euo pipefail
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/hmi/applet/plugins.txt"
+          git lfs pull --include="$FILE" --exclude=""
+          test -f "$FILE"
+          ACTUAL="$(sha256sum "$FILE" | awk '{print $1}')"
+          EXPECTED="cfdaa4a6bb7dd46092390bec89e37c20fb7386963aef9aebc9debcc6099dce1e"
+          echo "Expected SHA256: $EXPECTED"
+          echo "Actual SHA256:   $ACTUAL"
+          test "$ACTUAL" = "$EXPECTED"
+          mkdir -p recovery
+          cp "$FILE" recovery/plugins.txt
+          cp "MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/hmi/applet/car_climate.xml" recovery/car_climate.xml
+          {
+            echo "branch=$GITHUB_REF"
+            echo "commit=$GITHUB_SHA"
+            echo "plugins.txt.sha256=$ACTUAL"
+            wc -c < recovery/plugins.txt | awk '{print "plugins.txt.bytes="$1}'
+          } > recovery/RECOVERY-METADATA.txt
+          (cd recovery && sha256sum plugins.txt car_climate.xml > SHA256SUMS)
+
+      - name: Upload recovered source files
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-hmi-plugin-manifest-recovery
+          path: recovery/
+          if-no-files-found: error
+          retention-days: 3
