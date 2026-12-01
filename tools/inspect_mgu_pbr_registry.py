@@ -134,7 +134,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--out", type=Path, default=Path("pbr-index.json"))
-    parser.add_argument("--contains", action="append", default=None,\n                        help="Include records matching any of these substrings; repeat to add terms")
+    parser.add_argument("--contains", action="append", default=None,
+                        help="Include records matching any of these substrings; repeat to add terms")
     args = parser.parse_args()
     result = decode(args.source, args.contains)
     args.out.parent.mkdir(parents=True, exist_ok=True)
