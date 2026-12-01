@@ -123,7 +123,7 @@ Further inspection of the extracted main applet PBA distinguishes the real 2023 
 
 The main app's actual table assets have now been decoded at resource level:
 - `id8_climateplayer_manual`: five semantic effects, 25 bitmap resources, eight airflow/seat/button scene layers, full mesh arrays, original GLSL and exact sampler joins.
-- `id8_climatePlayer_automatic`: three semantic effects, 12 bitmap resources, separate driver/co-driver/windscreen regions, LHD/RHD artwork selection and original GLSL.
+- `id8_climatePlayer_automatic`: three semantic effects, 12 bitmaps, separate driver/co-driver/windscreen regions, LHD/RHD artwork selection and original GLSL.
 
 Research references:
 - `docs/oem-main-climate-page-topology.md`
@@ -155,5 +155,6 @@ Research references:
 
 The manual and automatic scene assets are OEM visual resources. The PBA parameter names are verified parent/child interface fields; their underlying live SOME/IP signals, units and ECU providers remain a separate validation task.
 
-New binary-analysis reference:
-- `docs/oem-climate-proxy-elf-first-analysis.md` — first source-derived analysis of both climate SOME/IP proxy ELF files, ClimateMaster request/status names, applet XML registrations, and the two ClimateMenu slider instances found in `hmicoredummyid8.pba`. The possible blower-level relationship remains a hypothesis until a direct PBA-to-API binding is recovered.
+New binary-analysis references:
+- `docs/oem-climate-proxy-elf-first-analysis.md` — initial analysis of the two climate SOME/IP proxies, ClimateMaster API names, applet XML registrations, and dummy ClimateMenu slider instances.
+- `docs/oem-climatemaster-elf-deployment-analysis.md` — ELF section/symbol/relocation analysis, package metadata, exact deployment-object addresses, and limitations on interpreting runtime-initialized SOME/IP IDs. The ClimateMenu-to-AirBlowLevel relationship remains unproven.
