@@ -116,8 +116,7 @@ def scan_tar(path: Path, all_patterns: dict[str, list[tuple[str, bytes]]]) -> li
                     continue
                 tagged = [(fid, label, needle) for label, needle in patterns]
                 with stream:
-                    hits.extend(scan_many(stream, f"{path}!/{member.name}",
-                                          [(fid, label, needle) for label, needle in tagged]))
+                    hits.extend(scan_many(stream, f"{path}!/{member.name}", tagged))
     return hits
 
 
