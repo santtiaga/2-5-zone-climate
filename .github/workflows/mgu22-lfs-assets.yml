@@ -24,7 +24,7 @@ jobs:
       - name: Download only selected LFS metadata
         run: |
           git lfs install
-          git lfs pull --include="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/file-inventory.json,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/extraction.json,MGU22_filesystem/extracted/ivi_fs/rootfs/etc/channel_map_22.csv,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/climatebarbuttons/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/climatesliderround/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_climate_drawer/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/climate_slider_round_button/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default/icon_Climate_AC/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default/icon_Climate_Airdistribution/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/00_Baukasten/Illustrations/Tiles/Icon_Climate_Control/**"
+          git lfs pull --include="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/file-inventory.json,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/extraction.json,MGU22_filesystem/extracted/ivi_fs/rootfs/etc/channel_map_22.csv,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/climatebarbuttons/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/climatesliderround/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_climate_drawer/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/climate_slider_round_button/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default/icon_Climate_AC/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default/icon_Climate_Airdistribution/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/00_Baukasten/Illustrations/Tiles/Icon_Climate_Control/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/climate*/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_climate*/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/00_Baukasten/Illustrations/Static/CID_CP_Climate_TemperatureAdjustmentUpperBody_*/**,MGU22_filesystem/extracted/oap_fs/rootfs/usr/lib/oap-mainapp/rhmiData/uiDescriptions/ID8/application.xml,MGU22_filesystem/extracted/oap_fs/rootfs/usr/lib/oap-mainapp/rhmiData/uiDescriptions/ID8/uiDescription.json"
 
       - name: Verify downloaded payloads
         run: |
@@ -55,6 +55,14 @@ jobs:
           cp -R "$ROOT/assetDB/icons/class_default/icon_Climate_Airdistribution" /tmp/mgu22-metadata/id8/assetDB/icons/class_default/
           mkdir -p /tmp/mgu22-metadata/id8/assetDB/00_Baukasten/Illustrations/Tiles
           cp -R "$ROOT/assetDB/00_Baukasten/Illustrations/Tiles/Icon_Climate_Control" /tmp/mgu22-metadata/id8/assetDB/00_Baukasten/Illustrations/Tiles/
+          cp -R "$ROOT/widgetasset/deliveries"/climate* /tmp/mgu22-metadata/id8/
+          mkdir -p /tmp/mgu22-metadata/id8/widgetasset/deliveries/panel
+          cp -R "$ROOT/widgetasset/deliveries/panel"/id8_panel_climate* /tmp/mgu22-metadata/id8/widgetasset/deliveries/panel/
+          mkdir -p /tmp/mgu22-metadata/id8/assetDB/00_Baukasten/Illustrations/Static
+          cp -R "$ROOT/assetDB/00_Baukasten/Illustrations/Static"/CID_CP_Climate_TemperatureAdjustmentUpperBody_* /tmp/mgu22-metadata/id8/assetDB/00_Baukasten/Illustrations/Static/
+          mkdir -p /tmp/mgu22-metadata/oap/ID8
+          cp MGU22_filesystem/extracted/oap_fs/rootfs/usr/lib/oap-mainapp/rhmiData/uiDescriptions/ID8/application.xml /tmp/mgu22-metadata/oap/ID8/
+          cp MGU22_filesystem/extracted/oap_fs/rootfs/usr/lib/oap-mainapp/rhmiData/uiDescriptions/ID8/uiDescription.json /tmp/mgu22-metadata/oap/ID8/
           cd /tmp
           zip -r mgu22-metadata.zip mgu22-metadata
 
