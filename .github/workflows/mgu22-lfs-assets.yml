@@ -68,3 +68,5 @@ jobs:
 # Trigger the one-time LFS metadata extraction.
 
 # Run the targeted climate asset extraction.
+
+# Artifact filename aligned with upload path.
