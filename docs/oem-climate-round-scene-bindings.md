@@ -52,3 +52,10 @@ The semantic IDs in `bitmaps.res.ids` and `effects.res.ids` were joined to the m
 | `outline_rightShape` | `fx_outline_left` | 9 | `tex_outline_left_bitmap` | 10 |
 
 This replaces the earlier caveat in this document that the exact named effect/bitmap TOC index was still unresolved. The complete mapping, including TOC hashes, data indices and extracted shader hashes, is in `docs/mgu22-resource-index-mapping.md`.
+
+
+## Scene sampler strings — protobuf boundary verification
+
+The texture input names stored in the scene are exact protobuf field-9 strings, not `tex0` plus a numeric suffix. Tag `0x4A` is followed by a one-byte length and the string bytes. In the common byte pattern `4a 04 74 65 78 30 32 ...`, the name is the four-byte string `tex0`; `0x32` is the next field's protobuf tag (field 6, wire type 2).
+
+All 14 texture bindings in this round-slider PBX decode to sampler name `tex0`, consistent with the effect shader interfaces. The apparent `tex02` mismatch is closed.
