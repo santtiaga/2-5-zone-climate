@@ -243,3 +243,12 @@ At the user's request, added:
 - usage and evidence limitations in `docs/mgu22-global-hmi-rendering-research.md`.
 
 The tool was verified by fetching all four committed files from `research/mgu22-resource-id-joins`. The workflow is configured to run the new test on branch pushes. A completed Actions result for this latest push has not yet been verified, so do not report the new test suite as CI-passing until the run is checked.
+
+
+### PBA parser-to-diff integration hardening (2026-12-01)
+
+- Extended `tests/test_mgu_pba_diff.py` from six to seven cases.
+- Added a synthetic binary PBA fixture using the observed protobuf-wire subset: top-level PBA name, component instance, child widget, parameter mapping and authored text override.
+- The integration test writes baseline/candidate PBA bytes, calls the real `parse_pba()` parser on both, then verifies that `diff_pba()` detects changed mappings and overrides.
+- Commit: `e37b8dfd2ebc3832ce97e2b70b0d8b66e0c65d68`.
+- CI for this exact commit has not yet been checked. Previous PBA structural-diff commits did pass the workflow, including run **46675576865** for checkpoint commit `69b355d9ce4875d920206343dc0bf445a5d5f4f0`.
