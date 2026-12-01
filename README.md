@@ -121,3 +121,19 @@ python3 tools/extract_mgu_pbw_curves.py /path/to/id8_climate_slider_round/widget
 ```
 
 It records the parent input reference, output/input coordinate order, per-key tangent type and vector data. The two tangent-type-1 curves remain unevaluated in the source evaluator until their interpolation mode is independently confirmed.
+
+
+## MGU22 main climate app — production page resources
+
+Further inspection of the extracted main applet PBA distinguishes the real 2023 climate page from the separate round-slider demo. The main PBA `st_car_climate_2023_main_player_haxn.pba` references the manual and automatic tables, the ID8 ClimateMenu slider family, and manual buttons/sliders. It does not reference `LT_Slider_ClimateRound`; that round widget is present in the dummy/demo climate applet only.
+
+The main app's actual table assets have now been decoded at resource level:
+- `id8_climateplayer_manual`: five semantic effects, 25 bitmap resources, eight airflow/seat/button scene layers, full mesh arrays, original GLSL and exact sampler joins.
+- `id8_climatePlayer_automatic`: three semantic effects, 12 bitmap resources, separate driver/co-driver/windscreen regions, LHD/RHD artwork selection and original GLSL.
+
+Research references:
+- `docs/oem-main-climate-page-topology.md`
+- `docs/oem-climateplayer-manual.md`
+- `docs/oem-climateplayer-automatic.md`
+
+The manual and automatic scene assets are OEM visual resources. The PBA parameter names are verified parent/child interface fields; their underlying live SOME/IP signals, units and ECU providers remain a separate validation task.
