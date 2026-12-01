@@ -58,6 +58,8 @@ jobs:
         run: python tests/test_extract_mgu22_climate_payload.py
       - name: Run global HMI archive collector tests
         run: python tests/test_collect_mgu22_global_hmi_from_archives.py
+      - name: Run ID8 assetDB package inventory tests
+        run: python tests/test_index_mgu22_assetdb_packages.py
       - name: Run resource inventory verifier tests
         run: python tests/test_verify_oem_resource_hashes.py
       - name: Run button-bar slider decoder tests
