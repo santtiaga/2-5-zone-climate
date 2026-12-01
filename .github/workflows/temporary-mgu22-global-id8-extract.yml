@@ -88,6 +88,31 @@ jobs:
           git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget > "$OUT/ivi/widget-all-paths.txt"
           git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB > "$OUT/id8/assetDB-all-paths.txt"
           git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset > "$OUT/id8/widgetasset-all-paths.txt"
+          # Decode recovered mesh attribute arrays and bitmap payloads into a reproducible inspection tree.
+          python3 -m pip install --user lz4 pillow
+          export PYTHONPATH="$HOME/.local/lib/python3.12/site-packages:$HOME/.local/lib/python3.11/site-packages:${PYTHONPATH:-}"
+          PKGROOT="$OUT/id8/widgetasset"
+          for rel in \
+            deliveries/directtouch/id8_direct_touch_button \
+            deliveries/checkicon/id8_checkicon \
+            deliveries/radiobutton/id8_radiobutton \
+            deliveries/OnOffSwitch/id8_onoffswitch \
+            deliveries/cursor/id8_Touch_Feedback \
+            deliveries/cursor/id8_cursor_menudock_cursorline \
+            deliveries/panel/id8_panel_selectionbar \
+            deliveries/speller/id8_speller_inputfield; do
+            pkg="$PKGROOT/$rel"
+            [[ -f "$pkg/meshes.res" && -f "$pkg/meshes.res.attributes" ]] || continue
+            safe="${rel//\//__}"
+            python3 tools/decode_ramses_27_compact_meshes.py "$pkg/meshes.res" \
+              --attributes "$pkg/meshes.res.attributes" \
+              --out "$OUT/decoded-assets/$safe/mesh"
+            if [[ -f "$pkg/bitmaps.res" && -f "$pkg/bitmaps.res.ids" ]]; then
+              python3 tools/decode_ramses_27_bitmaps.py "$pkg/bitmaps.res" \
+                --ids "$pkg/bitmaps.res.ids" \
+                --out "$OUT/decoded-assets/$safe/bitmaps"
+            fi
+          done
           find "$OUT" -type f -print0 | sort -z | xargs -0 sha256sum > "$OUT/SHA256SUMS.txt"
           find "$OUT" -type f | sort > "$OUT/FILE-MANIFEST.txt"
           cd "$RUNNER_TEMP"
