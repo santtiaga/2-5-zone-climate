@@ -40,6 +40,8 @@ jobs:
         run: python tests/test_mgu_pba_parser.py
       - name: Run PBA fixed64 reference occurrence scanner tests
         run: python tests/test_scan_mgu22_fixed64_reference_occurrences.py
+      - name: Run global HMI FID registry scanner tests
+        run: python tests/test_scan_mgu22_hmi_fid_registry.py
       - name: Run PBA structural diff tests
         run: python tests/test_mgu_pba_diff.py
       - name: Run cross-artifact inventory tests
