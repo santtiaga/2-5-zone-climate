@@ -17,8 +17,8 @@ const POSITIONS = Object.freeze({
 const SYNC_REFERENCE_POSITIONS = Object.freeze([0, 35, 70]);
 
 function isSyncReferencePosition(position) {
-    const value = Number(position);
-    return Number.isInteger(value) && SYNC_REFERENCE_POSITIONS.includes(value);
+    return typeof position === 'number' && Number.isInteger(position) &&
+        SYNC_REFERENCE_POSITIONS.includes(position);
 }
 
 function temperatureToPositionPercent(temperatureC) {
