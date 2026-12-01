@@ -60,8 +60,8 @@ def curve(name, input_source, tangent_type):
     else:
         first = key(0.0, 0.0, 1)
         second = key(1.0, 1.0, 1)
-    name_ref = bfield(1, bfield(2, name.encode()))
-    input_ref = bfield(2, bfield(1, bfield(2, input_source.encode())))
+    name_ref = bfield(2, name.encode())
+    input_ref = bfield(1, bfield(2, input_source.encode()))
     payload = vfield(1, 3) + bfield(2, first) + bfield(2, second)
     return bfield(1, name_ref) + bfield(2, input_ref) + bfield(3, payload)
 
