@@ -162,3 +162,42 @@ New binary-analysis references:
 - `docs/oem-climate-applet-elf-scan-zero-hit.md` — records the limitations of the earlier filename-filtered scan; its zero-hit result did not establish that the applet was absent.
 - `docs/oem-climate-applet-hmi8-signatures.md` — raw ELF-magic scan of 3,087 files found all eight applet/bundle registration strings in `ivi_fs/rootfs/usr/bin/Hmi8`; implementation versus loader/registration role remains unresolved.
 
+## Latest MGU22 native climate research (2026-12-01)
+
+The research branch now combines decoded OEM visual resources with a first native-provider/API investigation. The uploaded filesystem inventory is documented in [MGU22_filesystem/README.md](MGU22_filesystem/README.md); the branch contains the extracted filesystem tree and its LFS-backed payloads. Treat the tree as an inventory of uploaded objects, not as proof that every LFS object has been downloaded and re-hashed after upload.
+
+### What is established
+
+- **Production page topology:** `st_car_climate_2023_main_player_haxn.pba` references the production automatic/manual climate tables, ClimateMenu sliders and manual controls. The round climate slider belongs to a separate dummy/demo PBA and is not referenced by this production main PBA.
+- **OEM visual implementation:** the manual and automatic climate tables have decoded scene structure, mesh/bitmap/effect inventories and original GLSL. The button-bar slider delivery is also decoded, including its five-segment progress shader, glow mesh/bitmap and procedural background shader.
+- **ClimateMenu data contract:** the PBA/PBW chain exposes `Value`, text/icon inputs and HMI focus IDs. Authored defaults are not evidence of live values. The physical meaning and provider of ClimateMenu `Value` remain unresolved.
+- **Native API surface:** the ClimateMaster proxy exposes generated request/status/operated members for blower level/style, temperature, air distribution, auto mode, A/C, climate-system state and additional seat/rear/air-quality features. The separate general Climate proxy exposes Climate and Climate2 interface identities.
+- **Hmi8 applet lifecycle:** supplied Hmi8 disassembly reports show `ClimateApplet::onInitialize()` constructing and retaining a `ClimateProvider`; the provider path binds `ACTIONURI_CAR_CLIMATE` and requests `IDevCarClimateMaster` through the HMI plugin registry.
+- **Filesystem cross-check:** the uploaded tree contains `car_climate.xml`, the production climate PBA family, shared ID8 climate widgets and climate proxy package metadata. A path-name audit did not identify a separately named ClimateApplet/CarClimatePublish shared object; this does not prove that the implementation is absent or not statically linked into Hmi8.
+
+### What is not yet established
+
+- The exact call/subscription sequence inside `ClimateProvider::ClimateProvider()`.
+- A direct mapping from a production PBA child parameter to a DevClimateMaster callback and then to a ClimateMaster proxy status/request member.
+- Whether ClimateMenu `Value` is blower level, another intensity control or a different semantic quantity. `requestAirBlowLevel` is only a candidate join.
+- Numeric SOME/IP service/instance/method/event IDs and complete deployment field semantics. The exported deployment objects are runtime-initialized in `.bss`; their addresses or zero-filled file contents must not be mistaken for IDs.
+- The complete one-to-one mapping from the 28 HAXN resource identifiers returned by Hmi8 to physical XML/PBA bundle files.
+
+### Research documents
+
+- [Production climate page topology](docs/oem-main-climate-page-topology.md)
+- [Production PBA parameter flow](docs/oem-main-climate-pba-parameter-flow.md)
+- [ClimateMenu Value provenance follow-up](docs/oem-climatemenu-value-provenance-followup.md)
+- [Decoded button-bar slider](docs/oem-buttonbarslider-decoded.md)
+- [Climate HMI FID registry and navigation map](docs/oem-climate-hmi-fid-registry-and-navigation-map.md)
+- [Hmi8 applet resource list and provider entry points](docs/oem-climate-applet-hmi8-resource-list-and-provider.md)
+- [Climate SOME/IP proxy ELF analysis](docs/oem-climate-proxy-elf-first-analysis.md)
+- [ClimateMaster deployment-object analysis](docs/oem-climatemaster-elf-deployment-analysis.md)
+- [Hmi8 provider/filesystem cross-check — latest research summary](docs/oem-climate-hmi8-provider-filesystem-crosscheck-2026-12-01.md)
+- [MGU22 interface continuation checkpoint](docs/mgu22-interface-continuation-2026-12-01.md)
+
+### Current research priority
+
+Continue from the Hmi8 `ClimateProvider::ClimateProvider()` body at build-specific address range `0x7c660e4..0x7c66ec0`. Recover the constructor's service binding, plugin acquisition, proxy references, event subscriptions and status callback registration. Then follow one control end-to-end (preferably AirBlowLevel or temperature) from provider callback to PBA/widget parameter. Do not infer the meaning of `Value` from widget names or authored defaults.
+
+Every research pass should add a dated summary under `docs/`, update the relevant index/README, and preserve explicit confirmed-versus-unresolved distinctions. Research changes belong on `research/mgu22-resource-id-joins`; the app's primary development branch is not changed by this research work.
