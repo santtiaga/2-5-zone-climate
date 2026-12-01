@@ -1,0 +1,61 @@
+# MGU22 native climate shell — implementation checkpoint
+
+## Branch and safety boundary
+
+- Work branch: \`work/mgu22-native-climate-shell\`
+- Base: \`research/mgu22-resource-id-joins\`
+- The existing \`main\` branch and \`backup/old-app-2026-12-01\` are not modified.
+- This change is a visual/application-shell scaffold. It does not add vehicle write paths or reinterpret unvalidated signals.
+
+## Recovered production topology applied
+
+The main climate PBA is \`st_car_climate_2023_main_player_haxn.pba\`. Its production composition uses:
+- Automatic and Manual climate tables;
+- seven manual buttons: upper/lower left/right ventilation, left/right seat and windscreen demister;
+- three numeric manual sliders (left, center, right);
+- two side \`LT_Slider_ClimateMenu_8_2\` sliders and one center touch variant;
+- lower climate-menu/action controls.
+
+The circular \`LT_Slider_ClimateRound\` belongs to a separate reusable/demo asset set and is not substituted for the production main screen.
+
+## Visual implementation
+
+- Canvas: existing native 1600 × 520 MGU app surface.
+- Surface: charcoal/graphite layered gradient, fine separators, short accent edge and restrained lower faceting.
+- Focus/selection: vermilion orange \`#FB5326\`; cooling blue and heating red remain semantic colours.
+- Main visualization: abstract seat/cabin scene with restrained airflow ribbons, following the recovered Seats/Grid/Airstreams scene grouping.
+- ClimateMenu: five visual positions and four inter-position gaps. Cursor proportions are based on \`assets/oem_id8/cursor_geometry.json\`.
+- Manual controls: all seven named control families are present as visual placeholders.
+- Manual numeric controls preserve the source-authored \`0 / 5\` display but are not labelled as fan speed or another unverified signal.
+- Browser preview is an interaction-only simulator; all values are local and never sent to the vehicle.
+
+## Evidence limits
+
+- ClimateMenu \`Value\` is a visual five-position input; its vehicle meaning is unresolved.
+- PBA button FIDs are focus/navigation IDs, not vehicle commands.
+- The PBA establishes child-widget composition and parameter names, not the live signal source or physical semantics.
+- Rear ClimateFond proxy structures are separate from the generic ClimateMenu widget and have not been joined to its HMI binding.
+- No exact production icon FID-to-bitmap mapping is claimed in this scaffold.
+- The 21.0° display in the browser/native visual shell is explicitly demo content, not a readback from the vehicle.
+- The browser preview is not a pixel-exact screenshot reconstruction; native rendering still requires an on-device comparison.
+
+## Source documents and assets
+
+- \`docs/oem-main-climate-page-topology.md\`
+- \`docs/oem-main-climate-pba-parameter-flow.md\`
+- \`docs/oem-climateplayer-manual.md\`
+- \`docs/oem-climateplayer-automatic.md\`
+- \`docs/oem-climatemenu-slider-contract.md\`
+- \`docs/mgu22-ui-design-system.md\`
+- \`docs/mgu22-global-hmi-rendering-research.md\`
+- \`assets/oem_id8/cursor_geometry.json\`
+- \`assets/oem_id8/climate_bar_base.frag\`
+- \`assets/oem_id8/climate_bar_animation_curves.json\`
+
+## Next implementation pass
+
+1. Join the seven manual button FIDs and remaining ClimateMenu icon FIDs to the global HMI registry.
+2. Recover the exact automatic/manual table textures and effect bindings into a compact, app-usable asset pack.
+3. Replace geometric placeholder glyphs only where the resource identity and state variant are confirmed.
+4. Bind only verified live climate signals; keep requested and reported values separate.
+5. Validate rotary/touch focus and cursor states on the target MGU22 device.
