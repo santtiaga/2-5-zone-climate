@@ -250,3 +250,25 @@ The audit identified a gap in generic PBW graph parser coverage and a silent-col
 - Added a duplicate main-TOC hash guard to `decode_ramses_27_bitmaps.py`. Previously, repeated TOC hashes could overwrite earlier dictionary entries before sidecar completeness checks.
 - Added tests for bitmap sidecar byte-order joining, complete main-TOC coverage and duplicate TOC rejection.
 - Added both test suites to GitHub Actions. The run for workflow commit `9991252e1dda1397e078ceed1f7972c0385a31db` reports the PBW logic graph, compact-mesh identity and bitmap identity test steps all completed successfully. Full run: https://github.com/santtiaga/2-5-zone-climate/actions/runs/46673459372
+
+
+## PBA structural comparison tool
+
+A first reusable composition-diff tool is now available at `tools/diff_mgu_pba.py`. It reuses the existing structural PBA parser and compares two decoded PBA files by:
+- top-level component instance names (including repeated-name occurrence indices);
+- child widget names and repeated child instances;
+- child-to-instance parameter mappings;
+- authored parameter overrides, including decoded resource FID candidates;
+- root input records.
+
+The report separates added/removed component instances, added/removed child widgets, and changes to mappings/overrides. Repeated records are compared as multisets, so duplicate mappings or overrides are not silently collapsed. It deliberately does not treat matching names as proof of visual/runtime equivalence and does not infer semantics for unparsed protobuf fields.
+
+Usage:
+```bash
+python tools/diff_mgu_pba.py baseline.pba candidate.pba
+python tools/diff_mgu_pba.py baseline.pba candidate.pba --json out/pba-diff.json
+```
+
+Six standard-library regression tests cover identical inputs, component addition, child addition, mapping/override changes, duplicate child names, and root-input changes. The test is included in `.github/workflows/tests.yml`.
+
+This creates a repeatable comparison path, but it does not create a second sample: only the already-available `LT_State_SelectionBar` PBA is currently decoded in the upload. A second unrelated PBA is still required to establish common composition conventions across applets.
