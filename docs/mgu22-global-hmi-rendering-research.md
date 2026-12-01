@@ -104,9 +104,15 @@ A semantic icon name, bitmap hash, PBA reference and focus ID are not interchang
 
 ### 5. Typography inventory caveat
 
-The inventory search did not find TTF/OTF/WOFF files under the captured `id8` subtree. It did find map-style-specific font ZIPs under `usr/share/navcore-euusrow/MGU22_*StyleDB*/bitmap/font/`. These are navigation/map rendering resources and must not automatically be treated as the global HMI application font.
+A wider inventory search found the system library `libfontconfig.so.1.12.0` (Build ID `47fa2eb207d213864048b846bf48fb41d997b3e5`), confirming that fontconfig is part of the captured userspace. The same path inventory search did not find loose TTF/OTF/WOFF/WOFF2 files. It did find four `font1.zip` archives under map/guidance style databases:
+- `MGU22_mapStyleDB_ID81_RR_ECE_204dpi/bitmap/font/font1.zip`
+- `MGU22_guidStyleDB_ID81_BMW_BMW-M_ECE_204dpi/bitmap/font/font1.zip`
+- `MGU22_mapStyleDB_ID81_BMW_ECE_204dpi/bitmap/font/font1.zip`
+- `MGU22_mapStyleDB_ID81_BMW-M_ECE_204dpi/bitmap/font/font1.zip`
 
-The absence of font files in the current inventory search is not proof that the system has no application fonts: fonts may be packaged in archives, system paths, Qt resources, or delivered by another process. Continue by searching the full filesystem for fontconfig registrations, font files, Qt resource bundles and text-rendering configuration.
+These are navigation/map rendering resources and must not automatically be treated as the global HMI application font. The current inventory records the ZIP containers but not their member names or font metadata.
+
+The absence of loose font files in the inventory is not proof that the system has no application fonts: fonts may be packaged in archives, Qt resources, system image layers not represented in this path list, or delivered by another process. The next step is to inspect the four ZIP contents and search fontconfig configuration/cache paths, Qt resource bundles and text-rendering configuration. No OEM HMI typeface or font-weight scale is confirmed yet.
 
 ## Existing decoder capability and limits
 
