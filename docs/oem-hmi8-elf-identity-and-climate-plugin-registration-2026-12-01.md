@@ -66,6 +66,18 @@ The ClimateMaster proxy ELF scan separately reports the strings `ClimateMaster`,
 - It does not prove the disassembly addresses previously reported for `ClimateProvider::ClimateProvider()` belong to this exact BuildID. The disassembly report must be tied to the same binary by hash/BuildID before address-level conclusions are considered reproducible.
 - The proxy strings alone do not establish which events Hmi8 subscribes to.
 
+## Available research-archive coverage check
+
+Three saved climate-focused ZIP artifacts in the user's Library were materialized and their central directories inspected:
+
+| Archive | ZIP entries | Total uncompressed bytes | Relevant Hmi8/plugin/deployment filenames |
+|---|---:|---:|---|
+| `BMW_MGU22_ID8_Climate_Resource_Research_2026-12-01.zip` | 118 | 5,028,722 | none found |
+| `mgu22_climate_payload.zip` | 413 | 15,521,198 | none found |
+| `id8_climatecontrol_oem.zip` | 18 | 114,673 | none found |
+
+These are climate UI/resource research packages, not copies of the complete IVI executable filesystem. Their contents are useful for PBA/PBW, RAMSES scene, mesh, bitmap and shader work, but they do not supply the Hmi8 ELF or the plugin-loader manifest. The filename scan was scoped to entries containing `hmi8`, `plugin`, `climateprovider`, `climateapplet`, `someip`, `climatemaster`, `car_climate.xml`, `fidl` or `fdepl`; no such entries were present in those three archives. This is a filename inventory result, not a byte-level scan of every archive member.
+
 ## Important correction to investigation strategy
 
 The earlier broad filename search for a separately named climate plugin shared object is insufficient. Since all five registration names occur inside Hmi8, the next investigation should first verify whether Hmi8's dynamic symbol table, relocation table or constructor graph contains these symbols/references. A plugin implementation may be statically linked into Hmi8, exported from it, or loaded through another module; the string scan alone cannot distinguish these possibilities.
