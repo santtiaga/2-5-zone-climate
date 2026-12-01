@@ -1,0 +1,55 @@
+name: MGU22 LFS inspection
+
+on:
+  push:
+    branches:
+      - research/mgu22-resource-id-joins
+    paths:
+      - .github/workflows/mgu22-lfs-inspect.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extract-metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository without bulk LFS download
+        uses: actions/checkout@v4
+        with:
+          ref: research/mgu22-resource-id-joins
+          lfs: false
+
+      - name: Download only selected LFS metadata
+        run: |
+          git lfs install
+          git lfs pull --include="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/file-inventory.json,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/extraction.json,MGU22_filesystem/extracted/ivi_fs/rootfs/etc/channel_map_22.csv"
+
+      - name: Verify downloaded payloads
+        run: |
+          set -e
+          for f in \
+            MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/file-inventory.json \
+            MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/extraction.json \
+            MGU22_filesystem/extracted/ivi_fs/rootfs/etc/channel_map_22.csv; do
+            echo "---- $f"
+            file "$f"
+            head -c 80 "$f" | strings || true
+          done
+
+      - name: Package metadata
+        run: |
+          mkdir -p /tmp/mgu22-metadata
+          cp MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/file-inventory.json /tmp/mgu22-metadata/
+          cp MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/extraction.json /tmp/mgu22-metadata/
+          cp MGU22_filesystem/extracted/ivi_fs/rootfs/etc/channel_map_22.csv /tmp/mgu22-metadata/
+          cd /tmp
+          zip -r mgu22-metadata.zip mgu22-metadata
+
+      - name: Upload inspection artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-lfs-metadata
+          path: /tmp/mgu22-metadata.zip
+          retention-days: 1
