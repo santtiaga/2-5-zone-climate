@@ -36,7 +36,7 @@ def f32(number, value):
 
 
 def point(output, input_value):
-    return bfield(1, bfield(1, f32(3, output)) + f32(2, input_value))
+    return bfield(1, f32(3, output)) + f32(2, input_value)
 
 
 def tangent(code, delta_output=None, delta_input=None):
