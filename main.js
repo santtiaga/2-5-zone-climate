@@ -274,7 +274,7 @@ mgu.run({
             if (errors.length) {
                 drawNotice(cv, t, 64, 486, 'Signal setup warning: ' + errors.join(' | '), 'warning');
             } else {
-                drawNotice(cv, t, 64, 486, 'Read-only monitor · raw values · no diagnostic requests or actuator commands', 'neutral');
+                drawNotice(cv, t, 64, 486, 'Raw climate monitor · this page is read-only · IHKA test is separate', 'neutral');
             }
         }
 
@@ -391,7 +391,7 @@ mgu.run({
             }
             cv.text('UDS: read-only discovery plus manually armed IHKA RoutineControl 0x31.', 650, 440, 15, t.dim);
             drawNotice(cv, t, 64, 486,
-                'No diagnostic writes, coding, actuator routines or IHKA commands are sent', 'neutral');
+                'Experimental IHKA RoutineControl is isolated to the manually armed test page; no SOME/IP climate writes are sent', 'neutral');
         }
 
         function drawCatalogGrabber(cv, t) {
