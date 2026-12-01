@@ -27,6 +27,13 @@ def u64(data: bytes, pos: int) -> int:
     return struct.unpack_from("<Q", data, pos)[0]
 
 
+def register_toc_hash(toc_hashes: dict[str, int], toc_hash: bytes, index: int) -> None:
+    key = toc_hash.hex()
+    if key in toc_hashes:
+        raise ValueError(f"Duplicate main TOC hash at entries {toc_hashes[key]} and {index}: {key}")
+    toc_hashes[key] = index
+
+
 def semantic_ids(path: Path, toc_hashes: dict[str, int]) -> dict[int, dict]:
     result = {}
     for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -73,7 +80,7 @@ def decode(res_path: Path, ids_path: Path, out_dir: Path) -> dict:
         meta_offset = u64(data, pos + 16)
         if meta_offset + METADATA_ENTRY > len(data):
             raise ValueError(f"TOC {idx}: metadata outside file")
-        toc_hashes[toc_hash.hex()] = idx
+        register_toc_hash(toc_hashes, toc_hash, idx)
         toc_records.append((toc_hash, meta_offset))
     names = semantic_ids(ids_path, toc_hashes)
 
