@@ -95,26 +95,14 @@ jobs:
           path: /tmp/mgu22-metadata.zip
           retention-days: 1
 
-# Trigger the one-time LFS metadata extraction.
 
-# Run the targeted climate asset extraction.
 
-# Artifact filename aligned with upload path.
 
-# Re-run after archive path correction.
 
-# Trigger expanded climate asset export.
 
-# Trigger cross-filesystem climate path inventory.
 
-# Trigger ID8 climate applet resource extraction.
 
-# Trigger climate SOME-IP proxy inspection.
 
-# Trigger CommonAPI climate deployment path search.
 
-# Trigger MGU CommonAPI/SOME-IP config extraction.
 
-# Trigger HMI plugin library path inventory.
 
-# Trigger IVI shared-library path inventory.
