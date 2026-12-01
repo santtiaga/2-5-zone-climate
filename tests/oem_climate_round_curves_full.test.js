@@ -9,7 +9,7 @@ const {
 
 assert.strictEqual(Object.keys(CURVES).length, 14);
 assert.strictEqual(Object.keys(NON_BEZIER_CURVES).length, 2);
-assert.strictEqual(Object.values(INPUT_SOURCES).filter(x => x === 'SizeX').length, 15);
+assert.strictEqual(Object.values(INPUT_SOURCES).filter(x => x === 'SizeX').length, 13); // 13 of 14 type-2 curves; both type-1 curves are stored separately.
 assert.strictEqual(INPUT_SOURCES.glow_rotateX, 'revolvedSurface1_rotateX1');
 
 const sampleKeys = [
