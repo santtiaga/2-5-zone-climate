@@ -33,12 +33,21 @@ for (const [name, points] of Object.entries(CURVES)) {
     const p0 = points[i], p1 = points[i+1];
     const c1 = p0.point[1] + p0.out_handle[1];
     const c2 = p1.point[1] - p1.in_handle[1];
-    for (let sample = 0; sample <= 100; sample++) {
-      const derivative = bezierDerivative(p0.point[1], c1, c2,
-        p1.point[1], sample / 100);
-      assert(derivative >= -1e-8,
-        name + ' input axis reverses in segment ' + i);
+    // Analytic minimum of the quadratic dx/dt on [0, 1].
+    const d0 = c1 - p0.point[1];
+    const d1 = c2 - c1;
+    const d2 = p1.point[1] - c2;
+    const qa = 3 * (d0 - 2*d1 + d2);
+    const qb = 6 * (d1 - d0);
+    const qc = 3 * d0;
+    const derivative = t => qa*t*t + qb*t + qc;
+    let minimum = Math.min(derivative(0), derivative(1));
+    if (qa > 0) {
+      const vertex = -qb / (2 * qa);
+      if (vertex > 0 && vertex < 1) minimum = Math.min(minimum, derivative(vertex));
     }
+    assert(minimum >= -1e-8,
+      name + ' input axis reverses in segment ' + i + ': min dx/dt=' + minimum);
     segmentCount++;
   }
   const lo = points[0].point[1], hi = points.at(-1).point[1];
