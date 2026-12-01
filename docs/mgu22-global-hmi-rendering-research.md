@@ -107,10 +107,9 @@ Likewise, the current README description of the app shell is not evidence of BMW
 A new general-purpose collector has been added at `tools/collect_mgu22_global_hmi.py`. Unlike the earlier climate-focused collector, it selects the complete `/usr/share/hmi` tree and ID8 `assetDB`, searches the filesystem for theme/color/font/context services and font files, and resolves visual-resource references from PBW/PBA/PBX descriptors. It writes a manifest with SHA-256 hashes and selection reasons. It is intended to run against the user's already-extracted filesystem; it has not been run here because the raw filesystem bytes are not present in the current Library materials.
 
 ### P0 — identify global theme ownership
-1. Analyze the UITheme, Hmicolor and ColorRegistryUpdateService binaries and compare their interfaces. The inventory proves these library components exist, but the raw ELF bytes are not currently available in the indexed Library material.
-2. Analyze the existing UITheme proxy/stub binaries if their bytes are available in the existing working set; otherwise locate exact archive/container entries in the already captured filesystem.
-2. Recover interface/method/attribute names, data types, enum domains, and service IDs from symbols, relocations and generated deployment objects.
-3. Search Hmi8, window manager, menu manager and other HMI processes for references to UITheme.
+1. Locate and analyze the UITheme, Hmicolor and ColorRegistryUpdateService binaries; the inventory proves the components exist, but the raw ELF bytes are not currently available in the indexed Library material.
+2. Recover interface/method/attribute names, data types, enum domains and service IDs from symbols, relocations and generated deployment objects.
+3. Search Hmi8, window manager, menu manager and other HMI processes for references to these interfaces.
 4. Identify whether theme values are semantic tokens (background/text/accent/status), per-component styles, or a theme-selection state. Record only what the binary/interface proves.
 
 ### P0 — decode a generic shared component
