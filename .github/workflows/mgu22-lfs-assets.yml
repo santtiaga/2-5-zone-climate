@@ -105,3 +105,5 @@ jobs:
 # Trigger ID8 climate applet resource extraction.
 
 # Trigger climate SOME-IP proxy inspection.
+
+# Trigger CommonAPI climate deployment path search.
