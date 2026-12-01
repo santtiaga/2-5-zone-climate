@@ -291,3 +291,11 @@ The tool was verified by fetching all four committed files from `research/mgu22-
 - Added tools/scan_mgu22_hmi_fid_registry.py: scans extracted filesystem roots and ZIP/TAR/TAR.GZ members for uint32 little/big endian, hex and decimal spellings, recording source/member, offset and surrounding context.
 - Added regression coverage for pattern variants, offsets/context, chunk-boundary deduplication, ZIP, TAR and extracted-root scanning. The suite is wired into GitHub Actions.
 - No new filesystem upload was required. The actual global scan has not been run because the full source archive bytes are not available in the current working context.
+
+
+### FID registry scanner context fix
+
+- Code review found that cross-chunk matches were detected, but their left context could be shorter than the requested window because the scanner retained only pattern-length carry bytes.
+- Updated the scanner to retain the context window plus pattern overlap and to report the context's absolute start offset, available left-context byte count and completeness flag.
+- Added a regression test with a deliberately small chunk size and a FID crossing the boundary.
+- The CI workflow already runs `tests/test_scan_mgu22_hmi_fid_registry.py`; verify the new push's run before calling this change CI-passing.
