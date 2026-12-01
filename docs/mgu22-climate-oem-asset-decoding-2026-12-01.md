@@ -74,6 +74,47 @@ The export also contains these separate resource families:
 
 The climate round-slider family is still separate from the production main climate PBA. The production page topology continues to use the automatic/manual tables, ClimateMenu sliders, manual sliders and manual buttons.
 
+## Recovered native layout constants
+
+The display-specific `constregistry.pbconst` files are now decoded by `tools/decode_mgu_pbconst.py`. Each registry contains 4,385 constants; 234 names contain the Climate/ClimatePlayer/ClimateDrawer families.
+
+The `display_3to1/widget/constregistry.pbconst` variant provides the source geometry for the 3:1 display. The 2:1 and 3:1 climate subsets contain the same 234 keys; only 10 values differ. This is a much stronger basis for layout reconstruction than visual estimation.
+
+Selected raw 3:1 constants (source X/Z coordinate space):
+
+| OEM constant | Value |
+|---|---:|
+| `ClimatePlayer_8_2_LeftButtonPosX` | 30 |
+| `ClimatePlayer_8_2_LeftSliderPosX` | 153 |
+| `ClimatePlayer_8_2_CenterTouchSliderPosX` | 801 |
+| `ClimatePlayer_8_2_CenterTouchSliderPosZ` | 158 |
+| `ClimatePlayer_8_2_CenterTouchSliderSizeX` | 702 |
+| `ClimatePlayer_8_2_CenterTouchSliderSizeZ` | 198 |
+| `ClimatePlayer_8_2_RightSliderPosX` | 1521 |
+| `ClimatePlayer_8_2_RightButtonPosX` | 2154 |
+| `ClimatePlayer_8_2_ButtonSizeX / ButtonSizeZ` | 120 / 120 |
+| `ClimatePlayer_8_2_BottomButtonsPosZ` | 38 |
+| `ClimatePlayer_8_2_ManualButton_Upper_PosZ` | 519 |
+| `ClimatePlayer_8_2_ManualButton_Upper_SizeX / SizeZ` | 710 / 262 |
+| `ClimatePlayer_8_2_ManualButton_Lower_PosZ` | 279 |
+| `ClimatePlayer_8_2_ManualButton_Lower_SizeX / SizeZ` | 656 / 240 |
+| `ClimatePlayer_8_2_ManualButton_LeftSeat_PosX` | 355 |
+| `ClimatePlayer_8_2_ManualButton_RightSeat_PosX` | 2205 |
+| `ClimatePlayer_8_2_ManualButton_Seat_SizeX / SizeZ` | 320 / 473 |
+| `ClimatePlayer_8_2_ManualButton_WindscreenDemister_PosX` | 762 |
+| `ClimatePlayer_8_2_ManualButton_WindscreenDemister_PosZ` | 743 |
+| `ClimatePlayer_8_2_ManualButton_WindscreenDemister_SizeX / SizeZ` | 1357 / 215 |
+| `ClimateArea_Slider_SideButtonWidth` | 210 |
+| `ClimateArea_Slider_CentralButtonWidth` | 264 |
+| `ClimateArea_Slider_SliderWidth` | 684 |
+| `ClimateArea_HoriMargin_2Zone_SliderToSlider` | 1192 |
+| `ClimateArea_ClimateIndicator_Width` | 247 |
+| `ClimateArea_ClimateIndicator_BarHeight` | 6 |
+
+The values are copied as decoded; no scaling, coordinate-origin conversion or semantic reinterpretation is applied in this table. The `PosZ` names are retained as source coordinates. The renderer must explicitly convert the OEM X/Z coordinate system into its canvas coordinate system and scale it to the target viewport.
+
+The 3:1 constants should drive the next geometry pass for the ClimatePlayer. Do not mix 2:1-specific overrides into the 3:1 layout. The current hand-positioned demo renderer is still a visual scaffold and has not yet been replaced by this geometry model.
+
 ## FID join status — important limitation
 
 The production PBA contains the authored 32-bit HMI resource references:
