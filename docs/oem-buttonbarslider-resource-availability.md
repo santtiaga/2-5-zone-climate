@@ -94,3 +94,18 @@ Not yet confirmed:
   color, or another resource path.
 - Any relationship between these slider visuals and the PBA's unresolved
   live Value source.
+
+
+## Inventory hash verifier
+
+The exact file records are also stored in
+research/oem_buttonbarslider_inventory.json. Once the source resources are
+available under an extracted SWFK root, verify byte-for-byte identity with:
+
+~~~bash
+python3 tools/verify_oem_resource_hashes.py /path/to/extracted/swfk/rootfs \
+  --manifest research/oem_buttonbarslider_inventory.json
+~~~
+
+A missing file or any size/SHA-256 mismatch produces a non-zero exit status.
+The verifier never modifies the source resources.
