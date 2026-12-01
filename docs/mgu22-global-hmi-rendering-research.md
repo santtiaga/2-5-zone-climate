@@ -446,3 +446,21 @@ This pass classifies only paths and package structures that are actually present
 - **Unknown:** generic icon binary internals, cross-family PBW node semantics, theme bindings, state selection and full assetDB taxonomy.
 
 The exact next input needed for binary decoding is already identified by the archive collector: the original filesystem ZIP archives are not present in the current accessible upload, so no additional Climate-only extraction will help.
+
+
+### Normalized package inventory utility
+
+Added `tools/index_mgu22_assetdb_packages.py` to make the next full-filesystem run reproducible. It accepts either:
+- an extracted `id8/assetDB` directory;
+- a filesystem root containing `id8/assetDB`;
+- a ZIP archive, including the output of the global archive collector.
+
+Example:
+```bash
+python tools/index_mgu22_assetdb_packages.py /path/to/ROOT_rootfs --out reports/assetdb-packages.json
+python tools/index_mgu22_assetdb_packages.py mgu22_global_hmi.zip --out reports/assetdb-packages.json
+```
+
+The report groups files by source origin and package directory, records path-based family labels, file suffixes, sizes and SHA-256 hashes, and emits conservative `.res.ids` → `.res` same-directory exact-basename candidates. A candidate is explicitly not proof that the files share a compatible RAMSES version or that semantic IDs resolve. Duplicate archive origins remain separate; ambiguous and unmatched sidecars are reported rather than silently paired.
+
+Synthetic tests cover extracted-directory input, ZIP input, `id8/assetDB` path matching, separate source origins, illustration/icon family separation, exact sidecar candidates, and ambiguous/unmatched cases. The suite is wired into the research-branch CI; check the run for workflow commit `d8983cc23cf007d04732303a5aa5ea084ea450d3` before treating it as passed.
