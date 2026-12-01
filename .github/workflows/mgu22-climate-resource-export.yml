@@ -1,0 +1,78 @@
+name: Export MGU22 climate source assets
+
+on:
+  push:
+    branches:
+      - work/mgu22-native-climate-shell
+    paths:
+      - .github/workflows/mgu22-climate-resource-export.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-climate-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS smudge
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          lfs: false
+
+      - name: Fetch focused climate LFS objects
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          git lfs pull --include="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/hmi/applet/car_climate.xml,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/hmi/applet/plugins.txt,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_climate/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/*Climate*.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/*climate*.pbw,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/file-inventory.json,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/extraction.json,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/climatebarbuttons/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/climatesliderround/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_climate_drawer/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/climate_slider_round_button/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default/icon_Climate_AC/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default/icon_Climate_Airdistribution/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/00_Baukasten/Illustrations/Tiles/Icon_Climate_Control/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/00_Baukasten/Illustrations/Static/CID_CP_Climate_TemperatureAdjustmentUpperBody_*/**"
+
+      - name: Verify that selected files are real payloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in \
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/hmi/applet/car_climate.xml \
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_climate/st_car_climate_2023_main_player_haxn.pba; do
+            test -s "$f"
+            if head -n 1 "$f" | grep -q 'git-lfs.github.com/spec'; then
+              echo "LFS pointer was not hydrated: $f" >&2
+              exit 1
+            fi
+          done
+
+      - name: Assemble focused export
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/mgu22-climate-export
+          cp MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/hmi/applet/car_climate.xml /tmp/mgu22-climate-export/
+          cp MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/hmi/applet/plugins.txt /tmp/mgu22-climate-export/
+          cp -R MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_climate /tmp/mgu22-climate-export/
+          mkdir -p /tmp/mgu22-climate-export/ivi/common/id8/widget
+          find MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget -maxdepth 1 -type f \
+            \( -iname '*climate*.pbw' \) -exec cp {} /tmp/mgu22-climate-export/ivi/common/id8/widget/ \;
+          mkdir -p /tmp/mgu22-climate-export/swfk/id8
+          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/climatebarbuttons /tmp/mgu22-climate-export/swfk/id8/
+          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/climatesliderround /tmp/mgu22-climate-export/swfk/id8/
+          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_climate_drawer /tmp/mgu22-climate-export/swfk/id8/
+          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/climate_slider_round_button /tmp/mgu22-climate-export/swfk/id8/
+          mkdir -p /tmp/mgu22-climate-export/swfk/id8/assetDB
+          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default/icon_Climate_AC /tmp/mgu22-climate-export/swfk/id8/assetDB/
+          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default/icon_Climate_Airdistribution /tmp/mgu22-climate-export/swfk/id8/assetDB/
+          mkdir -p /tmp/mgu22-climate-export/swfk/id8/assetDB/Illustrations
+          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/00_Baukasten/Illustrations/Tiles/Icon_Climate_Control /tmp/mgu22-climate-export/swfk/id8/assetDB/Illustrations/
+          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/00_Baukasten/Illustrations/Static/CID_CP_Climate_TemperatureAdjustmentUpperBody_* /tmp/mgu22-climate-export/swfk/id8/assetDB/Illustrations/ 2>/dev/null || true
+          cp MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/file-inventory.json /tmp/mgu22-climate-export/
+          cp MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/extraction.json /tmp/mgu22-climate-export/
+          find /tmp/mgu22-climate-export -type f -printf '%P\t%s bytes\n' | sort > /tmp/mgu22-climate-export/FILE_MANIFEST.txt
+          cd /tmp
+          zip -qr mgu22-climate-source-assets.zip mgu22-climate-export
+
+      - name: Upload source assets for analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-climate-source-assets
+          path: /tmp/mgu22-climate-source-assets.zip
+          retention-days: 7
