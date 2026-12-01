@@ -114,9 +114,9 @@ The `Climate:v1_0` / `Climate2:v1_1` proxy DSO contains generated rear status/co
 - `ControlACFondWrapper`: 2-tier/3-tier rear-zone control operation members.
 - `StatusOperatingElementStratificationWrapper`: DR/PS operating-element stratification statuses.
 
-Important negative result: the DR/PS stratification wrapper is not explicitly rear/FO​ND-specific, and the recovered `ControlClimateFondWrapper` does not expose a member explicitly named rear stratification. The proxy also has `requestStratificationTemperature` / `statusTemperatureStratification` in the separate ClimateMaster API, but their relation to `AIC_FOND_SCHICHT_POT` is unproven.
+Important negative result: the DR/PS stratification wrapper is not explicitly rear/FOND-specific, and the recovered `ControlClimateFondWrapper` does not expose a member explicitly named rear stratification. Its two fields are 8-bit enum deployments. The proxy also has `requestStratificationTemperature` / `statusTemperatureStratification` in the separate ClimateMaster API, but their relation to `AIC_FOND_SCHICHT_POT` is unproven.
 
-The proxy includes `StatusSync` and `OperationSync` generated types. Their numeric enum values and their relationship to the user's 100% special state are not decoded.
+The generated CommonAPI contracts distinguish status from control: `StatusClimateFondWrapper` and `StatusACFond2Wrapper` appear as events/read-only attributes; `ControlClimateFondWrapper` and `ControlACFondWrapper` appear as writable attributes with `setValueAsync`. The proxy's Sync deployments are attached to `StatusACFrontWrapper` and `OperationACSpecialFunctionWrapper`, i.e. front A/C SYNC vocabulary. They do not validate the user's rear 100% special-state interpretation or candidate IHKA byte `0x64`.
 
 ## 4. MGU22 HMI findings retained
 
