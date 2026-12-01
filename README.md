@@ -136,5 +136,8 @@ Research references:
 - `docs/oem-climateplayer-manual.md`
 - `docs/oem-climateplayer-automatic.md`
 - `docs/oem-climate-menu-and-slider-controls.md`
+- `docs/oem-main-climate-pba-parameter-flow.md` — main PBA child-instance mappings, authored defaults and unresolved live-value sources.
+- `tools/inspect_mgu_pba_instances.py` — read-only structural PBA instance/parameter extractor.
+- `tests/test_mgu_pba_parser.py`
 
 The manual and automatic scene assets are OEM visual resources. The PBA parameter names are verified parent/child interface fields; their underlying live SOME/IP signals, units and ECU providers remain a separate validation task.
