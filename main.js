@@ -18,7 +18,7 @@ const { withAlpha } = require('./kit/canvas');
 const { ClimateState } = require('./climate_state');
 const { ReadOnlyDiag } = require('./kit/readonly-diag');
 const { Diag } = require('./kit/diag');
-const { IhkaActuator, isEligibleIhka, temperatureToPosition } = require('./ihka_actuator');
+const { IhkaActuator, isEligibleIhka, temperatureToPosition, isSyncReferencePosition } = require('./ihka_actuator');
 const { ECU } = require('./kit/ecus');
 const { identifyVehicle, createInitialProfile } = require('./vehicle_profile');
 const { grabCatalog, DEFAULT_SOURCE } = require('./catalog_grabber');
@@ -522,7 +522,7 @@ mgu.run({
                     ihkaLockReason = '';
                     ihkaArmed = true; // keep the slider active after a confirmed command
                     ihkaLastResult = 'Positive UDS response · requested position acknowledged';
-                    if ([0, 35, 70].includes(target.percent)) ihkaOrdinaryAccepted = true;
+                    if (isSyncReferencePosition(target.percent)) ihkaOrdinaryAccepted = true;
                 } else {
                     ihkaLocked = true;
                     ihkaLockReason = result.status === 'rejected' ?
@@ -570,7 +570,7 @@ mgu.run({
                 if (result.status === 'accepted') {
                     ihkaLocked = false;
                     ihkaLockReason = '';
-                    if (position !== 'SYNC') ihkaOrdinaryAccepted = true;
+                    if (isSyncReferencePosition(position)) ihkaOrdinaryAccepted = true;
                     ihkaLastResult = 'ECU positive response · ' + result.bytes.map((b) => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
                 } else if (result.status === 'rejected') {
                     ihkaLocked = true;
