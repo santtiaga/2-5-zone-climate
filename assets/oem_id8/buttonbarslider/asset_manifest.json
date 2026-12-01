@@ -1,0 +1,419 @@
+{
+  "source_swfk": "0000a6b1_007_023_004",
+  "ramses": {
+    "version": "27.0.140",
+    "git_hash": "30966"
+  },
+  "source_archive": "id8_button_bar_slider.zip",
+  "validation": {
+    "zip_crc": "passed",
+    "verified_source_files": 14,
+    "sha256_matches": 14,
+    "sha256_mismatches": 0
+  },
+  "source_files": [
+    {
+      "path": "id8_button_bar_slider/bitmaps.res",
+      "size_bytes": 3627,
+      "sha256": "78855eaaab083e849c0ce0ac65f04fd827c38dd4bfe240437dc41c335a54eba6"
+    },
+    {
+      "path": "id8_button_bar_slider/bitmaps.res.ids",
+      "size_bytes": 56,
+      "sha256": "503eee336849a024396190d0f9f445264319ae048fe84252cf263a507559ef76"
+    },
+    {
+      "path": "id8_button_bar_slider/effects.res",
+      "size_bytes": 6141,
+      "sha256": "dfac234b654ec137531a93d21bcf3ca0bb19dcbf1a67eec1c6cae9f9d429a054"
+    },
+    {
+      "path": "id8_button_bar_slider/effects.res.ids",
+      "size_bytes": 97,
+      "sha256": "f5538d910130f6ad21a3ac49fb7f692288f028030af73428f3dc73132ed3e682"
+    },
+    {
+      "path": "id8_button_bar_slider/meshes.res",
+      "size_bytes": 6747,
+      "sha256": "e1f02fbcdf034f4591dd04e6662f98e8082eff608c6e0ff3e2a44ac843661df4"
+    },
+    {
+      "path": "id8_button_bar_slider/meshes.res.attributes",
+      "size_bytes": 1423,
+      "sha256": "a386e9f216dfe801875c138575120849ed9d541d36ed1ac316629bacf40f6455"
+    },
+    {
+      "path": "id8_button_bar_slider/scene.pbx",
+      "size_bytes": 3018,
+      "sha256": "83fb6d62925d038c895b069e5bd49991a19bcb5f98931ff8c9b67ebda0c1a4a5"
+    },
+    {
+      "path": "id8_button_bar_slider/widget.pbw",
+      "size_bytes": 6246,
+      "sha256": "e61e59638f7b47bd6f4745ce3a1245b3fcb1f732f2fb7214631ae6ead9174594"
+    },
+    {
+      "path": "id8_button_bar_slider_background/effects.res",
+      "size_bytes": 4931,
+      "sha256": "fadac95ee728a6fd0159e271f2ecdba392fb867c31b33724770475960d3f3dd3"
+    },
+    {
+      "path": "id8_button_bar_slider_background/effects.res.ids",
+      "size_bytes": 54,
+      "sha256": "6a2a7434a813829ee415f4d77b4280822dc79e7ee590a3e1c8748fce19fbd997"
+    },
+    {
+      "path": "id8_button_bar_slider_background/meshes.res",
+      "size_bytes": 3855,
+      "sha256": "ef17ef70e19873686365bba384945bdbd498e226a9d4650d3afef4986c7a4d7f"
+    },
+    {
+      "path": "id8_button_bar_slider_background/meshes.res.attributes",
+      "size_bytes": 916,
+      "sha256": "e9f3a70029f9e63aa4b7eb762592903a1a112a2514daaaa0ead0a7e189f570d8"
+    },
+    {
+      "path": "id8_button_bar_slider_background/scene.pbx",
+      "size_bytes": 1980,
+      "sha256": "f2fb10a1d10e8cfd38a6007f75e2b10d3c21904912fca3ac14e71f01af2c9118"
+    },
+    {
+      "path": "id8_button_bar_slider_background/widget.pbw",
+      "size_bytes": 2933,
+      "sha256": "e213cdc67a209b07591f26a67386fc04060305dcfbf024bf494a94c8b1425bf6"
+    }
+  ],
+  "main_slider": {
+    "delivery": "id8_button_bar_slider",
+    "widget_hint": "WIDGET_BUTTON_BAR_SLIDER",
+    "widget_inputs": [
+      "Value",
+      "Opacity",
+      "SizeX",
+      "SizeZ",
+      "isEnabled",
+      "ID8_2_Content_Climate_Automatic_Toggle_C1",
+      "ID8_2_Content_Climate_Automatic_Toggle_C2",
+      "ID8_2_Content_Climate_Automatic_Toggle_C3"
+    ],
+    "scene_objects": [
+      {
+        "object": "buttonBarSliderShape",
+        "material": "WI_HwShader2SG",
+        "effect": "fx_buttonBarSlider",
+        "mesh": {
+          "vertices": 4,
+          "triangles": 2
+        }
+      },
+      {
+        "object": "glowShape",
+        "material": "WI_HwShader4SG",
+        "effect": "fx_glow",
+        "mesh": {
+          "vertices": 88,
+          "triangles": 44,
+          "quads": 22
+        }
+      }
+    ],
+    "effects": [
+      "fx_buttonBarSlider",
+      "fx_glow"
+    ],
+    "bitmap": {
+      "name": "WI_Texture2d1_bitmap",
+      "width": 321,
+      "height": 28,
+      "channels": 3,
+      "raw_bytes": 26964,
+      "channel_used_by_shader": "R",
+      "raw_sha256": "f4174d91b2f5eea65db85aa9bffbc3069a98ce276ba9a6e616cf53a690d4abaa"
+    },
+    "mesh_layout": {
+      "main_quad_position": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "main_quad_indices": [
+        0,
+        1,
+        3,
+        1,
+        2,
+        3
+      ],
+      "progress_uv1": [
+        [
+          0,
+          0
+        ],
+        [
+          0.999942,
+          0
+        ],
+        [
+          0.370037,
+          1
+        ],
+        [
+          -0.629905,
+          1
+        ]
+      ],
+      "glow_x_intervals": [
+        [
+          -9,
+          0
+        ],
+        [
+          0,
+          55
+        ],
+        [
+          55,
+          61
+        ],
+        [
+          61,
+          116
+        ],
+        [
+          116,
+          122
+        ],
+        [
+          122,
+          176
+        ],
+        [
+          176,
+          182
+        ],
+        [
+          182,
+          236
+        ],
+        [
+          236,
+          243
+        ],
+        [
+          243,
+          301
+        ],
+        [
+          301,
+          310
+        ]
+      ],
+      "glow_z_rows": [
+        [
+          -13,
+          1
+        ],
+        [
+          1,
+          14
+        ]
+      ],
+      "glow_interpretation": "Five wide progress segments separated by four narrow gap quads, plus outer margins; repeated across two rows."
+    },
+    "value_mapping": {
+      "domain": [
+        0,
+        5
+      ],
+      "zero_behavior": "Value>0 gate disables progress and glow at zero.",
+      "fill_curve": [
+        {
+          "value": 1,
+          "progress": 0.19
+        },
+        {
+          "value": 2,
+          "progress": 0.3915
+        },
+        {
+          "value": 3,
+          "progress": 0.5955
+        },
+        {
+          "value": 4,
+          "progress": 0.7958
+        },
+        {
+          "value": 5,
+          "progress": 1
+        }
+      ],
+      "glow_curve": [
+        {
+          "value": 1,
+          "progress": 0.2
+        },
+        {
+          "value": 2,
+          "progress": 0.3955
+        },
+        {
+          "value": 3,
+          "progress": 0.583
+        },
+        {
+          "value": 4,
+          "progress": 0.773
+        },
+        {
+          "value": 5,
+          "progress": 1
+        }
+      ],
+      "semantic_vehicle_function": "not identified"
+    },
+    "shader_uniforms": {
+      "fx_buttonBarSlider": {
+        "u_Color_01": "ID8_2_Content_Climate_Automatic_Toggle_C2_V4",
+        "u_Color_02": "ID8_2_Content_Climate_Automatic_Toggle_C1_V4",
+        "u_Progress": "ProgressValue_Colorfill (model curve; input Value)",
+        "u_Hardness": "Hardness_cornersDisabled (model curve; input SizeX)",
+        "u_Offset_left": "Offset_left_segmentScale (model curve; input SizeX)",
+        "u_Offset_right": "Offset_right_segmentScale (model curve; input SizeX)",
+        "u_Opacity": "Opacity",
+        "u_SizeX": "SizeX",
+        "u_SizeZ": "SizeZ",
+        "u_ToggleDisabled": "isEnabled",
+        "u_ToggleProgress": "Value>0 conditional gate",
+        "u_noSegments": "inline PBW node type 7; operation not identified"
+      },
+      "fx_glow": {
+        "texture": "WI_Texture2d1_bitmap -> sampler texture",
+        "u_Color": "ID8_2_Content_Climate_Automatic_Toggle_C3_V4",
+        "u_Angle": "GlowProgress_angle (model curve; input SizeX)",
+        "u_SectionLeft": "GlowProgress_sectionLeft (model curve; input SizeX)",
+        "u_SectionRight": "GlowProgress_sectionRight (model curve; input SizeX)",
+        "u_Progress": "GlowProgressValue_colorfill (model curve; input Value)",
+        "u_Opacity": "Opacity",
+        "u_ToggleDisabled": "isEnabled",
+        "u_ToggleProgress": "Value>0 conditional gate"
+      }
+    }
+  },
+  "background": {
+    "delivery": "id8_button_bar_slider_background",
+    "widget_scene": "WIDGET_BUTTONBARSLIDER",
+    "effects": [
+      "fx_buttonbarslider"
+    ],
+    "bitmap_resources": 0,
+    "mesh": {
+      "object": "buttonbarsliderShape",
+      "vertices": 4,
+      "triangles": 2,
+      "position": [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "vertex_color": [
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    "inputs": [
+      "Opacity",
+      "SizeX",
+      "SizeZ",
+      "IsEditMode",
+      "ID8_2_Content_Climate_Button_Automatic_A1",
+      "ID8_2_Content_Climate_Button_Automatic_A2",
+      "ID8_2_Content_Climate_Button_Automatic_B1",
+      "ID8_2_Content_Climate_Button_Automatic_B2",
+      "ID8_2_Content_Climate_Button_Automatic_C1",
+      "ID8_2_Content_Climate_Button_Automatic_C2",
+      "Content_CursorA1",
+      "Content_CursorA2",
+      "Content_CursorC3"
+    ],
+    "shader_uniforms": {
+      "u_Color": "ID8_2_Content_Climate_Button_Automatic_B1_V4",
+      "u_Color2": "ID8_2_Content_Climate_Button_Automatic_B2_V4",
+      "u_Color3": "ID8_2_Content_Climate_Button_Automatic_A1_V4",
+      "u_Color4": "ID8_2_Content_Climate_Button_Automatic_A2_V4",
+      "u_Color5": "ID8_2_Content_Climate_Button_Automatic_C1_V4",
+      "u_Color6": "ID8_2_Content_Climate_Button_Automatic_C2_V4",
+      "u_Color7": "Content_CursorA1_V4",
+      "u_Color8": "Content_CursorA2_V4",
+      "u_Color9": "Content_CursorC3_V4",
+      "u_iseditmode": "IsEditMode",
+      "u_opacity": "Opacity",
+      "u_SizeX": "SizeX",
+      "u_SizeZ": "SizeZ",
+      "u_Color11": "declared but unused in recovered fragment shader and not bound in the scene"
+    },
+    "rendered_procedurally": true
+  },
+  "limits": [
+    "Type-3 model-curve interpolation is not evaluated; raw key coordinates and control vectors are preserved separately.",
+    "The type-7 inline logic node feeding u_noSegments is not semantically identified.",
+    "The glow fragment shader declares shd_disabled without assigning it before mix(); behavior of the disabled branch is undefined by the GLSL source and should be checked on the actual GLES runtime.",
+    "The semantic vehicle function represented by Value (temperature, airflow, fan level or otherwise) is not established by these assets."
+  ]
+}
