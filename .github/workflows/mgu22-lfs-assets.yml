@@ -80,3 +80,5 @@ jobs:
 # Artifact filename aligned with upload path.
 
 # Re-run after archive path correction.
+
+# Trigger expanded climate asset export.
