@@ -223,3 +223,12 @@ Resume next by:
 4. Continue interface/deployment metadata discovery for UITheme, Hmicolor, ColorRegistryUpdateService, HmiContext2 and HmiMenuSettings.
 
 Latest CI-tested workflow commit: `dd837138424291cbf0dfe27838ed4d1cba1e1f36`. All work remains on `research/mgu22-resource-id-joins`; `main` was not changed.
+
+
+### Further no-upload parser hardening
+- Added synthetic PBW logic-graph tests in `tests/test_mgu_pbw_logic_graph.py` and enabled them in CI. The tests cover named nodes, source references, inline nodes, raw bytes and malformed protobuf input. GitHub Actions run **46673326935** passed.
+- Added a duplicate main-TOC hash guard to the RAMSES 27 bitmap decoder and tests for semantic sidecar joins and full TOC coverage in `tests/test_decode_ramses_bitmap_resource_ids.py`.
+- Enabled bitmap identity tests in CI. GitHub Actions run **46673459372** shows the PBW logic graph, compact-mesh identity and bitmap identity test steps all completed successfully.
+- The compact mesh decoder's duplicate TOC/sidecar checks and their tests also passed in run **46673150926**.
+
+The next useful code-only task is to add fixture tests for the full bitmap decoder's TOC-index versus payload-order behavior, and then review the archive collector against the exact original ZIP member prefixes. No OEM binary decoding has been performed because the full filesystem ZIPs are still not available in the accessible files.
