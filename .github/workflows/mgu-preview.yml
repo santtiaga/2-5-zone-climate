@@ -57,3 +57,10 @@ jobs:
 
       - name: Verify rendered frame
         run: test -s preview-out/main_gfx-0.png
+
+      - name: Upload native MGU preview frame
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-native-climate-shell-preview
+          path: preview-out/main_gfx-0.png
+          if-no-files-found: error
