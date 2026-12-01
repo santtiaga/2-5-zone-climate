@@ -1,7 +1,7 @@
 {
   "source_swfk": "0000a6b1_007_023_004",
   "inventory_source": "mgu22_filesystem/swfk_0000a6b1_007_023_004/file-inventory.json",
-  "note": "Metadata only; raw resources were not present in the report ZIP or current workspace.",
+  "note": "The original full-filesystem report contains metadata only. The separate user-supplied BMW_MGU22_ClimateMenu_ButtonBarSlider_Research_2026-12-01.zip includes all 14 raw resource files; bundle_manifest.json records 14/14 SHA-256 matches against this inventory.",
   "files": [
     {
       "path": "id8/widgetasset/deliveries/buttonbarslider/id8_button_bar_slider/bitmaps.res",
