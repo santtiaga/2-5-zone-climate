@@ -281,4 +281,4 @@ The tool was verified by fetching all four committed files from `research/mgu22-
 - Scanner output records offsets and is explicitly candidate evidence only; no mapping to RAMSES bitmap hashes is claimed.
 - Added parser and scanner regression tests; scanner suite is wired into CI.
 - Commits: parser `e0301aa677e498249a692d658bba9ab384c296fa`; parser tests `a5923081ff62a97081766fa51057157ba5b4d3eb`; inventory update `1b722455883bdf83d056ae74b440de1160646db5`; scanner `97bc24a33a528c9ecfdec126b3aa106b7725d62d`; scanner tests `3addd3cc6e20903348ace5894e91face273b61e7`; CI workflow `5950d225eb29f46dd1a35c115742b4ace4f2acad`.
-- CI for the new scanner step is pending verification.
+- The parser path fix and scanner suite passed in GitHub Actions run **46679048411**; the complete latest workflow, including the inventory and scanner tests, passed in run **46679096938**: https://github.com/santtiaga/2-5-zone-climate/actions/runs/46679096938.
