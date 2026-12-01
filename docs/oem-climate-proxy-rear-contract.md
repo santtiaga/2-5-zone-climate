@@ -1,0 +1,147 @@
+# MGU22 climate SOME/IP proxy — rear-zone contracts from the recovered ELF
+
+**Checkpoint:** 2026-12-01  
+**Source package:** `MGU_climate_upload.zip`  
+**Scope:** generated CommonAPI/SOME-IP proxy symbols and embedded interface strings. This is not a BMW service specification.
+
+## 1. Exact binary provenance
+
+Both non-empty proxy DSOs were present in the supplied archive and were extracted for inspection.
+
+| DSO | Bytes | SHA-256 | ELF Build ID |
+|---|---:|---|---|
+| `libde.bmw.infotainment.climate.proxy.someip.so.3.2.3-54.1.1` | 1,726,504 | `6453ec3c1e1b22bd0adb76e0b60e9adb952acc93f20e84c4a1e50505c896d3df` | `14b1ab9163becc0bc75f43e0a667b46b1b47cbe7` |
+| `libde.bmw.infotainment.climate.climatemaster.proxy.someip.so.3.2.3-54.1.1` | 2,615,352 | `c4cb732aa7572ab781d3b367c5855847930ff96221a18f4db4790ec27c0de6fb` | `cb5e96d5839380e34f17f1427f65b2d46b73cd72` |
+
+Both are stripped AArch64 ELF shared objects. Their dynamic dependencies include CommonAPI-SomeIP, CommonAPI, vsomeip3, libstdc++, libc and the AArch64 loader.
+
+The climate proxy contains the literal interface identifiers:
+
+- `de.bmw.infotainment.climate.Climate:v1_0`
+- `de.bmw.infotainment.climate.Climate2:v1_1`
+
+The ClimateMaster proxy contains generated deployment symbols for `v1::de::bmw::infotainment::climate::climatemaster::ClimateMaster_`.
+
+## 2. Rear climate structures visible in the climate proxy
+
+The following names are exported as generated deployment objects in the `de::bmw::infotainment::climatetypes::ClimateTypes_` namespace. The names establish the generated type/member vocabulary; they do not, by themselves, establish the exact SOME/IP service/event IDs or the live payload values on the target G31.
+
+### StatusClimateFondWrapper
+
+The generated status wrapper has these member deployment symbols:
+
+- `statusDisplayModeAirConditioningRearCompartment`
+- `statusDisplayBlowerSettingAirConditioningRearCompartment`
+- `statusDisplayAirInjectionManifoldAirConditioningRearCompartment`
+- `statusDisplayMaximumAirconAirConditioningRearCompartment`
+- `statusDisplayTemperatureLeftHandAirConditioningRearCompartment`
+- `statusDisplayTemperatureRightHandAirConditioningRearCompartment`
+
+The wrapper also appears in a CommonAPI `Event` instantiation. This is direct evidence of a rear-climate status/event structure in the recovered proxy.
+
+### ControlClimateFondWrapper
+
+The generated control payload wrapper has these member deployment symbols:
+
+- `controlTemperatureLeftHandAirConditioningRearCompartment`
+- `controlTemperatureRightHandAirConditioningRearCompartment`
+- `controlBlowerSettingAirConditioningRearCompartment`
+- `controlOperationPushButtonModeAirConditioningRearCompartment`
+- `controlOperationPushButtonMaximumAirconRearCompartment`
+- `controlOperationPushButtonAirInjectionManifoldAirConditioningRearCompartment`
+
+This is a concrete rear-control structure. It is separate from the generic ClimateMenu `Value` input in the PBA/PBW graph. No direct HMI-to-structure binding has been recovered yet.
+
+### StatusACFond2Wrapper
+
+A second rear/row-oriented status wrapper exposes these generated members:
+
+- `statusAircon3Tier`
+- `statusModeAirConditioning2Tier`
+- `statusModeAirConditioning3Tier`
+- `statusLock2Tier`
+- `statusLock3Tier`
+- `statusOn2Tier`
+- `statusOn3Tier`
+- `statusTemperatureTarget2TierDR`
+- `statusTemperatureTarget2TierPS`
+- `statusTemperatureTarget3Tier`
+- `statusBlowerSettingAirConditioning2Tier`
+- `statusBlowerSettingAirConditioning3Tier`
+- `statusAirDistributionProgramClimate2SeatRow`
+- `statusAirDistributionProgramClimate3RowOfSeat`
+- `statusManualBlowerLevel2RowOfSeats`
+- `statusManualBlowerLevel3RowOfSeats`
+
+This shows that the proxy contains separate two-tier/three-tier rear-climate status vocabulary. It does not prove that the target G31 exposes all of these fields.
+
+### ControlACFondWrapper
+
+The related control wrapper contains operation members for:
+
+- rear-compartment on/off and default mode;
+- 2-tier and 3-tier temperature targets (driver/passenger for 2-tier);
+- 2-tier and 3-tier manual blower levels;
+- 2-tier and 3-tier blower settings;
+- 2-tier and 3-tier air-distribution programs;
+- 2-tier and 3-tier mode selection;
+- 2-tier and 3-tier lock.
+
+The exact request method/event ownership and argument serialization still need to be joined to the generated interface deployment data.
+
+## 3. Stratification and SYNC — important separation
+
+The climate proxy contains a `StatusOperatingElementStratificationWrapper` with two members:
+
+- `statusOperatingElementStratificationDR`
+- `statusOperatingElementStratificationPS`
+
+The DR/PS naming is explicit. The structure does **not** name a rear/FO​ND zone. It must not be equated with the BDC coding label `AIC_FOND_SCHICHT_POT` without another join.
+
+The same DSO contains generated type symbols `StatusSync` and `OperationSync`. Their presence proves that a Sync status/operation type exists in this climate type package. It does not establish:
+- which UI control or climate zone uses it;
+- whether it corresponds to the user's observed 100% special state;
+- any enum numeric values;
+- any relationship to IHKA RoutineControl selector `0x17` or byte `0x64`.
+
+The separate ClimateMaster proxy exposes `requestStratificationTemperature` and `statusTemperatureStratification`. Their relation to the rear BDC parameter `AIC_FOND_SCHICHT_POT` remains unresolved.
+
+## 4. What this corrects in the earlier research
+
+Earlier notes described the two proxy DSOs as inventory-only leads because their raw bytes were not in the focused climate payload. That statement is now obsolete: the separate `MGU_climate_upload.zip` contains both raw libraries, and their SHA-256 values have been checked.
+
+The current state is:
+
+| Question | Status |
+|---|---|
+| Raw Climate and ClimateMaster proxy bytes | **Recovered and inspected** |
+| Interface names and versions | **Confirmed from embedded strings** |
+| Rear status/control wrapper member names | **Confirmed from dynamic symbols** |
+| Rear field enum values and units | Unresolved |
+| SOME/IP service/instance/event/method IDs | Unresolved |
+| Which interface owns each rear wrapper | Not yet joined conclusively |
+| Target G31 availability of each field | Unvalidated |
+| Mapping to `AIC_FOND_SCHICHT_POT` | Unresolved |
+| Mapping from ClimateMenu `Value` to a rear field | Unresolved |
+
+## 5. Next binary-analysis steps
+
+1. Build a complete symbol-to-wrapper inventory for both proxy DSOs, preserving ELF virtual address, symbol size, demangled name and source SHA-256.
+2. Identify the generated interface-registration functions and trace the `Climate` and `Climate2` registration tables.
+3. Decode the 24-byte deployment objects and their constructor writes. Do not label a word as service/event/method ID until it is validated against multiple known generated objects.
+4. Join each wrapper to the correct proxy interface and CommonAPI attribute/event/method.
+5. Extract the field serialization order and primitive/enum deployment types.
+6. Compare the recovered rear fields with the target car's live catalog and raw payloads before adding them to the app's `signals.watch()` list.
+7. Separately trace the HMI plugin publish layer. The existence of rear control structures in the proxy does not prove that the ClimateMenu slider uses them.
+
+## 6. Negative evidence
+
+A search of the supplied climate PBA string index and the 413-file focused climate payload found no literal occurrences of:
+
+- `AIC_FOND`
+- `SCHICHT`
+- `Stratification`
+- `ClimateFond`
+- `OperatingElementStratification`
+
+This is expected for a separation between HMI assets and generated service types; it is not evidence that the vehicle does not implement these concepts.
