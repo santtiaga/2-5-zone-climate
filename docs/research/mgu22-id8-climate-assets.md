@@ -81,6 +81,55 @@ The mesh attribute manifests provide exact topology counts even before the binar
 
 The `.ctm` vertex/index payloads remain inside the RAMSES `meshes.res` container. The manifests establish the topology, but exact coordinates still require decoding those payloads.
 
+
+## Exact RAMSES 27 mesh decode — vertex arrays and topology
+
+The compact `meshes.res` container has now been decoded using the repository's `tools/decode_ramses_27_compact_meshes.py` reader. The decoder joins each `.attributes` semantic ID to the main TOC, resolves the descriptor hash, decompresses the LZ4 blocks, and validates each array length against its declared type/count. This is the actual vertex/index data, not an estimate from the sidecar.
+
+### Circular temperature slider
+
+Resource: `id8_climate_slider_round`
+
+- 39 main TOC entries, 39 descriptors, 45 attribute declarations.
+- Main radial meshes (`progress_backgroundShape`, `outline_roundShape`, `progressShape`, `progress_outlineShape`, `divisions...`) each contain **3,913 vertices and 5,805 UInt16 indices = 1,935 triangles**.
+- The previous inventory's “1,935 index entries” wording was incorrect: 1,935 is the triangle count; the decoded index array has 5,805 entries.
+- Main radial bounds: X = −125.7048…+125.6871, Z = −91.4262…+125.6071, Y = 0.
+- Outer/inner glow meshes have the same 3,913-vertex / 1,935-triangle topology, with bounds X = −149.9123…+149.8935 and Z = −108.9862…+149.7840.
+- `outline_leftShape` and `outline_rightShape` are distinct 200-vertex / 100-triangle meshes; `outline_midShape` is a four-vertex / two-triangle quad.
+- Background/reflection/reflection-frame/reflection-mid are independent quads.
+
+### Air-distribution circular slider
+
+Resource: `id8_climate_slider_round_air`
+
+- 27 TOC entries, 27 descriptors, 27 attribute declarations.
+- Reuses the same 3,913-vertex / 5,805-index radial progress/background and outline geometry.
+- Adds separate `defrostShape`, `bodyShape`, and `footShape` components, plus `dynamicBalancedShape`, `bg_glowShape`, `driverShape`, and `reflection_glowShape`. These are four-vertex quads with independently addressable scene nodes/material states.
+- Left and right outline segments remain separate 200-vertex / 300-index arrays (100 triangles each).
+
+### Linear climate-control indicator
+
+Resource: `id8_climatecontrol`
+
+- 20 TOC entries, 20 descriptors, 20 attribute declarations.
+- Cold and heat gradients are separate meshes: each has 12 vertices and 18 indices (6 triangles).
+- Their touch regions are separate from the visible gradients and also have 12 vertices / 18 indices each. In particular, the cold touch mesh extends to X ≈ −30.5 while its visible gradient begins around X = −0.5; the heat touch mesh extends to X = −27 while its visible gradient begins around X = −1. This is important for reproducing the actual hit areas rather than using the visible fill as the touch target.
+- The base is a separate four-vertex / two-triangle quad.
+
+### Cursor geometry
+
+Resource: `climatesliderbuttoncursor`
+
+- Four independent cursor states: `cursoredShape`, `pressedShape`, `frameShape`, and `activeShape`.
+- Each state decodes to the same quad: X = −130…+130, Z = −52…+52, six indices / two triangles; UVs span the full 0…1 range.
+- The four states are not four different outlines in geometry; their visual differences are controlled by separate scene/material/effect state.
+
+### Shader recovery
+
+The round slider's 14 named effects were also resolved from `effects.res` and `effects.res.ids` against the shader descriptors in `meshes.res`. Names include `fx_progress`, `fx_progress_outline`, `fx_progress_background`, `fx_progress_outerglow`, `fx_progress_innerglow`, `fx_outline_round`, `fx_outline_left`, `fx_outline_mid`, `fx_reflection`, `fx_reflection_frame`, `fx_reflection_mid`, `fx_glow`, and `fx_background`. Each effect contains a vertex/fragment GLSL pair.
+
+The radial shape is therefore a real multi-layer mesh with independent progress, outline, division, glow, reflection and background passes. A faithful implementation should preserve these separate layers and use the recovered vertex geometry, rather than approximating the dial with CSS borders or a single SVG arc.
+
 ## One-zone / two-zone distinction
 
 The filesystem contains separate `WIDGET_CLIMATE_BAR_BUTTON_1ZONE` and `WIDGET_CLIMATE_BAR_BUTTON_2ZONE` assets. Their parameter sets are nearly identical (`Heat`, `TowardsRight`, `SizeBarZ`, `IsPressed`, cold/hot content slots); the two-zone variant has an additional gradient mesh. The manual climate player also contains an explicit `2ZoneClimate` parameter.
