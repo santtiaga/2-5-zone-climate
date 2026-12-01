@@ -71,6 +71,17 @@ The NCDs are coding data, not a readable FDL parameter dictionary. Without the m
 
 A public third-party BDC_BODY2 configuration guide does contain the literal parameter name `AIC_FOND_SCHICHT_POT` in its BDC_BODY2 parameter-name list ([source](https://www.scribd.com/document/787374530/BDC-BODY), around the indexed entry at line 4779). This is only name-level corroboration: the guide is for BDC_BODY2, while this vehicle's SVT says BDC_BODY3; the visible entry does not provide the target CAFD, value, data type, coding range or runtime signal. Do not copy a BDC_BODY2 value into the target BDC_BODY3 NCD.
 
+### New BDC_BODY3 CAFD-map cross-check (2026-12-01)
+
+A second public source was checked: [OpenCAFDMap](https://github.com/shamair28/OpenCAFDMap), specifically its [BDC_BODY3 community-name table](https://github.com/shamair28/OpenCAFDMap/blob/2baae8d11a037bc6229b5b95e17cbfc8a20bd448/names/BDC_BODY3.tsv) and [ECU-to-CAFD association table](https://github.com/shamair28/OpenCAFDMap/blob/2baae8d11a037bc6229b5b95e17cbfc8a20bd448/data/ecu_cafd.tsv). This adds a useful lead but does not yet resolve the parameter:
+
+- OpenCAFDMap associates BDC_BODY3 with CAFD IDs `000017BD`, `00001DF8`, `000044ED`, `00004694`, `000051DD`, `00005665` and `00007083`; these match the seven CAFD IDs present in this vehicle's backup (the versions are vehicle-specific).
+- Its BDC_BODY3 name table identifies group `30A0` in CAFD `00007083` as `AirConditioning`, with provenance stated as BimmerCode BDC_BODY3 expert-mode screenshots. This is the strongest public lead so far that the climate-related BDC coding area to inspect first is CAFD `00007083_032_083_011`, rather than assuming the BDC_BODY2 parameter's location carries over.
+- The same public BDC_BODY3 name table does **not** contain the literal `AIC_FOND_SCHICHT_POT`. That absence is not proof the parameter is absent from the CAFD: the file is a partial community naming dataset, not a complete BMW FDL dictionary.
+- The table labels the whole group only; it does not identify a field within `30A0`, nor a value, bit mask, coding range or connection to the rear IHKA flap. Therefore `AIC_FOND_SCHICHT_POT` remains unresolved for this vehicle.
+
+Next concrete BDC step: inspect the untrimmed CAFD definition/data for `00007083` and correlate the `30A0` group offsets with the backed-up NCD. Keep the `30A0` group name as a community-derived lead, not an OEM-confirmed signal mapping.
+
 ## 2. IHKA RoutineControl hypothesis
 
 The existing research identifies the `IHKA_G05` SGBD routine:
