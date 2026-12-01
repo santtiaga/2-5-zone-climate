@@ -69,6 +69,8 @@ The backed-up BDC CAFD NCD files are:
 
 The NCDs are coding data, not a readable FDL parameter dictionary. Without the matching CAFD/FDL definitions, the binary records cannot safely be labelled `AIC_FOND_SCHICHT_POT` or any other semantic parameter.
 
+A public third-party BDC_BODY2 configuration guide does contain the literal parameter name `AIC_FOND_SCHICHT_POT` in its BDC_BODY2 parameter-name list ([source](https://www.scribd.com/document/787374530/BDC-BODY), around the indexed entry at line 4779). This is only name-level corroboration: the guide is for BDC_BODY2, while this vehicle's SVT says BDC_BODY3; the visible entry does not provide the target CAFD, value, data type, coding range or runtime signal. Do not copy a BDC_BODY2 value into the target BDC_BODY3 NCD.
+
 ## 2. IHKA RoutineControl hypothesis
 
 The existing research identifies the `IHKA_G05` SGBD routine:
@@ -175,7 +177,7 @@ The full archive report lists `db/sqltext.db` (57,020,416 bytes) and `db/sqlspee
 - Full verbatim text of every numbered IHKA conversation (1–30) was not available in this retrieval context; this document is a source-based consolidation, not a fabricated transcript index.
 - Exact SGBD/CAFD routine result-field mapping is not captured on the target car.
 - The rear flap's 0–70% mapping and SYNC=100% remain user-observed working semantics; their UDS byte encoding is not validated.
-- `AIC_FOND_SCHICHT_POT` is not present in the MGU HMI PBA string index or the focused climate payload; its coding definition still needs CAFD/FDL resolution.
+- `AIC_FOND_SCHICHT_POT` is present by name in a public BDC_BODY2 parameter list, but no matching definition/value is established for this vehicle's BDC_BODY3 CAFDs; it is not present in the MGU HMI PBA string index or focused climate payload.
 - SOME/IP IDs, enum values and exact field serialization for the recovered rear structures remain unresolved.
 - ClimateMenu `Value` provider remains unresolved.
 - The global HMI FID/TextDB registry and complete native activity graph remain unresolved.
