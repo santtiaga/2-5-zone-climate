@@ -52,10 +52,14 @@ def pba_records(document: dict[str, Any]) -> tuple[list[dict[str, Any]], list[di
                         "component_instance": component.get("instance_name"),
                         "widget_name": widget_name,
                         "parameter": override.get("name"),
-                        "fid": fid.get("fid"),
+                        "fid_low32_candidate": fid.get("low32_candidate", fid.get("fid")),
+                        "uint64_le": fid.get("uint64_le"),
+                        "high32": fid.get("high32"),
+                        "field_path": fid.get("field_path"),
                         "wrapper_field": fid.get("wrapper_field"),
                         "raw_hex": fid.get("raw_hex"),
-                        "namespace": "pba_observed_32bit_fid",
+                        "interpretation": fid.get("interpretation", "legacy_low32_projection_unverified"),
+                        "namespace": "pba_observed_fixed64_reference",
                     })
     return widgets, fids
 
@@ -178,7 +182,7 @@ def build_inventory(pbas: list[dict[str, Any]], pbws: list[dict[str, Any]],
         "pbw_graphs": pbw_items,
         "ramses_bitmaps": ram_entries,
         "identity_policy": [
-            "PBA wrapper fields 68/69 are retained as observed 32-bit FID values.",
+            "PBA wrapper fields 68/69 are retained as full observed fixed64 values with field paths; low32 is labelled a candidate projection, not a proven global FID.",
             "PBW node_type_id, port_type_ids and output-name references remain in the PBW namespace.",
             "RAMSES sidecar IDs, TOC hashes and data hashes remain 128-bit identities.",
             "No equality, truncation, substring or numeric conversion is used to join these namespaces.",
