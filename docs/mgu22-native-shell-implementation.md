@@ -24,7 +24,7 @@ The circular \`LT_Slider_ClimateRound\` belongs to a separate reusable/demo asse
 - Surface: charcoal/graphite layered gradient, fine separators, short accent edge and restrained lower faceting.
 - Focus/selection: vermilion orange \`#FB5326\`; cooling blue and heating red remain semantic colours.
 - Main visualization: abstract seat/cabin scene with restrained airflow ribbons, following the recovered Seats/Grid/Airstreams scene grouping.
-- ClimateMenu: five visual positions and four inter-position gaps. Cursor proportions are based on \`assets/oem_id8/cursor_geometry.json\`.
+- ClimateMenu: five progress regions and four gaps follow the recovered production `id8_button_bar_slider` package. Segment proportions come from the OEM 88-vertex glow mesh; Value-to-progress keys are copied from the source model curve. Value zero suppresses progress and glow. The separate `climatesliderbuttoncursor` asset is not used as the ClimateMenu slider cursor.
 - Manual controls: all seven named control families are present as visual placeholders.
 - Manual numeric controls preserve the source-authored \`0 / 5\` display but are not labelled as fan speed or another unverified signal.
 - Browser preview is an interaction-only simulator; all values are local and never sent to the vehicle.
@@ -36,7 +36,7 @@ The circular \`LT_Slider_ClimateRound\` belongs to a separate reusable/demo asse
 - The PBA establishes child-widget composition and parameter names, not the live signal source or physical semantics.
 - Rear ClimateFond proxy structures are separate from the generic ClimateMenu widget and have not been joined to its HMI binding.
 - No exact production icon FID-to-bitmap mapping is claimed in this scaffold.
-- The ClimateMenu progress-bar shader sources, SizeX/Value model curves and resource manifest are now copied to `assets/oem_id8/buttonbarslider/`. The MGU canvas renderer uses source-derived segment proportions and progress keys, but does not execute the original GLSL, reproduce the shader-generated background, or render the original glow bitmap/mesh yet. Theme-token values are also unresolved.
+- The ClimateMenu progress-bar shader sources, SizeX/Value model curves and resource manifest are now copied to `assets/oem_id8/buttonbarslider/`. The MGU canvas renderer uses source-derived segment proportions and progress keys, but does not execute the original GLSL, reproduce the shader-generated background, or render the original glow bitmap/mesh yet. The user-supplied source archive passed CRC and all 14/14 source SHA-256 checks; this branch includes the decoded manifest, curves and shader source, not the original binary resource bundle. Theme-token values are also unresolved.
 - The 21.0° display in the browser/native visual shell is explicitly demo content, not a readback from the vehicle.
 - The browser preview is not a pixel-exact screenshot reconstruction; native rendering still requires an on-device comparison.
 
@@ -49,7 +49,7 @@ The circular \`LT_Slider_ClimateRound\` belongs to a separate reusable/demo asse
 - \`docs/oem-climatemenu-slider-contract.md\`
 - \`docs/mgu22-ui-design-system.md\`
 - \`docs/mgu22-global-hmi-rendering-research.md\`
-- \`assets/oem_id8/cursor_geometry.json\`
+- `assets/oem_id8/buttonbarslider/asset_manifest.json`\n- `assets/oem_id8/buttonbarslider/model_curves.json`\n- `assets/oem_id8/buttonbarslider/fx_buttonBarSlider.frag`\n- `assets/oem_id8/buttonbarslider/fx_glow.frag`\n- `assets/oem_id8/cursor_geometry.json` (separate round-slider family; not applied to ClimateMenu)
 - \`assets/oem_id8/climate_bar_base.frag\`
 - \`assets/oem_id8/climate_bar_animation_curves.json\`
 
