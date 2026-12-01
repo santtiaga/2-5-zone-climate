@@ -51,7 +51,7 @@ New evidence cross-checked from the saved source artifacts:
 
 Interpretation: registration names present in Hmi8 strings strongly associate the climate plugin bundle with this Hmi8 build, but do not prove dynamic symbol exports, instantiation, relocation targets or implementation location. The earlier constructor disassembly addresses have not yet been independently tied to this exact BuildID.
 
-The research note records the exact registration interfaces and the next required checks: recover the matching Hmi8 payload, inspect dynamic symbols/relocations, validate the constructor against the same BuildID, and retrieve the 1,909-byte `plugins.txt` LFS object.
+The research note records the exact registration interfaces and the next required checks: recover the matching Hmi8 payload, inspect dynamic symbols/relocations, validate the constructor against the same BuildID, and retrieve the 1,909-byte `plugins.txt` LFS object. Three saved climate-focused research ZIPs were also inspected (118, 413 and 18 entries); none contains Hmi8, plugins.txt, ClimateProvider, or SOME/IP deployment metadata, confirming these archives cover visual resources rather than the native loader/binary layer.
 
 ## Repository state
 
