@@ -70,6 +70,17 @@ Their `wbitmaps.res` files use the RAMSES 27 texture descriptor with an LZ4-comp
 
 The same descriptor layout is used by small `assetDB/icons/class_default` climate glyphs (84 × 84). A separate `bitmaps.res` container used by 3D widget deliveries has a hash/offset index and needs a different parser; do not treat it as the simple `wbitmaps.res` layout.
 
+
+## Geometry inventory from mesh attribute manifests
+
+The mesh attribute manifests provide exact topology counts even before the binary `.ctm` vertex arrays are decoded:
+
+- Round slider `id8_climate_slider_round`: the circular progress/background, outline, progress, outer/inner glow and division layers share a dense **3,913-vertex / 1,935-index-entry** topology. The left/right outline segments are separate **200-vertex / 100-index-entry** meshes; reflection/background plates are four-vertex quads.
+- Slider cursor `climatesliderbuttoncursor`: separate `cursoredShape`, `pressedShape`, `frameShape`, and `activeShape` meshes, each **4 vertices / 2 index entries**. The scene uses separate shader/material states and opacity/color uniforms for these four states.
+- Linear temperature indicator `id8_climatecontrol`: separate cold/hot gradient meshes and cold/hot touch meshes, each with **12 vertices / 6 index entries**. The actual cold and hot touch areas are therefore independent meshes rather than one shared hit rectangle.
+
+The `.ctm` vertex/index payloads remain inside the RAMSES `meshes.res` container. The manifests establish the topology, but exact coordinates still require decoding those payloads.
+
 ## One-zone / two-zone distinction
 
 The filesystem contains separate `WIDGET_CLIMATE_BAR_BUTTON_1ZONE` and `WIDGET_CLIMATE_BAR_BUTTON_2ZONE` assets. Their parameter sets are nearly identical (`Heat`, `TowardsRight`, `SizeBarZ`, `IsPressed`, cold/hot content slots); the two-zone variant has an additional gradient mesh. The manual climate player also contains an explicit `2ZoneClimate` parameter.
