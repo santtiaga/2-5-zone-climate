@@ -44,11 +44,13 @@ The generated symbols include:
 - `ControlClimateFondWrapper`: rear left/right temperature, blower, mode, MAX A/C and air-injection control members.
 - `StatusACFond2Wrapper`: 2-tier/3-tier rear status members, temperature targets, blower and air-distribution members.
 - `ControlACFondWrapper`: 2-tier/3-tier rear control operation members.
-- `StatusOperatingElementStratificationWrapper`: DR/PS operating-element stratification statuses.
+- `StatusOperatingElementStratificationWrapper`: DR/PS operating-element stratification statuses; the wrapper is a read-only event/attribute with two 8-bit enum members.
+
+The generated CommonAPI contracts identify `StatusClimateFondWrapper` and `StatusACFond2Wrapper` as read-only status event/attributes, while `ControlClimateFondWrapper` and `ControlACFondWrapper` are writable attributes (`setValueAsync` is present).
 
 The ClimateMaster proxy also contains `requestStratificationTemperature` and `statusTemperatureStratification`. Their relationship to rear `AIC_FOND_SCHICHT_POT` remains unproven.
 
-The climate proxy contains `StatusSync` and `OperationSync` generated types. Their enum values and relation to the user's observed 100% special state are unresolved.
+The climate proxy contains Sync deployments attached to `StatusACFrontWrapper` and `OperationACSpecialFunctionWrapper`, i.e. front A/C SYNC vocabulary. Their enum values are unresolved and they do not validate the user's observed rear 100% special state.
 
 See [recovered rear-zone proxy contract](oem-climate-proxy-rear-contract.md) for the full generated member list and evidence boundaries.
 
