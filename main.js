@@ -23,6 +23,7 @@ const { ECU } = require('./kit/ecus');
 const { identifyVehicle, createInitialProfile } = require('./vehicle_profile');
 const { grabCatalog, DEFAULT_SOURCE } = require('./catalog_grabber');
 const { temperatureTickPolygons } = require('./climate_scale_geometry');
+const { drawClimateHome } = require('./mgu22_climate_ui');
 
 const W = 1600, H = 520;
 const PAGES = ['Climate', 'IHKA status', 'System', 'Catalog', 'SOME/IP explorer', 'IHKA test'];
@@ -189,58 +190,9 @@ mgu.run({
         }
 
         function drawRear(cv, t) {
-            drawPanel(cv, t, 'Climate');
-
-            // Primary content: one clearly dominant rear-zone area.
-            drawSectionLabel(cv, t, 64, 130, 'Rear zone');
-            cv.text('Temperature scale · preview only', 64, 174, 23, t.text);
-
-            // Keep the existing segmented scale geometry untouched in this pass.
-            const left = 112, right = 1010, y = 264;
-            const TEMP_MIN = 16, TEMP_MAX = 28, TEMP_STEP = 0.5;
-            const positions = Math.round((TEMP_MAX - TEMP_MIN) / TEMP_STEP) + 1;
-            const totalWidth = right - left;
-            const marks = temperatureTickPolygons({
-                left, right, top: y, count: positions, gap: 1, height: 3, skew: 3
+            drawClimateHome(cv, t, {
+                providerStatus: signalStates.master || 'waiting'
             });
-            marks.forEach((points) => cv.quad(points, '#92999f'));
-            cv.fillRect(left, y + 3, totalWidth, 1, '#151b21');
-
-            const markerX = (left + right) / 2;
-            const markerTop = y - 8;
-            const markerWidth = 32;
-            const markerHeight = 12;
-            for (let row = 0; row < markerHeight; row++) {
-                const inset = Math.min(row, Math.floor((markerWidth - 1) / 2));
-                cv.fillRect(markerX - markerWidth / 2 + inset, markerTop + row,
-                    markerWidth - inset * 2, 1, '#f1f2f3');
-            }
-            cv.fillRect(markerX - 1, markerTop + 2, 2, 7, '#697078');
-            cv.fillRect(left - 24, y - 1, 22, 6, '#0876c7');
-            cv.fillRect(right + 2, y - 1, 22, 6, '#e01e38');
-
-            // Secondary information column: provider availability and raw,
-            // un-decoded setpoint payload. No assumed units or write controls.
-            cv.fillRect(1080, 124, 1, 286, withAlpha(t.tick, 0.28));
-            drawSectionLabel(cv, t, 1120, 132, 'Zone data');
-            const masterStatus = signalStates.master || 'waiting';
-            const masterLabel = masterStatus === 'live' ? 'LIVE' :
-                masterStatus === 'available' ? 'AVAILABLE' :
-                masterStatus === 'error' ? 'ERROR' : 'WAITING';
-            drawStatusPill(cv, t, 1120, 150, 360, 'ClimateMaster · ' + masterLabel, masterStatus);
-
-            drawSectionLabel(cv, t, 1120, 222, 'Reported temperature setpoints');
-            const setpointEntry = state.entries().find((entry) => entry.key === 'zoneTemperatureSetpoints');
-            const setpointValue = setpointEntry ? setpointEntry.value : 'Waiting for data';
-            cv.text(setpointValue.length > 39 ? setpointValue.slice(0, 36) + '…' : setpointValue,
-                1120, 258, 18, setpointEntry ? t.text : t.dim);
-            cv.text('Raw payload · decoding not validated', 1120, 286, 14, t.dim);
-
-            drawSectionLabel(cv, t, 1120, 342, 'Interface mode');
-            drawStatusPill(cv, t, 1120, 360, 170, 'Read only', 'waiting');
-            drawNotice(cv, t, 64, 465,
-                'Read-only preview · no temperature changes or actuator commands are sent',
-                'warning');
         }
 
         function drawStatus(cv, t) {
