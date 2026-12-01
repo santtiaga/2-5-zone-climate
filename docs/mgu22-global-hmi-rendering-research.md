@@ -19,6 +19,19 @@ The goal is to reconstruct common platform rules:
 
 ## Evidence found in the existing filesystem inventory
 
+### 0. Color infrastructure is more layered than the UITheme service alone
+
+A targeted inventory search found additional BMW infotainment components:
+- `ROOT_rootfs/usr/lib/libde.bmw.infotainment.systemfunctions.extdiag.hmi.Hmicolor.proxy.someip.so.3.2.3-1.0`
+- `ROOT_rootfs/usr/lib/libde.bmw.infotainment.systemfunctions.extdiag.hmi.Hmicolor.stub.someip.so.3.2.3-1.0`
+- `ROOT_rootfs/usr/lib/libde.bmw.infotainment.colorregistryupdateservice.stub.someip.so.3.2.3-54.1.1`
+- alongside the UITheme proxy/stub pair listed below.
+
+This establishes that the captured software image contains distinct UITheme, Hmicolor and ColorRegistryUpdateService SOME/IP library components. It does **not** yet establish their precise responsibilities or call graph. A working hypothesis is that theme selection/metadata, HMI color access, and color-registry updates are separate but related layers. Treat that as a hypothesis until interface definitions, deployment metadata, symbols or runtime consumers connect them.
+
+The next reverse-engineering pass should compare all three interfaces rather than treating UITheme as the sole palette authority. In particular, search for generated CommonAPI/FIDL/FIDL-like interface metadata, service IDs, method/event names, and consumers in Hmi8/window-management processes. The inventory records stripped ARM64 ELF files and Build IDs, but not their bytes or symbols.
+
+
 The Library's `mgu_file_inventory.txt` was searched directly; no new filesystem archive was requested.
 
 ### 1. Shared UI theme service exists
@@ -91,8 +104,11 @@ Likewise, the current README description of the app shell is not evidence of BMW
 
 ## System-wide research plan (no new uploads)
 
+A new general-purpose collector has been added at `tools/collect_mgu22_global_hmi.py`. Unlike the earlier climate-focused collector, it selects the complete `/usr/share/hmi` tree and ID8 `assetDB`, searches the filesystem for theme/color/font/context services and font files, and resolves visual-resource references from PBW/PBA/PBX descriptors. It writes a manifest with SHA-256 hashes and selection reasons. It is intended to run against the user's already-extracted filesystem; it has not been run here because the raw filesystem bytes are not present in the current Library materials.
+
 ### P0 — identify global theme ownership
-1. Analyze the existing UITheme proxy/stub binaries if their bytes are available in the existing working set; otherwise locate exact archive/container entries in the already captured filesystem.
+1. Analyze the UITheme, Hmicolor and ColorRegistryUpdateService binaries and compare their interfaces. The inventory proves these library components exist, but the raw ELF bytes are not currently available in the indexed Library material.
+2. Analyze the existing UITheme proxy/stub binaries if their bytes are available in the existing working set; otherwise locate exact archive/container entries in the already captured filesystem.
 2. Recover interface/method/attribute names, data types, enum domains, and service IDs from symbols, relocations and generated deployment objects.
 3. Search Hmi8, window manager, menu manager and other HMI processes for references to UITheme.
 4. Identify whether theme values are semantic tokens (background/text/accent/status), per-component styles, or a theme-selection state. Record only what the binary/interface proves.
