@@ -1,6 +1,6 @@
 # 2.5 Zone Climate
 
-A custom climate-control app for BMW MGU (iDrive 7), built from scratch.
+A custom climate-control app for BMW MGU / iDrive 7 and MGU22 / iDrive 8, built from scratch.
 
 ## Project goals
 
@@ -40,10 +40,10 @@ validation against that unit's SOME/IP interface catalog.
 ## MGU22 visual system
 
 The application shell and browser preview follow a shared MGU22-oriented visual system:
-- deep blue-black background with a restrained vertical/radial luminance gradient;
+- deep charcoal background with restrained vertical/radial luminance and graphite surfaces;
 - translucent graphite surfaces with fine cool-grey separators and subtle faceted highlights;
 - high-contrast neutral typography, with secondary labels kept deliberately quiet;
-- ice-blue as the primary interaction/focus accent; blue and red are reserved for cooling/heating semantics, while warning/error colours remain status-only;
+- vermilion orange (#FB5326) for focus and selection; blue and red are reserved for cooling/heating semantics, while warning/error colours remain status-only;
 - horizontal page navigation and a consistent content surface; diagnostic tools remain separate from the normal climate screen.
 
 This is an app-level design system inspired by the visual language of BMW iDrive 8 / MGU22, not a pixel-exact reproduction of proprietary BMW HMI resources. OS 8.5 / QuickSelect layouts are not treated as the target. The round climate slider's mesh, texture, radius and animation appearance remain a separate research task and are intentionally not used to define the global design language.
