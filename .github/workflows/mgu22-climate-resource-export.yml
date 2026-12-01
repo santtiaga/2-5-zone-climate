@@ -58,7 +58,7 @@ jobs:
           cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/climatesliderround /tmp/mgu22-climate-export/swfk/id8/
           cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_climate_drawer /tmp/mgu22-climate-export/swfk/id8/
           cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/climate_slider_round_button /tmp/mgu22-climate-export/swfk/id8/
-          mkdir -p /tmp/mgu22-climate-export/swfk/id8/assetDB
+          mkdir -p /tmp/mgu22-climate-export/swfk/id8/assetDB/icons/class_default
           ICON_ROOT=MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default
           for icon in \
             icon_ArrowDown_ClimateSlider icon_ArrowUp_ClimateSlider icon_ClimateControlSync \
@@ -68,11 +68,12 @@ jobs:
             icon_Minus_ClimateSlider icon_Plus_ClimateSlider \
             icon_SeatHeating_LeftSeat icon_SeatHeating_RightSeat \
             icon_SeatVentilation_LeftSeat icon_SeatVentilation_RightSeat icon_WindScreen; do
-            cp -R "$ICON_ROOT/$icon" /tmp/mgu22-climate-export/swfk/id8/assetDB/
+            cp -R "$ICON_ROOT/$icon" /tmp/mgu22-climate-export/swfk/id8/assetDB/icons/class_default/
           done
-          mkdir -p /tmp/mgu22-climate-export/swfk/id8/assetDB/Illustrations
-          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/00_Baukasten/Illustrations/Tiles/Icon_Climate_Control /tmp/mgu22-climate-export/swfk/id8/assetDB/Illustrations/
-          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/00_Baukasten/Illustrations/Static/CID_CP_Climate_TemperatureAdjustmentUpperBody_* /tmp/mgu22-climate-export/swfk/id8/assetDB/Illustrations/ 2>/dev/null || true
+          mkdir -p /tmp/mgu22-climate-export/swfk/id8/assetDB/00_Baukasten/Illustrations/Tiles
+          mkdir -p /tmp/mgu22-climate-export/swfk/id8/assetDB/00_Baukasten/Illustrations/Static
+          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/00_Baukasten/Illustrations/Tiles/Icon_Climate_Control /tmp/mgu22-climate-export/swfk/id8/assetDB/00_Baukasten/Illustrations/Tiles/
+          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/00_Baukasten/Illustrations/Static/CID_CP_Climate_TemperatureAdjustmentUpperBody_* /tmp/mgu22-climate-export/swfk/id8/assetDB/00_Baukasten/Illustrations/Static/ 2>/dev/null || true
           cp MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/file-inventory.json /tmp/mgu22-climate-export/
           cp MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/extraction.json /tmp/mgu22-climate-export/
           mkdir -p /tmp/mgu22-climate-export/hmi-config /tmp/mgu22-climate-export/id8-registry
