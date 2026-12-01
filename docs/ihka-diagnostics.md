@@ -59,9 +59,7 @@ Candidate values implemented from the working table:
 | 70% | `46` |
 | SYNC | `64` |
 
-The writer requires a discovered IHKA entry at 0x78, an explicit arm action before each command,
-and disables transport-level retries for the write. It displays the raw positive/negative response
-or timeout. A positive `71 01 A1 22` means the ECU accepted the routine request; it does not prove
+The writer requires a discovered IHKA entry at 0x78 and an explicit Arm action before the first test command. After a positive ordinary response, the temperature slider remains armed for subsequent user touch/release actions; the separate SYNC action requires a fresh Arm action. Transport-level retries are disabled. The page displays the raw positive/negative response or timeout. A positive `71 01 A1 22` means the ECU accepted the routine request; it does not prove
 that the flap physically reached the requested position. The exact IHKA variant and selector
 semantics are still not independently confirmed by a captured target-car exchange.
 
