@@ -396,3 +396,53 @@ python tools/inspect_ramses_res_ids.py path/to/resource.res.ids --out reports/re
 ```
 
 Four standard-library tests cover the byte-order transform, namespace separation, duplicate IDs, duplicate names and malformed records. The test is included in GitHub Actions. This establishes and documents the observed sidecar syntax and transform; a real generic ID8 assetDB corpus is still needed to determine whether other resource families use the same sidecar grammar or additional registries.
+
+
+## ID8 assetDB family and package-layout audit (2026-12-01)
+
+This pass classifies only paths and package structures that are actually present in the retained inventory or decoded samples. It does not claim that the current inventory is a complete listing of every assetDB family.
+
+### Observed directory families
+
+| Family | Observed path pattern / sample | Observed companion files | What can be concluded |
+|---|---|---|---|
+| Generic icon widgets | `id8/assetDB/icons/class_default/icon_<semantic-name>/` | `widget.pbw`, bitmap `.res` package, and in most observed cases a matching `.res.ids` sidecar | Icon is packaged as a widget plus external bitmap resources; semantic variants are represented by separate package directories. |
+| Chassis/self-levelling icon variants | `icons/class_default/icon_SelfLevelingSuspension_{SUVUp,SUVDown,SedanUp,Sedan,SedanDown,SUV}/` | Same icon-widget pattern above | SUV/Sedan and Up/Down are explicit package-name variants. Whether these are separate runtime states, vehicle-class alternatives or distinct illustrations remains unresolved. |
+| Timer icon | `icons/class_default/icon_SelfTimer/` | `widget.pbw` and bitmap resource package; sidecar presence varies in the retained path list | Independent non-climate icon sample suitable for checking whether icon PBW structure is shared across unrelated semantics. |
+| Illustration / Baukasten | `id8/assetDB/00_Baukasten/Illustrations/Static/CID_CP_IPA_Superstack_TakeASelfie/widget.pbw` | Companion package files not established from the currently retained path excerpt | A distinct assetDB branch from `icons/class_default`; do not assume the same package layout or renderer path. |
+| Shared platform widget | `/usr/share/hmi/data/ro/common/id8/widget/ImportMenuBarPanelFadeTrigger.pbw` | No companion package set confirmed in the current accessible subset | Shared-widget candidate outside the assetDB icon tree. Its name is not proof of fade behavior. |
+
+### Package and sidecar rules established by decoded samples
+
+1. **PBW is a widget description/logic artifact, not the bitmap payload itself.** The current PBW inspector extracts named logic nodes, node/port type IDs, references, inline nodes and literal candidates while preserving raw bytes. It is intentionally structural; numeric node IDs are not globally assigned meanings.
+2. **Bitmap payloads are separate RAMSES `.res` containers.** The decoded Climate samples use RAMSES 27.0.140, resource type 57, a 24-byte main-TOC record, 72-byte bitmap metadata record and 49-byte payload header. Those exact layout assumptions are version- and resource-family-specific until independently verified against the generic icon packages.
+3. **A `.res.ids` file belongs to its corresponding resource container.** For the decoded samples, each 128-bit sidecar ID is converted to the main-TOC hash by reversing the first and second 8-byte halves independently. This produced complete one-to-one joins for the checked Climate bitmap/effect sidecars. It is a validated join for those packages, not yet a blanket guarantee for every assetDB package.
+4. **Sidecar names are semantic labels, not ordering instructions.** The decoder joins by transformed hash, keeps main-TOC `toc_index` separate from payload-order `data_index`, and rejects missing/duplicate identities. Never zip sidecar lines to payload records by line number.
+5. **Effects/meshes are distinct resource families.** The compact-resource decoder recognizes shader/effect descriptors and mesh attribute arrays in its observed format. Do not treat an icon bitmap `.res` as interchangeable with compact mesh/effect containers merely because both use RAMSES headers or `.res.ids` files.
+6. **Names and IDs stay in separate namespaces.** PBW node/port IDs, PBA fixed64 references, HMI focus IDs, RAMSES sidecar/TOC/data hashes and SOME/IP deployment identifiers are not cross-joined without a direct structural mapping.
+
+### What the current path evidence does not establish
+
+- Whether all `class_default` icon packages contain exactly the same filenames and resource types.
+- Whether `widget.pbw` references the bitmap resources directly, through a PBX/scene descriptor, or through an intermediate registry for every icon family.
+- Whether SUV/Sedan and Up/Down variants are selected by coding, vehicle context, animation state or separate application references.
+- Whether the `00_Baukasten/Illustrations/Static` branch uses the same PBW/RAMSES packaging as icons.
+- Whether all assetDB families use the Climate-validated RAMSES 27.0.140 sidecar transform.
+- Whether the shared menu fade-trigger PBW uses the same node/port semantics as the Climate widgets.
+
+### Recommended decode order when local archive bytes are available
+
+1. Decode one `class_default` icon package end-to-end: PBW graph, every sibling `.res` plus its own `.res.ids`, and any referenced scene/effect/mesh package.
+2. Repeat with a semantically unrelated icon (`SelfTimer`) to test which PBW fields and resource packaging conventions are actually common.
+3. Decode `ImportMenuBarPanelFadeTrigger.pbw` independently; compare raw node/port signatures, named references and literal types, not just numeric IDs.
+4. Inspect the Baukasten illustration package as a separate family rather than assuming it is another icon.
+5. Only after two or more unrelated families agree, promote a package-layout or node-semantics rule from sample-specific to shared-platform evidence.
+
+### Current confidence
+
+- **Confirmed:** assetDB contains at least the `icons/class_default` and `00_Baukasten/Illustrations/Static` branches listed above; the named chassis/self-timer icon package paths exist in the retained inventory.
+- **Confirmed for decoded Climate packages only:** PBW structural extraction; RAMSES bitmap/effect sidecar-to-TOC identity transformation; TOC/data index distinction.
+- **Strong lead:** icon package convention of PBW + bitmap resource container + optional/present `.res.ids` sidecar.
+- **Unknown:** generic icon binary internals, cross-family PBW node semantics, theme bindings, state selection and full assetDB taxonomy.
+
+The exact next input needed for binary decoding is already identified by the archive collector: the original filesystem ZIP archives are not present in the current accessible upload, so no additional Climate-only extraction will help.
