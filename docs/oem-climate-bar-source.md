@@ -180,3 +180,8 @@ A protobuf-aware walk of all sampler-name fields gives exactly:
 - Round climate slider: 14 bindings — `tex0` (14).
 
 The names match the sampler names in the extracted effect shaders. There is no `tex02` uniform and no texture-to-sampler mismatch here. The earlier warning about `tex02` versus `tex0` is withdrawn.
+
+
+## Effect source mapping
+
+All five named scene effects have been linked to their exact extracted vertex/fragment source pairs by the effect metadata's embedded shader-resource hash and the payload index. The mapping is in `docs/oem-climate-bar-effect-toc-map.md`. The source files are also retained with semantic filenames in the research ZIP at `climate_bar/shaders/semantic/`.
