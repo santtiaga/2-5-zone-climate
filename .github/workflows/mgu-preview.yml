@@ -37,7 +37,8 @@ jobs:
         run: |
           node tests/state.test.js
           node tests/vehicle_profile.test.js
-          node tests/ihka_actuator.test.js\n          node tests/mgu22_climate_ui.test.js
+          node tests/ihka_actuator.test.js
+          node tests/mgu22_climate_ui.test.js
 
       - name: Test OEM temperature tick geometry
         run: node tests/climate_scale_geometry.test.js
