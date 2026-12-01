@@ -47,7 +47,8 @@ class HmiFidRegistryScannerTests(unittest.TestCase):
                 zf.writestr("registry/text_ids.bin", b"xx" + fid.to_bytes(4, "big"))
             hits = mod.scan_zip(archive, {"0x20033340": mod.make_patterns(fid)})
         self.assertTrue(any("registry/text_ids.bin" in h["source"] for h in hits))
-        self.assertTrue(any(h["offset"] == 2 and h["match_type"] == "uint32_be" for h in hits))
+        self.assertTrue(any(h["offset"] == 2 and h["match_type"] == "uint32_be"
+                            and h["fid"] == "0x20033340" for h in hits))
 
 
     def test_tar_scan_checks_every_fid_in_each_member(self):
