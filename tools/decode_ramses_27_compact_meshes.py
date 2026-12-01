@@ -37,6 +37,8 @@ def read_toc(data: bytes, base: int, count: int):
         key, offset = data[pos:pos + 16].hex(), u64(data, pos + 16)
         if offset >= len(data):
             raise ValueError(f"TOC {i}: metadata offset out of range")
+        if key in result:
+            raise ValueError(f"Duplicate main TOC hash at entries {result[key][0]} and {i}: {key}")
         result[key] = (i, offset)
     return result
 
@@ -94,7 +96,10 @@ def read_ids(path: Path):
         match = re.fullmatch(r"\s*(0x[0-9a-fA-F]{32})\s+(.+?)\s*", line)
         if not match:
             raise ValueError(f"{path}:{line_no}: malformed ID entry")
-        result[sidecar_to_toc_hash(match.group(1))] = match.group(2)
+        key = sidecar_to_toc_hash(match.group(1))
+        if key in result:
+            raise ValueError(f"{path}:{line_no}: duplicate semantic resource ID {match.group(1)}")
+        result[key] = match.group(2)
     return result
 
 def split_shader(raw: bytes):
