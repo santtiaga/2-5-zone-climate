@@ -39,10 +39,14 @@ Source: `st_car_climate_2023_main_player_haxn.pba`
 - State: `LT_State_ClimateMenu_8_2`
 - State ID: `0x2050000009e`
 - The state has `SyncButtonPresent`.
+- Automatic table: `LT_Table_Climate_8_2_Automatic`, widget ID `0x205000000dc`.
+- Manual table: `LT_Table_Climate_8_2_Manual`, widget ID `0x205000000d0`.
+- Manual buttons are separate instances: left/right upper ventilation `0x205000000df` / `0x205000000e0`; left/right lower ventilation `0x205000000e1` / `0x205000000e2`; left/right seat `0x205000000e3` / `0x205000000e4`; windscreen demister `0x205000000e5`.
+- Manual sliders: left `0x205000000e6`, right `0x205000000e7`, center `0x205000000e8`.
 - It contains automatic and manual climate table definitions.
-- The manual table contract includes `Climate2Zone`, left/right upper/lower seat active flags, `WindscreenDemisterActive`, `AnimationLevelLeft`, `AnimationLevelRight`, `AnimationLevelWindscreenDemister`, seat heating/ventilation flags, and animation enablement.
+- The manual table contract includes `Climate2Zone`, left/right upper/lower seat active flags, `WindscreenDemisterActive`, `AnimationLevelLeft`, `AnimationLevelRight`, `AnimationLevelWindscreenDemister`, seat heating/ventilation flags, and animation enablement. The automatic table contract includes `LevelDriverUpper`, `LevelDriverLower`, `LevelCoDriverUpper`, `LevelCoDriverLower`, `LevelWindscreen`, `Recirculate`, `AnimationEnabled`, and `OffText`.
 - The automatic table contract includes `LevelDriverUpper`, `LevelDriverLower`, `LevelCoDriverUpper`, `LevelCoDriverLower`, `LevelWindscreen`, `Recirculate`, `AnimationEnabled`, and `OffText`.
-- Manual controls are split into left/right upper/lower ventilation buttons, left/right seat buttons, a windscreen demister button, left/right/center manual sliders, and bottom climate-menu buttons/sliders.
+- Manual controls are split into left/right upper/lower ventilation buttons, left/right seat buttons, a windscreen demister button, left/right/center manual sliders, and bottom climate-menu buttons/sliders. The left/right bottom sliders are `0x205000000dd` / `0x205000000de`; the central touch slider is `0x20500000011`.
 
 The PBA contains the widget parameter bindings, while the corresponding shared ID8 widget definitions in `ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget` describe the reusable component layouts. Important files include:
 
