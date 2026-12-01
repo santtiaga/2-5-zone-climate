@@ -146,5 +146,8 @@ Research references:
 - `docs/oem-climatemenu-slider-contract.md` — PBW/PBA chain for Value, Text, icons and focus IDs.
 - `tools/extract_mgu22_climate_payload.py` — focused extractor with the buttonbarslider path filter corrected.
 - `tests/test_extract_mgu22_climate_payload.py`
+- `research/oem_buttonbarslider_inventory.json` — source file sizes and SHA-256 values for both buttonbarslider deliveries.
+- `tools/verify_oem_resource_hashes.py` — verifies recovered source files against the inventory.
+- `tests/test_verify_oem_resource_hashes.py`
 
 The manual and automatic scene assets are OEM visual resources. The PBA parameter names are verified parent/child interface fields; their underlying live SOME/IP signals, units and ECU providers remain a separate validation task.
