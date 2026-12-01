@@ -10,7 +10,13 @@ let withAlpha = (colour, alpha) => {
 };
 try { withAlpha = require('./kit/canvas').withAlpha; } catch (_) { /* Host-side tests do not package the MGU kit. */ }
 
-const MENU_STEPS = Object.freeze([0, 1, 2, 3, 4]);
+// Source-derived from the production id8_button_bar_slider mesh/shader.
+// Five progress regions are separated by four gaps; Value=0 suppresses fill/glow.
+const MENU_STEPS = Object.freeze([1, 2, 3, 4, 5]);
+const MENU_VALUE_PROGRESS = Object.freeze([0, 0.19, 0.3915, 0.5955, 0.7958, 1]);
+const MENU_SEGMENTS = Object.freeze([
+    [0, 55], [61, 116], [122, 176], [182, 236], [243, 301]
+]);
 const MANUAL_BUTTONS = Object.freeze([
     { id: 'upper-left', label: 'Upper left', glyph: 'UL' },
     { id: 'upper-right', label: 'Upper right', glyph: 'UR' },
@@ -119,7 +125,7 @@ function drawCabin(cv, t) {
     cv.fillRect(500, 356, 20, 2, withAlpha('#dce4e8', 0.28));
 }
 
-function drawMenuSlider(cv, t, x, y, width, label, selected) {
+function drawMenuSlider(cv, t, x, y, width, label, value) {
     cv.gradientRect(x, y, width, 76, [
         [0, withAlpha('#ffffff', 0.055)],
         [1, withAlpha('#ffffff', 0.018)]
@@ -127,27 +133,26 @@ function drawMenuSlider(cv, t, x, y, width, label, selected) {
     cv.fillRect(x, y, width, 1, withAlpha('#ffffff', 0.11));
     cv.fillRect(x, y + 75, width, 1, withAlpha('#ffffff', 0.08));
     drawLabel(cv, x + 13, y + 21, label, t.dim, 11);
-    const left = x + 14, right = x + width - 14, trackY = y + 48;
-    const step = (right - left) / 4;
-    for (let i = 0; i < MENU_STEPS.length; i++) {
-        const px = left + step * i;
-        cv.fillRect(px - 1, trackY - 5, 2, 10, i === selected ? t.accent : '#737b80');
-        if (i < 4) {
-            cv.fillRect(px + 2, trackY - 1, step - 4, 2, withAlpha('#c5ccd0', 0.20));
-        }
-    }
-    // The production ClimateMenu slider has five positions and four shader-defined gaps.
-    // The cursor proportions are derived from assets/oem_id8/cursor_geometry.json.
-    const markerX = left + step * selected;
-    const markerW = 30, markerY = trackY - 15;
-    cv.quad([
-        [markerX - markerW / 2, markerY],
-        [markerX + markerW / 2, markerY],
-        [markerX + markerW / 2 - 3, markerY + 9],
-        [markerX - markerW / 2 + 3, markerY + 9]
-    ], t.text);
-}
 
+    // The production widget is a five-segment progress bar, not five tick marks.
+    // These segment/gap proportions come from the OEM 88-vertex glow mesh.
+    const normalizedValue = Math.max(0, Math.min(5, Math.round(Number(value) || 0)));
+    const progress = MENU_VALUE_PROGRESS[normalizedValue];
+    const trackX = x + 14;
+    const trackY = y + 43;
+    const trackWidth = width - 28;
+    const scale = trackWidth / 301;
+    const fillWidth = progress * trackWidth;
+    MENU_SEGMENTS.forEach(([from, to]) => {
+        const sx = trackX + from * scale;
+        const sw = (to - from) * scale;
+        cv.fillRect(sx, trackY, sw, 8, withAlpha('#c5ccd0', 0.25));
+        const activeWidth = Math.max(0, Math.min(sw, fillWidth - from * scale));
+        if (activeWidth > 0) {
+            cv.fillRect(sx, trackY, activeWidth, 8, withAlpha('#e1e6e9', 0.88));
+        }
+    });
+}
 function drawStroke(cv, x1, y1, x2, y2, thickness, colour) {
     const dx = x2 - x1, dy = y2 - y1;
     const length = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -220,9 +225,9 @@ function drawClimateHome(cv, t, options) {
     drawCabin(cv, t);
 
     drawLabel(cv, 1000, 143, 'CLIMATE MENU', t.dim, 12);
-    drawMenuSlider(cv, t, 1000, 154, 250, 'LEFT MENU', 2);
-    drawMenuSlider(cv, t, 1270, 154, 250, 'RIGHT MENU', 2);
-    drawMenuSlider(cv, t, 1000, 240, 520, 'CENTER TOUCH MENU', 2);
+    drawMenuSlider(cv, t, 1000, 154, 250, 'LEFT MENU', 0);
+    drawMenuSlider(cv, t, 1270, 154, 250, 'RIGHT MENU', 0);
+    drawMenuSlider(cv, t, 1000, 240, 520, 'CENTER TOUCH MENU', 0);
 
     drawLabel(cv, 66, 401, 'MANUAL FUNCTIONS', t.dim, 11);
     const startX = 64, gap = 8, buttonW = 202;
@@ -256,6 +261,8 @@ function drawClimateHome(cv, t, options) {
 
 module.exports = {
     MENU_STEPS,
+    MENU_VALUE_PROGRESS,
+    MENU_SEGMENTS,
     MANUAL_BUTTONS,
     drawClimateHome
 };
