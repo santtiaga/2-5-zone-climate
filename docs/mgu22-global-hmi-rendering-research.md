@@ -36,12 +36,29 @@ The Library's `mgu_file_inventory.txt` was searched directly; no new filesystem 
 
 ### 1. HMI context and menu-settings services exist
 
-The same inventory also contains:
-- ROOT_rootfs/usr/lib/libde.bmw.infotainment.hmi.hmicontext2.proxy.someip.so.3.2.3-54.1.1
-- ROOT_rootfs/usr/lib/libde.bmw.infotainment.hmi.hmicontext2.stub.someip.so.3.2.3-54.1.1
-- ROOT_rootfs/usr/lib/libde.bmw.infotainment.hmi.hmimenusettings.stub.someip.so.3.2.3-54.1.1
+The inventory contains both proxy and stub libraries for HmiContext2 and HmiMenuSettings:
+- HmiContext2 proxy: Build ID `2df911c91d2804a1f3023b0944221683289c9848`
+- HmiContext2 stub: Build ID `269eeebb46cff0fd8cc2b3f814d18e0aeb1187ba`
+- HmiMenuSettings proxy: Build ID `42248de755ab7d0ec59901bba97f91afd94b41c8`
+- HmiMenuSettings stub: Build ID `29291554192c471898469968eb66d4cce65ce1f3`
 
 These are additional candidates for the global interaction/window-state model. Their names suggest HMI context and menu settings, but the inventory alone does not prove which state variables, events or UI transitions they own. They should be analyzed alongside UITheme/Hmicolor, not conflated with rendering resources.
+
+### 1a. Inventory-level service matrix
+
+The inventory can now be used to distinguish the service families and their captured binaries:
+
+| Service family | Proxy present | Stub present | Inventory evidence |
+|---|---:|---:|---|
+| UITheme | yes | yes | Build IDs `667e146bd2c74805a376e160f1238e132172869c` / `9b3c23eb8599cefd0f353002e7dfad30b770ac2f` |
+| Hmicolor | yes | yes | Build IDs `0fb8e3892ea7a5ca29a6c08526948d260d3537e6` / `4b56fa4881a74ddacf22fbb7d720a53cf52b3ee7` |
+| ColorRegistryUpdateService | not found in inventory | yes | Stub Build ID `38350f6d6fe919f9ad53827a2c43a19d1392857` |
+| HmiContext2 | yes | yes | Build IDs listed above |
+| HmiMenuSettings | yes | yes | Build IDs listed above |
+
+All listed libraries are stripped AArch64 ELF objects. Build IDs provide stable binary identities for subsequent extraction and comparison, but do not expose methods or semantics. The inventory search did not find a file named `someip-interfaces.json`; this is only a negative result against the current path inventory, not proof that no service deployment metadata exists under another name or inside an archive.
+
+This matrix changes the working model: global appearance and interaction are likely mediated by several separate service families. It is still premature to assign palette ownership to UITheme, actual color values to Hmicolor, or menu state to HmiMenuSettings without decoding interface contracts and consumers.
 
 ### 2. Shared UI theme service exists
 
