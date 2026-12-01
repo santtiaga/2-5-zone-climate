@@ -388,3 +388,10 @@ A third cross-application pass now compares MediaPlayer and Efficiency with Equa
 The reusable app framework is also clearer: `PanelBackground` / `ImportPanels` expose panel type, corner geometry, opacity, container state, shadows, edges-only and navigation-transparency controls; WideTablet/Fullscreen templates expose distinct background, cursor, shadow, content and foreground render entry points. Popup templates are separate overlay compositions with their own dimmer, panel geometry, positioning and animation imports. This supports a shared application-page framework combined with app-specific content layouts; it does not imply one universal panel or identical screen composition.
 
 See [application page composition, MediaPlayer, Efficiency and panel contracts](docs/oem-id8-application-page-composition-media-efficiency-panels-2026-12-02.md). Findings remain source-level; token names are not resolved dimensions and no pixel-accurate runtime reconstruction is claimed.
+
+
+### Application content patterns: MyModes and VehicleStatus — 2026-12-02
+
+The next cross-app pass adds two distinct content patterns. `LT_Table_MyModes` composes artwork, title/description text, round preview icon, flat/dim overlay, left/right time metadata and a continuous progress bar, with independent layout/render-pass branches. `LT_Button_VehicleStatus` is a specialized two-line list row with primary/secondary text classes, an icon-with-counter child, optional graphic, external icon-color controls and tokenized margins. These examples reinforce that ID8 application pages reuse text classes, list-entry contracts, geometry tokens and render/content regions while arranging content differently per app.
+
+See [MyModes and VehicleStatus application content patterns](docs/oem-id8-application-mymodes-vehiclestatus-content-patterns-2026-12-02.md). As with earlier reports, this is PBW source evidence, not resolved pixel geometry or a runtime screenshot.
