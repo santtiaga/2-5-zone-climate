@@ -11,9 +11,9 @@ const cases = [
   ['outline_round_u_Scale', 100, 0.4175438583],
   ['outline_round_u_Scale', 320, 1]
 ];
-for (const [name, time, expected] of cases) {
-  const actual = evaluateSizeXCurve(name, time);
-  assert(Math.abs(actual - expected) < 1e-6, name + '@' + time + ': ' + actual);
+for (const [name, inputValue, expected] of cases) {
+  const actual = evaluateSizeXCurve(name, inputValue);
+  assert(Math.abs(actual - expected) < 1e-6, name + '@' + inputValue + ': ' + actual);
 }
 // Clamp behavior at both ends.
 assert.strictEqual(evaluateSizeXCurve('progress_u_Scale', -10), 0);
@@ -22,10 +22,10 @@ assert.strictEqual(evaluateSizeXCurve('outline_round_u_Scale', 400), 1);
 // The curves must remain finite and non-decreasing throughout their source domain.
 for (const name of ['progress_u_Scale', 'outline_round_u_Scale']) {
   let previous = -Infinity;
-  for (let time = 0; time <= 320; time += 1) {
-    const value = evaluateSizeXCurve(name, time);
-    assert(Number.isFinite(value), name + ' produced a non-finite value at ' + time);
-    assert(value >= previous - 1e-9, name + ' is not monotonic at ' + time);
+  for (let inputValue = 0; inputValue <= 320; inputValue += 1) {
+    const value = evaluateSizeXCurve(name, inputValue);
+    assert(Number.isFinite(value), name + ' produced a non-finite value at ' + inputValue);
+    assert(value >= previous - 1e-9, name + ' is not monotonic at ' + inputValue);
     previous = value;
   }
 }
