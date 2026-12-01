@@ -10,6 +10,7 @@ Parent branch HEAD before this checkpoint: `f5f8527d45c752f567ebfb72b2fc38410f2d
 3. Added [HMI applet loader inventory and LFS retrieval boundary](oem-hmi-applet-loader-inventory-2026-12-01.md).
 4. Updated `MGU22_filesystem/README.md` with the climate applet paths, LFS object limitations and research links.
 5. Confirmed the branch before the filesystem README update was at `3a7af87e7a12d0c4034455853c4cca83afc82d38`; filesystem README update committed as `f5f8527d45c752f567ebfb72b2fc38410f2de8f3`.
+6. Updated the root README link to this latest checkpoint in commit `16e9eacd1fefc3cc67d4004ea20b7555aeb36c55`.
 
 ## New confirmed observations
 
@@ -39,4 +40,4 @@ Parent branch HEAD before this checkpoint: `f5f8527d45c752f567ebfb72b2fc38410f2d
 
 ## Repository state
 
-All research changes from this continuation were made on `research/mgu22-resource-id-joins`. The app's primary development branch was not changed. The latest commit after writing this checkpoint should be verified from the branch ref before resuming.
+All research changes from this continuation were made on `research/mgu22-resource-id-joins`. The app's primary development branch was not changed. The branch HEAD immediately before this final checkpoint refresh was verified as `16e9eacd1fefc3cc67d4004ea20b7555aeb36c55`. The checkpoint refresh itself creates the next commit; verify the branch ref again when resuming.
