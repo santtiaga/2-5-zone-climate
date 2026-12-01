@@ -108,11 +108,11 @@ def scan_tar(path: Path, all_patterns: dict[str, list[tuple[str, bytes]]]) -> li
         for member in archive:
             if not member.isfile():
                 continue
-            stream = archive.extractfile(member)
-            if stream is None:
-                continue
-            with stream:
-                for fid, patterns in all_patterns.items():
+            for fid, patterns in all_patterns.items():
+                stream = archive.extractfile(member)
+                if stream is None:
+                    continue
+                with stream:
                     hits.extend(scan_stream(stream, f"{path}!/{member.name}", patterns))
     return hits
 
@@ -126,6 +126,7 @@ def scan(roots: list[Path], archives: list[Path], fids: list[int]) -> dict:
         candidates = [root] if root.is_file() else sorted(p for p in root.rglob("*") if p.is_file())
         for path in candidates:
             if path.suffix.lower() in {".zip", ".tar", ".tgz", ".gz", ".ipk"}:
+                # Archives are scanned structurally through --archive, not as opaque bytes.
                 continue
             try:
                 # Open once and scan every FID pattern against the same byte stream.
