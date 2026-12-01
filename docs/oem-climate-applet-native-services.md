@@ -1,13 +1,12 @@
-# MGU22 climate applet — native plugin registration and SOME/IP proxy lead
+# MGU22 climate applet — native plugin registration and recovered SOME/IP proxies
 
-## Source
+## Source files
 
-The research report extracted the following source file from the original MGU22
-filesystem archive:
+The supplied `MGU_climate_upload.zip` contains the exact native applet XML:
 
-mgu22_filesystem/ivi_fs/rootfs/usr/lib/hmi/applet/car_climate.xml
+`ivi_fs/rootfs/usr/lib/hmi/applet/car_climate.xml`
 
-The XML registers five plugin exports for AppletId 0x00000205 (decimal 517):
+The XML registers five plugin exports for AppletId `0x00000205`:
 
 | Exported symbol | Implemented interface | Version | DebugIdentifier |
 |---|---|---|---|
@@ -17,75 +16,79 @@ The XML registers five plugin exports for AppletId 0x00000205 (decimal 517):
 | CarClimatePublish | IAppletPublish | 1.0.0.0 | car::climate::CClimatePublish |
 | CAppletDeveloperSidPublish205 | IAppletPublish | 1.0.0.0 | CAppletDeveloperSidPublish |
 
-The plugin bundle and variant client have autostartDelay="0". The other entries
-do not specify an autostart delay in this XML.
+The plugin bundle and variant client have `autostartDelay="0"`. The XML does not specify their methods, fields, topics or runtime data contract.
 
-## Why this matters to the slider Value investigation
+## Recovered climate SOME/IP proxy binaries
 
-The production PBA/PBW graph shows how the ClimateMenu child inputs are wired
-into visual controls, but it does not identify the upstream producer of Value.
-The applet XML establishes that this climate applet is also backed by native
-HMI plugin services and two IAppletPublish implementations.
+The raw, non-empty libraries were included in the supplied archive and have now been extracted and inspected:
 
-This creates a concrete next layer to inspect:
+| Library | Bytes | SHA-256 | Build ID |
+|---|---:|---|---|
+| `libde.bmw.infotainment.climate.climatemaster.proxy.someip.so.3.2.3-54.1.1` | 2,615,352 | `c4cb732aa7572ab781d3b367c5855847930ff96221a18f4db4790ec27c0de6fb` | `cb5e96d5839380e34f17f1427f65b2d46b73cd72` |
+| `libde.bmw.infotainment.climate.proxy.someip.so.3.2.3-54.1.1` | 1,726,504 | `6453ec3c1e1b22bd0adb76e0b60e9adb952acc93f20e84c4a1e50505c896d3df` | `14b1ab9163becc0bc75f43e0a667b46b1b47cbe7` |
 
-1. ClimateAppletServices — applet-scoped HMI plugin bundle.
-2. CClimateAppletVariantClient — applet/vehicle-variant client.
-3. CarClimatePublish — applet publish endpoint.
-4. CAppletDeveloperSidPublish205 — additional publish endpoint.
+Both are stripped AArch64 ELF shared objects. Their dependencies include CommonAPI-SomeIP, CommonAPI and vsomeip3.
 
-The names suggest likely areas of responsibility, but the XML alone does not
-specify their methods, fields, topics, signal subscriptions or data contract.
-Do not infer that CarClimatePublish publishes Value or that these components
-are the direct source of the slider's input.
+The climate proxy contains the literal interface names:
 
-## Climate SOME/IP proxy libraries in the source inventory
+- `de.bmw.infotainment.climate.Climate:v1_0`
+- `de.bmw.infotainment.climate.Climate2:v1_1`
 
-The full source ZIP inventory lists two native climate-related proxy libraries
-under ROOT_rootfs/usr/lib:
+The ClimateMaster proxy contains generated deployment symbols for the `ClimateMaster:v1_0` interface.
 
-| Library | Uncompressed size | CRC32 |
-|---|---:|---|
-| libde.bmw.infotainment.climate.climatemaster.proxy.someip.so.3.2.3-54.1.1 | 2,615,352 | 1ad10e75 |
-| libde.bmw.infotainment.climate.proxy.someip.so.3.2.3-54.1.1 | 1,726,504 | 65235943 |
+## Rear climate structures found in the raw climate proxy
 
-The corresponding zero-size SONAME/symlink entries are also present in the
-inventory. Package metadata is recorded under
-ROOT_rootfs/var/lib/opkg/info/ for package versions 3.2.3-54.1.
+The generated symbols include:
 
-These are package inventory records, not recovered library bytes. The current
-workspace does not contain the original full filesystem ZIP, so neither the
-ELF dynamic symbol tables nor embedded strings have been inspected yet.
+- `StatusClimateFondWrapper`: rear-compartment mode, blower, air-injection, MAX A/C and left/right temperature status members.
+- `ControlClimateFondWrapper`: rear left/right temperature, blower, mode, MAX A/C and air-injection control members.
+- `StatusACFond2Wrapper`: 2-tier/3-tier rear status members, temperature targets, blower and air-distribution members.
+- `ControlACFondWrapper`: 2-tier/3-tier rear control operation members.
+- `StatusOperatingElementStratificationWrapper`: DR/PS operating-element stratification statuses.
 
-## Important distinction
+The ClimateMaster proxy also contains `requestStratificationTemperature` and `statusTemperatureStratification`. Their relationship to rear `AIC_FOND_SCHICHT_POT` remains unproven.
 
-There are now three separate layers in the evidence graph:
+The climate proxy contains `StatusSync` and `OperationSync` generated types. Their enum values and relation to the user's observed 100% special state are unresolved.
 
-| Layer | What is confirmed | What remains unknown |
+See [recovered rear-zone proxy contract](oem-climate-proxy-rear-contract.md) for the full generated member list and evidence boundaries.
+
+## What this establishes — and what it does not
+
+| Layer | Confirmed | Still unknown |
 |---|---|---|
-| PBA/PBW | Child parameter mappings, UI focus IDs, Value-to-asset input | Upstream live data binding |
-| Native climate applet XML | Plugin export names and interface types | Plugin methods and published fields |
-| SOME/IP proxy package inventory | Two climate proxy shared-library packages and versions | Service/interface IDs, events, structures and field semantics |
+| Native applet XML | Plugin export names and interface types | Plugin implementation, methods and data contract |
+| Raw climate proxy ELF | Two interface identifiers, generated rear status/control structures | Service/instance/event/method IDs, enum values and target-car availability |
+| ClimateMaster proxy ELF | ClimateMaster request/status deployment symbols | Exact payload semantics and relation to the generic ClimateMenu slider |
+| PBA/PBW | Child parameter mappings and Value-to-asset input | Upstream live data binding |
 
-The existence of a climate SOME/IP proxy does not by itself prove which
-service or field supplies this particular UI slider.
+The presence of rear control structures does not prove that the production ClimateMenu slider uses them. Do not infer that `CarClimatePublish` publishes `Value` until the native publish/provider path is traced.
 
-## Reproduction / next binary inspection
+## Hmi8 scan evidence
 
-Once the original source ZIP or extracted ROOT_rootfs tree is available:
+The full filesystem inventory and ELF scan report show 3,087 ELF files scanned. The scan found these climate identifiers inside `ivi_fs/rootfs/usr/bin/Hmi8`:
 
-- inspect the climate proxy DSOs with readelf -d, readelf -Ws and strings;
-- inspect the HMI plugin shared objects implementing the XML export names;
-- correlate discovered proxy service/event types with the native publish layer;
-- only then test whether the ClimateMenu Value input is fed by one of those
-  services.
+- `ClimateAppletServices`
+- `ClimateApplet`
+- `CClimateAppletVariantClient`
+- `CarClimatePublish`
+- `CAppletDeveloperSidPublish205`
+- `ClimatePluginBundle`
+- `car::climate::`
+- `car_climate`
+- `ClimateMaster`
+- `ClimateMenu`
 
-No ECU, service ID, event ID, field unit or vehicle-control command is inferred
-from the current XML/inventory evidence.
+The same scan found `ClimateMaster`, `airBlowLevel` and `temperatureAbsolute` in the recovered ClimateMaster proxy, and `ClimateMaster` in `IPALucy`.
 
-## External-source check
+This is string evidence only. The raw Hmi8 binary is not part of `MGU_climate_upload.zip`; previous Hmi8 symbol/disassembly reports remain the basis for the applet method analysis. The Hmi8 string hits do not prove that Hmi8 implements every registered plugin export rather than loading or registering them.
 
-Exact public searches for ClimateAppletServices, CarClimatePublish,
-CClimateAppletVariantClient and the climate proxy library names returned no
-relevant source or interface definitions. The current analysis therefore treats
-these as reverse-engineering leads, not publicly documented APIs.
+## Next binary-analysis steps
+
+1. Map each rear wrapper to the owning `Climate` or `Climate2` interface.
+2. Decode the generated deployment objects and constructor writes; do not label fields as service/event IDs until validated.
+3. Recover field serialization order, primitive widths and enum values.
+4. Trace `ClimateAppletServices` and `CarClimatePublish` through Hmi8 and the provider.
+5. Correlate the provider with the production PBA/PBW input path.
+6. Add optional app watchers only after the actual interface catalog confirms the field names and target-car availability.
+
+No ECU, service ID, event ID, field unit or vehicle-control command is inferred solely from the XML or symbol names.
