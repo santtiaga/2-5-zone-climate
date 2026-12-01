@@ -105,7 +105,7 @@ The sync deployments are more specifically attached to the front A/C wrapper typ
 - the numeric enum values;
 - any relationship to IHKA RoutineControl selector `0x17` or byte `0x64`.
 
-The separate ClimateMaster proxy exposes `requestStratificationTemperature` and `statusTemperatureStratification`. Their relation to the rear BDC parameter `AIC_FOND_SCHICHT_POT` remains unresolved.
+The separate ClimateMaster proxy exposes `requestStratificationTemperature` and `statusTemperatureStratification`; the method takes an 8-bit `OperationZone` and a vector of `TemperatureStratification` records. Their structure and unresolved zone mapping are documented in [the ClimateMaster stratification contract](oem-climatemaster-stratification-contract.md). Their relation to the rear BDC parameter `AIC_FOND_SCHICHT_POT` remains unresolved.
 
 ## 4. What this corrects in the earlier research
 
