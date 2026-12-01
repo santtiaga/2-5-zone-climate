@@ -36,6 +36,7 @@ The circular \`LT_Slider_ClimateRound\` belongs to a separate reusable/demo asse
 - The PBA establishes child-widget composition and parameter names, not the live signal source or physical semantics.
 - Rear ClimateFond proxy structures are separate from the generic ClimateMenu widget and have not been joined to its HMI binding.
 - No exact production icon FID-to-bitmap mapping is claimed in this scaffold.
+- The ClimateMenu progress-bar shader sources, SizeX/Value model curves and resource manifest are now copied to `assets/oem_id8/buttonbarslider/`. The MGU canvas renderer uses source-derived segment proportions and progress keys, but does not execute the original GLSL, reproduce the shader-generated background, or render the original glow bitmap/mesh yet. Theme-token values are also unresolved.
 - The 21.0° display in the browser/native visual shell is explicitly demo content, not a readback from the vehicle.
 - The browser preview is not a pixel-exact screenshot reconstruction; native rendering still requires an on-device comparison.
 
@@ -54,8 +55,9 @@ The circular \`LT_Slider_ClimateRound\` belongs to a separate reusable/demo asse
 
 ## Next implementation pass
 
-1. Join the seven manual button FIDs and remaining ClimateMenu icon FIDs to the global HMI registry.
-2. Recover the exact automatic/manual table textures and effect bindings into a compact, app-usable asset pack.
-3. Replace geometric placeholder glyphs only where the resource identity and state variant are confirmed.
-4. Bind only verified live climate signals; keep requested and reported values separate.
-5. Validate rotary/touch focus and cursor states on the target MGU22 device.
+1. Resolve the five production PBA HMI resource IDs against the global HMI registry; do not infer icon identity from generic widget names.
+2. Materialize the exact manual/automatic table bitmaps, meshes and GLSL from the recovered source archive into a compact app-usable asset pack.
+3. Port the ClimateMenu background/progress/glow shaders and verify SizeX curve interpolation before claiming pixel fidelity.
+4. Replace geometric placeholders only after exact resource and state joins are confirmed.
+5. Bind only verified live climate signals; keep requested and reported values separate.
+6. Validate rotary/touch focus and cursor states on the target MGU22 device.
