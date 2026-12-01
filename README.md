@@ -86,10 +86,25 @@ The **Catalog grabber** page provides an explicit `Grab catalog` action. It read
 No climate-control write, Tasu method call, diagnostic session or actuator command is implemented. A preview build is not an installable MGU package and the app has not been tested on the target head unit. Declared climate signal fields still require validation against the car's actual SOME/IP catalog. Their interfaces are marked optional so a missing field does not block installation.
 
 
-Browser preview 0.1.9 adds a Round slider lab for scrubbing the extracted ID8 `progress_u_Scale` and `outline_round_u_Scale` curves. The circular drawing is explicitly provisional; OEM ring geometry and touch mapping remain unresolved.
+Browser preview 0.1.9 adds a Round slider lab for inspecting the extracted ID8 `progress_u_Scale` and `outline_round_u_Scale` SizeX response curves. The inspector's 0–320 control is the source widget's SizeX input domain, not elapsed animation time. The circular drawing is explicitly provisional; OEM ring geometry and touch mapping remain unresolved.
 
 
 Browser preview 0.1.9 expands the round-slider lab with separate progress, outline, reflection and edit-glow layers plus adjustable widget opacity inputs. Layer relationships and the reflection multiply are sourced from the decoded PBW/PBX; SVG artwork and shader-to-radial adaptation remain provisional.
 
 
 The Round slider lab includes a division shader inspector exposing `NumSegments`, `u_Scale`, and `u_Opacity`. Its 1D alpha-mask plot follows the recovered `fx_divisions` equations; the SVG radial tick arrangement remains provisional because the OEM ring mesh and bitmap payloads are not yet present in the repository.
+
+
+## MGU22 / ID8 reverse-engineering reference
+
+The separate research branch `research/mgu22-resource-id-joins` contains source-derived resource maps, PBW logic-node findings, exact round-slider scene bindings, a 14-curve SizeX response dataset and a host-side evaluator. These are engineering references for the BMW MGU22 / iDrive 8 climate assets; they do not change the app's initial MGU ID7 runtime target.
+
+Important curve-domain note: the round climate PBW's curves map `SizeX` input values to visual outputs. They are not elapsed-time animations. The 0–320 values are input-domain coordinates. The chained `glow_rotateX` curve takes the output of `revolvedSurface1_rotateX1`.
+
+See:
+- `docs/mgu22-resource-index-mapping.md`
+- `docs/mgu22-pbw-logic-node-types.md`
+- `docs/oem-climate-round-curve-bindings.md`
+- `docs/oem-climate-round-curves.md`
+- `tools/oem_climate_round_curves.js`
+- `tests/oem_climate_round_curves_full.test.js`
