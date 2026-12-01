@@ -165,3 +165,24 @@ Added `tools/collect_mgu22_global_hmi.py` on this branch. It collects the comple
 ### Evidence boundary
 
 The current Library materials include a filesystem inventory and climate-oriented extracted reports/scripts, not the raw bytes of the generic PBW/icon packages or global theme/color ELF files. Therefore this pass identifies concrete targets and improves the collection workflow; it does not claim to have decoded those binaries or recovered OEM color values.
+
+
+## Pause marker — resume global HMI research later
+
+**Status:** paused on 2026-12-01 at the user's request. Resume from this section; do not restart the Climate-only investigation.
+
+### Work completed during this continuation
+- Audited the uploaded archive manifest and confirmed it is a Climate-filtered subset, not the original full filesystem ZIPs.
+- Re-read and reviewed the extracted-filesystem collector. It requires an extracted root directory, so it was not directly usable when only the original filesystem ZIP archives are available.
+- Added `tools/collect_mgu22_global_hmi_from_archives.py` to collect the global HMI dataset directly from `ivi_fs.zip`, `ext_fs.zip` and `ROOT_rootfs.zip`, without unpacking the full images. It preserves the complete shared `/usr/share/hmi` tree and ID8 `assetDB`, plus global theme/color/context/font candidates and selected package/service metadata. Each copied member is SHA-256 indexed in a manifest.
+- The archive collector has been committed but has **not** been run: the original three filesystem archives are not present in the current accessible files. No binary decoding or OEM palette recovery is claimed.
+
+### Next actions that can be done without another upload
+1. Inspect the repo's PBW/PBA/PBX parsers and resource-container readers; identify which can decode the generic shared menu widget and icon packages once collected.
+2. Review the archive collector against known archive path conventions and add tests using synthetic ZIP fixtures (including nested root prefixes, duplicate member names across source archives, large service binaries and malformed archives).
+3. Add a generic component-analysis report template and a resource-join utility that keeps PBW/PBA references, RAMSES resource hashes, focus IDs and SOME/IP IDs in separate namespaces.
+4. Continue searching existing repository artifacts and the already indexed filesystem inventory for package/deployment metadata, without treating absence from the Climate-filtered upload as a negative finding.
+5. When the original archives become available locally, run the archive collector and proceed directly to ELF interface analysis, shared PBW graph decoding and icon resource joins.
+
+### Resume point
+Start with the archive collector and parser/test audit. The current research branch remains `research/mgu22-resource-id-joins`; do not commit to `main`. Latest change at this pause marker: archive collector addition (commit SHA recorded in the GitHub history).
