@@ -40,6 +40,8 @@ jobs:
         run: python tests/test_decode_ramses_27_compact_meshes.py
       - name: Run focused payload extractor tests
         run: python tests/test_extract_mgu22_climate_payload.py
+      - name: Run global HMI archive collector tests
+        run: python tests/test_collect_mgu22_global_hmi_from_archives.py
       - name: Run resource inventory verifier tests
         run: python tests/test_verify_oem_resource_hashes.py
       - name: Run button-bar slider decoder tests
