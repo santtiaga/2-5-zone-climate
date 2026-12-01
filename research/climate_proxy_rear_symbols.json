@@ -1,0 +1,252 @@
+{
+  "schema": "mgu22-climate-proxy-rear-symbols-v1",
+  "source": {
+    "archive": "MGU_climate_upload.zip",
+    "dso": "libde.bmw.infotainment.climate.proxy.someip.so.3.2.3-54.1.1",
+    "bytes": 1726504,
+    "sha256": "6453ec3c1e1b22bd0adb76e0b60e9adb952acc93f20e84c4a1e50505c896d3df",
+    "build_id": "14b1ab9163becc0bc75f43e0a667b46b1b47cbe7",
+    "architecture": "AArch64",
+    "interface_strings": [
+      "de.bmw.infotainment.climate.Climate:v1_0",
+      "de.bmw.infotainment.climate.Climate2:v1_1"
+    ],
+    "symbol_source": "nm -D --demangle",
+    "address_semantics": "ELF virtual addresses of exported BSS deployment objects; these are not SOME/IP IDs"
+  },
+  "wrappers": [
+    {
+      "name": "StatusClimateFondWrapper",
+      "wrapper_address": "0x1b5720",
+      "members": [
+        [
+          "statusDisplayModeAirConditioningRearCompartment",
+          "0x1b5758"
+        ],
+        [
+          "statusDisplayBlowerSettingAirConditioningRearCompartment",
+          "0x1b5760"
+        ],
+        [
+          "statusDisplayAirInjectionManifoldAirConditioningRearCompartment",
+          "0x1b5768"
+        ],
+        [
+          "statusDisplayMaximumAirconAirConditioningRearCompartment",
+          "0x1b5770"
+        ],
+        [
+          "statusDisplayTemperatureRightHandAirConditioningRearCompartment",
+          "0x1b5778"
+        ],
+        [
+          "statusDisplayTemperatureLeftHandAirConditioningRearCompartment",
+          "0x1b5780"
+        ]
+      ]
+    },
+    {
+      "name": "ControlClimateFondWrapper",
+      "wrapper_address": "0x1b6778",
+      "members": [
+        [
+          "controlOperationPushButtonModeAirConditioningRearCompartment",
+          "0x1b67b0"
+        ],
+        [
+          "controlBlowerSettingAirConditioningRearCompartment",
+          "0x1b67b8"
+        ],
+        [
+          "controlOperationPushButtonAirInjectionManifoldAirConditioningRearCompartment",
+          "0x1b67c0"
+        ],
+        [
+          "controlOperationPushButtonMaximumAirconRearCompartment",
+          "0x1b67c8"
+        ],
+        [
+          "controlTemperatureRightHandAirConditioningRearCompartment",
+          "0x1b67d0"
+        ],
+        [
+          "controlTemperatureLeftHandAirConditioningRearCompartment",
+          "0x1b67d8"
+        ]
+      ]
+    },
+    {
+      "name": "StatusACFond2Wrapper",
+      "wrapper_address": "0x1b5c38",
+      "members": [
+        [
+          "statusManualBlowerLevel3RowOfSeats",
+          "0x1b5cc0"
+        ],
+        [
+          "statusManualBlowerLevel2RowOfSeats",
+          "0x1b5cc8"
+        ],
+        [
+          "statusAirDistributionProgramClimate3RowOfSeat",
+          "0x1b5cd0"
+        ],
+        [
+          "statusAirDistributionProgramClimate2SeatRow",
+          "0x1b5cd8"
+        ],
+        [
+          "statusTemperatureTarget3Tier",
+          "0x1b5ce0"
+        ],
+        [
+          "statusTemperatureTarget2TierPS",
+          "0x1b5ce8"
+        ],
+        [
+          "statusTemperatureTarget2TierDR",
+          "0x1b5cf0"
+        ],
+        [
+          "statusBlowerSettingAirConditioning3Tier",
+          "0x1b5cf8"
+        ],
+        [
+          "statusBlowerSettingAirConditioning2Tier",
+          "0x1b5d00"
+        ],
+        [
+          "statusAircon3Tier",
+          "0x1b5d08"
+        ],
+        [
+          "statusLock3Tier",
+          "0x1b5d10"
+        ],
+        [
+          "statusLock2Tier",
+          "0x1b5d18"
+        ],
+        [
+          "statusModeAirConditioning3Tier",
+          "0x1b5d20"
+        ],
+        [
+          "statusModeAirConditioning2Tier",
+          "0x1b5d28"
+        ],
+        [
+          "statusOn3Tier",
+          "0x1b5d30"
+        ],
+        [
+          "statusOn2Tier",
+          "0x1b5d38"
+        ]
+      ]
+    },
+    {
+      "name": "ControlACFondWrapper",
+      "wrapper_address": null,
+      "note": "Member deployment symbols are exported; a wrapper-level deployment symbol was not found in the dynamic symbol table.",
+      "members": [
+        [
+          "operationManualBlowerLevelClimate2SeatRow",
+          "0x1b6948"
+        ],
+        [
+          "operationManualBlowerLevelClimate3SeatRow",
+          "0x1b6950"
+        ],
+        [
+          "operationAirDistributionProgramClimate2Seat",
+          "0x1b6958"
+        ],
+        [
+          "operationAirDistributionProgramClimate3Seat",
+          "0x1b6960"
+        ],
+        [
+          "operationTemperatureTarget3Tier",
+          "0x1b6968"
+        ],
+        [
+          "operationTemperatureTarget2TierPS",
+          "0x1b6970"
+        ],
+        [
+          "operationTemperatureTarget2TierDR",
+          "0x1b6978"
+        ],
+        [
+          "operationBlowerSettingAirConditionings3Tier",
+          "0x1b6980"
+        ],
+        [
+          "operationBlowerSettingAirConditionings2Tier",
+          "0x1b6988"
+        ],
+        [
+          "operationAircon3Tier",
+          "0x1b6990"
+        ],
+        [
+          "operationLock3Tier",
+          "0x1b6998"
+        ],
+        [
+          "operationLock2Tier",
+          "0x1b69a0"
+        ],
+        [
+          "operationModeAirConditioning3Tier",
+          "0x1b69a8"
+        ],
+        [
+          "operationModeAirConditioning2Tier",
+          "0x1b69b0"
+        ],
+        [
+          "operationOn3Tier",
+          "0x1b69b8"
+        ],
+        [
+          "operationOn2Tier",
+          "0x1b69c0"
+        ],
+        [
+          "operationAirConditioningDefault3Tier",
+          "0x1b69c8"
+        ],
+        [
+          "operationAirConditioningDefault2Tier",
+          "0x1b69d0"
+        ],
+        [
+          "operationAirconRearCompartment",
+          "0x1b69d8"
+        ]
+      ]
+    },
+    {
+      "name": "StatusOperatingElementStratificationWrapper",
+      "wrapper_address": "0x1b5620",
+      "members": [
+        [
+          "statusOperatingElementStratificationDR",
+          "0x1b5638"
+        ],
+        [
+          "statusOperatingElementStratificationPS",
+          "0x1b5640"
+        ]
+      ]
+    }
+  ],
+  "cautions": [
+    "Member and wrapper names are generated proxy type evidence, not proof of target-car field availability.",
+    "ELF BSS symbol addresses are not service, instance, event, method or field IDs.",
+    "Interface ownership and wire serialization remain unresolved.",
+    "DR/PS stratification members are not explicitly rear-compartment members."
+  ]
+}
