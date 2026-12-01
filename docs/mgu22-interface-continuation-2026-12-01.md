@@ -108,3 +108,17 @@ The native provider-to-PBA mapping is still unresolved. The ClimateMaster proxy 
 - **Unknown:** not resolved.
 
 No new vehicle-control semantics, actuator IDs or command mappings are inferred in this checkpoint.
+
+
+## Scope update — global HMI, not climate-only (2026-12-01)
+
+The next research phase is system-wide MGU22 rendering. Climate is retained only as one decoded sample family. See [global HMI rendering research](mgu22-global-hmi-rendering-research.md) for the UITheme service lead, generic shared-widget and icon samples in the filesystem inventory, evidence boundaries, and no-upload research plan.
+
+Important correction: `docs/mgu22-ui-design-system.md` and README palette values describe the custom 2–5 Zone Climate application. They are not recovered OEM MGU22 theme tokens. Do not treat them as BMW's original palette.
+
+Priority has changed from ClimateProvider-to-widget mapping to:
+1. UITheme proxy/stub interface and runtime consumers;
+2. shared `ImportMenuBarPanelFadeTrigger.pbw` behavior;
+3. generic `assetDB/icons/class_default` widgets and bitmap packages;
+4. cross-applet PBW/PBX/PBA comparison for layout, colors, focus, state and animation;
+5. global font and resource registry discovery.
