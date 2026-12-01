@@ -334,3 +334,41 @@ python tools/scan_mgu22_fixed64_reference_occurrences.py \
 The scanner reports file/member and byte offsets. These are occurrence candidates only: 32-bit values can collide, and even a full 64-bit match needs enclosing-structure analysis to establish whether it is a definition, reference, unrelated scalar or coincidental byte sequence. The current uploaded archive subset does not contain the full raw shared widget and generic icon corpus, so no real corpus-wide resolution result is claimed yet.
 
 Tests cover full/split pattern generation, chunk-boundary scanning and de-duplication, ZIP member offsets and textual sidecar hits. The suite is part of GitHub Actions.
+
+
+## Global PBA/HMI FID registry hunt (2026-12-01)
+
+The existing climate PBA audit documents five authored resource IDs and their parameter contexts:
+- 0x20033340 in a Text parameter;
+- 0x5000090E, 0x50000A00, 0x50000A01 in icon parameters;
+- 0x50000137 reused as IconRight, IconVentilation and a SelectionBar button Icon.
+
+The exact reuse of 0x50000137 is confirmed at the PBA source level. Its artwork and global registry record remain unresolved. The earlier byte-level search covered 413 entries from the Climate-filtered payload and found these IDs only in the PBA files (with 0x50000137 repeated in the main and SelectionBar PBAs); it did not cover the complete MGU22 filesystem or generic system registries.
+
+Added tools/scan_mgu22_hmi_fid_registry.py for the wider search. It scans:
+- extracted filesystem roots recursively;
+- ZIP archive members;
+- TAR and TAR.GZ archive members;
+- each known ID as little-endian and big-endian uint32, hexadecimal text (with and without 0x), and decimal text.
+
+Every hit records the FID, source path/archive member, byte offset, match representation and a short surrounding byte/text context. The scanner deliberately does not classify a hit as a registry definition: it may be a PBA reference, log, unrelated scalar, lookup key or a genuine mapping record.
+
+Example for the three source filesystem archives:
+```bash
+python tools/scan_mgu22_hmi_fid_registry.py \
+  --archive /path/ivi_fs.zip \
+  --archive /path/ext_fs.zip \
+  --archive /path/ROOT_rootfs.zip \
+  --out reports/mgu22-hmi-fid-registry-hunt.json
+```
+
+To scan an already extracted filesystem instead:
+```bash
+python tools/scan_mgu22_hmi_fid_registry.py \
+  --root /path/to/mgu22_filesystem \
+  --out reports/mgu22-hmi-fid-registry-hunt.json
+```
+
+The scanner defaults to the five IDs above; additional --fid 0x... arguments can be supplied to narrow or extend the set. Results should be triaged by source path and enclosing structure. Priority candidates are text/localization catalogues, HMI resource manifests, applet/widget asset registries, shared HMI runtime metadata and Hmi8/resource-loader binaries. A hit in a PBA or an opaque binary without a decoded record is not a successful resolution.
+
+The tracked research repository still contains no general FID registry or TextDB catalogue. That is a repository-content limitation, not evidence that the original filesystem lacks one. Native Hmi8/PBA/HAXN and SWFK content must remain distinct from OAP/RHMI registries.
