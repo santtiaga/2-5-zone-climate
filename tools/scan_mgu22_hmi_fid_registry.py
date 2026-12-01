@@ -75,10 +75,13 @@ def scan_stream(stream: BinaryIO, source: str,
                         if all(32 <= b < 127 for b in needle) else None,
                         "context_hex": sample.hex(),
                         "context_ascii": sample.decode("ascii", "replace"),
+                        "context_start_offset": base + left,
+                        "context_left_bytes": pos - left,
+                        "context_left_complete": offset >= context_size,
                     })
                 pos = data.find(needle, pos + 1)
         absolute += len(chunk)
-        carry = data[-(max_len - 1):] if max_len > 1 else b""
+        carry = data[-(context_size + max_len - 1):] if (context_size + max_len - 1) > 0 else b""
     return hits
 
 
@@ -196,6 +199,9 @@ def scan_many(stream: BinaryIO, source: str,
                         if all(32 <= b < 127 for b in needle) else None,
                         "context_hex": sample.hex(),
                         "context_ascii": sample.decode("ascii", "replace"),
+                        "context_start_offset": base + left,
+                        "context_left_bytes": pos - left,
+                        "context_left_complete": offset >= context_size,
                     })
                 pos = data.find(needle, pos + 1)
         absolute += len(chunk)
