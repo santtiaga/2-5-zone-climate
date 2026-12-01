@@ -50,6 +50,17 @@ This is an app-level design system inspired by the visual language of BMW iDrive
 
 See [MGU22 UI design system](docs/mgu22-ui-design-system.md) for tokens, component rules and implementation boundaries. The native MGU22 rear-zone proxy findings are recorded in [the rear proxy contract](docs/oem-climate-proxy-rear-contract.md), and the combined IHKA/MGU22 research checkpoint is in [the IHKA research consolidation](docs/ihka-research-consolidation-2026-12-01.md).
 
+## MGU22 production-topology shell (0.1.12)
+
+The new visual shell is being developed on `work/mgu22-native-climate-shell`, based on the recovered research branch. It follows the production climate PBA topology (Automatic/Manual tables, airflow/seat visualization, seven manual buttons, three numeric sliders and the ClimateMenu side/touch slider family). The circular ClimateRound asset remains a separate demo/reusable widget and is not used as the production main control.
+
+- Native renderer: `mgu22_climate_ui.js`
+- Browser-only interaction preview: `web-preview/mgu22-native-shell.html`
+- Implementation and evidence boundaries: `docs/mgu22-native-shell-implementation.md`
+- Topology regression: `node tests/mgu22_climate_ui.test.js`
+
+The new preview uses simulated values and does not issue vehicle commands. The source PBA proves widget composition and parameter names, not all live signal semantics. See the implementation checkpoint before binding any control.
+
 ## SOME/IP catalog grabber
 
 The **Catalog grabber** page provides an explicit `Grab catalog` action. It reads `/etc/oap/someip/someip-interfaces.json`, validates that it is a JSON object, copies the original bytes unchanged to `ctx.dataDir/someip-interfaces.json`, and writes `someip-interfaces.grab.json` with capture time, size, SHA-256 and top-level keys. The action never writes to the source file. After capture, `someip_interpreter.js` traverses the JSON structure and reports object/array counts, common keys, candidate interface/service records, and explicit ID/version fields with their original JSON paths. It does not infer unknown enum meanings or claim that a catalog declaration is a live provider. The output path is shown on screen so it can be retrieved from the app data directory using the user's existing MGU access method. The app does not upload or transmit the file. Access to the system source path must be verified on the target head unit; permission errors are shown in the app rather than silently ignored.
