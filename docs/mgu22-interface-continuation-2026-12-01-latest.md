@@ -56,3 +56,20 @@ The research note records the exact registration interfaces and the next require
 ## Repository state
 
 All research changes from this continuation were made on `research/mgu22-resource-id-joins`. The app's primary development branch was not changed. The branch HEAD before the Hmi8 identity note was `f156dd6c05bcbafbb62056883dbc5d64217dbab5`; the Hmi8 identity note was committed as `0bb4130b70874375868ad6aee76e59be5b28459e`, and the README update as `ea98b58fb61e2ed8346a68aee5ca500d9d01d849`. Verify the branch ref after this checkpoint update.
+
+
+## Source revalidation pass — 2026-12-02
+
+Reused the existing Library source archive `MGU_climate_upload.zip`; no new user upload was required.
+
+- Extracted the exact `ivi_fs/rootfs/usr/lib/hmi/applet/car_climate.xml` member (1,404 bytes).
+- Computed SHA-256 `888c8a2121a3ab5ac816fc97fb681c4b3514107c5d29d03e79c74f3b018b9171`, which exactly matches the LFS object identity recorded for the full filesystem tree.
+- Revalidated all five plugin exports and their interfaces / DebugIdentifiers for AppletId `0x00000205`.
+- Reconfirmed that the same archive contains the climate and ClimateMaster SOME/IP proxy package metadata and binaries. Both package control records identify version `1:54.1.1+gitr104+f110949-r0.1`, architecture `cortexa76-cortexa55`, OE `iuk-interfaces`, and the CommonAPI / CommonAPI-SOME/IP / vsomeip dependency family.
+- The archive does not contain `plugins.txt`. Its LFS pointer in the full repository identifies the real manifest as 1,909 bytes with SHA-256 `cfdaa4a6bb7dd46092390bec89e37c20fb7386963aef9aebc9debcc6099dce1e`. GitHub connector/raw access still returns only the LFS pointer.
+
+New report: `docs/oem-climate-loader-source-revalidation-2026-12-02.md`.
+
+**Interpretation:** the climate applet XML is now independently byte-for-byte identity-checked against the full filesystem LFS object. The five exports and their interfaces are confirmed. The plugin-to-library mapping in `plugins.txt` remains unresolved; do not infer it from the Hmi8 strings or from the separate SOME/IP proxy packages.
+
+Next step remains to use the original full MGU22 filesystem / Git-LFS checkout route to read the actual 1,909-byte `plugins.txt`, then resolve each export to its owning loaded image.
