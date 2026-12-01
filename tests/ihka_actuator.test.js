@@ -2,12 +2,16 @@
 
 const assert = require('assert');
 const {
-    POSITIONS, positionByte, buildRoutineData, parseRoutineReply,
+    POSITIONS, SYNC_REFERENCE_POSITIONS, isSyncReferencePosition,
+    positionByte, buildRoutineData, parseRoutineReply,
     isEligibleIhka, IhkaActuator, temperatureToPositionPercent,
     temperatureToPosition, TEMP_MIN_C, TEMP_MAX_C, TEMP_STEP_C
 } = require('../ihka_actuator');
 
 assert.deepStrictEqual(POSITIONS, { 0: 0x00, 35: 0x23, 70: 0x46, SYNC: 0x64 });
+assert.deepStrictEqual(SYNC_REFERENCE_POSITIONS, [0, 35, 70]);
+[0, 35, 70].forEach((value) => assert.strictEqual(isSyncReferencePosition(value), true));
+[1, 3, 34, 36, 64, 71, 'SYNC', null].forEach((value) => assert.strictEqual(isSyncReferencePosition(value), false));
 assert.strictEqual(TEMP_MIN_C, 16);
 assert.strictEqual(TEMP_MAX_C, 28);
 assert.strictEqual(TEMP_STEP_C, 0.5);
