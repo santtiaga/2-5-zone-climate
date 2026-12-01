@@ -279,3 +279,10 @@ This creates a repeatable comparison path, but it does not create a second sampl
 Extended `tests/test_mgu_pba_diff.py` with a synthetic protobuf-wire PBA fixture. The test writes two small binary PBA files, parses them through the production `parse_pba()` implementation, and feeds the parser outputs into `diff_pba()`. It changes both a child parameter mapping and an authored text override, then asserts that the diff reports the corresponding additions and removals.
 
 This closes a gap in the earlier tests: those exercised the diff function using hand-built dictionaries, while the new case verifies the actual parser-to-diff interface. The fixture encodes only the already-observed subset of the PBA wire layout; it is not a claim that the private BMW schema is fully decoded. The new push's Actions result remains pending verification.
+
+
+### Serialized composition-order reporting (2026-12-01)
+
+The PBA diff now also reports changes in the serialized order of top-level component instances and child widget instances. These are exposed separately from additions/removals and parameter changes, with before/after identity sequences and summary counts. Two regression cases cover component reordering and child-widget reordering.
+
+This is deliberately an observation about decoded PBA structure only. It does not claim that serialized order equals draw order, z-order, layout stacking or runtime execution order. Those semantics still require corroboration from the renderer/runtime or additional independent samples.
