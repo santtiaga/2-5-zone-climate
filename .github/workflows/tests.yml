@@ -68,8 +68,10 @@ jobs:
         run: |
           node - <<'NODE'
           const fs = require('fs');
-          const html = fs.readFileSync('web-preview/index.html', 'utf8');
+          const files = ['web-preview/index.html', 'web-preview/mgu22-native-shell.html'];
           const scripts = [];
+          for (const file of files) {
+            const html = fs.readFileSync(file, 'utf8');
           const openTag = '<script>';
           const closeTag = '</script>';
           let cursor = 0;
@@ -81,6 +83,7 @@ jobs:
             if (end === -1) throw new Error('Unclosed inline browser script');
             scripts.push(html.slice(bodyStart, end));
             cursor = end + closeTag.length;
+          }
           }
           if (!scripts.length) throw new Error('No inline browser script found');
           for (const script of scripts) new Function(script);
