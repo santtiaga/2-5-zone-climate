@@ -75,6 +75,16 @@ jobs:
             echo "DevClimateMasterMapper::convert(vector<CStatusTemperature>)"; llvm-objdump -d --start-address=0x7c360c4 --stop-address=0x7c362cc "$FILE"
           } > recovery/Hmi8.climate-temperature-paths.disasm.txt
           {
+            echo "DevClimateMaster constructor"; llvm-objdump -d --start-address=0x7bde4c4 --stop-address=0x7be3148 "$FILE"
+            echo "DevClimateLegacy constructor"; llvm-objdump -d --start-address=0x7c21b80 --stop-address=0x7c229f4 "$FILE"
+            echo "DevClimateLegacy::createProxies"; llvm-objdump -d --start-address=0x7c1a824 --stop-address=0x7c1cc18 "$FILE"
+            echo "DevClimateLegacy::setAbsoluteTemperature"; llvm-objdump -d --start-address=0x7c0c4a4 --stop-address=0x7c0cb38 "$FILE"
+            echo "DevClimateLegacy::isCoded"; llvm-objdump -d --start-address=0x7c09688 --stop-address=0x7c098ac "$FILE"
+            echo "DevClimateMaster::isCoded"; llvm-objdump -d --start-address=0x7bc4ccc --stop-address=0x7bc4eac "$FILE"
+            echo "DevClimate plugin-usage constructor"; llvm-objdump -d --start-address=0x7c40be0 --stop-address=0x7c40d78 "$FILE"
+            echo "DevClimate raw-interface constructor"; llvm-objdump -d --start-address=0x7c40fa0 --stop-address=0x7c40fe8 "$FILE"
+          } > recovery/Hmi8.climate-plugin-implementations.disasm.txt
+          {
             echo "Global/service-related data around 0x106468f8"; llvm-objdump -s --start-address=0x106468d0 --stop-address=0x10646980 "$FILE"
             echo "Global/plugin-related data around 0x10658b10"; llvm-objdump -s --start-address=0x10658ae0 --stop-address=0x10658b80 "$FILE"
             echo "Global/provider-related data around 0x10697bb0"; llvm-objdump -s --start-address=0x10697b80 --stop-address=0x10697c40 "$FILE"
