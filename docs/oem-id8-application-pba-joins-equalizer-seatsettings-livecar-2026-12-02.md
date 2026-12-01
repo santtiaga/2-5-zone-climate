@@ -131,3 +131,8 @@ This is a candidate set, not a claimed match. The new workflow commit is `24a1bc
 ## Limits
 
 The PBA reader preserves observed field structure and resource-ID candidates; it does not fully decode BMW's private schema. No runtime screenshots were used. FID candidates are not given semantic names until joined to actual assetDB resource records. No pixel-exact font, colour, row height or layout measurements are asserted.
+
+
+## Follow-up correction — MediaPlayer parent instances resolved (2026-12-02)
+
+The complete applet-PBA census subsequently identified 13 actual `LT_State_MediaPlayer` root instances across Connected Devices, PADI, Radio, SiriusXM and TV. The parent-instance join is no longer open. The richest ConnectedDevices instance contains Titlebar, List, MetaInfo and Video components; the MediaPlayer list uses dedicated MediaEntry_1Row/2Row children, MetaInfo uses `LT_Table_Media_MetaInfo`, and Video uses `LT_VideoView`. Full component maps and applet variants are documented in [the MediaPlayer parent-PBA report](oem-id8-mediaplayer-parent-pbas-mediaentry-widgets-2026-12-02.md).
