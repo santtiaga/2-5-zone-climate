@@ -34,6 +34,8 @@ jobs:
         run: python tests/test_mgu_pbw_curve_parser.py
       - name: Run PBA instance parser tests
         run: python tests/test_mgu_pba_parser.py
+      - name: Run compact RAMSES mesh decoder tests
+        run: python tests/test_decode_ramses_27_compact_meshes.py
       - name: Check browser preview JavaScript syntax
         run: |
           node - <<'NODE'
