@@ -63,11 +63,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("archives", nargs="+", help="ivi_fs.zip, ext_fs.zip, ROOT_rootfs.zip")
     ap.add_argument("--out", default="mgu22_global_hmi.zip")
-    ap.add_argument("--max-global-mb", type=int, default=128,
-                    help="maximum size for a single global-token candidate; complete HMI/assetDB are not capped")
     args = ap.parse_args()
     out = args.out
-    cap = args.max_global_mb * 1024 * 1024
     selected: dict[tuple[int, str], set[str]] = {}
     zips: list[zipfile.ZipFile] = []
     try:
@@ -86,9 +83,6 @@ def main() -> None:
                 reasons = classify(info.filename)
                 if not reasons:
                     continue
-                full_hmi = any("complete shared" in x or "complete ID8" in x for x in reasons)
-                if info.file_size > cap and not full_hmi:
-                    reasons = {x for x in reasons if x in {"system font resource", "application/HMI descriptor"}}
                 if reasons:
                     selected[(ai, info.filename)] = reasons
 
