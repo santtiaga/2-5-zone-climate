@@ -372,3 +372,12 @@ python tools/scan_mgu22_hmi_fid_registry.py \
 The scanner defaults to the five IDs above; additional --fid 0x... arguments can be supplied to narrow or extend the set. Results should be triaged by source path and enclosing structure. Priority candidates are text/localization catalogues, HMI resource manifests, applet/widget asset registries, shared HMI runtime metadata and Hmi8/resource-loader binaries. A hit in a PBA or an opaque binary without a decoded record is not a successful resolution.
 
 The tracked research repository still contains no general FID registry or TextDB catalogue. That is a repository-content limitation, not evidence that the original filesystem lacks one. Native Hmi8/PBA/HAXN and SWFK content must remain distinct from OAP/RHMI registries.
+
+
+## FID registry scanner context hardening (2026-12-01)
+
+A review of `tools/scan_mgu22_hmi_fid_registry.py` found that byte matches crossing a read-chunk boundary were detected, but the left context could be truncated: the scanner retained only enough carry bytes to recognize the longest ID pattern, not enough to preserve the requested context window. This made boundary-hit context less useful for identifying enclosing records.
+
+The scanner now retains `context_size + max_pattern_length - 1` bytes between reads and reports `context_start_offset`, `context_left_bytes` and `context_left_complete` for each hit. These fields make the left-hand context window auditable and allow consumers to distinguish a complete requested left context from a file-start-truncated one. This remains byte-occurrence evidence, not semantic registry classification.
+
+A regression test places a known FID across a deliberately small chunk boundary and verifies that the complete preceding context and its absolute start offset are retained. The change is covered by the global HMI FID registry scanner CI step.
