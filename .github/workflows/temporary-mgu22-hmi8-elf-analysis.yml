@@ -1,0 +1,64 @@
+name: Temporary MGU22 Hmi8 ELF analysis
+
+on:
+  push:
+    branches:
+      - research/mgu22-resource-id-joins
+    paths:
+      - .github/workflows/temporary-mgu22-hmi8-elf-analysis.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-hmi8:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout research branch without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Fetch and verify exact Hmi8 LFS object
+        shell: bash
+        run: |
+          set -euo pipefail
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          git lfs install
+          git lfs pull --include="$FILE" --exclude=""
+          test -f "$FILE"
+          test "$(stat -c %s "$FILE")" = "276330896"
+          mkdir -p recovery
+          sha256sum "$FILE" > recovery/Hmi8.sha256
+          readelf -n "$FILE" > recovery/Hmi8.notes.txt
+          readelf -h "$FILE" > recovery/Hmi8.elf-header.txt
+          readelf -dW "$FILE" > recovery/Hmi8.dynamic.txt
+          readelf -Ws "$FILE" > recovery/Hmi8.dynsym.txt
+          readelf -rW "$FILE" > recovery/Hmi8.relocations.txt
+          nm -D --defined-only "$FILE" > recovery/Hmi8.dynamic-defined-symbols.txt || true
+          strings -a "$FILE" | grep -E 'ClimateAppletServices|ClimateApplet|CClimateAppletVariantClient|CarClimatePublish|CAppletDeveloperSidPublish205|ClimatePluginBundle|ClimateProvider|IDevCarClimateMaster|ACTIONURI_CAR_CLIMATE|ClimateMaster|airBlowLevel|temperatureAbsolute' > recovery/Hmi8.climate-strings.txt || true
+          {
+            echo "Expected LFS SHA-256: 9913ca569bfc78eb2b6174d0660855dc324a7b261667e0b9d20bc9352308062c"
+            echo "Expected bytes: 276330896"
+            echo "Actual bytes: $(stat -c %s "$FILE")"
+            echo "BuildID:"
+            readelf -n "$FILE" | grep -m1 'Build ID' || true
+            echo "SHA-256:"
+            cat recovery/Hmi8.sha256
+          } > recovery/RECOVERY-METADATA.txt
+          if command -v llvm-objdump >/dev/null 2>&1; then
+            llvm-objdump -d --start-address=0x7c660e4 --stop-address=0x7c66ec0 "$FILE" > recovery/Hmi8.ClimateProvider-constructor.disasm.txt 2>&1 || true
+          else
+            echo "llvm-objdump unavailable on runner; no disassembly produced" > recovery/Hmi8.ClimateProvider-constructor.disasm.txt
+          fi
+          grep -n -E 'ClimateAppletServices|ClimateApplet|CClimateAppletVariantClient|CarClimatePublish|CAppletDeveloperSidPublish205|ClimateProvider|IDevCarClimateMaster|ACTIONURI_CAR_CLIMATE' recovery/Hmi8.dynsym.txt recovery/Hmi8.relocations.txt > recovery/Hmi8.climate-symbol-relocation-hits.txt || true
+
+      - name: Upload focused ELF analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-hmi8-elf-analysis
+          path: recovery/
+          if-no-files-found: error
+          retention-days: 5
