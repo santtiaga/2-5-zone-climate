@@ -106,5 +106,18 @@ See:
 - `docs/mgu22-pbw-logic-node-types.md`
 - `docs/oem-climate-round-curve-bindings.md`
 - `docs/oem-climate-round-curves.md`
-- `tools/oem_climate_round_curves.js`
+- `docs/oem-climate-sizex-domain.md`
+- `docs/oem-climate-curve-tangent-types.md`
+- `tools/extract_mgu_pbw_curves.py` — reconstructs curve points and tangent-type records from the original PBW.
+- `tools/oem_climate_round_curves.js` — evaluates the source-derived type-2 SizeX curves.
+- `tests/test_mgu_pbw_curve_parser.py`
 - `tests/oem_climate_round_curves_full.test.js`
+
+
+The PBW curve extractor is read-only and can be run on the original asset file:
+
+```bash
+python3 tools/extract_mgu_pbw_curves.py /path/to/id8_climate_slider_round/widget.pbw --json curves.json
+```
+
+It records the parent input reference, output/input coordinate order, per-key tangent type and vector data. The two tangent-type-1 curves remain unevaluated in the source evaluator until their interpolation mode is independently confirmed.
