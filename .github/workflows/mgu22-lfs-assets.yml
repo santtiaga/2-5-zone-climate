@@ -66,3 +66,5 @@ jobs:
           retention-days: 1
 
 # Trigger the one-time LFS metadata extraction.
+
+# Run the targeted climate asset extraction.
