@@ -159,3 +159,6 @@ New binary-analysis references:
 - `docs/oem-climate-proxy-elf-first-analysis.md` — initial analysis of the two climate SOME/IP proxies, ClimateMaster API names, applet XML registrations, and dummy ClimateMenu slider instances.
 - `docs/oem-climatemaster-elf-deployment-analysis.md` — ELF section/symbol/relocation analysis, package metadata, exact deployment-object addresses, and limitations on interpreting runtime-initialized SOME/IP IDs. The ClimateMenu-to-AirBlowLevel relationship remains unproven.
 - `tools/find_climate_applet_plugin.py` — read-only scanner for ELF candidates containing the plugin identifiers registered by `car_climate.xml`.
+- `docs/oem-climate-applet-elf-scan-zero-hit.md` — records the limitations of the earlier filename-filtered scan; its zero-hit result did not establish that the applet was absent.
+- `docs/oem-climate-applet-hmi8-signatures.md` — raw ELF-magic scan of 3,087 files found all eight applet/bundle registration strings in `ivi_fs/rootfs/usr/bin/Hmi8`; implementation versus loader/registration role remains unresolved.
+
