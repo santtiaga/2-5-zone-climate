@@ -248,5 +248,42 @@
     "ELF BSS symbol addresses are not service, instance, event, method or field IDs.",
     "Interface ownership and wire serialization remain unresolved.",
     "DR/PS stratification members are not explicitly rear-compartment members."
-  ]
+  ],
+  "wrapper_api_semantics": {
+    "StatusClimateFondWrapper": {
+      "api": "CommonAPI::Event + CommonAPI::ReadonlyAttribute",
+      "deployment_signature": "StructDeployment< IntegerDeployment<uint8_t>, IntegerDeployment<uint8_t>, EnumerationDeployment<uint8_t>, EnumerationDeployment<uint8_t>, EnumerationDeployment<uint8_t>, EnumerationDeployment<uint8_t> >",
+      "member_to_type_order": "unresolved"
+    },
+    "ControlClimateFondWrapper": {
+      "api": "CommonAPI::Attribute; setValueAsync and getValueAsync symbols are present",
+      "deployment_signature": "StructDeployment< IntegerDeployment<uint8_t>, IntegerDeployment<uint8_t>, EnumerationDeployment<uint8_t>, EnumerationDeployment<uint8_t>, EnumerationDeployment<uint8_t>, EnumerationDeployment<uint8_t> >",
+      "member_to_type_order": "unresolved"
+    },
+    "StatusACFond2Wrapper": {
+      "api": "CommonAPI::Event + CommonAPI::ReadonlyAttribute",
+      "deployment_signature": "StructDeployment with mixed EnumerationDeployment<uint8_t> and IntegerDeployment<uint8_t> members",
+      "member_to_type_order": "unresolved"
+    },
+    "ControlACFondWrapper": {
+      "api": "CommonAPI::Attribute; setValueAsync and getValueAsync symbols are present",
+      "deployment_signature": "StructDeployment with mixed EnumerationDeployment<uint8_t> and IntegerDeployment<uint8_t> members",
+      "member_to_type_order": "unresolved"
+    },
+    "StatusOperatingElementStratificationWrapper": {
+      "api": "CommonAPI::Event + CommonAPI::ReadonlyAttribute",
+      "deployment_signature": "StructDeployment< EnumerationDeployment<uint8_t>, EnumerationDeployment<uint8_t> >",
+      "member_to_type_order": "DR/PS member names known; wire order not independently captured"
+    }
+  },
+  "sync_context": {
+    "symbols": [
+      "StatusACFrontWrapper_statusSyncDeployment",
+      "OperationACSpecialFunctionWrapper_operationSyncDeployment",
+      "StatusSyncDeployment",
+      "OperationSyncDeployment"
+    ],
+    "interpretation": "The recovered sync deployments are attached to front A/C wrapper types (StatusACFrontWrapper and OperationACSpecialFunctionWrapper), not the rear ClimateFond wrappers.",
+    "caution": "This does not validate the user's rear 100% special-state observation or the candidate IHKA byte 0x64."
+  }
 }
