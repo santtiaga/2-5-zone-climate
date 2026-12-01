@@ -260,3 +260,10 @@ The MGU22 asset extraction workflow has also been expanded (commit `5cf9dd3`) to
 The global OAP ID8 entry points `application.xml` and `uiDescription.json` are present in the research branch, but both are Git LFS objects. Their exact sizes and SHA-256 values are recorded in [the OAP entry-point recovery checkpoint](docs/oem-id8-oap-entrypoint-recovery-2026-12-02.md). The linked GitHub file API returns pointers rather than payload bytes; their actual XML/JSON contents and navigation schema are therefore not yet verified.
 
 The global asset extraction workflow has been relabelled for the whole ID8 HMI and corrected so the shell/library inventory commands are separate valid shell lines. The selected LFS pull covers representative shared shell PBWs, system registries, default icons, background/cursor packages and both global OAP descriptions. A successful Actions run and inspected artifact are still required before claiming that any LFS payload has been recovered. Next: parse the two OAP descriptions, then join their app/screen references to shared PBWs, assetDB and widgetasset resources. Climate remains a visual case study, not the research boundary.
+
+
+### Temporary global ID8 LFS extraction workflow — 2026-12-02
+
+A separate research-branch workflow, `.github/workflows/temporary-mgu22-global-id8-extract.yml`, now performs a targeted Git LFS pull for the global OAP ID8 descriptions, shared shell PBWs, system registries, default icon library and reusable background/cursor packages. It stages available files with missing-path checks, emits SHA-256 and file manifests, and uploads a seven-day artifact named `mgu22-global-id8`. It does not touch `main` or the working application branch.
+
+The preceding extraction run confirmed that LFS download and payload verification succeeded, but packaging failed because optional paths were copied unconditionally. The temporary workflow uses guarded copies to prevent that failure mode. Its commit is `629789f67fef6465bcb42c65285b7a01358342da`; the workflow run/artifact is not yet verified. See [the workflow report](docs/oem-id8-temporary-lfs-extraction-workflow-2026-12-02.md).
