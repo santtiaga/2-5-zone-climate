@@ -117,22 +117,33 @@ def collect_scalars(data: bytes, depth: int = 0) -> list[dict[str, Any]]:
     return out
 
 
-def collect_fids(data: bytes, depth: int = 0) -> list[dict[str, Any]]:
+def collect_fids(
+    data: bytes, depth: int = 0, field_path: tuple[int, ...] = ()
+) -> list[dict[str, Any]]:
+    """Collect observed fixed64 fields 68/69 without assuming their full semantics."""
     if depth > 12:
         return []
     out = []
     try:
         for number, wire, value, *_ in fields(data):
+            current_path = field_path + (number,)
             if number in (68, 69) and wire == 1:
                 raw = int.from_bytes(value, "little")
+                low32 = raw & 0xffffffff
                 out.append({
                     "wrapper_field": number,
+                    "field_path": list(current_path),
                     "raw_hex": value.hex(),
                     "uint64_le": raw,
-                    "fid": f"0x{raw & 0xffffffff:08X}",
+                    "high32": (raw >> 32) & 0xffffffff,
+                    "low32_candidate": f"0x{low32:08X}",
+                    # Backward-compatible alias; this is an observed low-32 projection,
+                    # not a proven global resource identifier.
+                    "fid": f"0x{low32:08X}",
+                    "interpretation": "observed_fixed64_wrapper_low32_candidate",
                 })
             elif wire == 2:
-                out.extend(collect_fids(value, depth + 1))
+                out.extend(collect_fids(value, depth + 1, current_path))
     except ValueError:
         pass
     return out
