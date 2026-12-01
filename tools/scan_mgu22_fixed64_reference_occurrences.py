@@ -56,7 +56,9 @@ def scan_stream(stream: BinaryIO, needles: list[tuple[str, bytes]],
             pos = data.find(needle)
             while pos >= 0:
                 offset = base + pos
-                if offset >= 0:
+                # Only report matches that consume at least one byte from the
+                # newly read chunk; this avoids duplicate hits wholly in carry.
+                if offset >= 0 and offset + len(needle) > absolute:
                     hits.append({
                         "source": source,
                         "offset": offset,
