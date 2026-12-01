@@ -116,6 +116,8 @@ The `Climate:v1_0` / `Climate2:v1_1` proxy DSO contains generated rear status/co
 
 Important negative result: the DR/PS stratification wrapper is not explicitly rear/FOND-specific, and the recovered `ControlClimateFondWrapper` does not expose a member explicitly named rear stratification. Its two fields are 8-bit enum deployments. The proxy also has `requestStratificationTemperature` / `statusTemperatureStratification` in the separate ClimateMaster API, but their relation to `AIC_FOND_SCHICHT_POT` is unproven.
 
+A deeper pass also found a separate writable `ControlExtendedClimateFunctionalities2Wrapper` with `controlStratificationDR/PS`, read-only `AirConditionDR/PSStatusWrapper.statusStratificationDR/PS`, and writable `OperationStratificationSeatHeatingWrapper` members `oPStratificationSeatHeaterAICDriverRear` / `...PassengerRear`. This corrects the scope of the earlier negative result: the generic `ControlClimateFondWrapper` has no explicitly named rear air-stratification member, but the same DSO contains other stratification control families. The `AIC*Rear` members are explicitly seat-heater/seat-climate operations and must not be mistaken for a rear air flap. Detailed evidence is in [the expanded proxy contract](oem-climate-proxy-rear-contract.md#3a-additional-stratification-related-contracts-found-in-the-same-climate-proxy).
+
 The generated CommonAPI contracts distinguish status from control: `StatusClimateFondWrapper` and `StatusACFond2Wrapper` appear as events/read-only attributes; `ControlClimateFondWrapper` and `ControlACFondWrapper` appear as writable attributes with `setValueAsync`. The proxy's Sync deployments are attached to `StatusACFrontWrapper` and `OperationACSpecialFunctionWrapper`, i.e. front A/C SYNC vocabulary. They do not validate the user's rear 100% special-state interpretation or candidate IHKA byte `0x64`.
 
 ## 4. MGU22 HMI findings retained
@@ -154,7 +156,7 @@ The full archive report lists `db/sqltext.db` (57,020,416 bytes) and `db/sqlspee
 ### P1 — complete the SOME/IP proxy contract
 
 1. Map `Climate` vs `Climate2` ownership for every rear wrapper.
-2. Decode deployment-object constructors and extract service/instance/event/method IDs and versions, including the ClimateMaster `OperationZone` and `TemperatureStratification` types.
+2. Decode deployment-object constructors and extract service/instance/event/method IDs and versions for `ControlExtendedClimateFunctionalities2Wrapper`, `AirConditionDR/PSStatusWrapper`, `OperationStratificationSeatHeatingWrapper`, rear climate wrappers and ClimateMaster `OperationZone` / `TemperatureStratification`.
 3. Decode the exact serialization order, primitive widths and enum values for `StatusClimateFond`, `ControlClimateFond`, `StatusACFond2` and `ControlACFond`.
 4. Only then add optional raw watchers to `app.json` and `main.js`.
 
@@ -178,6 +180,6 @@ The full archive report lists `db/sqltext.db` (57,020,416 bytes) and `db/sqlspee
 - Exact SGBD/CAFD routine result-field mapping is not captured on the target car.
 - The rear flap's 0–70% mapping and SYNC=100% remain user-observed working semantics; their UDS byte encoding is not validated.
 - `AIC_FOND_SCHICHT_POT` is present by name in a public BDC_BODY2 parameter list, but no matching definition/value is established for this vehicle's BDC_BODY3 CAFDs; it is not present in the MGU HMI PBA string index or focused climate payload.
-- SOME/IP IDs, enum values and exact field serialization for the recovered rear structures remain unresolved.
+- SOME/IP IDs, enum values and exact field serialization for rear climate and stratification structures remain unresolved.
 - ClimateMenu `Value` provider remains unresolved.
 - The global HMI FID/TextDB registry and complete native activity graph remain unresolved.
