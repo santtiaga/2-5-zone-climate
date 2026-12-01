@@ -212,3 +212,18 @@ The climate-menu slider's data/display path is also explicit:
 - MinValue / MaxValue are consumed by the two button widgets, but the main PBA neither maps nor authors them on these slider instances.
 
 The main applet PBA exposes only SyncButtonPresent as a named root input on LT_State_ClimateMenu_8_2. The child values above are passed to nested widgets, but the upstream provider of Value remains hidden/unresolved in the examined PBA/PBW records. See [ClimateMenu slider contract](oem-climatemenu-slider-contract.md).
+
+
+## Later correction — button-bar slider resources recovered (2026-12-01)
+
+The final paragraph in the earlier section "Related cursor asset recovered; button-bar art still missing" records the state of the initial payload set only. It is superseded by the later source recovery documented in [the decoded button-bar slider report](oem-buttonbarslider-decoded.md).
+
+The two referenced deliveries, `id8_button_bar_slider` and `id8_button_bar_slider_background`, were subsequently supplied and decoded. Their 14 resource files passed SHA-256 comparison against the full-filesystem inventory (14/14). The production ClimateMenu widget therefore has a recovered visual contract:
+
+- five progress positions, with separate progress and glow curves driven by `Value`;
+- four shader-cut gaps in one progress quad;
+- a separate 22-quad glow mesh;
+- a procedural background shader with no bitmap;
+- the same `Value` forwarded by the production PBA/PBW chain.
+
+This closes the earlier missing-artwork blocker. It does **not** resolve the semantic meaning or live provider of `Value`, nor the global HMI text/icon registry. The round-slider cursor asset remains a separate reusable control and must not be conflated with the ClimateMenu button-bar slider.
