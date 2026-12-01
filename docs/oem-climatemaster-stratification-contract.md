@@ -94,3 +94,18 @@ Therefore the most defensible current interpretation is that the ClimateMaster s
 6. Only after these joins, compare a live status payload with the rear vent control and the target IHKA routine.
 
 No write request should be sent from this app based on the proxy signature alone.
+
+
+## 6. Cross-check against additional Climate proxy stratification families
+
+A second pass over `libde.bmw.infotainment.climate.proxy.someip.so.3.2.3-54.1.1` found additional generated types:
+
+- writable `ControlExtendedClimateFunctionalities2Wrapper`, including `controlStratificationDR` and `controlStratificationPS`;
+- read-only `AirConditionDRStatusWrapper.statusStratificationDR` and `AirConditionPSStatusWrapper.statusStratificationPS`;
+- writable `OperationStratificationSeatHeatingWrapper`, including rear members `oPStratificationSeatHeaterAICDriverRear` and `oPStratificationSeatHeaterAICPassengerRear`.
+
+These are separate generated contracts, not proof that they share the ClimateMaster method's `OperationZone` or `TemperatureStratification` types. The DR/PS air-stratification controls are not explicitly rear-specific. The rear AIC members explicitly belong to seat-heater/seat-climate stratification stages. They must not be relabelled as rear air-distribution flap controls.
+
+This narrows the next investigation: decode the deployment IDs and field serialization for all three families, then compare their semantic domains with the BDC_BODY3 CAFD/FDL entry for `AIC_FOND_SCHICHT_POT`. A shared word such as `Stratification` or `AIC` is not a sufficient join.
+
+The ClimateMaster API remains independent until an exact shared field, enum domain, deployment ID or observed payload establishes a relationship.
