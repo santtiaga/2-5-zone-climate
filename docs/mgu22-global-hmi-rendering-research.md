@@ -381,3 +381,18 @@ A review of `tools/scan_mgu22_hmi_fid_registry.py` found that byte matches cross
 The scanner now retains `context_size + max_pattern_length - 1` bytes between reads and reports `context_start_offset`, `context_left_bytes` and `context_left_complete` for each hit. These fields make the left-hand context window auditable and allow consumers to distinguish a complete requested left context from a file-start-truncated one. This remains byte-occurrence evidence, not semantic registry classification.
 
 A regression test places a known FID across a deliberately small chunk boundary and verifies that the complete preceding context and its absolute start offset are retained. The change is covered by the global HMI FID registry scanner CI step.
+
+
+## RAMSES .res.ids sidecar format inspector (2026-12-01)
+
+Added `tools/inspect_ramses_res_ids.py` as a format-audit utility independent of a particular RAMSES payload decoder. It parses the currently observed line grammar (`0x` plus 32 hexadecimal digits, whitespace, resource name) and preserves every record with its source line, printed 128-bit sidecar ID, resource name and derived main-TOC hash. The derived hash uses the already observed transform: reverse each 8-byte half independently.
+
+The inspector rejects malformed records and duplicate sidecar IDs, and reports duplicate resource names without collapsing entries. It explicitly keeps the sidecar ID and derived RAMSES TOC hash in the RAMSES namespace; it does not interpret either as a PBA fixed64/FID or infer a PBA-to-bitmap mapping.
+
+Usage:
+```bash
+python tools/inspect_ramses_res_ids.py path/to/resource.res.ids
+python tools/inspect_ramses_res_ids.py path/to/resource.res.ids --out reports/resource-ids.json
+```
+
+Four standard-library tests cover the byte-order transform, namespace separation, duplicate IDs, duplicate names and malformed records. The test is included in GitHub Actions. This establishes and documents the observed sidecar syntax and transform; a real generic ID8 assetDB corpus is still needed to determine whether other resource families use the same sidecar grammar or additional registries.
