@@ -73,3 +73,17 @@ New report: `docs/oem-climate-loader-source-revalidation-2026-12-02.md`.
 **Interpretation:** the climate applet XML is now independently byte-for-byte identity-checked against the full filesystem LFS object. The five exports and their interfaces are confirmed. The plugin-to-library mapping in `plugins.txt` remains unresolved; do not infer it from the Hmi8 strings or from the separate SOME/IP proxy packages.
 
 Next step remains to use the original full MGU22 filesystem / Git-LFS checkout route to read the actual 1,909-byte `plugins.txt`, then resolve each export to its owning loaded image.
+
+
+## HMI manifest and descriptor recovery — 2026-12-02
+
+A temporary targeted GitHub Actions workflow recovered the actual LFS payload for `ivi_fs/rootfs/usr/lib/hmi/applet/plugins.txt` and all 99 XML descriptors without hydrating the full filesystem. Workflow run: [46748901377](https://github.com/santtiaga/2-5-zone-climate/actions/runs/46748901377); artifact `mgu22-applet-descriptor-recovery`, SHA-256 `2920a02cef5353a303718a134bc3ad07e024a5c02905947fabf09ddd26a30195`.
+
+- `plugins.txt`: 1,909 bytes; SHA-256 `cfdaa4a6bb7dd46092390bec89e37c20fb7386963aef9aebc9debcc6099dce1e`.
+- It is an ordered list of 99 unique XML filenames, including 36 `car_*.xml` entries; `car_climate.xml` is entry 43. It is not a DSO mapping.
+- All 99 XML descriptors parse successfully: 401 plugin registrations, 809 MetaInformation entries, interface totals `IHmiPluginBundle=99`, `IApplet=94`, `IHmiAppVariantClient=78`, `IAppletPublish=130`.
+- The descriptor schema has no binary/library/module/ELF path attributes. The five climate exports and AppletId `0x00000205` remain confirmed, but the owning ELF image is still unresolved.
+
+New report: `docs/oem-hmi-applet-manifest-and-descriptor-recovery-2026-12-02.md`.
+
+Next step: use the exact Hmi8 and other relevant ELF payloads to inspect dynamic symbol tables, visibility/versioning, relocations and loader resolution logic; do not infer DSO ownership from the XML list or from the separate SOME/IP proxy libraries.
