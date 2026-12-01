@@ -1,0 +1,145 @@
+# MGU22 global HMI rendering research
+
+**Date:** 2026-12-01  
+**Branch:** `research/mgu22-resource-id-joins`  
+**Scope:** system-wide ID8/MGU22 window composition, rendering, themes, icons, interaction and animation. Climate assets are only one sample set, not the scope of the investigation.
+
+## Scope correction
+
+The earlier MGU22 work was disproportionately centered on Climate because that was the first asset family supplied in a decodable form. That is not a valid proxy for the whole HMI. Future work must treat all applets and shared HMI infrastructure equally and use Climate only as one controlled example.
+
+The goal is to reconstruct common platform rules:
+- window/page/surface composition and layering;
+- reusable widget/component contracts;
+- palette, semantic colors, theme switching and opacity;
+- typography, icon families, bitmap/vector resources and resource identity;
+- focus, selection, pressed, disabled, loading, warning and error states;
+- event routing, rotary/touch/keyboard interaction, transitions and animations;
+- relationships between HAXN/PBA/PBW/PBX and RAMSES scene/resource containers.
+
+## Evidence found in the existing filesystem inventory
+
+The Library's `mgu_file_inventory.txt` was searched directly; no new filesystem archive was requested.
+
+### 1. Shared UI theme service exists
+
+The full inventory contains both:
+- `ROOT_rootfs/usr/lib/libde.bmw.infotainment.uitheme.proxy.someip.so.3.2.3-1.1.1`
+- `ROOT_rootfs/usr/lib/libde.bmw.infotainment.uitheme.stub.someip.so.3.2.3-1.1.1`
+
+This is a strong lead that theme information is exposed through a distinct UITheme SOME/IP service rather than being solely hard-coded in each applet. The inventory proves the libraries exist in the captured filesystem; it does not reveal their methods, fields, palette values or consumers. No theme semantics should be inferred from filenames alone.
+
+The next binary-analysis task is to extract exported/dynamic symbols, strings, relocations and generated CommonAPI deployment metadata from the proxy and stub, then search Hmi8 and other HMI processes for the service's use. If service definitions or interface JSON exist elsewhere in the inventory, join them by exact service/interface identifiers.
+
+### 2. Generic reusable widgets and icon assets exist
+
+The captured inventory includes the following non-climate ID8 asset paths:
+- `id8/assetDB/icons/class_default/icon_SelfLevelingSuspension_SUVUp/`
+- `id8/assetDB/icons/class_default/icon_SelfLevelingSuspension_SUVDown/`
+- `id8/assetDB/icons/class_default/icon_SelfLevelingSuspension_SedanUp/`
+- `id8/assetDB/icons/class_default/icon_SelfLevelingSuspension_Sedan/`
+- `id8/assetDB/icons/class_default/icon_SelfLevelingSuspension_SedanDown/`
+- `id8/assetDB/icons/class_default/icon_SelfTimer/`
+- `id8/assetDB/icons/class_default/icon_SelfLevelingSuspension_SUV/`
+
+Each listed icon family has a `widget.pbw` and bitmap resource package; most also have a `.res.ids` sidecar. This is a useful independent sample for recovering generic icon widget structure, bitmap IDs, states, scene bindings and visual variants.
+
+The inventory also includes:
+- `id8/assetDB/00_Baukasten/Illustrations/Static/CID_CP_IPA_Superstack_TakeASelfie/widget.pbw`
+- `ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportMenuBarPanelFadeTrigger.pbw`
+
+The latter is especially valuable: its location and name suggest a shared menu-bar/panel fade-trigger component. The filename alone does not establish its exact behavior; decode its PBW graph and any referenced scene/effect resources before assigning semantics.
+
+### 3. Resource packages and namespaces
+
+The prior resource-index work established that RAMSES resource sidecars and main resource TOCs require exact hash joins. In the checked climate packages, the 128-bit IDs in `.res.ids` join to TOC hashes only after reversing the first eight bytes and second eight bytes independently. This is a validated method for those packages and a candidate method for other packages, not an assumption that all resource container versions share identical layouts.
+
+Keep these identifier spaces separate:
+- PBW/PBA/PBX node and parameter references;
+- RAMSES `.res.ids` hashes and TOC entries;
+- HMI focus/input IDs;
+- SOME/IP service and deployment IDs;
+- RHMI/OAP IDs.
+
+A semantic icon name, bitmap hash, PBA reference and focus ID are not interchangeable.
+
+### 4. Typography inventory caveat
+
+The inventory search did not find TTF/OTF/WOFF files under the captured `id8` subtree. It did find map-style-specific font ZIPs under `usr/share/navcore-euusrow/MGU22_*StyleDB*/bitmap/font/`. These are navigation/map rendering resources and must not automatically be treated as the global HMI application font.
+
+The absence of font files in the current inventory search is not proof that the system has no application fonts: fonts may be packaged in archives, system paths, Qt resources, or delivered by another process. Continue by searching the full filesystem for fontconfig registrations, font files, Qt resource bundles and text-rendering configuration.
+
+## Existing decoder capability and limits
+
+The repository already has:
+- a PBW logic graph inspector that preserves raw node bytes and nested inline nodes;
+- a PBA instance/parameter inspector;
+- PBW curve extractors;
+- RAMSES 27 bitmap and compact-mesh decoders;
+- a resource hash verifier;
+- climate-only scene/PBX investigations.
+
+The current logic-node map (types 4, 5, 8, 9, 12, 15, 18, 19) is inferred from repeated climate-widget signatures. It is not an official BMW protobuf schema and must not be generalized to all widgets until cross-checked against unrelated components such as the menu fade trigger and chassis icons.
+
+The existing `mgu22_scenegraph_verified.txt` is a climate-scene extraction, not a global MGU22 scene graph. Its node/mesh observations cannot be used to claim that all windows share the same composition or rendering strategy.
+
+## Important correction: app design tokens are not OEM palette evidence
+
+`docs/mgu22-ui-design-system.md` describes the custom 2–5 Zone Climate app's own design language. Its hex values, accent choices, panel gradients, spacing and typography rules are authored application decisions inspired by BMW's visual language. They are **not** decoded OEM MGU22 theme tokens.
+
+Likewise, the current README description of the app shell is not evidence of BMW's original palette. Do not copy any of those values into an OEM palette table unless an actual OEM resource, shader uniform, theme service response, or screenshot measurement independently supports them.
+
+## System-wide research plan (no new uploads)
+
+### P0 — identify global theme ownership
+1. Analyze the existing UITheme proxy/stub binaries if their bytes are available in the existing working set; otherwise locate exact archive/container entries in the already captured filesystem.
+2. Recover interface/method/attribute names, data types, enum domains, and service IDs from symbols, relocations and generated deployment objects.
+3. Search Hmi8, window manager, menu manager and other HMI processes for references to UITheme.
+4. Identify whether theme values are semantic tokens (background/text/accent/status), per-component styles, or a theme-selection state. Record only what the binary/interface proves.
+
+### P0 — decode a generic shared component
+1. Decode `ImportMenuBarPanelFadeTrigger.pbw`.
+2. Recover input parameters, logic node graph, animation curves and output/scene references.
+3. Determine whether it responds to focus, visibility, menu expansion, panel state, or an explicit animation trigger. Require graph evidence for each conclusion.
+4. Compare its node signatures with the climate PBW parser's current node map to validate or revise generic node semantics.
+
+### P1 — build an icon atlas catalogue
+1. Decode the seven `class_default` chassis/self-leveling icon widget packages and their bitmap sidecars.
+2. Join each `.res.ids` entry to the resource TOC using a verified container-specific hash transform.
+3. Extract PNG/RAW payloads, dimensions, alpha channel, color space and any variants.
+4. Record icon semantic name, state, light/dark variant, scene/effect, dimensions and exact resource hash.
+5. Search other applet and shared asset roots for additional icon families before claiming the catalogue is complete.
+
+### P1 — reconstruct common window and interaction states
+For each unrelated applet/component sample, normalize:
+- layout container and child hierarchy;
+- transforms, coordinate units, clipping and z-order;
+- material/effect/shader and bitmap references;
+- input parameters and defaults;
+- state/visibility conditions;
+- focus and pressed-state handling;
+- animation curve, trigger and duration/domain;
+- transitions to/from other pages or overlays.
+
+Separate static layout, data-driven state, input event, focus routing and animation. A visual change does not by itself prove a navigation event.
+
+### P2 — palette and typography
+1. Search decoded shaders and effect metadata for literal colors, uniform names, opacity, gradient stops and blend modes.
+2. Search UITheme interface and runtime consumers for theme tokens and dynamic updates.
+3. Search the complete existing inventory for font files and font registration/configuration; inspect map-style fonts separately.
+4. Build a palette only from OEM-derived evidence, recording source path, resource hash, color space, alpha and confidence.
+5. Compare day/night and selected/idle/disabled states only where paired resources or runtime evidence exist.
+
+## Output format for future findings
+
+Use a global component matrix with columns:
+
+`family | component | source path | PBA/PBW/PBX contract | scene/effect | bitmap/icon IDs | theme/color inputs | state graph | focus/input behavior | animation | evidence | confidence`
+
+Confidence labels:
+- **Confirmed:** exact source bytes, symbol/field, hash join or explicit graph edge.
+- **Strong lead:** consistent cross-file evidence, but missing one direct link.
+- **Hypothesis:** plausible interpretation only.
+- **Unknown:** not resolved.
+
+Do not use the words “global palette”, “common widget behavior” or “standard transition” until at least two unrelated applet/component families support the same rule, or a shared platform service explicitly defines it.
