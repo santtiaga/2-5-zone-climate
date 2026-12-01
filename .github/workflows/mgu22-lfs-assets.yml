@@ -56,7 +56,7 @@ jobs:
           mkdir -p /tmp/mgu22-metadata/id8/assetDB/00_Baukasten/Illustrations/Tiles
           cp -R "$ROOT/assetDB/00_Baukasten/Illustrations/Tiles/Icon_Climate_Control" /tmp/mgu22-metadata/id8/assetDB/00_Baukasten/Illustrations/Tiles/
           cd /tmp
-          zip -r mgu22-climate-assets.zip mgu22-metadata
+          zip -r mgu22-metadata.zip mgu22-metadata
 
       - name: Upload inspection artifact
         uses: actions/upload-artifact@v4
