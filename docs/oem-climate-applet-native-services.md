@@ -48,7 +48,7 @@ The generated symbols include:
 
 The generated CommonAPI contracts identify `StatusClimateFondWrapper` and `StatusACFond2Wrapper` as read-only status event/attributes, while `ControlClimateFondWrapper` and `ControlACFondWrapper` are writable attributes (`setValueAsync` is present).
 
-The ClimateMaster proxy also contains `requestStratificationTemperature` and `statusTemperatureStratification`. Their relationship to rear `AIC_FOND_SCHICHT_POT` remains unproven.
+The ClimateMaster proxy also contains `requestStratificationTemperature` and `statusTemperatureStratification`. The recovered method signature takes an 8-bit `OperationZone` and a vector of `TemperatureStratification` structs; see [the detailed stratification contract](oem-climatemaster-stratification-contract.md). Their relationship to rear `AIC_FOND_SCHICHT_POT` remains unproven.
 
 The climate proxy contains Sync deployments attached to `StatusACFrontWrapper` and `OperationACSpecialFunctionWrapper`, i.e. front A/C SYNC vocabulary. Their enum values are unresolved and they do not validate the user's observed rear 100% special state.
 
