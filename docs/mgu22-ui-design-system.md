@@ -175,9 +175,9 @@ The browser preview retains its earlier simulator layout: demo inputs are visibl
 - Exact typography, icon glyphs, spacing and material treatment still require comparison against actual MGU22 screenshots or an on-device capture. Do not label the current result pixel-exact.
 
 
-## Experimental ID7-inspired palette (2026-11-30)
+## Current MGU22 app palette (2026-11-30)
 
-This is a reversible visual experiment. The earlier neutral/ice-blue palette is preserved in the prior commits and the dedicated checkpoint branch `checkpoint/id7-palette-before-neutral-orange` (commit `f03128a0633d979618b9de5205a56699c8df7a5c`).
+This is the current app palette. The earlier neutral/blue-grey palette is preserved in the prior commits and the dedicated checkpoint branch `checkpoint/id7-palette-before-neutral-orange` (commit `f03128a0633d979618b9de5205a56699c8df7a5c`).
 
 - Neutral charcoal backgrounds and graphite panels replace the blue-grey surfaces.
 - Secondary labels, borders and disabled states use neutral greys.
