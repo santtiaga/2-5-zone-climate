@@ -32,6 +32,8 @@ Each temperature slider has the same parameter contract:
 
 The left/center/right button FIDs are explicitly enumerated as 0, 1, and 2 in the PBA defaults. The driver and passenger sliders are separate widget instances with distinct IDs, not one shared value rendered twice.
 
+The shared `LT_Slider_ClimateBar.pbw` definition breaks each slider into three subwidgets: `TemperatureButtonLeft` (`ClimateBar_TemperatureButtonMinus`), `TemperatureButtonCenter` (`ClimateBar_CentralButton`), and `TemperatureButtonRight` (`ClimateBar_TemperatureButtonPlus`). The center carries the numeric `Temperature`, `Unit`, `TemperatureType`, and `IconCenterRight`. The indicator is a separate asset reference to `deliveries/climatecontrol/id8_climatecontrol`; it has its own `Progress`, `IndicatorState` (including `Idle` and `CoolingDown`), `HeatPressed`, `CoolPressed`, and pulsating-animation logic. Thus the bar's touch buttons, center value, and colored progress indicator are distinct render/input layers.
+
 ## Main climate player state
 
 Source: `st_car_climate_2023_main_player_haxn.pba`
@@ -48,7 +50,13 @@ Source: `st_car_climate_2023_main_player_haxn.pba`
 - The automatic table contract includes `LevelDriverUpper`, `LevelDriverLower`, `LevelCoDriverUpper`, `LevelCoDriverLower`, `LevelWindscreen`, `Recirculate`, `AnimationEnabled`, and `OffText`.
 - Manual controls are split into left/right upper/lower ventilation buttons, left/right seat buttons, a windscreen demister button, left/right/center manual sliders, and bottom climate-menu buttons/sliders. The left/right bottom sliders are `0x205000000dd` / `0x205000000de`; the central touch slider is `0x20500000011`.
 
+The corresponding shared layout definition `LT_State_ClimateMenu_8_2.pbw` exposes the 1-zone/2-zone layout switch and separate position variables for left/right buttons and sliders, center button, side/center bar widths, and touch-slider size/position. It uses `SyncButtonPresent` to choose between the normal 2-zone positions and alternate `*_1Zone` positions. The climate bar state definition `LT_State_ClimateBar.pbw` separately contains driver and passenger static areas and a `2ZoneLayout` with `ClimateSliderPos_2Zone`, `ClimateArea_2Zone_ClimateSlider_PosX`, `ClimateArea_Slider_SliderWidth`, and status-bar margin variables.
+
 The PBA contains the widget parameter bindings, while the corresponding shared ID8 widget definitions in `ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget` describe the reusable component layouts. Important files include:
+
+- `LT_Slider_ClimateBar.pbw` — left/decrease, center/value, right/increase subwidgets plus the progress-indicator asset.
+- `LT_Slider_ClimateRound.pbw` — references `deliveries/climatesliderround/id8_climate_slider_round` and the separate `deliveries/climatesliderbuttoncursor` asset; has top/bottom increase/decrease buttons, a central icon, and a radial touch-input region.
+- `LT_Slider_ClimateRound_AirDistribution.pbw` — references `deliveries/climatesliderround/id8_climate_slider_round_air`; separate Defrost, Body, and Foot controls and FIDs.
 
 - `LT_State_ClimateMenu_8_2.pbw`
 - `LT_Table_Climate_8_2_Automatic.pbw`
