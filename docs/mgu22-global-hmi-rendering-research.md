@@ -203,3 +203,41 @@ Confidence labels:
 - **Unknown:** not resolved.
 
 Do not use the words “global palette”, “common widget behavior” or “standard transition” until at least two unrelated applet/component families support the same rule, or a shared platform service explicitly defines it.
+
+
+## Parser and collection-tool audit (2026-12-01)
+
+### Archive collector correction
+
+Review of `tools/collect_mgu22_global_hmi_from_archives.py` found that its original `--max-global-mb` filter could discard a large global service binary merely because it exceeded 128 MiB. That is an unsafe default for ELF/interface research. The size-based exclusion has been removed: a path selected as a global theme/color/context/font candidate is now retained regardless of file size. The complete shared HMI and ID8 assetDB trees remain uncapped as before.
+
+A new standard-library test suite, `tests/test_collect_mgu22_global_hmi_from_archives.py`, covers:
+- nested filesystem prefixes in archive member paths;
+- case-insensitive ID8/AssetDB matching;
+- global UITheme service binary path selection;
+- opkg and SOME/IP deployment metadata selection;
+- archive collection and SHA-256 manifest consistency;
+- duplicate member paths across source archives (kept separately under `source_0/`, `source_1/`);
+- invalid ZIP rejection.
+
+The GitHub Actions test workflow now invokes this suite on pushes to the research branch. The workflow is configured to run Python 3.12 and the existing Python regression suites. The new suite has been added to CI; its execution result must be checked from the Actions run rather than assumed from the commit.
+
+### Existing decoder coverage and limits
+
+**PBW logic graph — `tools/inspect_mgu_pbw_logic_graph.py`.** This is a structural protobuf-wire reader, not a complete BMW schema implementation. It reads top-level field-1 containers and field-5 named nodes, extracts node type IDs, port type IDs, source references, inline nodes, scalar/string candidates and raw hex. It is suitable as the first pass for `ImportMenuBarPanelFadeTrigger.pbw`, but node IDs and input-port meanings must be validated against independent widget families. Unknowns are preserved rather than assigned guessed semantics. There is no dedicated test file for this logic-graph parser yet.
+
+**PBA instances — `tools/inspect_mgu_pba_instances.py`.** This parses the observed PBA subset: root inputs, component instances, child widget names, parameter maps, authored overrides and FID candidates. FIDs are only decoded from observed fixed64 wrapper fields 68/69. Existing `tests/test_mgu_pba_parser.py` tests protobuf wire reading, nested strings and observed FID wrappers. It is not a full private PBA schema and should not be used to infer unobserved field semantics.
+
+**PBW curves — `tools/extract_mgu_pbw_curves.py`.** This extracts curve names, inputs, points, tangent type IDs and raw handles. It explicitly does not assign interpolation semantics to tangent type IDs 1/2. Existing curve decoder tests cover the previously analyzed sample set; this does not prove the same curve semantics for every MGU22 release.
+
+**RAMSES bitmap resources — `tools/decode_ramses_27_bitmaps.py`.** The decoder targets a specific RAMSES 27.0.140 layout, keeps main-TOC index separate from payload-order data index, and resolves semantic names through the `.res.ids` sidecar. It requires the sidecar to cover every main TOC entry and rejects missing or duplicate TOC mappings. This is stronger than treating sidecar line order as resource order. The format/version guard must remain in place when using other RAMSES builds.
+
+**RAMSES compact meshes/effects — `tools/decode_ramses_27_compact_meshes.py`.** This decodes the observed compact-mesh layout, array descriptors and optional shader effects. The sidecar-to-TOC transform reverses each 8-byte half independently, consistent with the previously validated packages. The current `read_ids()` helper does not reject duplicate semantic IDs before dictionary assignment, and `read_toc()` does not explicitly reject duplicate TOC hashes. Add duplicate/collision checks before treating it as a general-purpose resource joiner. Keep the current resource-type and metadata self-checks; they are important safeguards.
+
+### Practical decoding order once the collected assets exist
+
+1. Run the PBW logic-graph inspector on the shared menu fade-trigger widget and one unrelated `class_default` icon widget. Compare node and port signatures without assuming equal numeric IDs imply equal semantics.
+2. Run the PBA inspector only on actual parent PBA files when the widget instance contract is needed; do not infer parent bindings from a standalone PBW.
+3. For each icon package, pair the correct `.res` file with its own `.res.ids` sidecar and use the RAMSES 27 bitmap decoder only after its version check passes.
+4. For widgets with mesh/effect packages, use the compact mesh decoder and explicitly check duplicate TOC/sidecar identities before relying on semantic joins.
+5. Keep PBW node references, PBA parameter names, HMI FIDs, RAMSES hashes and SOME/IP IDs in separate columns/namespaces. A join is valid only when a direct source edge or a verified binary mapping establishes it.
