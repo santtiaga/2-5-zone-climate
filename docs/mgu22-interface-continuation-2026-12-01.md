@@ -323,3 +323,16 @@ The tool was verified by fetching all four committed files from `research/mgu22-
 ### Next no-upload step
 
 Audit the collector and inventory-generation paths for whether they can emit a normalized directory/package manifest (per assetDB directory: files, suffixes, sizes, SHA-256, sidecar pairing candidates). Add a synthetic test corpus that exercises multiple package families and ambiguous sidecar pairing. This improves the next local run without pretending the missing raw packages have been inspected.
+
+
+### AssetDB inventory tool — verification update
+
+- Added `tools/index_mgu22_assetdb_packages.py`, supporting extracted roots, direct assetDB directories and ZIP archives.
+- Added `tests/test_index_mgu22_assetdb_packages.py` and wired it into CI.
+- The first regression run correctly caught a source-origin grouping defect. Fixed ZIP handling to preserve `source_0/`, `source_1/` origins rather than grouping solely by the outer ZIP filename; updated the test to assert this behavior.
+- Corrected run **46683165049** for commit `a4428821dcb38f0b0e50676bfc607a5dd2acb9f6` completed successfully.
+- The latest research changes remain on `research/mgu22-resource-id-joins`; no changes were made to `main`.
+
+### Next continuation
+
+When the original filesystem ZIPs are available in the user's local Downloads folder, run the global archive collector, then run the new package indexer against its output. Use the resulting package manifest to select one generic icon, one unrelated icon and the shared menu PBW for binary decoding. Until then, keep conclusions at the path/package-family level and do not claim decoded global theme, icon-state or transition semantics.
