@@ -83,6 +83,8 @@ jobs:
           cp MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/display_3to1/widget/constregistry.pbconst /tmp/mgu22-climate-export/id8-registry/constregistry_3to1.pbconst
           cp MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widget/colorregistry_Text.pbc /tmp/mgu22-climate-export/id8-registry/
           cp MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widget/colorregistry_TextBase.pbc /tmp/mgu22-climate-export/id8-registry/
+          python3 tools/decode_mgu_pbconst.py /tmp/mgu22-climate-export/id8-registry/constregistry_3to1.pbconst --contains Climate --out /tmp/mgu22-climate-export/id8-registry/climate-constants-3to1.json
+          python3 tools/decode_mgu_pbconst.py /tmp/mgu22-climate-export/id8-registry/constregistry_2to1.pbconst --contains Climate --out /tmp/mgu22-climate-export/id8-registry/climate-constants-2to1.json
           find /tmp/mgu22-climate-export -type f -printf '%P\t%s bytes\n' | sort > /tmp/mgu22-climate-export/FILE_MANIFEST.txt
           cd /tmp
           zip -qr mgu22-climate-source-assets.zip mgu22-climate-export
