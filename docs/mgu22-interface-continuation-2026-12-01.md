@@ -232,3 +232,14 @@ Latest CI-tested workflow commit: `dd837138424291cbf0dfe27838ed4d1cba1e1f36`. Al
 - The compact mesh decoder's duplicate TOC/sidecar checks and their tests also passed in run **46673150926**.
 
 The next useful code-only task is to add fixture tests for the full bitmap decoder's TOC-index versus payload-order behavior, and then review the archive collector against the exact original ZIP member prefixes. No OEM binary decoding has been performed because the full filesystem ZIPs are still not available in the accessible files.
+
+
+## PBA structural diff added (2026-12-01)
+
+At the user's request, added:
+- `tools/diff_mgu_pba.py` — compares component instances, child widget instances, parameter mappings, authored overrides and root input records across two PBA files;
+- `tests/test_mgu_pba_diff.py` — six regression tests, including duplicate child names and multiset changes;
+- CI step in `.github/workflows/tests.yml`;
+- usage and evidence limitations in `docs/mgu22-global-hmi-rendering-research.md`.
+
+The tool was verified by fetching all four committed files from `research/mgu22-resource-id-joins`. The workflow is configured to run the new test on branch pushes. A completed Actions result for this latest push has not yet been verified, so do not report the new test suite as CI-passing until the run is checked.
