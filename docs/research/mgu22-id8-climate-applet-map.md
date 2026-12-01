@@ -72,6 +72,47 @@ Sources: `st_car_climate_2023_bar_driver_popup_haxn.pba` and `st_car_climate_202
 
 Both use `LT_State_Overlay_ClimateDrawer` and `LT_Button_ClimateDrawer`, with `Icon`, `Segments`, `SegmentsActive`, and `Mode` parameters. The driver and passenger popup states have separate state/widget IDs.
 
+
+## Climate SOME/IP proxy interfaces
+
+The extracted `ROOT_rootfs/usr/lib` contains two actual AArch64 CommonAPI/SOME-IP proxy libraries (version package `1:54.1.1+gitr104+f110949-r0.1`):
+
+### ClimateMaster proxy
+
+`libde.bmw.infotainment.climate.climatemaster.proxy.someip.so.3.2.3-54.1.1`
+
+Its exported deployment symbols include paired status/request definitions for:
+
+- Temperature: `statusTemperature`, `requestTemperature_temperatureAbsolute`
+- Automatic mode: `statusAutoMode`, `requestAutoMode_autoMode`
+- Airflow level/style: `statusAirBlowLevel`, `requestAirBlowLevel_airBlowLevel`, `statusAirBlowStyle`, `requestAirBlowStyle_airBlowStyle`
+- Air distribution: `statusAirDistribution`, `requestAirDistribution_airDistribution`, plus direction and indirect-distribution status/request pairs
+- A/C and Max A/C: `statusAirCondAC` / `requestAirCondAC_airCondAC`, `statusAirCondMaxAC` / `requestAirCondMaxAC_airCondMaxAC`
+- Climate system on/off: `statusClimateSystemOn` / `requestClimateSystemOn_climateSystemOn`
+- Seat heating/cooling and surface heating
+- Availability/status fields for air distribution, air quality, seat climate, steering-wheel heating and temperature
+
+The library also exports operated-event deployments such as `temperatureOperated`, `airBlowLevelOperated`, `airDistributionOperated`, and `autoModeOperated`. This indicates that the interface distinguishes a requested value, its acceptance, the reported status, and an operated/changed event.
+
+### General climate proxy
+
+`libde.bmw.infotainment.climate.proxy.someip.so.3.2.3-54.1.1` exposes a larger set of climate type deployments, including:
+
+- `AirConditionDRStatusWrapper_temperatureTargetDRIHKA`
+- `AirConditionPSStatusWrapper_temperatureTargetPSIHKA`
+- `AirConditionDRStatusWrapper_statusBlowerSettingDR` and `...statusBlowerAutomaticDR`
+- `AirConditionPSStatusWrapper_statusBlowerSettingPS` and `...statusBlowerAutomaticPS`
+- Driver air injection manifold: `statusAirInjectionManifoldTopDR`, `...MiddleDR`, `...BottomDR`, and `...ProgramDR`
+- Passenger air distribution program: `statusAirDistributionProgramPS`
+- Separate two-tier and three-tier climate operations/statuses, including `operationTemperatureTarget2TierDR/PS`, `statusTemperatureTarget2TierDR/PS`, and three-tier variants
+- Separate manual blower-level and air-distribution-program interfaces for two-seat-row and three-seat-row climate systems
+
+### What is and is not proven
+
+These symbols establish that the firmware contains distinct driver/passenger IHKA target-temperature and blower status fields, plus separate request/status interfaces. They provide a strong candidate source for the HMI parameters in the climate PBA files.
+
+They do **not** by themselves provide the runtime SOME/IP service/instance/method IDs, enum numeric values, or proof that every listed interface is used by this exact applet configuration. Those need to be recovered from CommonAPI deployment metadata and/or the applet's runtime dependencies before mapping raw signal values.
+
 ## What this establishes
 
 1. The ID8 2-zone climate bar is two independent slider instances, one for driver and one for passenger.
