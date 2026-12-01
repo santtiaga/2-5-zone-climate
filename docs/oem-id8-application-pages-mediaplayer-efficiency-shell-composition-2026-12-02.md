@@ -114,3 +114,8 @@ The extraction workflow was expanded in commit `566b01ec7186bc45075f32579571bf93
 - The exact Equalizer and Efficiency asset meshes/effects/shaders are not in the currently recovered asset subset.
 - Parent PBA child-instance overrides, asset IDs and page entrypoint bindings remain pending the expanded extraction.
 - Next: decode the selected parent PBAs; resolve seat and Equalizer AssetIds; recover the Equalizer and consumption-info slider asset packages; compare the resulting page-level contracts against the actual applet instance data.
+
+
+## Follow-up correction — MediaPlayer parent instances resolved (2026-12-02)
+
+The complete applet-PBA census subsequently identified 13 actual `LT_State_MediaPlayer` root instances across Connected Devices, PADI, Radio, SiriusXM and TV. The parent-instance join is no longer open. The richest ConnectedDevices instance contains Titlebar, List, MetaInfo and Video components; the MediaPlayer list uses dedicated MediaEntry_1Row/2Row children, MetaInfo uses `LT_Table_Media_MetaInfo`, and Video uses `LT_VideoView`. Full component maps and applet variants are documented in [the MediaPlayer parent-PBA report](oem-id8-mediaplayer-parent-pbas-mediaentry-widgets-2026-12-02.md).
