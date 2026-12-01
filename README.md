@@ -196,7 +196,7 @@ The research branch now combines decoded OEM visual resources with a first nativ
 - [ClimateMaster deployment-object analysis](docs/oem-climatemaster-elf-deployment-analysis.md)
 - [Hmi8 provider/filesystem cross-check — research summary](docs/oem-climate-hmi8-provider-filesystem-crosscheck-2026-12-01.md)
 - [HMI applet loader inventory and LFS retrieval boundary — latest research summary](docs/oem-hmi-applet-loader-inventory-2026-12-01.md)
-- [MGU22 interface continuation checkpoint](docs/mgu22-interface-continuation-2026-12-01.md)
+- [latest MGU22 continuation checkpoint](docs/mgu22-interface-continuation-2026-12-01-latest.md)
 
 ### Current research priority
 
