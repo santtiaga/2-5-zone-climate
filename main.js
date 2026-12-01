@@ -3,9 +3,11 @@
 /**
  * 2.5 Zone Climate
  *
- * Bootstrap UI only. This build observes climate-related SOME/IP status
- * interfaces and displays the raw reported state. It does not write signals,
- * call Tasu methods, open diagnostic sessions or actuate IHKA.
+ * Bootstrap UI and read-only climate monitor. Startup performs read-only UDS
+ * ECU discovery and VIN reads. The isolated IHKA test page contains an
+ * experimental, manually armed RoutineControl writer (A122/0x17); no SOME/IP
+ * climate-control writes are made. The routine/scaling are not validated on
+ * the target G31.
  *
  * The MGU App Kit runtime is supplied by the pinned upstream build workflow:
  * kit/runtime/* is packaged as ./kit/* by its build.py.
@@ -287,7 +289,7 @@ mgu.run({
             cv.text('SGBD index: ' + (unit && unit.sgbd ? unit.sgbd : 'not available'),
                 64, 190, 18, t.text);
             cv.text('TASU transport: ' + ihkaTransportStatus, 64, 226, 17, t.dim);
-            drawSectionLabel(cv, t, 64, 270, 'Rear temperature · 0.5 °C increments');
+            drawSectionLabel(cv, t, 64, 270, 'Experimental position mapping · 16–28 °C');
             const trackLeft = 120, trackRight = 1020, trackY = 316;
             const trackWidth = trackRight - trackLeft;
             // Restore the original 25 visible ticks: one for each 0.5 °C position.
@@ -318,7 +320,7 @@ mgu.run({
                 ihkaLockReason || ihkaLastResult, 340, 450, 17,
                 ihkaBusy || ihkaLocked ? t.warn : t.text);
             drawNotice(cv, t, 64, 486,
-                'Touch the scale · 500 ms debounce · slider locks until positive IHKA response · parked testing only',
+                'Linear 16–28 °C → 0–70% mapping is unvalidated · 500 ms debounce · parked testing only',
                 'warning');
         }
 
@@ -520,7 +522,7 @@ mgu.run({
                     ihkaLockReason = '';
                     ihkaArmed = true; // keep the slider active after a confirmed command
                     ihkaLastResult = 'Positive UDS response · requested position acknowledged';
-                    ihkaOrdinaryAccepted = true;
+                    if ([0, 35, 70].includes(target.percent)) ihkaOrdinaryAccepted = true;
                 } else {
                     ihkaLocked = true;
                     ihkaLockReason = result.status === 'rejected' ?
