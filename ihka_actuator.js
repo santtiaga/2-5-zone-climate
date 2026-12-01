@@ -14,6 +14,12 @@ const POSITIONS = Object.freeze({
     70: 0x46,
     SYNC: 0x64
 });
+const SYNC_REFERENCE_POSITIONS = Object.freeze([0, 35, 70]);
+
+function isSyncReferencePosition(position) {
+    const value = Number(position);
+    return Number.isInteger(value) && SYNC_REFERENCE_POSITIONS.includes(value);
+}
 
 function temperatureToPositionPercent(temperatureC) {
     const t = Number(temperatureC);
@@ -106,5 +112,6 @@ module.exports = {
     ECU_IHKA, ROUTINE_ID, SELECTOR, POSITIONS,
     TEMP_MIN_C, TEMP_MAX_C, TEMP_STEP_C,
     temperatureToPositionPercent, temperatureToPosition,
+    SYNC_REFERENCE_POSITIONS, isSyncReferencePosition,
     positionByte, buildRoutineData, parseRoutineReply, isEligibleIhka, IhkaActuator
 };
