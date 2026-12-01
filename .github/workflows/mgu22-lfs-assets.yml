@@ -1,4 +1,4 @@
-name: MGU22 climate assets
+name: MGU22 global ID8 HMI assets
 
 on:
   push:
@@ -96,7 +96,8 @@ jobs:
           git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/oap_fs | grep -Ei "climate|ihka|air.?condition|temperature|ventilat|uiDescriptions" > /tmp/mgu22-metadata/oap-climate-paths.txt || true
           git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/ROOT_rootfs | grep -Ei "climate|ihka|air.?condition|temperature|ventilat" > /tmp/mgu22-metadata/rootfs-climate-paths.txt || true
           git ls-tree -r --name-only HEAD MGU22_filesystem/extracted | grep -Ei "climate|ihka|air.?condition|temperature|ventilat|someip|commonapi|\\.fdepl$|deployment" > /tmp/mgu22-metadata/climate-service-paths.txt || true
-          git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib | grep -E "\\.so($|\\.)" > /tmp/mgu22-metadata/ivi-shared-libraries.txt || true\n          git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/hmi > /tmp/mgu22-metadata/hmi-all-paths.txt || true
+          git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib | grep -E "\\.so($|\\.)" > /tmp/mgu22-metadata/ivi-shared-libraries.txt || true
+          git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/hmi > /tmp/mgu22-metadata/hmi-all-paths.txt || true
           git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8 | grep -E "climatesliderbuttoncursor|climatesliderround|climatecontrol" > /tmp/mgu22-metadata/climate-asset-paths.txt || true
           cd /tmp
           zip -r mgu22-metadata.zip mgu22-metadata
@@ -104,20 +105,7 @@ jobs:
       - name: Upload inspection artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mgu22-climate-assets
+          name: mgu22-global-id8-hmi-assets
           path: /tmp/mgu22-metadata.zip
           retention-days: 1
 
-
-
-
-
-
-
-
-
-
-
-
-
-# Re-run targeted mesh path inventory.
