@@ -261,3 +261,13 @@ The tool was verified by fetching all four committed files from `research/mgu22-
 - Ordering is reported as a structural observation only; it is not interpreted as draw order, z-order, layout stacking or runtime execution order.
 - Commits: `cd9be2637d1603c6379bfadf72ccdbb3b7a832ad` (tool), `9f3a1054a0e2bff1cbea187fa6f9cf6a10362827` (tests), `741b4ff46f50710a53219963db442530654e9545` (research note).
 - The binary parser-to-diff integration test passed in GitHub Actions run **46677613282**. The new ordering regression tests passed in GitHub Actions run **46677822192**: https://github.com/santtiaga/2-5-zone-climate/actions/runs/46677822192
+
+
+### Cross-artifact inventory builder
+
+- Added `tools/build_mgu22_cross_artifact_inventory.py`: consumes decoded PBA/PBW JSON and RAMSES bitmap manifests, then emits a unified JSON inventory.
+- Candidate PBA-child → PBW-source edges are emitted only for exact normalized widget-name / PBW filename-stem matches; duplicate matches are reported as ambiguous.
+- PBA 32-bit FIDs, PBW node/port IDs and RAMSES 128-bit identities remain separate namespaces. No FID-to-bitmap mapping is claimed.
+- Added seven tests in `tests/test_build_mgu22_cross_artifact_inventory.py` and enabled them in `.github/workflows/tests.yml`.
+- Commits: tool `87810fcb4912b96d0bb80865d227e3a4ee710768`; tests `fbb6e7489f7c60ed6629f19867012a31744e7c07`; workflow `fe39e79ccb26944c6b6672da49a5e5566ee23d05`; research doc `ed359d172dfd4ff0f9fe78d900cd4c0fd61ebfea`.
+- CI for the new inventory tests is awaiting confirmation.
