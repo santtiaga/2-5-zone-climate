@@ -186,3 +186,40 @@ The current Library materials include a filesystem inventory and climate-oriente
 
 ### Resume point
 Start with the archive collector and parser/test audit. The current research branch remains `research/mgu22-resource-id-joins`; do not commit to `main`. Latest change at this pause marker: archive collector addition (commit SHA recorded in the GitHub history).
+
+
+## Continued work after the pause marker — 2026-12-01
+
+The user resumed the work. The investigation remained on the global MGU22 HMI track.
+
+### Collector fix and regression coverage
+- Removed the 128 MiB exclusion from the archive collector. Large global theme/color/context service binaries are no longer silently dropped based on size.
+- Added `tests/test_collect_mgu22_global_hmi_from_archives.py` for nested archive prefixes, case-insensitive ID8 paths, service/deployment metadata, duplicate member paths across archives, manifest SHA-256 integrity and corrupt ZIP rejection.
+- Added the collector test to `.github/workflows/tests.yml`.
+- Verified GitHub Actions run **46673150926** completed successfully, including the new collector test and the full existing regression sequence:
+  https://github.com/santtiaga/2-5-zone-climate/actions/runs/46673150926
+
+### RAMSES identity-join hardening
+- Audited the compact RAMSES decoder and found that duplicate TOC hashes and duplicate `.res.ids` semantic IDs could silently overwrite earlier dictionary entries.
+- Added explicit duplicate checks in `tools/decode_ramses_27_compact_meshes.py`.
+- Added `tests/test_decode_ramses_compact_resource_ids.py` for the per-64-bit-half byte-order transform and duplicate TOC/sidecar rejection.
+- Added that test to CI.
+- The same successful Actions run **46673150926** includes the new RAMSES identity test.
+
+### Parser audit conclusions
+See the “Parser and collection-tool audit” section in `docs/mgu22-global-hmi-rendering-research.md`. In short:
+- PBW logic graph parser exists, but lacks its own regression test and still exposes structural node/port IDs without universal semantic labels.
+- PBA parser covers the observed subset and has tests; fields outside that subset remain unknown.
+- RAMSES bitmap decoder is version-specific and enforces complete sidecar-to-main-TOC coverage.
+- Compact mesh/effect decoder now rejects duplicate TOC and sidecar identities; the 27.x format checks remain essential.
+
+### Current state and next steps
+No original filesystem archives were available, so no OEM PBW/icon/ELF binary was newly decoded and no BMW global palette values are claimed. The archive collector and identity-join safeguards are now CI-tested.
+
+Resume next by:
+1. Add focused synthetic tests for `inspect_mgu_pbw_logic_graph.py` (named nodes, source references, inline nodes, unknown/raw fields and malformed/truncated protobuf).
+2. Add fixture-driven tests for RAMSES bitmap sidecar coverage and TOC/data-index separation.
+3. Review archive collector path matching against the actual member prefixes recorded in the source archive manifest; when the three original ZIPs are accessible, run it and decode `ImportMenuBarPanelFadeTrigger.pbw` plus independent `class_default` icon widgets.
+4. Continue interface/deployment metadata discovery for UITheme, Hmicolor, ColorRegistryUpdateService, HmiContext2 and HmiMenuSettings.
+
+Latest CI-tested workflow commit: `dd837138424291cbf0dfe27838ed4d1cba1e1f36`. All work remains on `research/mgu22-resource-id-joins`; `main` was not changed.
