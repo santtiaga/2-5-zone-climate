@@ -142,7 +142,7 @@ Research references:
 - `docs/oem-climate-slider-button-cursor.md` — decoded cursor mesh, bitmap masks, GLSL and parent input wiring (round-slider family only).
 - `tools/decode_ramses_27_compact_meshes.py` — compact RAMSES 27 descriptor-index mesh/effect decoder.
 - `tests/test_decode_ramses_27_compact_meshes.py`
-- `docs/oem-buttonbarslider-resource-availability.md` — full SWFK inventory proves both button-bar slider deliveries exist; raw resources still need to be supplied for decoding.
+- `docs/oem-buttonbarslider-resource-availability.md` — source ZIP was received; all 14 files matched inventory SHA-256 values.
 - `docs/oem-climatemenu-slider-contract.md` — PBW/PBA chain for Value, Text, icons and focus IDs.
 - `tools/extract_mgu22_climate_payload.py` — focused extractor with the buttonbarslider path filter corrected.
 - `tests/test_extract_mgu22_climate_payload.py`
@@ -150,5 +150,12 @@ Research references:
 - `tools/verify_oem_resource_hashes.py` — verifies recovered source files against the inventory.
 - `tests/test_verify_oem_resource_hashes.py`
 - `docs/oem-climate-applet-native-services.md` — native plugin registration and climate SOME/IP proxy-library leads from the full archive report.
+- `docs/oem-buttonbarslider-decoded.md` — complete source-derived geometry, bitmap, shader, uniform and five-position Value analysis.
+- `research/buttonbarslider_asset_manifest.json` — machine-readable scene, resource and uniform inventory.
+- `research/buttonbarslider_model_curves.json` — all eight extracted type-3 model curves and stored control vectors.
+- `research/buttonbarslider/shaders/` and `research/buttonbarslider_background/shaders/` — extracted GLSL source.
+- `tools/decode_ramses_27_bitmaps.py` — RAMSES 27 bitmap decoder.
+- `tools/extract_mgu_pbw_model_curves.py` — PBW generated-model curve extractor.
+- `tests/test_buttonbarslider_decoders.py`
 
 The manual and automatic scene assets are OEM visual resources. The PBA parameter names are verified parent/child interface fields; their underlying live SOME/IP signals, units and ECU providers remain a separate validation task.
