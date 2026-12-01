@@ -126,6 +126,19 @@ Resource: `climatesliderbuttoncursor`
 
 ### Shader recovery
 
+### Recovered GLSL behavior (not just shader names)
+
+The recovered vertex/fragment pairs reveal the rendering contract:
+
+- `fx_progress`: `u_progress` controls the visible progress edge through the interpolated texture V coordinate; `u_Scale` shifts the texture U coordinate. It is not simply a shader-side arc-length calculation.
+- `fx_progress_outerglow` and `fx_progress_innerglow`: use the same progress edge and additionally multiply alpha by `u_Glow`; they are separate passes, not one glow effect baked into the progress texture.
+- `fx_divisions_Lieber_einzel_elemente_bauen`: `u_segments` controls repeated division marks using `fract(uv.x * u_segments)`; the shader computes a gap around each segment boundary. Mark width varies with `u_Scale`. Thus `NumSegments` in the widget contract maps naturally to the shader's segment-count input, while the actual dashes are generated in the fragment shader.
+- `fx_progress_background`: has distinct `u_Scale`, `u_offscale`, and `u_heating` inputs. Heating shifts and compresses the texture's V coordinate differently from cooling; the cold/hot visual is not only a color swap.
+- All these shaders also apply the RAMSES scroll-area fade mask using the world-space X/Z position. Recreating only the visible shader math without the scroll mask can produce edge differences when the widget is clipped/faded by its parent.
+- The common visual state includes `u_Opacity`, `u_ContainerActiveLike`, and `u_DarkenValue`; the active-like state darkens the sampled color independently of progress.
+
+This gives a concrete implementation path: use the decoded 3D arrays as static geometry, preserve the individual shader passes, and drive progress, segment count, heating/cooling offset, scale and opacity as separate uniforms.
+
 The round slider's 14 named effects were also resolved from `effects.res` and `effects.res.ids` against the shader descriptors in `meshes.res`. Names include `fx_progress`, `fx_progress_outline`, `fx_progress_background`, `fx_progress_outerglow`, `fx_progress_innerglow`, `fx_outline_round`, `fx_outline_left`, `fx_outline_mid`, `fx_reflection`, `fx_reflection_frame`, `fx_reflection_mid`, `fx_glow`, and `fx_background`. Each effect contains a vertex/fragment GLSL pair.
 
 The radial shape is therefore a real multi-layer mesh with independent progress, outline, division, glow, reflection and background passes. A faithful implementation should preserve these separate layers and use the recovered vertex geometry, rather than approximating the dial with CSS borders or a single SVG arc.
