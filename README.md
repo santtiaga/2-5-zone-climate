@@ -71,7 +71,7 @@ The **Catalog grabber** page provides an explicit `Grab catalog` action. It read
 5. Validate RoutineControl A122, response parsing, stop/result handling and physical position feedback on the target vehicle before treating the writer as usable.
 6. Add capability checks, command interlocks, logs and regression tests before any normal climate-control workflow.
 
-## Current status (0.1.9)
+## Current status (0.1.11)
 
 - MGU manifest and canvas UI shell are scaffolded.
 - Rear climate temperature strip uses 25 selectable marks for 16.0–28.0 °C at 0.5 °C steps. A shared geometry helper now produces true 45-degree parallelograms with a constant one-pixel visible gap; only the inward-facing edge of each end mark is beveled. The MGU renderer uses anti-aliased convex polygons, and the browser preview uses the same dimensions and end-cap rules. This is a geometry implementation, not yet a pixel-verified reconstruction of the OEM bitmap/shader output.
