@@ -78,3 +78,16 @@ The DR/PS stratification wrapper is not explicitly named for the rear compartmen
 The proxy also contains generated `StatusSync` and `OperationSync` types. Their numeric enum values and relationship to the user's observed rear 100% special state are unresolved. Do not equate these types with UDS selector `0x17` or candidate byte `0x64`.
 
 The app's signal list should be expanded only after the generated proxy ownership and the target head unit's actual SOME/IP catalog have been joined. Do not add guessed event names to the manifest: one invalid field can cause a subscription setup failure.
+
+
+### CommonAPI access semantics and SYNC scope
+
+Further inspection of the same proxy's embedded template strings distinguishes the generated access contracts:
+
+- `StatusClimateFondWrapper` and `StatusACFond2Wrapper` are represented by CommonAPI event and read-only-attribute templates.
+- `ControlClimateFondWrapper` and `ControlACFondWrapper` are represented by CommonAPI attributes with `setValueAsync` and `getValueAsync` symbols. These are writable proxy attributes, not merely passive data structures.
+- `StatusOperatingElementStratificationWrapper` is a read-only event/attribute with two 8-bit enum members (DR and PS).
+
+The proxy's Sync deployments are explicitly attached to `StatusACFrontWrapper` and `OperationACSpecialFunctionWrapper`. That is front A/C SYNC vocabulary; it does not validate the separate rear flap's 100% special-state or candidate UDS byte `0x64`.
+
+The application intentionally does not write these SOME/IP attributes. Their owning interface, field serialization, enum meanings, availability on the target G31 and safe command semantics must be established before any control path is added.
