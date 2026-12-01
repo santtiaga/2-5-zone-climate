@@ -15,6 +15,8 @@ Both non-empty proxy DSOs were present in the supplied archive and were extracte
 
 Both are stripped AArch64 ELF shared objects. Their dynamic dependencies include CommonAPI-SomeIP, CommonAPI, vsomeip3, libstdc++, libc and the AArch64 loader.
 
+The exact exported BSS symbol names and ELF virtual addresses for the rear wrapper/member deployment objects are also recorded in [`research/climate_proxy_rear_symbols.json`](../research/climate_proxy_rear_symbols.json). These addresses identify generated deployment objects in the binary; they are not SOME/IP IDs.
+
 The climate proxy contains the literal interface identifiers:
 
 - `de.bmw.infotainment.climate.Climate:v1_0`
