@@ -25,7 +25,8 @@ jobs:
           node tests/oem_climate_bar_curves.test.js
           node tests/oem_cursor_geometry.test.js
           node tests/oem_curve.test.js
-          node tests/oem_climate_round_curves_full.test.js\n          node tests/mgu22_climate_ui.test.js
+          node tests/oem_climate_round_curves_full.test.js
+          node tests/mgu22_climate_ui.test.js
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
