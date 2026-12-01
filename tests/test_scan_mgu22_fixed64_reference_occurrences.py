@@ -35,6 +35,21 @@ class Fixed64OccurrenceScanTests(unittest.TestCase):
         self.assertEqual(len(hits), 1)
         self.assertEqual(hits[0]["offset"], 3)
 
+
+    def test_scan_stream_does_not_duplicate_match_in_carry(self):
+        value = 0x5000090E
+        needle = value.to_bytes(8, "little")
+        class TinyStream:
+            def __init__(self, data):
+                self.data = data
+            def read(self, size):
+                part, self.data = self.data[:5], self.data[5:]
+                return part
+        hits = mod.scan_stream(TinyStream(needle + b"tail"),
+                               [("uint64_le", needle)], "fixture")
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0]["offset"], 0)
+
     def test_scan_zip_reports_member_and_offset(self):
         value = 0x5000090E
         with tempfile.TemporaryDirectory() as directory:
