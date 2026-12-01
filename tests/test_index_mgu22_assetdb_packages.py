@@ -8,9 +8,16 @@ import tempfile
 import unittest
 import zipfile
 
-from tools.index_mgu22_assetdb_packages import (
-    assetdb_relative, build_inventory, collect_directory, collect_zip,
-)
+import importlib.util
+
+TOOL = Path(__file__).resolve().parents[1] / "tools" / "index_mgu22_assetdb_packages.py"
+SPEC = importlib.util.spec_from_file_location("index_mgu22_assetdb_packages", TOOL)
+module = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(module)
+assetdb_relative = module.assetdb_relative
+build_inventory = module.build_inventory
+collect_directory = module.collect_directory
+collect_zip = module.collect_zip
 
 
 class AssetDbPackageInventoryTests(unittest.TestCase):
