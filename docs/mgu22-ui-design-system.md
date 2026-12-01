@@ -28,8 +28,8 @@ The target is the BMW MGU22 / iDrive 8 visual language used by the climate appli
 | text | `#F2F6FA` | Primary text |
 | secondary text | `#A3A3A3` | Supporting labels |
 | muted text | `#777777` | Tertiary metadata |
-| ice blue | `#79C5EF` | Primary accent, focus, selection |
-| orange light | `#FFC06A` | Fine highlights |
+| primary orange | `#FB5326` | Focus, selection, primary interaction |
+| orange highlight | `#FF8766` | Fine highlights and cursor accents |
 | cooling blue | `#4DA9E8` | Cooling indication |
 | heating red | `#E45A61` | Heating indication |
 | success | `#69C6A5` | Confirmed live/available state |
@@ -60,7 +60,7 @@ The browser preview CSS and the native MGU renderer use equivalent tokens. Minor
 - Avoid all-caps for user-facing functional labels; reserve it for short technical section labels.
 
 ### States
-- Focus/selection: ice-blue.
+- Focus/selection: vermilion orange.
 - Cooling/heating: blue/red respectively.
 - Live/available: success colour, only when the provider state supports it.
 - Waiting: muted neutral.
@@ -95,7 +95,7 @@ The browser preview may expose additional engineering-only pages such as the rou
 - Compact, low-height outlined surface with a small state marker and short label.
 - Neutral/waiting: muted grey-blue.
 - Live/available: restrained green.
-- Focus/selected: ice-blue.
+- Focus/selected: vermilion-orange.
 - Warning: amber.
 - Error: muted red.
 - Status text always accompanies the colour.
@@ -118,7 +118,7 @@ The browser preview may expose additional engineering-only pages such as the rou
 - No large alert cards and no colour-only communication.
 
 ### Action button
-- Thin ice-blue border and restrained tinted surface.
+- Thin vermilion-orange border and restrained tinted surface.
 - Hover/focus state increases contrast without a large glow.
 - Disabled state is visibly muted.
 - Never style a non-functional label as a button.
@@ -177,7 +177,7 @@ The browser preview retains its earlier simulator layout: demo inputs are visibl
 
 ## Experimental ID7-inspired palette (2026-11-30)
 
-This is a reversible visual experiment. The previous palette is preserved at branch `checkpoint/id7-palette-before-neutral-orange` (commit `f03128a0633d979618b9de5205a56699c8df7a5c`).
+This is a reversible visual experiment. The earlier neutral/ice-blue palette is preserved in the prior commits and the dedicated checkpoint branch `checkpoint/id7-palette-before-neutral-orange` (commit `f03128a0633d979618b9de5205a56699c8df7a5c`).
 
 - Neutral charcoal backgrounds and graphite panels replace the blue-grey surfaces.
 - Secondary labels, borders and disabled states use neutral greys.
