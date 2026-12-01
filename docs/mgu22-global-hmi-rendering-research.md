@@ -34,7 +34,16 @@ The next reverse-engineering pass should compare all three interfaces rather tha
 
 The Library's `mgu_file_inventory.txt` was searched directly; no new filesystem archive was requested.
 
-### 1. Shared UI theme service exists
+### 1. HMI context and menu-settings services exist
+
+The same inventory also contains:
+- ROOT_rootfs/usr/lib/libde.bmw.infotainment.hmi.hmicontext2.proxy.someip.so.3.2.3-54.1.1
+- ROOT_rootfs/usr/lib/libde.bmw.infotainment.hmi.hmicontext2.stub.someip.so.3.2.3-54.1.1
+- ROOT_rootfs/usr/lib/libde.bmw.infotainment.hmi.hmimenusettings.stub.someip.so.3.2.3-54.1.1
+
+These are additional candidates for the global interaction/window-state model. Their names suggest HMI context and menu settings, but the inventory alone does not prove which state variables, events or UI transitions they own. They should be analyzed alongside UITheme/Hmicolor, not conflated with rendering resources.
+
+### 2. Shared UI theme service exists
 
 The full inventory contains both:
 - `ROOT_rootfs/usr/lib/libde.bmw.infotainment.uitheme.proxy.someip.so.3.2.3-1.1.1`
@@ -44,7 +53,7 @@ This is a strong lead that theme information is exposed through a distinct UIThe
 
 The next binary-analysis task is to extract exported/dynamic symbols, strings, relocations and generated CommonAPI deployment metadata from the proxy and stub, then search Hmi8 and other HMI processes for the service's use. If service definitions or interface JSON exist elsewhere in the inventory, join them by exact service/interface identifiers.
 
-### 2. Generic reusable widgets and icon assets exist
+### 3. Generic reusable widgets and icon assets exist
 
 The captured inventory includes the following non-climate ID8 asset paths:
 - `id8/assetDB/icons/class_default/icon_SelfLevelingSuspension_SUVUp/`
@@ -63,7 +72,7 @@ The inventory also includes:
 
 The latter is especially valuable: its location and name suggest a shared menu-bar/panel fade-trigger component. The filename alone does not establish its exact behavior; decode its PBW graph and any referenced scene/effect resources before assigning semantics.
 
-### 3. Resource packages and namespaces
+### 4. Resource packages and namespaces
 
 The prior resource-index work established that RAMSES resource sidecars and main resource TOCs require exact hash joins. In the checked climate packages, the 128-bit IDs in `.res.ids` join to TOC hashes only after reversing the first eight bytes and second eight bytes independently. This is a validated method for those packages and a candidate method for other packages, not an assumption that all resource container versions share identical layouts.
 
@@ -76,7 +85,7 @@ Keep these identifier spaces separate:
 
 A semantic icon name, bitmap hash, PBA reference and focus ID are not interchangeable.
 
-### 4. Typography inventory caveat
+### 5. Typography inventory caveat
 
 The inventory search did not find TTF/OTF/WOFF files under the captured `id8` subtree. It did find map-style-specific font ZIPs under `usr/share/navcore-euusrow/MGU22_*StyleDB*/bitmap/font/`. These are navigation/map rendering resources and must not automatically be treated as the global HMI application font.
 
@@ -105,6 +114,11 @@ Likewise, the current README description of the app shell is not evidence of BMW
 ## System-wide research plan (no new uploads)
 
 A new general-purpose collector has been added at `tools/collect_mgu22_global_hmi.py`. Unlike the earlier climate-focused collector, it selects the complete `/usr/share/hmi` tree and ID8 `assetDB`, searches the filesystem for theme/color/font/context services and font files, and resolves visual-resource references from PBW/PBA/PBX descriptors. It writes a manifest with SHA-256 hashes and selection reasons. It is intended to run against the user's already-extracted filesystem; it has not been run here because the raw filesystem bytes are not present in the current Library materials.
+
+### P0 — identify global HMI services and state ownership
+1. Compare UITheme, Hmicolor, ColorRegistryUpdateService, HmiContext2 and HmiMenuSettings proxy/stub pairs and determine which interface definitions or deployment artifacts are present.
+2. Recover service IDs, methods, events, fields and consumers from the binaries and process metadata.
+3. Build a separation-of-responsibility graph: visual theme/color values versus current HMI context versus menu state. Do not infer this division from names alone.
 
 ### P0 — identify global theme ownership
 1. Locate and analyze the UITheme, Hmicolor and ColorRegistryUpdateService binaries; the inventory proves the components exist, but the raw ELF bytes are not currently available in the indexed Library material.
