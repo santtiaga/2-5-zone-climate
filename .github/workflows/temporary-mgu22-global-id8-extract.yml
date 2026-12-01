@@ -136,9 +136,11 @@ jobs:
               --attributes "$pkg/meshes.res.attributes" \
               --out "$OUT/decoded-assets/seatdb__$d/mesh"
             if [[ -f "$pkg/bitmaps.res" && -f "$pkg/bitmaps.res.ids" ]]; then
-              python3 tools/decode_ramses_27_bitmaps.py "$pkg/bitmaps.res" \
+              if ! python3 tools/decode_ramses_27_bitmaps.py "$pkg/bitmaps.res" \
                 --ids "$pkg/bitmaps.res.ids" \
-                --out "$OUT/decoded-assets/seatdb__$d/bitmaps"
+                --out "$OUT/decoded-assets/seatdb__$d/bitmaps"; then
+                echo "BITMAP_DECODE_WARNING $d: preserving raw bitmap payload and continuing"
+              fi
             fi
           done
           find "$OUT" -type f -print0 | sort -z | xargs -0 sha256sum > "$OUT/SHA256SUMS.txt"
