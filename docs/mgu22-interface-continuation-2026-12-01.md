@@ -299,3 +299,12 @@ The tool was verified by fetching all four committed files from `research/mgu22-
 - Updated the scanner to retain the context window plus pattern overlap and to report the context's absolute start offset, available left-context byte count and completeness flag.
 - Added a regression test with a deliberately small chunk size and a FID crossing the boundary.
 - The CI workflow already runs `tests/test_scan_mgu22_hmi_fid_registry.py`; verify the new push's run before calling this change CI-passing.
+
+
+### RAMSES .res.ids inspector
+
+- Added `tools/inspect_ramses_res_ids.py` to parse observed sidecar records independently of the bitmap/mesh decoders.
+- Output retains printed 128-bit sidecar ID, resource name, source line and the derived TOC hash (reverse each 8-byte half).
+- Duplicate IDs and malformed rows are rejected; duplicate names are reported without dropping rows.
+- Explicitly does not join these RAMSES identities to PBA fixed64/FID values.
+- Added four tests and a dedicated CI step. Await the workflow result before marking CI fully green.
