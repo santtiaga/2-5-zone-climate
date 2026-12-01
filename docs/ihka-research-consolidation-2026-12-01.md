@@ -104,7 +104,7 @@ The SYNC button is gated on an accepted ordinary request and a fresh arm action.
 
 ## 3. Recovered native SOME/IP rear-climate structures
 
-The two raw proxy libraries are now available and inspected; details are in [the rear proxy contract](oem-climate-proxy-rear-contract.md).
+The two raw proxy libraries are now available and inspected; details are in [the rear proxy contract](oem-climate-proxy-rear-contract.md), with exact exported symbol addresses in [`research/climate_proxy_rear_symbols.json`](../research/climate_proxy_rear_symbols.json).
 
 The `Climate:v1_0` / `Climate2:v1_1` proxy DSO contains generated rear status/control structures:
 
