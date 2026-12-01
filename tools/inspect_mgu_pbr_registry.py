@@ -102,7 +102,7 @@ def decode_record(data: bytes) -> dict[str, Any] | None:
     return {**meta, "resources": resources}
 
 
-def decode(path: Path, contains: str | None = "climate") -> dict[str, Any]:
+def decode(path: Path, contains: list[str] | None = None) -> dict[str, Any]:
     entries = []
     for number, wire, payload in parse_fields(path.read_bytes()):
         if number != 1 or wire != 2:
@@ -114,7 +114,7 @@ def decode(path: Path, contains: str | None = "climate") -> dict[str, Any]:
             item.get("path", ""), item.get("name", ""),
             *(resource.get("path", "") for resource in item["resources"]),
         ])
-        if contains is None or contains.casefold() in haystack.casefold():
+        if not contains or any(term.casefold() in haystack.casefold() for term in contains):
             entries.append(item)
     return {
         "schema": "mgu22-id8-pbr-resource-index-v1",
@@ -134,7 +134,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--out", type=Path, default=Path("pbr-index.json"))
-    parser.add_argument("--contains", default="climate")
+    parser.add_argument("--contains", action="append", default=None,\n                        help="Include records matching any of these substrings; repeat to add terms")
     args = parser.parse_args()
     result = decode(args.source, args.contains)
     args.out.parent.mkdir(parents=True, exist_ok=True)
