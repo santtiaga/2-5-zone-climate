@@ -54,10 +54,12 @@ jobs:
           find MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget -maxdepth 1 -type f \
             \( -iname '*climate*.pbw' \) -exec cp {} /tmp/mgu22-climate-export/ivi/common/id8/widget/ \;
           mkdir -p /tmp/mgu22-climate-export/swfk/id8
-          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/climatebarbuttons /tmp/mgu22-climate-export/swfk/id8/
-          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/climatesliderround /tmp/mgu22-climate-export/swfk/id8/
-          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_climate_drawer /tmp/mgu22-climate-export/swfk/id8/
-          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/climate_slider_round_button /tmp/mgu22-climate-export/swfk/id8/
+          mkdir -p /tmp/mgu22-climate-export/swfk/id8/widgetasset/deliveries/panel
+          mkdir -p /tmp/mgu22-climate-export/swfk/id8/widgetasset
+          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/climatebarbuttons /tmp/mgu22-climate-export/swfk/id8/widgetasset/deliveries/
+          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/climatesliderround /tmp/mgu22-climate-export/swfk/id8/widgetasset/deliveries/
+          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_climate_drawer /tmp/mgu22-climate-export/swfk/id8/widgetasset/deliveries/panel/
+          cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/climate_slider_round_button /tmp/mgu22-climate-export/swfk/id8/widgetasset/
           mkdir -p /tmp/mgu22-climate-export/swfk/id8/assetDB/icons/class_default
           ICON_ROOT=MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default
           for icon in \
