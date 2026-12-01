@@ -1,7 +1,7 @@
 'use strict';
 
-// BMW MGU22 ID8 climate round: SizeX animation curves decoded from widget.pbw.
-// Points are [value, graph-time]. Handles are relative [value, graph-time] vectors.
+// BMW MGU22 ID8 climate round: SizeX response curves decoded from widget.pbw.
+// Points are [value, input-coordinate]. Handles are relative [value, graph-time] vectors.
 // Segment controls: C1=P0+P0.out_handle, C2=P1-P1.in_handle.
 const CURVES = Object.freeze({
   progress_u_Scale: [
@@ -32,15 +32,15 @@ function bezier(a, b, c, d, t) {
   return mt*mt*mt*a + 3*mt*mt*t*b + 3*mt*t*t*c + t*t*t*d;
 }
 
-function evaluateCurve(points, graphTime) {
+function evaluateCurve(points, inputValue) {
   if (!Array.isArray(points) || points.length < 2) throw new TypeError('Curve needs at least two points');
-  if (!Number.isFinite(graphTime)) throw new TypeError('Graph time must be a finite number');
+  if (!Number.isFinite(inputValue)) throw new TypeError('Input value must be a finite number');
   for (let i = 0; i < points.length; i++) {
     const p = points[i];
     if (!p || !Array.isArray(p.point) || p.point.length !== 2 || !Array.isArray(p.in_handle) || p.in_handle.length !== 2 || !Array.isArray(p.out_handle) || p.out_handle.length !== 2 || ![...p.point, ...p.in_handle, ...p.out_handle].every(Number.isFinite)) {
       throw new TypeError('Malformed curve point at index ' + i);
     }
-    if (i && p.point[1] <= points[i - 1].point[1]) throw new RangeError('Curve graph times must be strictly increasing');
+    if (i && p.point[1] <= points[i - 1].point[1]) throw new RangeError('Curve input coordinates must be strictly increasing');
   }
   if (graphTime <= points[0].point[1]) return points[0].point[0];
   const last = points[points.length - 1].point;
@@ -52,7 +52,7 @@ function evaluateCurve(points, graphTime) {
     const c1 = [p0.point[0] + p0.out_handle[0], p0.point[1] + p0.out_handle[1]];
     const c2 = [p1.point[0] - p1.in_handle[0], p1.point[1] - p1.in_handle[1]];
     let lo = 0, hi = 1, t = 0.5;
-    // Monotonic time axis; bisection is stable even for flat tangents.
+    // Monotonic input axis; bisection is stable even for flat tangents.
     for (let n = 0; n < 36; n++) {
       t = (lo + hi) / 2;
       const x = bezier(p0.point[1], c1[1], c2[1], p1.point[1], t);
