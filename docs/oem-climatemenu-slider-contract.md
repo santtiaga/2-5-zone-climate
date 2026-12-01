@@ -147,3 +147,32 @@ focus identifiers.
 
 This related ClimateBar does not prove that the ClimateMenu Value input is
 temperature. The two slider families have different PBW contracts.
+
+
+## New finding: Value is a five-position visual input
+
+The two previously missing resource deliveries are now available and decoded.
+Inside id8_button_bar_slider, Value drives two independent generated-model
+curves:
+
+| Value | Progress fill | Glow fill |
+|---:|---:|---:|
+| 0 | Hidden by Value > 0 gate | Hidden by Value > 0 gate |
+| 1 | 0.1900 | 0.2000 |
+| 2 | 0.3915 | 0.3955 |
+| 3 | 0.5955 | 0.5830 |
+| 4 | 0.7958 | 0.7730 |
+| 5 | 1.0000 | 1.0000 |
+
+The progress shader cuts four gaps, so the resulting visual has five
+progress segments. This establishes the widget's five-position display
+mapping, **not the semantic vehicle property** represented by Value. It is
+still unknown whether the live value is a temperature, blower level, airflow
+distribution setting or another property.
+
+The slider parent's FID fields remain HMI focus/subwidget IDs. They are
+unrelated to the new Value-to-progress curves.
+
+Full details: docs/oem-buttonbarslider-decoded.md. Machine-readable model
+curves: research/buttonbarslider_model_curves.json.
+
