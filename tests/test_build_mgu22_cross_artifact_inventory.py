@@ -74,8 +74,8 @@ class CrossArtifactInventoryTests(unittest.TestCase):
                 "toc_index": 0, "data_index": 3, "width": 24, "height": 24,
             }],
         }])
-        self.assertEqual(result["pba_fid_references"][0]["fid"], "0x12345678")
-        self.assertEqual(result["pba_fid_references"][0]["namespace"], "pba_observed_32bit_fid")
+        self.assertEqual(result["pba_fid_references"][0]["fid_low32_candidate"], "0x12345678")
+        self.assertEqual(result["pba_fid_references"][0]["namespace"], "pba_observed_fixed64_reference")
         self.assertEqual(result["ramses_bitmaps"][0]["namespace"], "ramses_bitmap_128bit_identity")
         self.assertEqual(result["counts"]["ramses_bitmap_resources"], 1)
         self.assertEqual(result["candidate_edges"][0]["kind"], "exact_normalized_name_candidate")
