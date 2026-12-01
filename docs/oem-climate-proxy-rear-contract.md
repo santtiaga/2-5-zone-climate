@@ -147,3 +147,58 @@ A search of the supplied climate PBA string index and the 413-file focused clima
 - `OperatingElementStratification`
 
 This is expected for a separation between HMI assets and generated service types; it is not evidence that the vehicle does not implement these concepts.
+
+
+## 3a. Additional stratification-related contracts found in the same Climate proxy
+
+A deeper symbol/string pass of the same raw DSO found two additional families that were not included in the first rear-contract pass. They materially refine the candidate map, but they still do not prove a direct BDC-to-SOME/IP join.
+
+### ControlExtendedClimateFunctionalities2Wrapper
+
+Exported member deployment symbols:
+
+| Member | ELF VA |
+|---|---:|
+| `controlStratificationDR` | `0x1b6750` |
+| `controlStratificationPS` | `0x1b6748` |
+| `statusRequestDisplayScent` | `0x1b6758` |
+| `operationAUC` | `0x1b6760` |
+| `operationIndirectVentilation` | `0x1b6768` |
+| `operationIonizer` | `0x1b6770` |
+
+The generated type appears as a CommonAPI `Attribute` with `setValueAsync` and `getValueAsync`; therefore this is a writable attribute wrapper in the recovered proxy. The type's generated struct deployment is mixed 8-bit integer/enum fields. The exact member-to-field order and enum domain remain unresolved.
+
+The matching driver/passenger status families expose:
+
+- `AirConditionDRStatusWrapper::statusStratificationDR` at `0x1b6ae0`
+- `AirConditionPSStatusWrapper::statusStratificationPS` at `0x1b6a68`
+
+Both parent wrappers appear in read-only/event CommonAPI forms. Their other members include per-side temperature target, blower automatic/setting and air-distribution program; the DR wrapper additionally names air-injection-manifold program and bottom/middle/top status members. These are driver/passenger zone-specific status structures. The names do not explicitly identify a rear/FOND zone.
+
+This is a distinct possible *air stratification* path from both `ControlClimateFondWrapper` and the ClimateMaster `requestStratificationTemperature` method. Do not merge them without payload/ID evidence.
+
+### OperationStratificationSeatHeatingWrapper
+
+The same DSO exposes a separate writable CommonAPI attribute wrapper with `setValueAsync`. Its exported members include:
+
+- `oPStratificationSeatHeaterAICDriverRear` — `0x1b5ea0`
+- `oPStratificationSeatHeaterAICPassengerRear` — `0x1b5e98`
+- `oPStratificationSeatHeaterAICDriver` — `0x1b5eb0`
+- `oPStratificationSeatHeaterAICPassenger` — `0x1b5ea8`
+- `oPFunctionStageSeatClimateAICDriverRear` — `0x1b5e68`
+- `oPFunctionStageSeatClimateAICPassengerRear` — `0x1b5e58`
+- `oPFunctionStageSeatHeaterAICDriverRear` — `0x1b5e70`
+- `oPFunctionStageSeatHeaterAICPassengerRear` — `0x1b5e60`
+
+The explicit `SeatHeater` / `SeatClimate` vocabulary means this family concerns seat-heating/seat-climate stratification stages, not automatically rear cabin-air stratification or a flap position. It is nevertheless an important rear AIC-related candidate family and should be retained when investigating the literal BDC parameter name.
+
+### Evidence classification
+
+| Candidate | What the binary proves | What it does not prove |
+|---|---|---|
+| `ControlExtendedClimateFunctionalities2Wrapper.controlStratificationDR/PS` | Writable DR/PS stratification controls exist in the generated proxy | Rear applicability, numeric values, mapping to BDC potentiometer |
+| `AirConditionDR/PSStatusWrapper.statusStratificationDR/PS` | Read-only DR/PS stratification status fields exist | Rear applicability or exact meaning/scale |
+| `OperationStratificationSeatHeatingWrapper.*AIC*Rear` | Writable rear seat-heater/seat-climate stratification members exist | Relation to rear air-distribution flap or `AIC_FOND_SCHICHT_POT` |
+| `ControlClimateFondWrapper` | Writable rear climate mode/blower/temperature/air-injection wrapper exists | A named rear stratification member (none is exported in this wrapper) |
+
+Consequently, the earlier statement that the Climate proxy had no stratification-related writable controls was too broad. The corrected statement is: the *generic rear climate wrappers* do not expose a member explicitly named rear air stratification, but the same DSO does expose separate writable DR/PS stratification controls and rear seat-heater stratification operations.
