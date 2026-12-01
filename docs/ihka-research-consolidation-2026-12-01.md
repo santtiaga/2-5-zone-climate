@@ -161,7 +161,7 @@ The full archive report lists `db/sqltext.db` (57,020,416 bytes) and `db/sqlspee
 
 1. Obtain/inspect the exact `IHKA_G05` SGBD routine definition corresponding to the backed-up `IHKA4` CAFD and compare the argument/result tables with the existing `A122/0x17` reconstruction.
 2. Map the exact ISTA actuator test to the routine selector and result fields. Establish whether the request is start-only, whether it requires stop/result requests, and the precise positive-response layout.
-3. First query the exact target BDC_BODY3 CAFD `00007083_032_083_011` definition database for `AIC_FOND_SCHICHT_POT` and inspect group `30A0` if present; then cross-check other BDC/IHKA CAFDs. Do not infer the owning ECU or value semantics from the parameter name alone.
+3. Open exact target CAFD `00007083_032_083_011` in E-Sys launched through OpenLauncher, using the user's own PSdZData; inspect/export the complete `30A0 AirConditioning` group (function names, byte ranges, masks, value labels). Search the decoded result for `AIC_FOND_SCHICHT_POT`, then cross-check other BDC/IHKA CAFDs. Do not infer the owning ECU or value semantics from the parameter name alone.
 4. Keep SYNC disabled for target-car use until the physical behavior and `0x64` encoding are independently captured.
 
 ### P1 — complete the SOME/IP proxy contract
@@ -190,7 +190,7 @@ The full archive report lists `db/sqltext.db` (57,020,416 bytes) and `db/sqlspee
 - Full verbatim text of every numbered IHKA conversation (1–30) was not available in this retrieval context; this document is a source-based consolidation, not a fabricated transcript index.
 - Exact SGBD/CAFD routine result-field mapping is not captured on the target car.
 - The rear flap's 0–70% mapping and SYNC=100% remain user-observed working semantics; their UDS byte encoding is not validated.
-- `AIC_FOND_SCHICHT_POT` is present by name in a public BDC_BODY2 parameter list, but no matching BDC_BODY3 function/value is established. OpenCAFDMap gives a promising `00007083 / 30A0 AirConditioning` lead and publishes an untrimmed `00007083` definition bundle, but the parameter name is absent from its partial community-name table; the compressed definition bundle still needs to be queried locally. The name is not present in the MGU HMI PBA string index or focused climate payload.
+- `AIC_FOND_SCHICHT_POT` is present by name in a public BDC_BODY2 parameter list, but no matching BDC_BODY3 function/value is established. OpenCAFDMap identifies `00007083 / 30A0 AirConditioning` only at group level; its compressed `untrimmed` pack is a name/layout pack, not a complete CAFD/FDL. The exact function and byte layout must be recovered by opening CAFD `00007083_032_083_011` with OpenLauncher plus the user's own PSdZData, or by obtaining an exact-version CAFD definition. The name is not present in the MGU HMI PBA string index or focused climate payload.
 - SOME/IP IDs, enum values and exact field serialization for rear climate and stratification structures remain unresolved.
 - ClimateMenu `Value` provider remains unresolved.
 - The global HMI FID/TextDB registry and complete native activity graph remain unresolved.
