@@ -135,5 +135,6 @@ Research references:
 - `docs/oem-main-climate-page-topology.md`
 - `docs/oem-climateplayer-manual.md`
 - `docs/oem-climateplayer-automatic.md`
+- `docs/oem-climate-menu-and-slider-controls.md`
 
 The manual and automatic scene assets are OEM visual resources. The PBA parameter names are verified parent/child interface fields; their underlying live SOME/IP signals, units and ECU providers remain a separate validation task.
