@@ -190,7 +190,7 @@ The full archive report lists `db/sqltext.db` (57,020,416 bytes) and `db/sqlspee
 - Full verbatim text of every numbered IHKA conversation (1–30) was not available in this retrieval context; this document is a source-based consolidation, not a fabricated transcript index.
 - Exact SGBD/CAFD routine result-field mapping is not captured on the target car.
 - The rear flap's 0–70% mapping and SYNC=100% remain user-observed working semantics; their UDS byte encoding is not validated.
-- `AIC_FOND_SCHICHT_POT` is present by name in a public BDC_BODY2 parameter list, but no matching definition/value is established for this vehicle's BDC_BODY3 CAFDs; it is not present in the MGU HMI PBA string index or focused climate payload.
+- `AIC_FOND_SCHICHT_POT` is present by name in a public BDC_BODY2 parameter list, but no matching BDC_BODY3 function/value is established. OpenCAFDMap gives a promising `00007083 / 30A0 AirConditioning` lead and publishes an untrimmed `00007083` definition bundle, but the parameter name is absent from its partial community-name table; the compressed definition bundle still needs to be queried locally. The name is not present in the MGU HMI PBA string index or focused climate payload.
 - SOME/IP IDs, enum values and exact field serialization for rear climate and stratification structures remain unresolved.
 - ClimateMenu `Value` provider remains unresolved.
 - The global HMI FID/TextDB registry and complete native activity graph remain unresolved.
