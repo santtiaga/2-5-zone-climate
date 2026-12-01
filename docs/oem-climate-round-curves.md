@@ -89,3 +89,20 @@ The round widget also has parent transform channels and a radians-to-degrees con
 1. Confirm the type-1 interpolation mode and point interpretation for `move_Z` and the divisions scale.
 2. Determine the runtime mapping/units for the parent `SizeX` input.
 3. Validate resulting curve outputs and object transforms against an OEM runtime capture before calling the recreation pixel-exact.
+
+## Evaluated source-curve samples
+
+The following values are calculated from the source type-2 relative-handle curves with an input-axis Bezier solve. They are engineering reference values, not screenshot-derived estimates. Values are rounded to four decimals.
+
+| SizeX | Progress | Round outline | Inner glow | Outer glow | OutlineMid scale X | OutlineMid translate Z |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.000 |
+| 50 | 0.2200 | 0.2171 | 0.4105 | 0.3000 | 0.0850 | -6.192 |
+| 100 | 0.4250 | 0.4175 | 0.5252 | 0.4526 | 0.2700 | -19.600 |
+| 150 | 0.5980 | 0.5930 | 0.6400 | 0.5800 | 0.4400 | -32.907 |
+| 200 | 0.7490 | 0.7450 | 0.7550 | 0.7060 | 0.6250 | -44.444 |
+| 250 | 0.8730 | 0.8702 | 0.8604 | 0.8267 | 0.7859 | -56.635 |
+| 300 | 0.9740 | 0.9720 | 0.9640 | 0.9520 | 0.9376 | -68.000 |
+| 320 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | -71.000 |
+
+The move_X type-2 curve is linear in its source coordinates: 0–2.79252672 radians over SizeX 0–320. Its PBX scene connection applies the float32 factor 57.29578018 (radians-to-degrees), yielding a 0–160 degree source output. The target transform property and final rendered interpretation still need an OEM runtime comparison.
