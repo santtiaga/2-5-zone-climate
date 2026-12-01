@@ -30,7 +30,11 @@ This places the Climate Applet registration metadata in the ivi software partiti
 
 ## LFS access status
 
-The GitHub repository stores these extracted binary/text filesystem files as Git LFS objects. The GitHub Contents API and raw.githubusercontent.com currently return Git LFS pointer text for the climate applet manifest and plugin registry, not their payload bytes.
+The GitHub Contents API and raw.githubusercontent.com return Git LFS pointer text for these files, but a focused GitHub Actions workflow now hydrates the selected objects with `git lfs pull` and publishes an inspection artifact.
+
+- Workflow: `.github/workflows/mgu22-climate-resource-export.yml`
+- Latest successful source export: https://github.com/santtiaga/2-5-zone-climate/actions/runs/46731684047
+- Artifact name: `mgu22-climate-source-assets`
 
 Observed pointer for `car_climate.xml`:
 
@@ -44,7 +48,7 @@ Observed pointer for `plugins.txt`:
 - payload size: 1,909 bytes
 - Git blob SHA: `90294e23621ed5ff36ce6ba2c46cdd37ce8671f3`
 
-Therefore the filenames and partition placement are confirmed, but the manifest contents have not yet been decoded in this audit. Do not claim that `car_climate.xml` has been joined to all 28 HAXN identifiers until the actual LFS object is read.
+The LFS payload-access blocker is therefore resolved for the focused climate source set. The manifest has been decoded and its five plugin registrations and AppletId 0x00000205 are recorded in `docs/mgu22-climate-oem-asset-decoding-2026-12-01.md`. The 28 HAXN resource identifiers are available as PBA files; their complete 32-bit FID-to-AssetDB joins remain a separate unresolved task.
 
 ## Relation to the Hmi8 resource list
 
