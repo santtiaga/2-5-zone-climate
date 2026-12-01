@@ -1,0 +1,110 @@
+# MGU22 climate interface — continuation checkpoint
+
+**Date:** 2026-12-01  
+**Branch:** `research/mgu22-resource-id-joins`  
+**Scope:** continue native MGU22 climate UI research without requesting new user uploads.
+
+## Conversation-history boundary
+
+The retained cross-chat context covers the substantive MGU22 findings from the numbered `Проверка данных IHKA` discussions, including the 1–31 workstream. The complete verbatim bodies of all numbered conversations are not available in this session, so this note does not claim to have replayed every message. It carries forward the recorded evidence and checks it against the current branch contents.
+
+## Repository audit
+
+At the time of this checkpoint, the branch head is `ae962ca0921e7deacd1672e8f28b25a3e3b087a2` (`Make exact CAFD decoding the next BDC research step`). The branch contains the detailed climate UI research documents, parsers, decoded resource manifests, shader sources and tests. No changes were made to `main`.
+
+Key source-of-truth documents:
+
+- `docs/oem-main-climate-page-topology.md` — actual production main-page widget topology.
+- `docs/oem-main-climate-pba-parameter-flow.md` — PBA-authored parameter maps/defaults.
+- `docs/oem-climatemenu-slider-contract.md` — ClimateMenu and manual-slider PBW contracts.
+- `docs/oem-buttonbarslider-decoded.md` — decoded five-position progress slider, shaders, curves and procedural background.
+- `docs/oem-climatemenu-value-provenance-followup.md` — negative controls and unresolved live `Value` provider.
+- `docs/oem-climate-hmi-fid-registry-and-navigation-map.md` — recovered HMI resource references and 28 HAXN identifiers.
+- `docs/oem-mgu22-hmi-fid-registry-hunt.md` — global registry search and identifier namespace boundaries.
+- `docs/oem-climate-applet-hmi8-resource-list-and-provider.md` and `docs/oem-climate-applet-native-services.md` — Hmi8 applet/provider and native-service evidence.
+
+## Consolidated UI findings
+
+### Production page — not the demo round dial
+
+The production PBA is `st_car_climate_2023_main_player_haxn.pba`. Its main visual components include:
+
+- automatic and manual climate tables;
+- seven manual-mode buttons;
+- three numeric manual sliders (left/right/center);
+- two side `LT_Slider_ClimateMenu_8_2` sliders and one center touch variant;
+- lower climate-menu/selection controls and title/bar components.
+
+The circular `LT_Slider_ClimateRound` is present in a separate reusable/demo asset set, not in this production main PBA. Its geometry/shader work is useful OEM reference material but is not evidence of the production page's central control.
+
+### ClimateMenu slider
+
+The exact chain is:
+
+`main PBA → LT_State_ClimateMenu_8_2 → LT_Slider_ClimateMenu_8_2 → id8_button_bar_slider.Value`.
+
+The button-bar resource delivery has been recovered and decoded; the earlier statement in the initial PBA-flow report that it was missing is now corrected there. Its display contract has five positions (0–5), with independent fill/glow curves, four shader-defined gaps and a procedural background.
+
+This proves only the mapping from numeric `Value` to visual progress. It does not identify the vehicle function. The separate `LT_Slider_ClimateBar` is explicitly temperature-typed, but that contract cannot be transferred to ClimateMenu.
+
+The `fan_speed_overlay` PBA is only a generic information overlay and contains no direct slider/value link. The wider PBA string report has two additional ClimateMenu widget-name occurrences in `hmicoredummyid8.pba`, but the raw dummy PBA bytes are not currently present to recover parent bindings.
+
+### Other main-page parameter families
+
+- Automatic table: `LevelDriverUpper`, `LevelCoDriverUpper`, `LevelDriverLower`, `LevelCoDriverLower`, `LevelWindscreen`, `Recirculate`, `AnimationEnabled`, `Off`, `OffText`, plus steering-wheel heating/touch fields.
+- Manual table: `IconWindscreenDemister`, `IconVentilation`, `WindscreenDemisterActive`, four seat-zone active flags, `Climate2Zone`, animation levels, off state/text and left/right seat heating/ventilation values.
+- Manual numeric sliders: `TextValue`, `TextSeparator`, `TextMaxValue`, `IconTop`, `IconBottom`, `Value`, `TopButtonFID`, `BottomButtonFID`. Authored display defaults are `0 / 5`; this does not prove a five-step fan signal.
+- ClimateMenu: `Text`, `TextBig`, `IconLeft`, `IconRight`, `Value`, `RightButtonFID`, `LeftButtonFID`.
+
+For both slider families, the button FIDs terminate at `eParam_InputSubWidgetFocusId`: they are HMI focus/navigation IDs, not vehicle commands.
+
+### HMI resource IDs
+
+Five PBA references have been recovered but not resolved to the global registry:
+
+- `0x20033340` — `Text`
+- `0x5000090E` — `IconLeft`
+- `0x50000137` — reused as `IconRight`, manual-table `IconVentilation`, and selection-bar `Icon`
+- `0x50000A00` — `IconBottom`
+- `0x50000A01` — `IconTop`
+
+The four generic climate slider icon widgets (ArrowDown, ArrowUp, Minus, Plus) exist, but no direct FID-to-bitmap join was found. RAMSES 128-bit `.res.ids` hashes, RAMSES TOC/payload indexes, PBA 32-bit references, HMI focus IDs, SOME/IP deployment IDs and RHMI/OAP IDs remain separate namespaces.
+
+### HAXN/activity graph
+
+Hmi8 reports establish 28 strings under `applet/car_climate/`, including main player, bar, selection bar, settings, driver/passenger preferences, air-quality pages, auxiliary/2nd/3rd-row pages, popups and overlays. `ClimateApplet::createActivities()` registers a subset through `addActivity()` under repeated `isCoded()` checks. `getAppletXmlFiles()` returns HAXN resource identifiers; they are not proven literal XML/PBA filenames. Names alone do not prove navigation transitions. A real transition graph still requires explicit event/action wiring or Hmi8 call sites.
+
+### Native applet/provider
+
+`car_climate.xml` registers `ClimateAppletServices`, `ClimateApplet`, `CClimateAppletVariantClient`, `CarClimatePublish` and `CAppletDeveloperSidPublish205` under AppletId `0x205`.
+
+Hmi8 disassembly confirms `ClimateApplet::onInitialize()` constructs `ClimateProvider`; the constructor is at `0x7c660e4` in the inspected build. Hmi8 strings support binding `ACTIONURI_CAR_CLIMATE` and acquisition of `IDevCarClimateMaster`. The available notes list getter/status callbacks and setters for blower level/style, temperature, distribution, recirculation, A/C, seat climate, steering-wheel heating, rear climate, air quality and scent.
+
+The native provider-to-PBA mapping is still unresolved. The ClimateMaster proxy is a direct Hmi8 dependency in the inspected build; the separate climate proxy DSO is not listed in that Hmi8 NEEDED list. The proxy symbols are useful leads but do not prove which interface drives a particular widget.
+
+## Negative checks retained
+
+1. The main production PBA does not instantiate `LT_Slider_ClimateRound`.
+2. The fan-speed overlay PBA does not contain the ClimateMenu slider or a `Value` field.
+3. No `fan_speed` semantic string was found in the indexed PBA string content.
+4. The five 32-bit HMI references were not resolved in the focused climate payload or current branch registry search.
+5. The OAP/RHMI SOME/IP catalog and resource IDs are not the native ClimateApplet PBA/HAXN registry.
+6. The current branch has no global FID/TextDB/icon registry or complete HAXN transition graph.
+7. No live HMI model trace or target-car SOME/IP capture is available in this research context.
+
+## Next no-upload work
+
+1. **Native provider path:** continue from the already recorded Hmi8 constructor address and method/symbol notes. Build a call-pair inventory for each `DevClimateMaster::set*` / `onStatus*` pair, beginning with blower level, recirculation, A/C sync and auto status. Only mark a PBA field join where a call site or shared model object proves it.
+2. **Variant/activity graph:** map each `isCoded()` branch in `createActivities()` to its activity string and coding predicate, then produce a resource/activity table. Do not invent page transitions.
+3. **Text/icon registry hunt:** search the existing filesystem inventory for non-climate shared HMI registries, localization catalogs, applet manifests and asset indexes. Search decimal and byte-encoded forms of the known FIDs only after validating the representation against multiple known references.
+4. **UI model normalization:** create a table separating widget input, authored default, runtime producer, requested command, reported status, display formatting and confidence. Keep unresolved fields explicitly unresolved.
+5. **Round out component coverage:** after the provider/activity pass, audit actual production widgets (automatic/manual tables, manual buttons, numeric sliders and overlays) rather than spending more time on the non-instantiated round dial.
+
+## Evidence labels
+
+- **Confirmed:** direct PBA/PBW/PBX, XML, ELF symbol/disassembly or exact resource-hash evidence.
+- **Strong lead:** consistent cross-source evidence, but missing a direct binding.
+- **Hypothesis:** plausible interpretation requiring a further join.
+- **Unknown:** not resolved.
+
+No new vehicle-control semantics, actuator IDs or command mappings are inferred in this checkpoint.
