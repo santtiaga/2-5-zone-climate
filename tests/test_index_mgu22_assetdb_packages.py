@@ -72,7 +72,7 @@ class AssetDbPackageInventoryTests(unittest.TestCase):
             result = build_inventory(records)
             self.assertEqual(result["package_count"], 2)
             self.assertEqual(
-                {x["origin"] for x in result["packages"]}, {"collected.zip"}
+                {x["origin"] for x in result["packages"]}, {"source_0", "source_1"}
             )
             self.assertEqual(
                 {x["files"][0]["sha256"] for x in result["packages"]}, {
