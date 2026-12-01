@@ -21,6 +21,14 @@ jobs:
           lfs: false
           fetch-depth: 1
 
+      - name: Install AArch64-capable LLVM disassembler
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm
+          llvm-objdump --version
+
       - name: Fetch and verify exact Hmi8 LFS object
         shell: bash
         run: |
@@ -48,11 +56,14 @@ jobs:
             echo "SHA-256:"
             cat recovery/Hmi8.sha256
           } > recovery/RECOVERY-METADATA.txt
-          if command -v llvm-objdump >/dev/null 2>&1; then
-            llvm-objdump -d --start-address=0x7c660e4 --stop-address=0x7c66ec0 "$FILE" > recovery/Hmi8.ClimateProvider-constructor.disasm.txt 2>&1 || true
-          else
-            echo "llvm-objdump unavailable on runner; no disassembly produced" > recovery/Hmi8.ClimateProvider-constructor.disasm.txt
-          fi
+          llvm-objdump -d --start-address=0x7c660e4 --stop-address=0x7c66ec0 "$FILE" > recovery/Hmi8.ClimateProvider-constructor.disasm.txt
+          {
+            echo "ClimateAppletServices factory"; llvm-objdump -d --start-address=0x7bbc420 --stop-address=0x7bbc4a8 "$FILE"
+            echo "ClimateApplet factory"; llvm-objdump -d --start-address=0x7bbc4a8 --stop-address=0x7bbc514 "$FILE"
+            echo "CClimateAppletVariantClient factory"; llvm-objdump -d --start-address=0x7c44360 --stop-address=0x7c443c0 "$FILE"
+            echo "CarClimatePublish factory"; llvm-objdump -d --start-address=0x7c4c400 --stop-address=0x7c4c458 "$FILE"
+            echo "CAppletDeveloperSidPublish205 factory"; llvm-objdump -d --start-address=0x7c5b8c0 --stop-address=0x7c5b918 "$FILE"
+          } > recovery/Hmi8.climate-factory-functions.disasm.txt
           grep -n -E 'ClimateAppletServices|ClimateApplet|CClimateAppletVariantClient|CarClimatePublish|CAppletDeveloperSidPublish205|ClimateProvider|IDevCarClimateMaster|ACTIONURI_CAR_CLIMATE' recovery/Hmi8.dynsym.txt recovery/Hmi8.relocations.txt > recovery/Hmi8.climate-symbol-relocation-hits.txt || true
 
       - name: Upload focused ELF analysis
