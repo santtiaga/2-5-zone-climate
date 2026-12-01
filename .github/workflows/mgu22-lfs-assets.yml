@@ -63,6 +63,9 @@ jobs:
           mkdir -p /tmp/mgu22-metadata/oap/ID8
           cp MGU22_filesystem/extracted/oap_fs/rootfs/usr/lib/oap-mainapp/rhmiData/uiDescriptions/ID8/application.xml /tmp/mgu22-metadata/oap/ID8/
           cp MGU22_filesystem/extracted/oap_fs/rootfs/usr/lib/oap-mainapp/rhmiData/uiDescriptions/ID8/uiDescription.json /tmp/mgu22-metadata/oap/ID8/
+          git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/ivi_fs | grep -Ei "climate|ihka|air.?condition|temperature|ventilat" > /tmp/mgu22-metadata/ivi-climate-paths.txt || true
+          git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/oap_fs | grep -Ei "climate|ihka|air.?condition|temperature|ventilat|uiDescriptions" > /tmp/mgu22-metadata/oap-climate-paths.txt || true
+          git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/ROOT_rootfs | grep -Ei "climate|ihka|air.?condition|temperature|ventilat" > /tmp/mgu22-metadata/rootfs-climate-paths.txt || true
           cd /tmp
           zip -r mgu22-metadata.zip mgu22-metadata
 
