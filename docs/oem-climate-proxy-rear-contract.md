@@ -98,7 +98,7 @@ The climate proxy contains a `StatusOperatingElementStratificationWrapper` with 
 - `statusOperatingElementStratificationDR`
 - `statusOperatingElementStratificationPS`
 
-The DR/PS naming is explicit. The structure does **not** name a rear/FOND zone. It must not be equated with the BDC coding label `AIC_FOND_SCHICHT_POT` without another join.
+The DR/PS naming is explicit. Its generated deployment signature contains two `EnumerationDeployment<uint8_t>` members, and the wrapper appears as a CommonAPI `Event` plus `ReadonlyAttribute`. The structure does **not** name a rear/FOND zone. It must not be equated with the BDC coding label `AIC_FOND_SCHICHT_POT` without another join.
 
 The sync deployments are more specifically attached to the front A/C wrapper types: `StatusACFrontWrapper_statusSyncDeployment` and `OperationACSpecialFunctionWrapper_operationSyncDeployment`. This points to front A/C SYNC semantics, not to the rear `ClimateFond` structures. It does not establish:
 - any relationship to the user's observed rear 100% special state;
