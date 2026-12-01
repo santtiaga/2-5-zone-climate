@@ -85,11 +85,19 @@ def decode_record(data: bytes) -> dict[str, Any] | None:
             elif rn == 5 and rw == 2:
                 resource["path"] = rv.decode("utf-8", "replace")
             elif rn == 6 and rw == 2:
+                key_fields = parse_fields(rv)
                 resource["opaque_key_fields"] = [
                     {"field": kn, "wire": kw,
                      "value": (kv if kw == 0 else kv.hex() if isinstance(kv, bytes) else kv)}
-                    for kn, kw, kv in parse_fields(rv)
+                    for kn, kw, kv in key_fields
                 ]
+                key_values = {kn: kv for kn, kw, kv in key_fields if kw == 0}
+                if 1 in key_values and 2 in key_values:
+                    # PBR stores the 128-bit RAMSES ID as two uint64 varints.
+                    # Field 2 is the printed high half; field 1 is the low half.
+                    resource["resource_hash_128"] = (
+                        f"0x{key_values[2]:016x}{key_values[1]:016x}"
+                    )
         resources.append(resource)
     return {**meta, "resources": resources}
 
