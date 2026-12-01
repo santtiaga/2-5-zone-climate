@@ -19,7 +19,7 @@ The app must detect capabilities at runtime where possible. The initial target i
 ## Project structure
 
 - `climate_state.js` — climate state model; `climate_scale_geometry.js` — tested 45-degree rear temperature tick geometry; `catalog_grabber.js` — read-only SOME/IP catalog capture helper; `someip_interpreter.js` — schema-tolerant catalog profiler. App helper modules are kept at the app root because the MGU packer treats subdirectories as data archives.
-- `diagnostics/` — isolated IHKA diagnostic tools (planned).
+- `ihka_actuator.js` — isolated experimental IHKA RoutineControl writer; `vehicle_profile.js` — read-only ECU discovery and VIN identification.
 - `docs/` — protocol notes, signal provenance and test procedures, including `climate-signals.md`.
 - `tests/` — host-side tests for state transitions, limits and command encoding.
 - `main.js`, `app.json` — MGU application entry point and manifest.
@@ -48,7 +48,7 @@ The application shell and browser preview follow a shared MGU22-oriented visual 
 
 This is an app-level design system inspired by the visual language of BMW iDrive 8 / MGU22, not a pixel-exact reproduction of proprietary BMW HMI resources. OS 8.5 / QuickSelect layouts are not treated as the target. The round climate slider's mesh, texture, radius and animation appearance remain a separate research task and are intentionally not used to define the global design language.
 
-See [MGU22 UI design system](docs/mgu22-ui-design-system.md) for tokens, component rules and implementation boundaries.
+See [MGU22 UI design system](docs/mgu22-ui-design-system.md) for tokens, component rules and implementation boundaries. The native MGU22 rear-zone proxy findings are recorded in [the rear proxy contract](docs/oem-climate-proxy-rear-contract.md), and the combined IHKA/MGU22 research checkpoint is in [the IHKA research consolidation](docs/ihka-research-consolidation-2026-12-01.md).
 
 ## SOME/IP catalog grabber
 
@@ -56,20 +56,20 @@ The **Catalog grabber** page provides an explicit `Grab catalog` action. It read
 
 ## Safety and evidence rules
 
-1. Read-only observation is the default. No diagnostic command is sent merely by opening the app.
+1. Read-only observation is the default. On startup the app performs read-only UDS ECU discovery (22 F1 50) and VIN reads (22 F1 90); no actuator routine or diagnostic write is sent on startup.
 2. Every write or actuator command must be initiated by an explicit user action.
 3. A command acknowledgement is not treated as proof that the requested physical position was reached; read back the reported state.
 4. The observed operating range of the rear temperature/air-volume actuator is 0–70%. The 100% value is treated as a SYNC/special state, not as an ordinary end-stop. The UI and command layer must prevent accidental use of 100% as a normal target.
-5. The candidate IHKA routine selector `0x17` (SGBD label `TEMPERATUR_LUFTVERTEILUNG_HINTEN`) and routine `A122` are documented as a hypothesis pending on-vehicle confirmation. No actuator command is considered validated until its request, response and physical effect are captured on the target car.
+5. The candidate IHKA routine selector `0x17` (SGBD label `TEMPERATUR_LUFTVERTEILUNG_HINTEN`) and routine `A122` remain unvalidated. The isolated IHKA test page contains an experimental manually armed writer; its 16–28 °C to 0–70% mapping and SYNC byte `0x64` are not proven OEM calibration/encoding. No command is considered validated until the exact request, response, result and physical effect are captured on the target car.
 
 ## Development stages
 
 1. Establish the MGU app shell, build/packaging path and a simulator mode.
 2. Map the available climate SOME/IP signals and distinguish requested state from reported state.
 3. Implement the normal rear-zone UI using only verified interfaces.
-4. Add the IHKA diagnostic page in read-only mode first.
-5. Validate RoutineControl A122 and result reading on the target vehicle before enabling actuation.
-6. Add capability checks, command interlocks, logs and regression tests.
+4. Keep the IHKA status page read-only and isolate the experimental RoutineControl test page.
+5. Validate RoutineControl A122, response parsing, stop/result handling and physical position feedback on the target vehicle before treating the writer as usable.
+6. Add capability checks, command interlocks, logs and regression tests before any normal climate-control workflow.
 
 ## Current status (0.1.9)
 
@@ -83,7 +83,7 @@ The **Catalog grabber** page provides an explicit `Grab catalog` action. It read
 - IHKA diagnostic research and safety boundaries are documented in `docs/ihka-diagnostics.md`.
 - Host-side tests cover the raw climate state model/catalog JSON validation (`node tests/state.test.js`) and temperature-strip polygon geometry (`node tests/climate_scale_geometry.test.js`). Both are run in the MGU preview workflow.
 
-No climate-control write, Tasu method call, diagnostic session or actuator command is implemented. A preview build is not an installable MGU package and the app has not been tested on the target head unit. Declared climate signal fields still require validation against the car's actual SOME/IP catalog. Their interfaces are marked optional so a missing field does not block installation.
+The application performs read-only UDS vehicle identification at startup and initializes the TASU diagnostic transport. A separately isolated, manually armed experimental IHKA RoutineControl writer exists on the IHKA test page; it is not a normal climate-control interface and has not been validated on the target car. The monitor makes no SOME/IP climate-control writes. No successful ECU acknowledgement is treated as proof of physical flap movement. A preview build is not an installable MGU package and the app has not been tested on the target head unit. Declared climate signal fields still require validation against the car's actual SOME/IP catalog.
 
 Browser preview 0.1.9 adds a Round slider lab for inspecting the extracted ID8 `progress_u_Scale` and `outline_round_u_Scale` SizeX response curves. The inspector's 0–320 control is the source widget's SizeX input domain, not elapsed animation time. The circular drawing is explicitly provisional; OEM ring geometry and touch mapping remain unresolved.
 
