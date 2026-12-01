@@ -211,3 +211,10 @@ Every research pass should add a dated summary under `docs/`, update the relevan
 ## MGU22 HMI applet loader manifest recovery
 
 The complete 1,909-byte `plugins.txt` LFS payload and all 99 applet XML descriptors have now been recovered and hash-verified through a temporary, targeted GitHub Actions LFS export. The manifest is an ordered list of descriptor filenames (99 unique entries; 36 `car_` descriptors; `car_climate.xml` is entry 43), **not** a plugin-to-DSO mapping. Parsing the XML corpus yields 401 plugin registrations across the four HMI interfaces. The descriptors contain no library/ELF path fields, so binary export ownership remains the next loader-research task. See [the recovery report](docs/oem-hmi-applet-manifest-and-descriptor-recovery-2026-12-02.md).
+
+
+### Focused Hmi8 ELF analysis — 2026-12-02
+
+The applet manifest/descriptors are recovered, but the owning ELF image for the five climate plugin exports is still unresolved. A focused, temporary LFS workflow has been added to fetch only the 276,330,896-byte Hmi8 object and capture its BuildID, dynamic symbols, relocations, imports and the previously reported `ClimateProvider::ClimateProvider()` address range. The workflow commit is `7b8b1c2234ac6fa21d1dbdc1a022f26179e2b00b`; its successful execution and artifact are **not yet verified**, so no new ELF conclusions are claimed. See [the focused ELF recovery checkpoint](docs/oem-hmi8-focused-elf-analysis-preparation-2026-12-02.md).
+
+**Next priority:** verify the recovered Hmi8 BuildID against `2291e169427659d4b5a6abd196f0f10cc54985f1`, classify the five climate registration names using dynamic symbols and relocations, then validate the provider constructor range before tracing subscriptions and one end-to-end climate value path.
