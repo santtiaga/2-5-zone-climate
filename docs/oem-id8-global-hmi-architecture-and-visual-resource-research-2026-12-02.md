@@ -139,3 +139,16 @@ The existing climate-specific resource-index, PBW logic-node and round-slider fi
 ## Research summary
 
 The project scope is now explicitly global ID8 HMI reverse engineering. A first filesystem inventory already shows a substantial shared component library for the app shell, overlays, panels, title/status bars, buttons, switches, touch feedback, shadows, text and colour/variant registries. The next decisive source is the global OAP ID8 application description, followed by systematic PBW and assetDB extraction. Climate remains a valuable visual specimen, not the research boundary.
+
+
+## Global asset extraction workflow update
+
+The existing temporary MGU22 asset workflow was expanded in commit `5cf9dd3` so its next manual run also hydrates a representative shared-ID8 set, rather than only climate-specific assets:
+- global shell PBWs: `BasicFullscreen`, `BasicOverlay`, `BasicPopup`, `PanelBackground`, `StageBackground`;
+- shared title/status region proxies;
+- reusable buttons, switches, touch feedback, graphic frame and shadow graphic;
+- system colour registry, constants and variant registries;
+- default icon assetDB class and representative blur, tile-background and cursor widgetasset packages;
+- complete Git path inventories for the shared widget, assetDB and widgetasset trees.
+
+The global OAP `application.xml` and `uiDescription.json` remain part of the extraction. This workflow update is committed but not yet executed; no new decoded asset contents are claimed until its Actions artifact is available.
