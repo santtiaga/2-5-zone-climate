@@ -14,18 +14,19 @@ jobs:
   export-lfs-object:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout research branch with Git LFS
+      - name: Checkout research branch without bulk LFS download
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
-          lfs: true
+          lfs: false
           fetch-depth: 1
 
-      - name: Fetch and verify exact LFS object
+      - name: Fetch and verify exact LFS object only
         shell: bash
         run: |
           set -euo pipefail
           FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/hmi/applet/plugins.txt"
+          git lfs install
           git lfs pull --include="$FILE" --exclude=""
           test -f "$FILE"
           ACTUAL="$(sha256sum "$FILE" | awk '{print $1}')"
