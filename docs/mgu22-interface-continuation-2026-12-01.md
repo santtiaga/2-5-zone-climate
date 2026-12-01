@@ -271,3 +271,14 @@ The tool was verified by fetching all four committed files from `research/mgu22-
 - Added seven tests in `tests/test_build_mgu22_cross_artifact_inventory.py` and enabled them in `.github/workflows/tests.yml`.
 - Commits: tool `87810fcb4912b96d0bb80865d227e3a4ee710768`; tests `fbb6e7489f7c60ed6629f19867012a31744e7c07`; workflow `fe39e79ccb26944c6b6672da49a5e5566ee23d05`; research doc `ed359d172dfd4ff0f9fe78d900cd4c0fd61ebfea`.
 - The workflow commit passed in GitHub Actions run **46678465938**; the explicit `Run cross-artifact inventory tests` step completed successfully.
+
+
+### PBA fixed64 reference investigation
+
+- Corrected the parser to retain the complete fixed64 value from observed wrapper fields 68/69, including high32, low32 candidate, raw bytes and nested protobuf field path. The former `fid` low32 field is retained only as a backwards-compatible alias and explicitly labelled unverified.
+- Updated the cross-artifact inventory to keep the full observation and avoid labelling it a confirmed 32-bit FID.
+- Added `tools/scan_mgu22_fixed64_reference_occurrences.py` to scan extracted directories and ZIP members for full uint64 and split 32-bit byte patterns in both endiannesses, plus textual hex forms.
+- Scanner output records offsets and is explicitly candidate evidence only; no mapping to RAMSES bitmap hashes is claimed.
+- Added parser and scanner regression tests; scanner suite is wired into CI.
+- Commits: parser `e0301aa677e498249a692d658bba9ab384c296fa`; parser tests `a5923081ff62a97081766fa51057157ba5b4d3eb`; inventory update `1b722455883bdf83d056ae74b440de1160646db5`; scanner `97bc24a33a528c9ecfdec126b3aa106b7725d62d`; scanner tests `3addd3cc6e20903348ace5894e91face273b61e7`; CI workflow `5950d225eb29f46dd1a35c115742b4ace4f2acad`.
+- CI for the new scanner step is pending verification.
