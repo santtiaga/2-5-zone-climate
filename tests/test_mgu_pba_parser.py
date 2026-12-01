@@ -53,6 +53,22 @@ class PbaParserTests(unittest.TestCase):
         self.assertEqual(parsed["name"], "IconLeft")
         self.assertEqual(parsed["resource_fids"][0]["fid"], "0x5000090E")
 
+
+    def test_fixed64_reference_preserves_full_value_and_nested_field_path(self):
+        full_value = (0x12345678 << 32) | 0x5000090E
+        value = field(69, 1, full_value.to_bytes(8, "little"))
+        record = field(1, 2, string_wrapper("IconRight")) + field(2, 2, value)
+
+        parsed = parser.parse_override(record)
+        ref = parsed["resource_fids"][0]
+
+        self.assertEqual(ref["uint64_le"], full_value)
+        self.assertEqual(ref["high32"], 0x12345678)
+        self.assertEqual(ref["low32_candidate"], "0x5000090E")
+        self.assertEqual(ref["field_path"], [2, 69])
+        self.assertEqual(ref["interpretation"],
+                         "observed_fixed64_wrapper_low32_candidate")
+
     def test_text_override(self):
         value = field(9, 2, b"0")
         record = field(1, 2, string_wrapper("TextValue")) + field(2, 2, value)
