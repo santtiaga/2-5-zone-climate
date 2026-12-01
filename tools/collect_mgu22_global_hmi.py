@@ -37,7 +37,7 @@ DESCRIPTOR_NAMES = {
 }
 GLOBAL_TOKENS = (
     "uitheme", "hmicolor", "colorregistry", "color_registry",
-    "theme", "palette", "fontconfig", "fontconfig", "hmicontext",
+    "theme", "palette", "fontconfig", "hmicontext", "hmimenusettings",
 )
 REF_RE = re.compile(
     rb"(?i)(?:[A-Za-z0-9_./-]{1,220}\.(?:pbw|pbvar|pbx|pba|png|jpe?g|webp|svg|dds|bmp|gif|ttf|otf|woff2?|qml|js|css|qss|json|xml|ini|cfg|txt|bin|dat|glsl|res|ids))"
