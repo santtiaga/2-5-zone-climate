@@ -79,6 +79,7 @@ jobs:
           git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/ivi_fs | grep -Ei "climate|ihka|air.?condition|temperature|ventilat" > /tmp/mgu22-metadata/ivi-climate-paths.txt || true
           git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/oap_fs | grep -Ei "climate|ihka|air.?condition|temperature|ventilat|uiDescriptions" > /tmp/mgu22-metadata/oap-climate-paths.txt || true
           git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/ROOT_rootfs | grep -Ei "climate|ihka|air.?condition|temperature|ventilat" > /tmp/mgu22-metadata/rootfs-climate-paths.txt || true
+          git ls-tree -r --name-only HEAD MGU22_filesystem/extracted | grep -Ei "climate|ihka|air.?condition|temperature|ventilat|someip|commonapi|\\.fdepl$|deployment" > /tmp/mgu22-metadata/climate-service-paths.txt || true
           cd /tmp
           zip -r mgu22-metadata.zip mgu22-metadata
 
