@@ -144,6 +144,7 @@ Research references:
 - `tests/test_decode_ramses_27_compact_meshes.py`
 - `docs/oem-buttonbarslider-resource-availability.md` — source ZIP was received; all 14 files matched inventory SHA-256 values.
 - `docs/oem-climatemenu-slider-contract.md` — PBW/PBA chain for Value, Text, icons and focus IDs.
+- `docs/oem-climatemenu-value-provenance-followup.md` — follow-up archive scan, dummy-app references, fan-speed overlay negative result and explicit ClimateBar-vs-ClimateMenu temperature contract comparison.
 - `tools/extract_mgu22_climate_payload.py` — focused extractor with the buttonbarslider path filter corrected.
 - `tests/test_extract_mgu22_climate_payload.py`
 - `research/oem_buttonbarslider_inventory.json` — source file sizes and SHA-256 values for both buttonbarslider deliveries.
