@@ -146,6 +146,8 @@ The existing filesystem inventory contains separate components for:
 
 This is evidence that color/theme infrastructure is distributed across several SOME/IP library components. Their exact interface contracts and responsibilities are not yet decoded; do not assume UITheme alone owns all palette values.
 
+The inventory additionally contains HmiContext2 proxy/stub libraries and an HmiMenuSettings stub. These are high-priority leads for shared UI context/menu state, although their exact contracts remain unverified.
+
 The inventory also contains a generic shared widget:
 `ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportMenuBarPanelFadeTrigger.pbw`,
 and independent icon packages under `id8/assetDB/icons/class_default/`, including SelfLevelingSuspension SUV/Sedan variants and SelfTimer. These are the next non-climate PBW samples for validating generic node semantics and resource joins.
