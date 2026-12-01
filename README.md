@@ -280,3 +280,6 @@ See [the global shared-resource second-pass report](docs/oem-id8-global-shared-r
 ### Expanded shared visual assets and registry path correction — 2026-12-02
 
 The artifact inventory exposed a path correction: the general system colour registry is system_colorregistry.pbc (not .pbw). The temporary extraction workflow was corrected and expanded to pull this registry plus Stage, SuperStackGradientBackground, Superstack, graphicframe, background, ic_widget_background and id8_colorbackground packages. See [the correction report](docs/oem-id8-global-asset-extraction-correction-2026-12-02.md). The expanded workflow run/artifact must be verified before treating those additional payloads as recovered.
+### Global asset extraction packaging correction — 2026-12-02
+
+Validation of artifact 15544266878 (run 46754059319) found that the LFS include list targeted the expanded packages, but the packaging script searched at the wrong directory depth. The actual assets live under widgetasset/deliveries/...; the registry copy loop also retained the obsolete .pbw extension. Both were corrected in the temporary workflow. The artifact did not contain those expanded payloads, so recovery is still pending a verified subsequent run. See [the packaging-fix report](docs/oem-id8-global-extraction-packaging-fix-2026-12-02.md).
