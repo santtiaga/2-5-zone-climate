@@ -56,6 +56,20 @@ The automatic player exposes `LeftHandDrive`, `LevelWindscreen`, `LevelCoDriverL
 
 The manual player contains `2ZoneClimate`, `WindscreenActive`, `AnimationLevelWindscreen`, `AnimationLevelLeft`, `AnimationLevelRight`, left/right upper/lower seat active states, touch-feedback states, and left/right seat heating/ventilation states. Its resource names distinguish airflow states `OFF`, `ON`, and `PR` and include separate window and stroke layers.
 
+
+## Decoded static climate illustration textures
+
+The `assetDB/00_Baukasten/Illustrations/Static` tree contains independent full-resolution variants:
+
+- `CID_CP_Climate_TemperatureAdjustmentUpperBody_Cool_Driver_LHD/RHD`
+- `..._Medium_Driver_LHD/RHD`
+- `..._Warm_Driver_LHD/RHD`
+- equivalent `Cool/Medium/Warm_Codriver_LHD/RHD` variants
+
+Their `wbitmaps.res` files use the RAMSES 27 texture descriptor with an LZ4-compressed pixel block. The descriptor provides width, height, format, uncompressed/compressed sizes, and blob offset. These climate illustration textures decode to **1584 × 764 RGBA** images. The file names confirm that the artwork is pre-rendered separately for cold/neutral/warm, driver/passenger, and LHD/RHD combinations; it is not one generic illustration recolored at runtime.
+
+The same descriptor layout is used by small `assetDB/icons/class_default` climate glyphs (84 × 84). A separate `bitmaps.res` container used by 3D widget deliveries has a hash/offset index and needs a different parser; do not treat it as the simple `wbitmaps.res` layout.
+
 ## One-zone / two-zone distinction
 
 The filesystem contains separate `WIDGET_CLIMATE_BAR_BUTTON_1ZONE` and `WIDGET_CLIMATE_BAR_BUTTON_2ZONE` assets. Their parameter sets are nearly identical (`Heat`, `TowardsRight`, `SizeBarZ`, `IsPressed`, cold/hot content slots); the two-zone variant has an additional gradient mesh. The manual climate player also contains an explicit `2ZoneClimate` parameter.
