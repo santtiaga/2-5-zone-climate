@@ -158,3 +158,4 @@ The manual and automatic scene assets are OEM visual resources. The PBA paramete
 New binary-analysis references:
 - `docs/oem-climate-proxy-elf-first-analysis.md` — initial analysis of the two climate SOME/IP proxies, ClimateMaster API names, applet XML registrations, and dummy ClimateMenu slider instances.
 - `docs/oem-climatemaster-elf-deployment-analysis.md` — ELF section/symbol/relocation analysis, package metadata, exact deployment-object addresses, and limitations on interpreting runtime-initialized SOME/IP IDs. The ClimateMenu-to-AirBlowLevel relationship remains unproven.
+- `tools/find_climate_applet_plugin.py` — read-only scanner for ELF candidates containing the plugin identifiers registered by `car_climate.xml`.
