@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, research/mgu22-resource-id-joins]
   pull_request:
     branches: [main]
 
@@ -25,6 +25,13 @@ jobs:
           node tests/oem_climate_bar_curves.test.js
           node tests/oem_cursor_geometry.test.js
           node tests/oem_curve.test.js
+          node tests/oem_climate_round_curves_full.test.js
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run PBW curve parser tests
+        run: python tests/test_mgu_pbw_curve_parser.py
       - name: Check browser preview JavaScript syntax
         run: |
           node - <<'NODE'
