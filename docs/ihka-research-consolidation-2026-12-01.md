@@ -23,7 +23,7 @@ The full original `mgu22_ihka_full.zip` is represented by its inventory/report i
 
 ## 1. Exact vehicle snapshot from E-Sys backup
 
-The E-Sys report records I-Step `S15A-24-07-530` (current and last), with shipment I-Step `S15A-20-11-528`.
+The E-Sys report records I-Step `S15A-24-07-530` (current and last), with shipment I-Step `S15A-20-11-528`. The FA identifies the vehicle as `G31 520d ECE LL RWD B47D20`, series `G031`, type key `31BN`. Its SA list contains `534` and does not contain `4NB`; keep the vehicle's actual rear-zone capability separate from generic multi-row structures found in the MGU22 proxy.
 
 ### IHKA
 
@@ -130,7 +130,7 @@ The ClimateMenu `LeftButtonFID` / `RightButtonFID` and manual slider button FIDs
 
 The HMI resource namespace must remain separate from RAMSES `.res.ids` 128-bit hashes, mesh/effect resource indexes, SOME/IP deployment IDs and RHMI/OAP resource IDs. The five tracked PBA IDs and the 28 HAXN names are not a global HMI registry or complete navigation graph.
 
-The full archive report lists `db/sqltext.db` (57,020,416 bytes) and `db/sqlspeech.db` (67,776,512 bytes), but their raw database bytes are not in the report ZIP. The 410 text-resource files extracted into the report do not constitute a complete TextDB dump. The global FID/TextDB/icon registry therefore remains unresolved.
+The full archive report lists `db/sqltext.db` (57,020,416 bytes) and `db/sqlspeech.db` (67,776,512 bytes), but their raw database bytes are not in the report ZIP. The extracted `version_textdb.txt` identifies `HU_ID8_2025-07_A530_KW46X_060525_1308`. The 410 text-resource files extracted into the report do not constitute a complete TextDB dump. The global FID/TextDB/icon registry therefore remains unresolved.
 
 ## 5. Corrections applied in this checkpoint
 
