@@ -132,123 +132,41 @@ This mapping is cross-checked against the seven hashes in `bitmaps.res.ids` and 
 The shader supports slanted edges whose apparent angle depends on the runtime scalar and rendered aspect ratio. The binary proves that `u_angle` and `u_SizeX` share `G`; it does not prove a universal fixed 45-degree angle.
 
 
-## Texture pixel inspection and shader sampling — verified
+## Resource-index and texture-channel correction (2026-12-01)
 
-The extracted PNG dimensions and active channels are:
+This section supersedes the older pixel-inspection/channel interpretation above. The previous numeric preview sequence had been treated as main-TOC order, although it was the payload data-index order. Re-reading the original `bitmaps.res` and joining `bitmaps.res.ids` to the main TOC fixes the shift.
 
-| PNG | Dimensions | Non-constant channels | Observed role |
-|---|---:|---|---|
-| `bitmap_00.png` | 128×4 | R, A | Cool-touch mask/gradient; touch shader samples R |
-| `bitmap_01.png` | 128×4 | R, A | Heat-touch mask/gradient; touch shader samples R |
-| `bitmap_02.png` | 254×105 | R (A fully opaque) | Red-channel pulse/gradient field |
-| `bitmap_03.png` | 512×512 | G, B (A fully opaque) | Two-channel mask; shader samples G and B independently |
-| `bitmap_04.png` | 128×4 | R, A | Red-channel gradient field |
-| `bitmap_05.png` | 128×4 | B (A fully opaque) | Blue-channel gradient field |
-| `bitmap_06.png` | 254×105 | R (A fully opaque) | Base-shape texture; shader samples R |
+### Authoritative main-TOC bitmap mapping
 
-These channel facts are measured directly from the decoded PNG pixels. They are distinct from semantic labels inferred from resource names. In particular, `bitmap_03` has no R data; its G and B channels contain separate spatial masks, while A is 255 everywhere. `bitmap_06` has only R varying; G and B are zero and A is 255 everywhere. `bitmap_02` is opaque and uses R only; its far-right column is zero, so the ramp does not wrap continuously at that edge.
+| Main TOC | Resource | Dimensions | Decoded layout | Data index |
+|---:|---|---:|---|---:|
+| 0 | `tex_cool_touch3_bitmap` | 128 × 4 | RGBA; R and A vary | 1 |
+| 1 | `tex_cool_touch4_bitmap` | 128 × 4 | RGBA; R and A vary | 0 |
+| 2 | `tex_cold_gradient_pulse2_bitmap` | 128 × 4 | RGBA; R and A vary | 4 |
+| 3 | `tex_cold_gradient_pulse_bitmap` | 128 × 4 | RGB; B varies | 5 |
+| 4 | `tex_cold_gradient2_bitmap` | 254 × 105 | RGBA; R varies, A opaque | 2 |
+| 5 | `tex_cold_gradient_bitmap` | 254 × 105 | RGB; R varies | 6 |
+| 6 | `WI_Texture2d7_bitmap` | 512 × 512 | RGB; G and B vary, R is zero | 3 |
 
-The 128×4 touch strips (`bitmap_00`, `bitmap_01`) have identical pixel rows within each image; their R and A channels vary together. `bitmap_04` is a red/alpha strip, whereas `bitmap_05` is a separate blue-only strip with opaque alpha. They must not be reduced to one interchangeable grayscale texture.
+The 512 × 512 two-channel mask is therefore `WI_Texture2d7_bitmap`, not one of the 254 × 105 ramps. In the actual decoded pixels:
+- G is populated over X=0–306; weighted centroid X≈129.21.
+- B is populated over X=205–511; weighted centroid X≈381.79.
+- Both channels are constant along Y, and their overlap is the smooth transition band.
+- R is zero throughout.
 
-The shader source clarifies the sampling paths:
-- `effect_02.frag` samples G and B from its texture and applies `u_Color1` / `u_Color2` to those masks before alpha-aware `colMix()`.
-- `effect_00.frag` and `effect_01.frag` sample only R from their touch texture and multiply it by the supplied colour. Their vertex shaders attenuate alpha using vertex-colour R.
-- `effect_03.vert` rotates its secondary UV by −0.26 radians and offsets it by `u_uvB`; `effect_04.vert` uses a different −3.4-radian transform. These are separate UV sampling paths, not a reason to pre-rotate the source PNGs.
+This matches the G/B channel reads in the base fragment shader. The previous claim that this shader/texture pair was inconsistent was an indexing error and is withdrawn.
 
-The scene material-to-texture mapping remains the authority for assigning each bitmap to a layer. The channel measurements above deliberately avoid claiming a more specific visual role where the material graph and shader sampler association have not yet been fully cross-joined.
+### Resource format fields
 
+The 72-byte bitmap metadata record stores width, height, numeric format code and four swizzle bytes. For these assets, the observed decoded byte layouts correspond to:
+- format code 1: one byte per pixel;
+- format code 3: RGB, three bytes per pixel;
+- format code 5: RGBA, four bytes per pixel.
 
-### Spatial layout of the two-channel base mask
+All seven horizontal-bar bitmap metadata records carry identity swizzle bytes `[0, 1, 2, 3]`. This is direct evidence from this firmware resource set; do not generalize the numeric codes to other RAMSES versions without checking their metadata.
 
-A pixel-weighted analysis of `bitmap_03.png` confirms the two masks are arranged horizontally, not vertically:
+### Sampler-name discrepancy still open
 
-- G occupies the left side (nonzero X range 0–306; weighted centroid X ≈129.21).
-- B occupies the right side (nonzero X range 205–511; weighted centroid X ≈381.79).
-- Both channels are constant along Y (all 512 rows have the same per-row channel mean).
-- Their overlap from X=205 through X=306 is the smooth transition band; the masks are not disjoint at a hard seam.
+The scene material record names the base bitmap input `tex02`, while the linked `WI_HwShader8` effect declares sampler `tex0`. The texture-content/index error is now resolved, but this sampler-field discrepancy is not. Ramses appearance serialization may bind effect inputs by numeric input index; a scene-side label is not sufficient proof of the GLSL uniform name. The next step is to resolve the material's serialized effect input index and texture-sampler handle against the effect's sampler input layout.
 
-This matches the shader's use of the two channels as independently coloured portions of one horizontal bar. The UV orientation in the mesh still determines the final on-screen left/right orientation, so the channel order should be checked together with the actual UVs and scene transforms when reproducing the rendered result.
-
-
-## Material sampler bindings — binary cross-check and open mismatch
-
-The scene material records expose the sampler names as well as the bitmap resources:
-
-| Scene material | Texture resource | Sampler name in scene |
-|---|---|---|
-| `mat_cold_gradient` | `tex_cold_gradient_bitmap` | `tex0` |
-| `mat_cold_gradient` | `tex_cold_gradient_pulse_bitmap` | `tex1` |
-| `mat_heat_gradient` | `tex_cold_gradient2_bitmap` | `tex0` |
-| `mat_heat_gradient` | `tex_cold_gradient_pulse2_bitmap` | `tex1` |
-| `mat_cold_gradient3` | `tex_cool_touch3_bitmap` | `tex3` |
-| `mat_heat_gradient1` | `tex_cool_touch4_bitmap` | `tex3` |
-| `baseShape` / `WI_HwShader8` | `WI_Texture2d7_bitmap` | `tex02` |
-
-Important unresolved cross-check: the extracted `WI_Texture2d7_bitmap` PNG has only its R channel varying, whereas the currently extracted base-shader fragment source samples G and B. In addition, the scene material binds the texture to sampler name `tex02`, while the extracted generic shader source declares `tex0`. These facts do not line up, so the generic `effect_02.frag` must not yet be treated as a fully verified, sampler-for-sampler copy of the scene's named `WI_HwShader8.frag`. The source asset explicitly names `shaders/WI_HwShader8.vert` and `shaders/WI_HwShader8.frag`; a correct final reconstruction must reconcile that named shader source (including any uniform renaming/swizzle) against the scene material before reproducing its texture sampling. This is now tracked as an explicit verification gap rather than silently assuming the channel mapping is correct.
-
-
-## Effects resource TOC cross-check — resolved shader identity, sampler gap remains
-
-The earlier wording that the named WI_HwShader8 source was absent was too strong. The five entries in effects.res can be matched to the five IDs in effects.res.ids by the same reversed-half hash convention used for the other Ramses resource tables. The WI_HwShader8 entry is TOC entry 4 (zero-based), and its payload contains the distinctive base-shader uniform set: u_Segment, u_alphaframe, u_Hardness, u_angle, u_gapOffset, u_t_cut2, u_HardnessX, and u_gab_0.
-
-That payload is the base shader represented by the extracted effect_02.vert/.frag pair. Its binary shader metadata declares sampler tex0; the extracted fragment source also samples tex0.g and tex0.b. Thus the shader identity is confirmed by its resource identity and uniform signature, not merely by guessing from the filename. The earlier “not yet verified copy” wording should be narrowed: the base shader is correctly identified, but its texture binding is still inconsistent with the scene record.
-
-The remaining discrepancy is specifically:
-- scene material baseShape / WI_HwShader8 associates WI_Texture2d7_bitmap with sampler label tex02;
-- the WI_HwShader8 effect payload declares tex0;
-- decoded WI_Texture2d7_bitmap pixels have varying R only, while the fragment shader reads G and B.
-
-The current evidence does not justify silently renaming tex02 to tex0, applying a channel swizzle, or substituting another bitmap. The next verification target is the Ramses material-to-effect binding/serialization convention (including whether tex02 is a scene-side slot identifier rather than the GLSL uniform name) and the bitmap's original GPU pixel format/swizzle metadata. Until those are resolved, keep the exact shader source and exact scene material binding as separate verified facts, and do not claim a pixel-identical base layer.
-
-
-## Texture channel interpretation — important qualification
-
-The PNG preview's RGBA channel values are not, by themselves, proof of the channels presented to the GLSL sampler at runtime. Ramses Composer's documented texture import path allows the texture object's `format` property to select the channels exposed to the shader; a single-channel R image configured as RGBA is exposed as `RRR1`, while the same source configured as R is exposed as `R001`. Therefore an R-only extracted preview can correspond to different shader-visible G/B values depending on the original texture format setting. The current climate-bar extraction does not yet decode that setting from the legacy bitmap resource header, so the earlier inference “G/B are zero at runtime” is withdrawn.
-
-This narrows the open issue to two independent metadata questions:
-1. Which legacy texture format/swizzle is serialized for `WI_Texture2d7_bitmap`, and therefore what values does the shader actually receive for `.g` and `.b`?
-2. How does the scene's texture binding label `tex02` resolve to the effect's sampler uniform `tex0`? The scene record visibly stores `tex02`; the effect payload and GLSL visibly declare `tex0`. The current evidence does not establish whether `tex02` is a scene-side slot label mapped by ordinal, a legacy alias, or a genuine mismatch.
-
-The authoritative Ramses Composer documentation for texture-channel conversion is https://ramses-composer.readthedocs.io/en/latest/basics/conventions/README.html#texture-loading-and-conversion. It documents the `R` → `RGBA` shader view as `RRR1`, and the `R` → `R` view as `R001`. This is a useful format-level precedent, not proof that this older BMW asset uses the same serialized setting or exact implementation.
-
-
-## Texture channel format versus PNG channels — important distinction
-
-Ramses Composer's documented texture conversion rules establish that the decoded PNG channel count is not, by itself, the channel layout seen by GLSL. The Texture object's `format` property controls the Ramses data-buffer format and the shader-visible channel values. For a one-channel (R-only) PNG:
-
-| Texture format | Shader-visible RGBA |
-|---|---|
-| RGBA or RGB | RRR1 |
-| RG | RR01 |
-| R | R001 |
-
-Therefore `WI_Texture2d7_bitmap` (the extracted PNG has R-only pixel variation) is compatible with a shader reading `.g` and `.b` **if and only if** its original Texture format expands R into RGB (for example `RGBA`/`RGB`). In that case both G and B receive the same grayscale mask. If its format is `R`, then G and B are constants zero and the shader cannot obtain the two masks from that texture. The PNG inspection alone cannot distinguish these cases.
-
-This also clarifies what evidence is still required: recover the Texture object's serialized format (and any explicit swizzle, if present) from the original Ramses resource/scene metadata. Do not infer the format from PNG mode, the extracted RGBA preview, or the shader's sampler declaration. Ramses Core exposes texture format and swizzle as separate properties; the documented Composer conversion table explicitly describes the channel values seen by GLSL.
-
-The `tex02` versus `tex0` name mismatch remains a separate serialization/binding question. The public documentation confirms that a texture sampler is bound to an effect sampler input, but it does not explain this legacy scene's `tex02` field encoding. No rename or alias is assumed here.
-
-
-## Texture2D binary format fields — serialization layout recovered from Ramses source
-
-The public Ramses 27 implementation gives the exact `Texture2DImpl` payload order after the base `ResourceImpl` header. `Texture2DImpl::serialize()` writes, in order:
-
-1. `width` — uint32
-2. `height` — uint32
-3. `textureFormat` — uint32 (the numeric value of `ETextureFormat`)
-4. `swizzle.channelRed` — one-byte enum
-5. `swizzle.channelGreen` — one-byte enum
-6. `swizzle.channelBlue` — one-byte enum
-7. `swizzle.channelAlpha` — one-byte enum
-
-The deserializer reads the same fields in the same order. The enum values in `TextureEnums.h` are `R8=0`, `RG8=1`, `RGB8=2`, `RGB565=3`, `RGBA8=4`, `RGBA4=5`, `RGBA5551=6`, `ETC2RGB=7`, `ETC2RGBA=8`, followed by the float and sRGB formats. `ETextureChannelColor` values are `Red=0`, `Green=1`, `Blue=2`, `Alpha=3`, `One=4`, `Zero=5`.
-
-This means the target fields are not an opaque guess: once the `ResourceImpl` prefix length and stream endianness are confirmed for the legacy `.res` wrapper, the format and swizzle can be decoded directly from the texture resource record. The format alone is not enough; the four explicit swizzle bytes must also be read. For the grayscale PNG case, a stored `R8` plus swizzle `(Red,Red,Red,One)` yields shader-visible `RRR1`, whereas `R8` plus `(Red,Zero,Zero,One)` yields `R001`.
-
-### Sampler name versus serialized binding index
-
-Ramses `AppearanceImpl` does not serialize a GLSL sampler's text name alongside each texture binding. It serializes the effect object reference, uniform layout/instance, then each bindable input as a numeric `inputIndex`, referenced data object ID, and data-reference handle. `setInputTexture()` validates the supplied `EffectInput` against the effect hash and sampler data type, then writes the texture-sampler handle into the uniform data field identified by that input's data-field index.
-
-Consequently, a scene-side label such as `tex02` is not, by itself, proof that the GLSL uniform is named `tex02`. It may be an intermediate serialized field/slot identifier. The correct cross-check is to resolve the scene material's referenced effect, enumerate that effect's sampler `UniformInput` names and indices, and compare the serialized appearance uniform-layout field/index to the scene texture-sampler handle. The text label and GLSL name must not be equated until this index-level join is made.
-
-Source implementation references: Ramses `Texture2DImpl.cpp` (`serialize`/`deserialize`), `TextureEnums.h` (format and swizzle enum values), and `AppearanceImpl.cpp` (`serialize`, `setInputTextureInternal`).
+The exact bitmap/effect hash joins and decoder are documented in `docs/mgu22-resource-index-mapping.md`. A reproducible pack containing original resources, semantically named textures, maps and the decoder accompanies this research.
