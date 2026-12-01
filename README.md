@@ -174,6 +174,7 @@ The research branch now combines decoded OEM visual resources with a first nativ
 - **Native API surface:** the ClimateMaster proxy exposes generated request/status/operated members for blower level/style, temperature, air distribution, auto mode, A/C, climate-system state and additional seat/rear/air-quality features. The separate general Climate proxy exposes Climate and Climate2 interface identities.
 - **Hmi8 applet lifecycle:** supplied Hmi8 disassembly reports show `ClimateApplet::onInitialize()` constructing and retaining a `ClimateProvider`; the provider path binds `ACTIONURI_CAR_CLIMATE` and requests `IDevCarClimateMaster` through the HMI plugin registry.
 - **Filesystem cross-check:** the uploaded tree contains `car_climate.xml`, the production climate PBA family, shared ID8 climate widgets and climate proxy package metadata. A path-name audit did not identify a separately named ClimateApplet/CarClimatePublish shared object; this does not prove that the implementation is absent or not statically linked into Hmi8.
+- **HMI loader inventory:** the filesystem tree contains 99 applet XML descriptors and a sibling `plugins.txt`. The latter (1,909 bytes), `car_climate.xml` (1,404 bytes) and Hmi8 (276,330,896 bytes) are LFS objects. Their exact object hashes are recorded in the loader-inventory research note; GitHub's file API exposes pointers rather than payload bytes.
 
 ### What is not yet established
 
@@ -193,7 +194,8 @@ The research branch now combines decoded OEM visual resources with a first nativ
 - [Hmi8 applet resource list and provider entry points](docs/oem-climate-applet-hmi8-resource-list-and-provider.md)
 - [Climate SOME/IP proxy ELF analysis](docs/oem-climate-proxy-elf-first-analysis.md)
 - [ClimateMaster deployment-object analysis](docs/oem-climatemaster-elf-deployment-analysis.md)
-- [Hmi8 provider/filesystem cross-check — latest research summary](docs/oem-climate-hmi8-provider-filesystem-crosscheck-2026-12-01.md)
+- [Hmi8 provider/filesystem cross-check — research summary](docs/oem-climate-hmi8-provider-filesystem-crosscheck-2026-12-01.md)
+- [HMI applet loader inventory and LFS retrieval boundary — latest research summary](docs/oem-hmi-applet-loader-inventory-2026-12-01.md)
 - [MGU22 interface continuation checkpoint](docs/mgu22-interface-continuation-2026-12-01.md)
 
 ### Current research priority
