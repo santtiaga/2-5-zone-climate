@@ -329,3 +329,10 @@ Decoded the shared navigation PBWs for Titlebar, Selectionbar, Statusbar and Men
 The PBWs expose explicit state contracts for visibility, opacity, focus, tablet focus, container active, projected mode, controller availability, list count and animation. Typography and geometry are token-driven, but several referenced global font/line-height and layout values are not defined in the extracted `system_constants.pbconst`; numeric font metrics remain unresolved. See [the ID8 navigation shell report](docs/oem-id8-navigation-shell-titlebar-selectionbar-statusbar-menudock-2026-12-02.md).
 
 Next: connect these shared slots to OAP app/container assignments, resolve geometry/font tokens from the complete registry set, and extract the original Selectionbar panel and MenuDock cursor-line resources.
+
+
+### ID8 text/icon classes and contextual navigation variants — 2026-12-02
+
+The common library defines role-specific icon classes (Standard/Regular, Status, Slider, Checkbox, OnOffSwitch, Radiobutton, Inline, Large, Speller, App Matrix, Navigation and ID8.2 variants) with symbolic width/height tokens. Text classes expose clipping/cut-change triggers and a reusable interface for text, variants, line limits, alignment, truncation, formatting, FontStyle/FontSize/LineHeight/BaseLineOffset and scroll clipping. Contextual Titlebar variants include Assistant, Provider, WithProviderLogo, PIN input and Speller; statusbar info/time widgets compose independently visible icon, graphic, text, small-text, counter and touch-feedback elements.
+
+The StandardSmall typography and icon-dimension tokens are still unresolved: their references occur in PBWs, but numeric definitions/font payloads were not found in the extracted package. See [the text/icon class and navigation-variant report](docs/oem-id8-text-icon-classes-titlebar-statusbar-variants-2026-12-02.md).
