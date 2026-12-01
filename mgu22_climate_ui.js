@@ -131,13 +131,51 @@ function drawMenuSlider(cv, t, x, y, width, label, selected) {
     // The production ClimateMenu slider has five positions and four shader-defined gaps.
     // The cursor proportions are derived from assets/oem_id8/cursor_geometry.json.
     const markerX = left + step * selected;
-    const markerW = 26, markerY = trackY - 13;
+    const markerW = 30, markerY = trackY - 15;
     cv.quad([
         [markerX - markerW / 2, markerY],
         [markerX + markerW / 2, markerY],
         [markerX + markerW / 2 - 3, markerY + 9],
         [markerX - markerW / 2 + 3, markerY + 9]
     ], t.text);
+}
+
+function drawStroke(cv, x1, y1, x2, y2, thickness, colour) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const length = Math.sqrt(dx * dx + dy * dy) || 1;
+    const nx = -dy / length * thickness / 2;
+    const ny = dx / length * thickness / 2;
+    cv.quad([
+        [x1 + nx, y1 + ny], [x2 + nx, y2 + ny],
+        [x2 - nx, y2 - ny], [x1 - nx, y1 - ny]
+    ], colour);
+}
+
+function drawManualGlyph(cv, cx, top, id, colour) {
+    const line = (x1, y1, x2, y2, w) => drawStroke(cv, cx + x1, top + y1, cx + x2, top + y2, w || 1.5, colour);
+    if (id === 'upper-left' || id === 'upper-right' || id === 'lower-left' || id === 'lower-right') {
+        const direction = id.indexOf('upper') === 0 ? -1 : 1;
+        const mirror = id.indexOf('right') >= 0 ? -1 : 1;
+        for (let i = 0; i < 3; i++) {
+            const yy = 5 + i * 4;
+            line(-7 * mirror, yy, 7 * mirror, yy + direction * 2, 1.4);
+        }
+        line(5 * mirror, 3 + direction * 2, 8 * mirror, 5 + direction * 2, 1.4);
+    } else if (id === 'left-seat' || id === 'right-seat') {
+        line(-5, 1, -5, 9, 1.7);
+        line(-5, 9, 6, 9, 1.7);
+        line(-5, 5, 4, 5, 1.7);
+        line(4, 5, 6, 9, 1.7);
+        line(8, 2, 10, 4, 1.1);
+        line(10, 4, 8, 6, 1.1);
+    } else {
+        line(-9, 8, -6, 1, 1.5);
+        line(-6, 1, 6, 1, 1.5);
+        line(6, 1, 9, 8, 1.5);
+        line(-6, 8, 6, 8, 1.5);
+        line(-3, 5, 0, 3, 1.2);
+        line(1, 5, 4, 3, 1.2);
+    }
 }
 
 function drawManualButton(cv, t, x, y, width, button, active) {
@@ -151,8 +189,7 @@ function drawManualButton(cv, t, x, y, width, button, active) {
     cv.fillRect(x, y, width, 1, active ? withAlpha(t.accent, 0.72) : withAlpha('#ffffff', 0.10));
     cv.fillRect(x, y + 45, width, 1, withAlpha('#ffffff', 0.08));
     if (active) cv.fillRect(x, y + 3, 2, 40, t.accent);
-    cv.roundRect(x + width / 2 - 11, y + 7, 22, 15, 4, active ? withAlpha(t.accent, 0.85) : '#687177');
-    cv.text(button.glyph, x + width / 2 - (button.glyph.length > 1 ? 8 : 4), y + 18, 9, '#101214', { font: 'bold' });
+    drawManualGlyph(cv, x + width / 2, y + 8, button.id, active ? t.accent2 : '#b4bdc2');
     cv.text(button.label, x + 6, y + 36, 10, active ? t.text : t.dim);
 }
 
@@ -195,6 +232,12 @@ function drawClimateHome(cv, t, options) {
         const x = 1000 + index * 176;
         cv.text(item.label, x, 350, 10, t.dim, { font: 'bold', spacing: 0.7 });
         cv.text(item.value, x, 378, 20, t.text);
+        const trackX = x, trackY = 390, trackW = 126;
+        cv.fillRect(trackX, trackY, trackW, 2, withAlpha('#c7cdd1', 0.22));
+        for (let tick = 0; tick <= 5; tick++) {
+            const px = trackX + trackW * tick / 5;
+            cv.fillRect(px - 1, trackY - 4, 2, 10, tick === 0 ? t.accent : '#737b80');
+        }
     });
 
     cv.fillRect(64, 472, 1472, 1, withAlpha('#ffffff', 0.10));
