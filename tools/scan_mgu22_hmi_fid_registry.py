@@ -96,9 +96,11 @@ def scan_zip(path: Path, all_patterns: dict[str, list[tuple[str, bytes]]]) -> li
         for info in archive.infolist():
             if info.is_dir():
                 continue
+            patterns = [(fid, label, needle)
+                        for fid, items in all_patterns.items()
+                        for label, needle in items]
             with archive.open(info) as stream:
-                for fid, patterns in all_patterns.items():
-                    hits.extend(scan_stream(stream, f"{path}!/{info.filename}", patterns))
+                hits.extend(scan_many(stream, f"{path}!/{info.filename}", patterns))
     return hits
 
 
@@ -112,8 +114,10 @@ def scan_tar(path: Path, all_patterns: dict[str, list[tuple[str, bytes]]]) -> li
                 stream = archive.extractfile(member)
                 if stream is None:
                     continue
+                tagged = [(fid, label, needle) for label, needle in patterns]
                 with stream:
-                    hits.extend(scan_stream(stream, f"{path}!/{member.name}", patterns))
+                    hits.extend(scan_many(stream, f"{path}!/{member.name}",
+                                          [(fid, label, needle) for label, needle in tagged]))
     return hits
 
 
