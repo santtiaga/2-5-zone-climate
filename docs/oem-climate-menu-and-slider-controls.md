@@ -145,3 +145,19 @@ The PBW has layout-select logic nodes which choose left/center/right margins and
 2. Decode their mesh, bitmap, effect TOC and exact sampler joins.
 3. Link the main climate applet's `LT_Slider_ClimateMenu_8_2` instances to the actual child values and their live provider/signal sources.
 4. Decode the generated background mesh format if exact quad coordinates are required.
+
+
+## Main PBA instance wiring and initial values
+
+A separate pass through \`st_car_climate_2023_main_player_haxn.pba\` decoded child-to-instance parameter maps and the values actually authored on the page instances. The key distinction is that a child parameter can be mapped even when the PBA does not assign a local default to it.
+
+- The three manual numeric slider instances map \`Value\`, \`TopButtonFID\` and \`BottomButtonFID\`, but do not locally override those fields. They do author the display strings \`0\`, \`/\`, \`5\` and icon IDs \`0x50000A01\` / \`0x50000A00\`.
+- The left, right and center-touch ClimateMenu sliders have the same decoded static defaults: \`Text=0x20033340\`, \`IconLeft=0x5000090E\`, \`IconRight=0x50000137\`, and an authored \`Value\` candidate of zero. The two side instances are not parameter-distinguished in these PBA records.
+- Resource ID \`0x50000137\` is also assigned to the manual table's \`IconVentilation\` input. This is an exact resource-ID join, not a fully resolved global icon-name mapping.
+- None of these PBA records supplies the live SOME/IP provider, unit or ECU behind \`Value\`.
+
+See [main climate PBA parameter-flow analysis](oem-main-climate-pba-parameter-flow.md) and the reproducible [PBA parser](../tools/inspect_mgu_pba_instances.py).
+
+## Related ClimateSlider cursor package
+
+The payload contains \`deliveries/climatesliderbuttoncursor\`, a separate cursor-state asset with \`cursoredShape\`, \`pressedShape\`, \`frameShape\` and \`activeShape\` layers. It is not the \`buttonbarslider\` package referenced by \`LT_Slider_ClimateMenu_8_2\`. The latter's background and foreground asset directories remain absent from the resource archives currently available for this analysis.
