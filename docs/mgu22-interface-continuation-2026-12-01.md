@@ -282,3 +282,12 @@ The tool was verified by fetching all four committed files from `research/mgu22-
 - Added parser and scanner regression tests; scanner suite is wired into CI.
 - Commits: parser `e0301aa677e498249a692d658bba9ab384c296fa`; parser tests `a5923081ff62a97081766fa51057157ba5b4d3eb`; inventory update `1b722455883bdf83d056ae74b440de1160646db5`; scanner `97bc24a33a528c9ecfdec126b3aa106b7725d62d`; scanner tests `3addd3cc6e20903348ace5894e91face273b61e7`; CI workflow `5950d225eb29f46dd1a35c115742b4ace4f2acad`.
 - The parser path fix and scanner suite passed in GitHub Actions run **46679048411**; the complete latest workflow, including the inventory and scanner tests, passed in run **46679096938**: https://github.com/santtiaga/2-5-zone-climate/actions/runs/46679096938.
+
+
+### Global HMI FID registry hunt
+
+- Revisited existing source-level PBA evidence: five authored IDs are known (0x20033340, 0x5000090E, 0x50000A00, 0x50000A01, 0x50000137). The last is reused across several parameter/component contexts, but its global registry record and final artwork remain unresolved.
+- The previous 413-entry scan was Climate-subset-only. It cannot answer whether a registry exists elsewhere in the full MGU22 image.
+- Added tools/scan_mgu22_hmi_fid_registry.py: scans extracted filesystem roots and ZIP/TAR/TAR.GZ members for uint32 little/big endian, hex and decimal spellings, recording source/member, offset and surrounding context.
+- Added regression coverage for pattern variants, offsets/context, chunk-boundary deduplication, ZIP, TAR and extracted-root scanning. The suite is wired into GitHub Actions.
+- No new filesystem upload was required. The actual global scan has not been run because the full source archive bytes are not available in the current working context.
