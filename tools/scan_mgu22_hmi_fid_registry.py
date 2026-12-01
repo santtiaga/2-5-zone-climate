@@ -205,7 +205,7 @@ def scan_many(stream: BinaryIO, source: str,
                     })
                 pos = data.find(needle, pos + 1)
         absolute += len(chunk)
-        carry = data[-(max_len - 1):] if max_len > 1 else b""
+        carry = data[-(context_size + max_len - 1):] if (context_size + max_len - 1) > 0 else b""
     return hits
 
 
