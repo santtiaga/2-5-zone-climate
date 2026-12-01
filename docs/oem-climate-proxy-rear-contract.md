@@ -96,7 +96,7 @@ The climate proxy contains a `StatusOperatingElementStratificationWrapper` with 
 - `statusOperatingElementStratificationDR`
 - `statusOperatingElementStratificationPS`
 
-The DR/PS naming is explicit. The structure does **not** name a rear/FO​ND zone. It must not be equated with the BDC coding label `AIC_FOND_SCHICHT_POT` without another join.
+The DR/PS naming is explicit. The structure does **not** name a rear/FOND zone. It must not be equated with the BDC coding label `AIC_FOND_SCHICHT_POT` without another join.
 
 The same DSO contains generated type symbols `StatusSync` and `OperationSync`. Their presence proves that a Sync status/operation type exists in this climate type package. It does not establish:
 - which UI control or climate zone uses it;
