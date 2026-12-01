@@ -92,6 +92,7 @@ jobs:
           python3 tools/decode_mgu_pbconst.py /tmp/mgu22-climate-export/id8-registry/constregistry_2to1.pbconst --contains Climate --out /tmp/mgu22-climate-export/id8-registry/climate-constants-2to1.json
           python3 tools/inspect_mgu_pbr_registry.py /tmp/mgu22-climate-export/hmi-config/config.bmw_id8_display14_9_2880x960.pbr --out /tmp/mgu22-climate-export/hmi-config/climate-pbr-index-14_9-2880x960.json
           python3 tools/inspect_mgu_pbr_registry.py /tmp/mgu22-climate-export/hmi-config/config.bmw_id8_display12_3_2880x960_Rueko_BlurPrototype.pbr --out /tmp/mgu22-climate-export/hmi-config/climate-pbr-index-12_3-2880x960.json
+          python3 tools/join_mgu_pbr_ramses_ids.py /tmp/mgu22-climate-export/hmi-config/climate-pbr-index-14_9-2880x960.json --asset-root /tmp/mgu22-climate-export/swfk/id8 --out /tmp/mgu22-climate-export/hmi-config/climate-pbr-ramses-join-14_9-2880x960.json
           find /tmp/mgu22-climate-export -type f -printf '%P\t%s bytes\n' | sort > /tmp/mgu22-climate-export/FILE_MANIFEST.txt
           cd /tmp
           zip -qr mgu22-climate-source-assets.zip mgu22-climate-export
