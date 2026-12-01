@@ -32,6 +32,8 @@ jobs:
           python-version: '3.12'
       - name: Run PBW curve parser tests
         run: python tests/test_mgu_pbw_curve_parser.py
+      - name: Run PBA instance parser tests
+        run: python tests/test_mgu_pba_parser.py
       - name: Check browser preview JavaScript syntax
         run: |
           node - <<'NODE'
