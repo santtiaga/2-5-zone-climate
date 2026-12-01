@@ -1,0 +1,80 @@
+name: Temporary MGU22 global ID8 HMI extraction
+
+on:
+  push:
+    branches:
+      - research/mgu22-resource-id-joins
+    paths:
+      - .github/workflows/temporary-mgu22-global-id8-extract.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extract-global-id8:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout research branch without automatic LFS download
+        uses: actions/checkout@v4
+        with:
+          ref: research/mgu22-resource-id-joins
+          lfs: false
+
+      - name: Pull selected global ID8 LFS payloads
+        run: |
+          git lfs install
+          git lfs pull --include="MGU22_filesystem/extracted/oap_fs/rootfs/usr/lib/oap-mainapp/rhmiData/uiDescriptions/ID8/application.xml,MGU22_filesystem/extracted/oap_fs/rootfs/usr/lib/oap-mainapp/rhmiData/uiDescriptions/ID8/uiDescription.json,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/BasicFullscreen.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/BasicOverlay.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/BasicPopup.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/PanelBackground.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/StageBackground.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/TitlebarSharedProxy.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/StatusbarAreaSharedProxy.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/BasicButtonRound.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/OnOffSwitch.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/TouchFeedback.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/GraphicFrame.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ShadowGraphic.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_colorregistry.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_constants.pbconst,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/variantregistry_ext.pbvar,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/variantregistry_ext_car.pbvar,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/VEHICLE_CARPAINT_colorregistry.pbc,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_background/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_panel/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/tiles_background/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/cursor/**"
+
+      - name: Build resilient inspection package
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/mgu22-global-id8"
+          mkdir -p "$OUT/oap/ID8" "$OUT/ivi/common/id8/widget" "$OUT/id8/assetDB" "$OUT/id8/widgetasset"
+          copy_file() {
+            local src="$1" dst="$2"
+            if [[ -f "$src" ]]; then
+              mkdir -p "$(dirname "$OUT/$dst")"
+              cp "$src" "$OUT/$dst"
+              echo "FOUND  $src"
+            else
+              echo "MISSING $src"
+            fi
+          }
+          copy_dir() {
+            local src="$1" dst="$2"
+            if [[ -d "$src" ]]; then
+              mkdir -p "$OUT/$dst"
+              cp -a "$src/." "$OUT/$dst/"
+              echo "FOUND_DIR $src"
+            else
+              echo "MISSING_DIR $src"
+            fi
+          }
+          OAP="MGU22_filesystem/extracted/oap_fs/rootfs/usr/lib/oap-mainapp/rhmiData/uiDescriptions/ID8"
+          copy_file "$OAP/application.xml" oap/ID8/application.xml
+          copy_file "$OAP/uiDescription.json" oap/ID8/uiDescription.json
+          W="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget"
+          for f in BasicFullscreen.pbw BasicOverlay.pbw BasicPopup.pbw PanelBackground.pbw StageBackground.pbw TitlebarSharedProxy.pbw StatusbarAreaSharedProxy.pbw BasicButtonRound.pbw OnOffSwitch.pbw TouchFeedback.pbw GraphicFrame.pbw ShadowGraphic.pbw system_colorregistry.pbw system_constants.pbconst variantregistry_ext.pbvar variantregistry_ext_car.pbvar VEHICLE_CARPAINT_colorregistry.pbc; do
+            copy_file "$W/$f" "ivi/common/id8/widget/$f"
+          done
+          ID8="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8"
+          copy_dir "$ID8/assetDB/icons/class_default" id8/assetDB/icons/class_default
+          for d in blur_superstack_background blur_superstack_panel tiles_background cursor; do
+            copy_dir "$ID8/widgetasset/$d" "id8/widgetasset/$d"
+          done
+          git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget > "$OUT/ivi/widget-all-paths.txt"
+          git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB > "$OUT/id8/assetDB-all-paths.txt"
+          git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset > "$OUT/id8/widgetasset-all-paths.txt"
+          find "$OUT" -type f -print0 | sort -z | xargs -0 sha256sum > "$OUT/SHA256SUMS.txt"
+          find "$OUT" -type f | sort > "$OUT/FILE-MANIFEST.txt"
+          cd "$RUNNER_TEMP"
+          zip -qr mgu22-global-id8.zip mgu22-global-id8
+
+      - name: Upload extracted global ID8 package
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-global-id8
+          path: ${{ runner.temp }}/mgu22-global-id8.zip
+          retention-days: 7
