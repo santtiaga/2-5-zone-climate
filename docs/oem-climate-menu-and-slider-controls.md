@@ -1,0 +1,147 @@
+# MGU22 main climate app — ClimateMenu, wide-state background and slider controls
+
+## Sources examined
+
+Parent/child PBWs extracted from the main climate PBA:
+- `LT_State_Wide_Climate_Player`
+- `LT_Slider_ClimateMenu_8_2`
+- `LT_Slider_Climate_8_2_Manual`
+
+Referenced OEM widget asset:
+- `id8_climatemenubackground`
+
+Firmware asset build: RAMSES 27.0.140 / GitHash 30966.
+
+## Wide climate player background
+
+`LT_State_Wide_Climate_Player` creates two distinct instances:
+- `ClimateBackgroundLeft`
+- `ClimateBackgroundRight`
+
+Both reference `deliveries/climatemenubackground/id8_climatemenubackground`. Their parent-side parameters include:
+- `ClimatePlayer_Background_SizeZ`
+- `ClimatePlayer_Background_MovementFactor`
+- `ClimatePlayer_Background_Spacing`
+- `ClimatePlayer_Background_OffsetZ`
+- `ClimateAsset_SizeX`
+- the parent `Left` orientation value and opacity/state controls passed through the widget.
+
+The parent state also references:
+- `LT_Bar_ClimatePlayer`
+- `LT_Table_ClimatePlayerHeaders`
+- the shared ClimateBackground component.
+
+The left/right instances are separate, allowing the applet to compose the wide climate-player state from two mirrored/positioned background regions rather than a single fixed raster.
+
+## Climate menu background asset
+
+Asset: `WIDGET_CLIMATEMENU_BACKGROUND`
+
+### Parameters in widget.pbw
+
+The generated background widget exposes:
+- `Opacity`
+- `SizeZ`
+- `Left`
+- `State`
+- `Neutral`
+- external theme color inputs:
+  - `Content_Climate_Background_H1`
+  - `Content_Climate_Background_C1`
+  - `Content_Climate_Background_N1`
+- scroll-area inputs:
+  - `eParam_ScrollAreaDirection`
+  - `eParam_ScrollAreaFadeParameters`
+  - `eParam_ScrollAreaInverseWorldTransformation`
+
+### Scene/effect
+
+Scene object:
+- `BackgroundShape`
+
+Effect:
+- `fx_Background` (material instance `WI_HwShader1SG`)
+
+Texture bindings:
+- `tex_Background_bitmap` → `tex0`
+- `tex_Background1_bitmap` → `tex1`
+
+The protobuf field-length boundaries are used for sampler names; apparent trailing digits in printable-string dumps are the next protobuf tag byte, not part of the GLSL uniform name.
+
+The effect uniforms include:
+- `u_SizeX`, `u_SizeZ`, `u_Offset`, `u_Opacity`
+- `u_Color`, `u_Color1`
+- `u_ScrollAreaDirection`
+- `u_ScrollAreaFadeParameters`
+- `u_ScrollAreaInverseWorldTransformation`
+
+The PBW logic includes a scalar node combining `SizeZ` with a literal size factor and a string comparison of `State` against `Neutral`; the result is connected into the scene's shader colors. The exact visual state/color interpretation depends on the theme-token values and the widget's caller.
+
+### Exact bitmap TOC mapping
+
+The two bitmap IDs were joined to the main TOC and decoded:
+| TOC | Bitmap | Dimensions | Format |
+|---:|---|---:|---|
+| 0 | `tex_Background1_bitmap` | 512×512 | RGBA8 |
+| 1 | `tex_Background_bitmap` | 1440×960 | RGBA8 |
+
+The 1440×960 bitmap is the main directional/linear red-black background field. The 512×512 bitmap is the background color/gradient field. Both decoded from RAMSES LZ4 payloads and passed size/hash validation.
+
+The widget's mesh resource is a one-quad generated-asset package. The generic multi-mesh decoder currently expects the larger aggregate mesh-container layout and therefore does not decode this small package's position/UV arrays. The scene and attributes file confirm one `BackgroundShape` with position, color, two texture-coordinate channels and an index array; raw vertex coordinates are left unresolved rather than inferred.
+
+## ClimateMenu slider template
+
+`LT_Slider_ClimateMenu_8_2` contains two embedded asset instances:
+- `deliveries/buttonbarslider/id8_button_bar_slider_background`
+- `deliveries/buttonbarslider/id8_button_bar_slider`
+
+It also instantiates:
+- `LT_Slider_ClimateMenu_8_2_Touch`
+- decrease/increase climate slider buttons;
+- text classes for the primary climate text style;
+- icon classes and touch-feedback controls.
+
+The non-touch slider exposes parent style/layout inputs including:
+- `ClimatePlayer_8_2_SliderElementSizeX`
+- `ClimatePlayer_8_2_SliderElementSizeZ`
+- `ClimatePlayer_8_2_SliderElementPosX`
+- `ClimatePlayer_8_2_SliderElementPosZ`
+- `ClimatePlayer_8_2_Slider_SideButtonWidth`
+- `ClimatePlayer_8_2_ButtonSizeZ`
+- `ClimatePlayer_8_2_Slider_RightSideButtonPosX`
+- `ClimatePlayer_8_2_Slider_SmallTextWidth`
+- `ClimatePlayer_8_2_Slider_SmallTextPosX` / `PosZ`
+- `ClimatePlayer_8_2_Slider_BigTextWidth`
+- `ClimatePlayer_8_2_Slider_BigTextPosX` / `PosZ`
+
+The touch-specific child uses a separate position/size family, including:
+- `ClimatePlayer_8_2_SliderTouchElementPosX` / `PosZ`
+- `ClimatePlayer_8_2_SliderTouch_SideButtonWidth`
+- `ClimatePlayer_8_2_CenterTouchSliderSizeZ`
+- `ClimatePlayer_8_2_SliderTouch_RightSideButtonPosX`
+- `ClimatePlayer_8_2_SliderTouch_Text_Width`
+- touch text X/Z positioning parameters.
+
+### Missing source resources
+
+The climate-focused payload archive includes `id8_climatemenubackground`, but does not include the two `buttonbarslider` asset folders referenced by this PBW. Therefore the exact button-bar slider mesh, texture, effect and GLSL resources remain unverified in this work segment. The parent PBW proves the references and layout parameter names, not the artwork.
+
+## Numeric manual climate slider template
+
+`LT_Slider_Climate_8_2_Manual` is separate from the wide-menu slider. It supports:
+- top/bottom increase/decrease controls;
+- a central button/control;
+- `ButtonAlignment`-based layout selection;
+- numeric/display inputs including `TextValue`, `TextSeparator`, `TextMaxValue`, `Value`;
+- `IconTop` / `IconBottom`;
+- `TopButtonFID` / `BottomButtonFID`;
+- separate touch-feedback geometry.
+
+The PBW has layout-select logic nodes which choose left/center/right margins and text spacing from the `ButtonAlignment` string. This is layout behavior, not evidence that the underlying `Value` is a temperature or fan-speed signal.
+
+## Follow-on work
+
+1. Recover `buttonbarslider/id8_button_bar_slider` and `id8_button_bar_slider_background` from the full HMI resource filesystem.
+2. Decode their mesh, bitmap, effect TOC and exact sampler joins.
+3. Link the main climate applet's `LT_Slider_ClimateMenu_8_2` instances to the actual child values and their live provider/signal sources.
+4. Decode the generated background mesh format if exact quad coordinates are required.
