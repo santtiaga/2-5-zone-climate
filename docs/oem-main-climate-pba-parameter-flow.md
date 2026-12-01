@@ -190,3 +190,25 @@ It still does not identify the referenced bitmap, icon widget or visual
 meaning: the selected asset registry is not present in the recovered payload,
 and the bitmap .ids hashes are a different identifier layer. The earlier
 candidate link to ArrowDown / ArrowUp / Minus / Plus remains unproven.
+
+
+## Follow-up: button FIDs are HMI focus IDs, not vehicle command IDs
+
+The PBW destination of the ClimateMenu slider's button fields is now traced:
+
+- LeftButtonFID → eParam_InputSubWidgetFocusId on eWidgetType_ClimateSliderButtonDecrease.
+- RightButtonFID → eParam_InputSubWidgetFocusId on eWidgetType_ClimateSliderButtonIncrease.
+
+The numeric manual slider follows the same contract:
+- TopButtonFID → eParam_InputSubWidgetFocusId on eWidgetType_ClimateManualSliderButtonIncrease.
+- BottomButtonFID → eParam_InputSubWidgetFocusId on eWidgetType_ClimateManualSliderButtonDecrease.
+
+This is strong source-level evidence that these fields are identifiers for HMI subwidget focus/input navigation, not IHKA actuator commands, SOME/IP method IDs or ECU signal IDs. Do not feed them into a vehicle-control command layer.
+
+The climate-menu slider's data/display path is also explicit:
+- Value → Value input of the id8_button_bar_slider asset.
+- Text / TextBig → eParam_Text of the primary / primary-alternative text widgets.
+- IconLeft / IconRight → Graphic input of decrease / increase controls.
+- MinValue / MaxValue are consumed by the two button widgets, but the main PBA neither maps nor authors them on these slider instances.
+
+The main applet PBA exposes only SyncButtonPresent as a named root input on LT_State_ClimateMenu_8_2. The child values above are passed to nested widgets, but the upstream provider of Value remains hidden/unresolved in the examined PBA/PBW records. See [ClimateMenu slider contract](oem-climatemenu-slider-contract.md).
