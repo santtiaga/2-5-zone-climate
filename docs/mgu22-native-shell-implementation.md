@@ -61,3 +61,12 @@ The circular \`LT_Slider_ClimateRound\` belongs to a separate reusable/demo asse
 4. Replace geometric placeholders only after exact resource and state joins are confirmed.
 5. Bind only verified live climate signals; keep requested and reported values separate.
 6. Validate rotary/touch focus and cursor states on the target MGU22 device.
+
+
+## Browser publishing checkpoint (2026-12-01)
+
+- The browser preview is published from the `web-preview/` directory by `.github/workflows/browser-preview.yml` using GitHub Pages Actions deployment.
+- The workflow trigger now includes `work/mgu22-native-climate-shell` as well as `main`; it does not merge or modify `main`.
+- The native-shell page path is `/mgu22-native-shell.html` on the Pages site; the existing full preview remains at the site root.
+- First deployment from the work branch failed before any job steps were reported. The repository Pages configuration must be checked in Settings → Pages and set to **GitHub Actions** if it is not already enabled; then rerun the Browser preview workflow.
+- Expected site URL: `https://santtiaga.github.io/2-5-zone-climate/`. Native shell: `https://santtiaga.github.io/2-5-zone-climate/mgu22-native-shell.html`. These URLs are expected, not yet verified live.
