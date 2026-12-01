@@ -170,3 +170,23 @@ The earlier statement that these resources were absent applied to the focused 41
 The raw resource files are not currently present in the workspace, so their geometry, textures and GLSL remain undecoded. The inventory and extraction correction are documented in [buttonbarslider resource availability](oem-buttonbarslider-resource-availability.md). The revised extractor now explicitly includes this delivery family.
 
 The main slider contract is traced separately in [ClimateMenu slider contract](oem-climatemenu-slider-contract.md).
+
+
+## Decoded OEM button-bar slider resources
+
+The previously missing source directories have now been supplied and decoded.
+The production ClimateMenu template embeds both:
+- id8_button_bar_slider_background — procedural four-corner background quad;
+- id8_button_bar_slider — progress quad plus a separate segmented glow mesh.
+
+The progress fragment shader creates five visible regions with four shader
+gaps. Its Value input has two separate five-key model curves: one for the main
+fill and one for the leading glow. Value zero suppresses progress and glow;
+values 1–5 map to the five authored visual levels. The background package has
+no bitmap resource; its gradient, edge highlights and edit overlay are shader
+generated.
+
+See the complete resource graph, exact key values, uniform joins, source GLSL
+and remaining unknowns in docs/oem-buttonbarslider-decoded.md. The exact
+resource hashes are in research/oem_buttonbarslider_inventory.json.
+
