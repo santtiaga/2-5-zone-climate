@@ -40,6 +40,8 @@ jobs:
         run: python tests/test_mgu_pba_parser.py
       - name: Run PBA structural diff tests
         run: python tests/test_mgu_pba_diff.py
+      - name: Run cross-artifact inventory tests
+        run: python tests/test_build_mgu22_cross_artifact_inventory.py
       - name: Run compact RAMSES mesh decoder tests
         run: python tests/test_decode_ramses_27_compact_meshes.py
       - name: Run RAMSES compact resource identity tests
