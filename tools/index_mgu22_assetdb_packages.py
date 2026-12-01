@@ -87,7 +87,10 @@ def collect_zip(path: Path) -> list[dict]:
             relative = assetdb_relative(info.filename)
             if relative is None:
                 continue
-            records.append(make_record(path.name, info.filename, relative,
+            parts = PurePosixPath(info.filename).parts
+            origin = (parts[0] if parts and parts[0].lower().startswith("source_")
+                      else path.name)
+            records.append(make_record(origin, info.filename, relative,
                                        archive.read(info.filename)))
     return records
 
