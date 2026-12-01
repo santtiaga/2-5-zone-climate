@@ -1,6 +1,14 @@
 'use strict';
 
-let withAlpha = (colour, alpha) => {\n    const hex = String(colour).replace('#', '');\n    if (!/^[0-9a-f]{6}$/i.test(hex)) return colour;\n    const r = parseInt(hex.slice(0, 2), 16);\n    const g = parseInt(hex.slice(2, 4), 16);\n    const b = parseInt(hex.slice(4, 6), 16);\n    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';\n};\ntry { withAlpha = require('./kit/canvas').withAlpha; } catch (_) { /* Host-side tests do not package the MGU kit. */ }
+let withAlpha = (colour, alpha) => {
+    const hex = String(colour).replace('#', '');
+    if (!/^[0-9a-f]{6}$/i.test(hex)) return colour;
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+};
+try { withAlpha = require('./kit/canvas').withAlpha; } catch (_) { /* Host-side tests do not package the MGU kit. */ }
 
 const MENU_STEPS = Object.freeze([0, 1, 2, 3, 4]);
 const MANUAL_BUTTONS = Object.freeze([
