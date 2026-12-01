@@ -5,6 +5,7 @@ import io
 import tempfile
 import unittest
 import zipfile
+import tarfile
 from pathlib import Path
 
 TOOL = Path(__file__).resolve().parents[1] / "tools" / "scan_mgu22_hmi_fid_registry.py"
@@ -47,6 +48,23 @@ class HmiFidRegistryScannerTests(unittest.TestCase):
             hits = mod.scan_zip(archive, {"0x20033340": mod.make_patterns(fid)})
         self.assertTrue(any("registry/text_ids.bin" in h["source"] for h in hits))
         self.assertTrue(any(h["offset"] == 2 and h["match_type"] == "uint32_be" for h in hits))
+
+
+    def test_tar_scan_checks_every_fid_in_each_member(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "fixture.tar"
+            member_path = Path(directory) / "member.bin"
+            member_path.write_bytes((0x20033340).to_bytes(4, "little") +
+                                    (0x50000137).to_bytes(4, "big"))
+            with tarfile.open(archive, "w") as tf:
+                tf.add(member_path, arcname="registry/all_ids.bin")
+            patterns = {
+                "0x20033340": mod.make_patterns(0x20033340),
+                "0x50000137": mod.make_patterns(0x50000137),
+            }
+            hits = mod.scan_tar(archive, patterns)
+        found = {h["fid"] for h in hits}
+        self.assertEqual(found, {"0x20033340", "0x50000137"})
 
     def test_root_scan_finds_known_fids(self):
         with tempfile.TemporaryDirectory() as directory:
