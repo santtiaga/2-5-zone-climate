@@ -39,7 +39,7 @@ The generated status wrapper has these member deployment symbols:
 - `statusDisplayTemperatureLeftHandAirConditioningRearCompartment`
 - `statusDisplayTemperatureRightHandAirConditioningRearCompartment`
 
-The wrapper also appears in a CommonAPI `Event` instantiation. This is direct evidence of a rear-climate status/event structure in the recovered proxy.
+The wrapper appears in both a CommonAPI `Event` and a CommonAPI `ReadonlyAttribute` instantiation. Its generated deployment type contains two `IntegerDeployment<uint8_t>` and four `EnumerationDeployment<uint8_t>` members; the mapping of those primitive types to the six named members is not yet resolved. This is direct evidence of a rear-climate read-only status/event structure in the recovered proxy.
 
 ### ControlClimateFondWrapper
 
@@ -52,7 +52,7 @@ The generated control payload wrapper has these member deployment symbols:
 - `controlOperationPushButtonMaximumAirconRearCompartment`
 - `controlOperationPushButtonAirInjectionManifoldAirConditioningRearCompartment`
 
-This is a concrete rear-control structure. It is separate from the generic ClimateMenu `Value` input in the PBA/PBW graph. No direct HMI-to-structure binding has been recovered yet.
+This wrapper appears as a CommonAPI `Attribute` with both `setValueAsync` and `getValueAsync` symbols. Its generated deployment type contains two `IntegerDeployment<uint8_t>` and four `EnumerationDeployment<uint8_t>` members; the member-to-type order is not yet resolved. This is a concrete writable rear-control attribute in the recovered proxy. It is separate from the generic ClimateMenu `Value` input in the PBA/PBW graph. No direct HMI-to-structure binding has been recovered yet.
 
 ### StatusACFond2Wrapper
 
@@ -75,7 +75,7 @@ A second rear/row-oriented status wrapper exposes these generated members:
 - `statusManualBlowerLevel2RowOfSeats`
 - `statusManualBlowerLevel3RowOfSeats`
 
-This shows that the proxy contains separate two-tier/three-tier rear-climate status vocabulary. It does not prove that the target G31 exposes all of these fields.
+This wrapper appears in CommonAPI `Event` and `ReadonlyAttribute` instantiations. Its deployment signature contains mixed 8-bit enum and integer members. This shows that the proxy contains separate two-tier/three-tier rear-climate status vocabulary. It does not prove that the target G31 exposes all of these fields.
 
 ### ControlACFondWrapper
 
@@ -89,7 +89,7 @@ The related control wrapper contains operation members for:
 - 2-tier and 3-tier mode selection;
 - 2-tier and 3-tier lock.
 
-The exact request method/event ownership and argument serialization still need to be joined to the generated interface deployment data.
+The wrapper appears as a CommonAPI `Attribute` with `setValueAsync` and `getValueAsync` symbols, confirming a writable attribute contract in the proxy. The exact member-to-type order, owning interface and target-car availability still need to be joined to the generated interface deployment data.
 
 ## 3. Stratification and SYNC — important separation
 
@@ -100,10 +100,9 @@ The climate proxy contains a `StatusOperatingElementStratificationWrapper` with 
 
 The DR/PS naming is explicit. The structure does **not** name a rear/FOND zone. It must not be equated with the BDC coding label `AIC_FOND_SCHICHT_POT` without another join.
 
-The same DSO contains generated type symbols `StatusSync` and `OperationSync`. Their presence proves that a Sync status/operation type exists in this climate type package. It does not establish:
-- which UI control or climate zone uses it;
-- whether it corresponds to the user's observed 100% special state;
-- any enum numeric values;
+The sync deployments are more specifically attached to the front A/C wrapper types: `StatusACFrontWrapper_statusSyncDeployment` and `OperationACSpecialFunctionWrapper_operationSyncDeployment`. This points to front A/C SYNC semantics, not to the rear `ClimateFond` structures. It does not establish:
+- any relationship to the user's observed rear 100% special state;
+- the numeric enum values;
 - any relationship to IHKA RoutineControl selector `0x17` or byte `0x64`.
 
 The separate ClimateMaster proxy exposes `requestStratificationTemperature` and `statusTemperatureStratification`. Their relation to the rear BDC parameter `AIC_FOND_SCHICHT_POT` remains unresolved.
@@ -119,6 +118,7 @@ The current state is:
 | Raw Climate and ClimateMaster proxy bytes | **Recovered and inspected** |
 | Interface names and versions | **Confirmed from embedded strings** |
 | Rear status/control wrapper member names | **Confirmed from dynamic symbols** |
+| Read-only vs writable CommonAPI attribute contracts | **Confirmed from template symbols** |
 | Rear field enum values and units | Unresolved |
 | SOME/IP service/instance/event/method IDs | Unresolved |
 | Which interface owns each rear wrapper | Not yet joined conclusively |
