@@ -154,7 +154,7 @@ The full archive report lists `db/sqltext.db` (57,020,416 bytes) and `db/sqlspee
 ### P1 — complete the SOME/IP proxy contract
 
 1. Map `Climate` vs `Climate2` ownership for every rear wrapper.
-2. Decode deployment-object constructors and extract service/instance/event/method IDs and versions.
+2. Decode deployment-object constructors and extract service/instance/event/method IDs and versions, including the ClimateMaster `OperationZone` and `TemperatureStratification` types.
 3. Decode the exact serialization order, primitive widths and enum values for `StatusClimateFond`, `ControlClimateFond`, `StatusACFond2` and `ControlACFond`.
 4. Only then add optional raw watchers to `app.json` and `main.js`.
 
