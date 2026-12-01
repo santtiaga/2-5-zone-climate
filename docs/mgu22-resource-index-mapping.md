@@ -68,9 +68,27 @@ The earlier apparent contradiction—shader samples G/B but the base PNG seemed 
 
 The horizontal bar's exact five-effect semantic ID → main TOC map is included in `climate_bar/resources/resource_toc_map.json` in the companion research archive.
 
+## Scene sampler bindings — resolved by protobuf wire parsing
+
+The apparent `tex02` / `tex12` / `tex32` spellings were caused by treating the next protobuf tag byte as part of the preceding string.
+
+In the raw PBX bytes, the sampler field is tag `0x4A` (field 9, length-delimited). For the base layer the bytes are:
+
+```text
+4a 04 74 65 78 30 32 24 ...
+   └─ 4 ─┘ └─tex0┘  ↑
+                    next protobuf tag: 0x32 (field 6, wire type 2)
+```
+
+Thus the stored sampler string is exactly `tex0`; `0x32` is the next field tag, not a trailing character. The same parsing across both supplied scenes yields:
+
+- Horizontal bar PBX: 7 sampler bindings; values `tex0` (3), `tex1` (2), and `tex3` (2).
+- Round slider PBX: 14 sampler bindings; all 14 values are exactly `tex0`.
+
+These values agree with the sampler uniforms declared in the corresponding shader effects. The earlier `tex02` versus `tex0` discrepancy is therefore closed; no alias, rename or index-based reinterpretation is required.
+
 ## Remaining reverse-engineering tasks
 
-1. Resolve the legacy scene material sampler label `tex02` against the effect sampler `tex0` using the serialized appearance input index.
-2. Decode remaining PBW logic-node and condition operation enums for state/visibility transitions.
-3. Validate tangent interpolation and shader outputs against an OEM runtime capture.
-4. Extend the hash-join method to additional ID8 widgets only after checking their resource metadata layout.
+1. Decode remaining PBW logic-node and condition operation enums for state/visibility transitions.
+2. Validate tangent interpolation and shader outputs against an OEM runtime capture.
+3. Extend the hash-join and PBX parsing to additional ID8 widgets only after checking their resource metadata layout.
