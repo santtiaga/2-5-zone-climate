@@ -52,7 +52,7 @@ See [MGU22 UI design system](docs/mgu22-ui-design-system.md) for tokens, compone
 
 ## SOME/IP catalog grabber
 
-The **Catalog grabber** page provides an explicit `Grab catalog` action. It reads `/etc/oap/someip/someip-interfaces.json`, validates that it is a JSON object, copies the original bytes unchanged to `ctx.dataDir/someip-interfaces.json`, and writes `someip-interfaces.grab.json` with capture time, size, SHA-256 and top-level keys. The action never writes to the source file. After capture, `someip_interpreter.js` traverses the JSON structure and reports object/array counts, common keys, candidate interface/service records, and explicit ID/version fields with their original JSON paths. It does not infer unknown enum meanings or claim that a catalog declaration is a live provider. The output path is shown on screen so the file can be retrieved from the app data directory using the user's existing MGU access method. The app does not upload or transmit the file. Access to the system source path must be verified on the target head unit; permission errors are shown in the app rather than silently ignored.
+The **Catalog grabber** page provides an explicit `Grab catalog` action. It reads `/etc/oap/someip/someip-interfaces.json`, validates that it is a JSON object, copies the original bytes unchanged to `ctx.dataDir/someip-interfaces.json`, and writes `someip-interfaces.grab.json` with capture time, size, SHA-256 and top-level keys. The action never writes to the source file. After capture, `someip_interpreter.js` traverses the JSON structure and reports object/array counts, common keys, candidate interface/service records, and explicit ID/version fields with their original JSON paths. It does not infer unknown enum meanings or claim that a catalog declaration is a live provider. The output path is shown on screen so it can be retrieved from the app data directory using the user's existing MGU access method. The app does not upload or transmit the file. Access to the system source path must be verified on the target head unit; permission errors are shown in the app rather than silently ignored.
 
 ## Safety and evidence rules
 
@@ -85,15 +85,11 @@ The **Catalog grabber** page provides an explicit `Grab catalog` action. It read
 
 No climate-control write, Tasu method call, diagnostic session or actuator command is implemented. A preview build is not an installable MGU package and the app has not been tested on the target head unit. Declared climate signal fields still require validation against the car's actual SOME/IP catalog. Their interfaces are marked optional so a missing field does not block installation.
 
-
 Browser preview 0.1.9 adds a Round slider lab for inspecting the extracted ID8 `progress_u_Scale` and `outline_round_u_Scale` SizeX response curves. The inspector's 0–320 control is the source widget's SizeX input domain, not elapsed animation time. The circular drawing is explicitly provisional; OEM ring geometry and touch mapping remain unresolved.
-
 
 Browser preview 0.1.9 expands the round-slider lab with separate progress, outline, reflection and edit-glow layers plus adjustable widget opacity inputs. Layer relationships and the reflection multiply are sourced from the decoded PBW/PBX; SVG artwork and shader-to-radial adaptation remain provisional.
 
-
 The Round slider lab includes a division shader inspector exposing `NumSegments`, `u_Scale`, and `u_Opacity`. Its 1D alpha-mask plot follows the recovered `fx_divisions` equations; the SVG radial tick arrangement remains provisional because the OEM ring mesh and bitmap payloads are not yet present in the repository.
-
 
 ## MGU22 / ID8 reverse-engineering reference
 
@@ -113,7 +109,6 @@ See:
 - `tests/test_mgu_pbw_curve_parser.py`
 - `tests/oem_climate_round_curves_full.test.js`
 
-
 The PBW curve extractor is read-only and can be run on the original asset file:
 
 ```bash
@@ -121,7 +116,6 @@ python3 tools/extract_mgu_pbw_curves.py /path/to/id8_climate_slider_round/widget
 ```
 
 It records the parent input reference, output/input coordinate order, per-key tangent type and vector data. The two tangent-type-1 curves remain unevaluated in the source evaluator until their interpolation mode is independently confirmed.
-
 
 ## MGU22 main climate app — production page resources
 
@@ -160,3 +154,6 @@ Research references:
 - `tests/test_buttonbarslider_decoders.py`
 
 The manual and automatic scene assets are OEM visual resources. The PBA parameter names are verified parent/child interface fields; their underlying live SOME/IP signals, units and ECU providers remain a separate validation task.
+
+New binary-analysis reference:
+- `docs/oem-climate-proxy-elf-first-analysis.md` — first source-derived analysis of both climate SOME/IP proxy ELF files, ClimateMaster request/status names, applet XML registrations, and the two ClimateMenu slider instances found in `hmicoredummyid8.pba`. The possible blower-level relationship remains a hypothesis until a direct PBA-to-API binding is recovered.
