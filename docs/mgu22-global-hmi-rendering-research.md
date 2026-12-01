@@ -4,6 +4,14 @@
 **Branch:** `research/mgu22-resource-id-joins`  
 **Scope:** system-wide ID8/MGU22 window composition, rendering, themes, icons, interaction and animation. Climate assets are only one sample set, not the scope of the investigation.
 
+## Source-archive audit
+
+The uploaded `MGU_climate_upload.zip` was inspected directly. Its `manifest.json` identifies the original source roots as `ivi_fs.zip`, `ext_fs.zip` and `ROOT_rootfs.zip`, but the upload contains only selected Climate-related matches (including `hmicoredummyid8.pba`, `car_climate.xml`, ClimateMaster libraries and the Climate decoded report). It does not contain the raw shared `id8/widget` PBWs, UITheme/Hmicolor ELF payloads, or generic icon package bytes. Inventory paths therefore cannot currently be decoded as binary resources from this upload.
+
+The manifest records a scan of 3,087 ELF files, but the separately preserved `mgu_elf_string_scan.txt` is a Climate-keyword scan: it reports matches in ClimateMaster, IPALucy and Hmi8, not interface contracts for UITheme/Hmicolor. This is a scope limitation of the preserved scan, not evidence that the full system lacks those services.
+
+A system-wide collector already exists at `tools/collect_mgu22_global_hmi.py`. It is deliberately not Climate-filtered: it preserves the complete shared `/usr/share/hmi` tree, complete ID8 assetDB, global theme/color/context/font paths, HMI descriptors and referenced visual dependencies. It also writes source-relative paths, selection reasons, sizes and SHA-256 hashes to a manifest. This is the correct collection path for the next binary-analysis pass; the older Climate-only collector must not be used for global HMI research.
+
 ## Scope correction
 
 The earlier MGU22 work was disproportionately centered on Climate because that was the first asset family supplied in a decodable form. That is not a valid proxy for the whole HMI. Future work must treat all applets and shared HMI infrastructure equally and use Climate only as one controlled example.
