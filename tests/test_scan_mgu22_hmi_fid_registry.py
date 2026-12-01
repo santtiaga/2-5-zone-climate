@@ -31,6 +31,19 @@ class HmiFidRegistryScannerTests(unittest.TestCase):
         self.assertEqual(hits[0]["fid"], "0x5000090E")
         self.assertIn("prefix", hits[0]["context_ascii"])
 
+    def test_context_retains_bytes_before_match_across_chunk_boundary(self):
+        needle = (0x5000090E).to_bytes(4, "little")
+        payload = b"0123456789ABCDEFGHIJ" + needle + b"tail"
+        hits = mod.scan_many(io.BytesIO(payload), "fixture.bin",
+                             [("0x5000090E", "uint32_le", needle)],
+                             context_size=8, chunk_size=12)
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0]["offset"], 20)
+        self.assertEqual(hits[0]["context_start_offset"], 12)
+        self.assertEqual(hits[0]["context_ascii"][:8], "89ABCDEF")
+        self.assertTrue(hits[0]["context_left_complete"])
+        self.assertEqual(hits[0]["context_left_bytes"], 8)
+
     def test_scanner_does_not_duplicate_chunk_boundary_match(self):
         needle = (0x5000090E).to_bytes(4, "little")
         hits = mod.scan_many(io.BytesIO(b"xx" + needle + b"yy"),
