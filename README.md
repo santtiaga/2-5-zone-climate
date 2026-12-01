@@ -142,5 +142,9 @@ Research references:
 - `docs/oem-climate-slider-button-cursor.md` — decoded cursor mesh, bitmap masks, GLSL and parent input wiring (round-slider family only).
 - `tools/decode_ramses_27_compact_meshes.py` — compact RAMSES 27 descriptor-index mesh/effect decoder.
 - `tests/test_decode_ramses_27_compact_meshes.py`
+- `docs/oem-buttonbarslider-resource-availability.md` — full SWFK inventory proves both button-bar slider deliveries exist; raw resources still need to be supplied for decoding.
+- `docs/oem-climatemenu-slider-contract.md` — PBW/PBA chain for Value, Text, icons and focus IDs.
+- `tools/extract_mgu22_climate_payload.py` — focused extractor with the buttonbarslider path filter corrected.
+- `tests/test_extract_mgu22_climate_payload.py`
 
 The manual and automatic scene assets are OEM visual resources. The PBA parameter names are verified parent/child interface fields; their underlying live SOME/IP signals, units and ECU providers remain a separate validation task.
