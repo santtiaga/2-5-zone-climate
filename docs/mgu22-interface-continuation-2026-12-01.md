@@ -308,3 +308,18 @@ The tool was verified by fetching all four committed files from `research/mgu22-
 - Duplicate IDs and malformed rows are rejected; duplicate names are reported without dropping rows.
 - Explicitly does not join these RAMSES identities to PBA fixed64/FID values.
 - Added four tests and a dedicated CI step. Await the workflow result before marking CI fully green.
+
+
+## Resume checkpoint — ID8 assetDB family audit (2026-12-01)
+
+- Verified GitHub Actions run `46682003170`: completed successfully; all listed steps passed, including `Run RAMSES .res.ids sidecar inspector tests` (step 17).
+- Continued the system-wide ID8 investigation without requesting new uploads.
+- Added the section **“ID8 assetDB family and package-layout audit (2026-12-01)”** to `docs/mgu22-global-hmi-rendering-research.md`.
+- The audit separates observed assetDB families: `icons/class_default`, `00_Baukasten/Illustrations/Static`, and the shared `/usr/share/hmi/.../common/id8/widget` path.
+- It records the observed icon package convention (`widget.pbw` + bitmap resource container + sidecar where present), while explicitly marking the generic icon internals and cross-family semantics as unverified.
+- It preserves the resource namespace boundaries and the limitation that the Climate-validated RAMSES 27.0.140 layout/sidecar transform must be revalidated against generic icon packages.
+- No raw generic icon PBW, generic RAMSES payload, or shared menu widget bytes were available; no binary decode or OEM palette recovery is claimed.
+
+### Next no-upload step
+
+Audit the collector and inventory-generation paths for whether they can emit a normalized directory/package manifest (per assetDB directory: files, suffixes, sizes, SHA-256, sidecar pairing candidates). Add a synthetic test corpus that exercises multiple package families and ambiguous sidecar pairing. This improves the next local run without pretending the missing raw packages have been inspected.
