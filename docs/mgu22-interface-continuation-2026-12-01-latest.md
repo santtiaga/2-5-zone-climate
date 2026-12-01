@@ -38,6 +38,21 @@ Parent branch HEAD before this checkpoint: `f5f8527d45c752f567ebfb72b2fc38410f2d
 4. Follow one status/request pair end-to-end (AirBlowLevel is a candidate; temperature is another) from provider callback through the HMI widget parameter. Do not infer the ClimateMenu `Value` mapping without a direct join.
 5. Update this checkpoint and add a dated research summary for every subsequent investigation pass.
 
+## Additional investigation pass — Hmi8 ELF identity and plugin registration
+
+Added `docs/oem-hmi8-elf-identity-and-climate-plugin-registration-2026-12-01.md` and updated the root README.
+
+New evidence cross-checked from the saved source artifacts:
+- Hmi8 is an AArch64 ELF shared object with BuildID `2291e169427659d4b5a6abd196f0f10cc54985f1`.
+- ClimateMaster proxy is an AArch64 ELF shared object with BuildID `cb5e96d5839380e34f17f1427f65b2d46b73cd72`.
+- The applet registration report lists five plugin entries, all AppletId `0x00000205`: `ClimateAppletServices`, `ClimateApplet`, `CClimateAppletVariantClient`, `CarClimatePublish`, and `CAppletDeveloperSidPublish205`.
+- The ELF string scan of 3,087 ELF files reports all five names plus `ClimatePluginBundle`, `car::climate::`, `car_climate`, `ClimateMaster` and `ClimateMenu` inside Hmi8.
+- The ClimateMaster proxy scan separately finds `ClimateMaster`, `airBlowLevel` and `temperatureAbsolute`.
+
+Interpretation: registration names present in Hmi8 strings strongly associate the climate plugin bundle with this Hmi8 build, but do not prove dynamic symbol exports, instantiation, relocation targets or implementation location. The earlier constructor disassembly addresses have not yet been independently tied to this exact BuildID.
+
+The research note records the exact registration interfaces and the next required checks: recover the matching Hmi8 payload, inspect dynamic symbols/relocations, validate the constructor against the same BuildID, and retrieve the 1,909-byte `plugins.txt` LFS object.
+
 ## Repository state
 
-All research changes from this continuation were made on `research/mgu22-resource-id-joins`. The app's primary development branch was not changed. The branch HEAD immediately before this final checkpoint refresh was verified as `16e9eacd1fefc3cc67d4004ea20b7555aeb36c55`. The checkpoint refresh itself creates the next commit; verify the branch ref again when resuming.
+All research changes from this continuation were made on `research/mgu22-resource-id-joins`. The app's primary development branch was not changed. The branch HEAD before the Hmi8 identity note was `f156dd6c05bcbafbb62056883dbc5d64217dbab5`; the Hmi8 identity note was committed as `0bb4130b70874375868ad6aee76e59be5b28459e`, and the README update as `ea98b58fb61e2ed8346a68aee5ca500d9d01d849`. Verify the branch ref after this checkpoint update.
