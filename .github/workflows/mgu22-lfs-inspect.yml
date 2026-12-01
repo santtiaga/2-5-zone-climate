@@ -24,7 +24,7 @@ jobs:
       - name: Download only selected LFS metadata
         run: |
           git lfs install
-          git lfs pull --include="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/file-inventory.json,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/extraction.json,MGU22_filesystem/extracted/ivi_fs/rootfs/etc/channel_map_22.csv"
+          git lfs pull --include="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/file-inventory.json,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/extraction.json,MGU22_filesystem/extracted/ivi_fs/rootfs/etc/channel_map_22.csv,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/climatebarbuttons/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/climatesliderround/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_climate_drawer/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/climate_slider_round_button/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default/icon_Climate_AC/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default/icon_Climate_Airdistribution/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/00_Baukasten/Illustrations/Tiles/Icon_Climate_Control/**"
 
       - name: Verify downloaded payloads
         run: |
@@ -44,6 +44,17 @@ jobs:
           cp MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/file-inventory.json /tmp/mgu22-metadata/
           cp MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/extraction.json /tmp/mgu22-metadata/
           cp MGU22_filesystem/extracted/ivi_fs/rootfs/etc/channel_map_22.csv /tmp/mgu22-metadata/
+          ROOT=MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8
+          mkdir -p /tmp/mgu22-metadata/id8
+          cp -R "$ROOT/widgetasset/deliveries/climatebarbuttons" /tmp/mgu22-metadata/id8/
+          cp -R "$ROOT/widgetasset/deliveries/climatesliderround" /tmp/mgu22-metadata/id8/
+          cp -R "$ROOT/widgetasset/deliveries/panel/id8_panel_climate_drawer" /tmp/mgu22-metadata/id8/
+          cp -R "$ROOT/widgetasset/climate_slider_round_button" /tmp/mgu22-metadata/id8/
+          mkdir -p /tmp/mgu22-metadata/id8/assetDB/icons/class_default
+          cp -R "$ROOT/assetDB/icons/class_default/icon_Climate_AC" /tmp/mgu22-metadata/id8/assetDB/icons/class_default/
+          cp -R "$ROOT/assetDB/icons/class_default/icon_Climate_Airdistribution" /tmp/mgu22-metadata/id8/assetDB/icons/class_default/
+          mkdir -p /tmp/mgu22-metadata/id8/assetDB/00_Baukasten/Illustrations/Tiles
+          cp -R "$ROOT/assetDB/00_Baukasten/Illustrations/Tiles/Icon_Climate_Control" /tmp/mgu22-metadata/id8/assetDB/00_Baukasten/Illustrations/Tiles/
           cd /tmp
           zip -r mgu22-metadata.zip mgu22-metadata
 
