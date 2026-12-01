@@ -80,7 +80,7 @@ A second public source was checked: [OpenCAFDMap](https://github.com/shamair28/O
 - The same public BDC_BODY3 name table does **not** contain the literal `AIC_FOND_SCHICHT_POT`. That absence is not proof the parameter is absent from the CAFD: the file is a partial community naming dataset, not a complete BMW FDL dictionary.
 - The table labels the whole group only; it does not identify a field within `30A0`, nor a value, bit mask, coding range or connection to the rear IHKA flap. Therefore `AIC_FOND_SCHICHT_POT` remains unresolved for this vehicle.
 
-Next concrete BDC step: inspect the untrimmed CAFD definition/data for `00007083` and correlate the `30A0` group offsets with the backed-up NCD. Keep the `30A0` group name as a community-derived lead, not an OEM-confirmed signal mapping.
+The OpenCAFDMap manifest includes `definitions/untrimmed/00007083.tsv.gz` (manifest SHA-256 `235557fbb1a90efabf65ad102ac1366ae3fe32f1fa08083db6a57f474eaa3664`). Its `ocm/defdb.py` utility can search the assembled local definition database by name and CAFD (`python ocm/defdb.py search AIC_FOND --cafd 00007083`) and print the group contract (`python ocm/defdb.py show 00007083 <version> --group 30A0`). The database must first be built using the repository's build script; the public `definitions.json` manifest alone is not the decoded field map. This gives us a concrete, reproducible next step without guessing byte offsets. Keep the `30A0` group name as a community-derived lead, not an OEM-confirmed signal mapping.
 
 ## 2. IHKA RoutineControl hypothesis
 
@@ -161,7 +161,7 @@ The full archive report lists `db/sqltext.db` (57,020,416 bytes) and `db/sqlspee
 
 1. Obtain/inspect the exact `IHKA_G05` SGBD routine definition corresponding to the backed-up `IHKA4` CAFD and compare the argument/result tables with the existing `A122/0x17` reconstruction.
 2. Map the exact ISTA actuator test to the routine selector and result fields. Establish whether the request is start-only, whether it requires stop/result requests, and the precise positive-response layout.
-3. Resolve `AIC_FOND_SCHICHT_POT` against the matching BDC/IHKA CAFD/FDL definitions. Do not infer the owning ECU or value semantics from the parameter name alone.
+3. First query the exact target BDC_BODY3 CAFD `00007083_032_083_011` definition database for `AIC_FOND_SCHICHT_POT` and inspect group `30A0` if present; then cross-check other BDC/IHKA CAFDs. Do not infer the owning ECU or value semantics from the parameter name alone.
 4. Keep SYNC disabled for target-car use until the physical behavior and `0x64` encoding are independently captured.
 
 ### P1 — complete the SOME/IP proxy contract
