@@ -241,13 +241,184 @@
           "0x1b5640"
         ]
       ]
+    },
+    {
+      "name": "ControlExtendedClimateFunctionalities2Wrapper",
+      "wrapper_address": "0x1b6700",
+      "members": [
+        [
+          "controlStratificationDR",
+          "0x1b6750"
+        ],
+        [
+          "controlStratificationPS",
+          "0x1b6748"
+        ],
+        [
+          "statusRequestDisplayScent",
+          "0x1b6758"
+        ],
+        [
+          "operationAUC",
+          "0x1b6760"
+        ],
+        [
+          "operationIndirectVentilation",
+          "0x1b6768"
+        ],
+        [
+          "operationIonizer",
+          "0x1b6770"
+        ]
+      ]
+    },
+    {
+      "name": "AirConditionDRStatusWrapper",
+      "wrapper_address": "0x1b6a78",
+      "members": [
+        [
+          "temperatureTargetDRIHKA",
+          "0x1b6ac0"
+        ],
+        [
+          "statusBlowerAutomaticDR",
+          "0x1b6ac8"
+        ],
+        [
+          "statusBlowerSettingDR",
+          "0x1b6ad0"
+        ],
+        [
+          "statusAirInjectionManifoldProgramDR",
+          "0x1b6ad8"
+        ],
+        [
+          "statusStratificationDR",
+          "0x1b6ae0"
+        ],
+        [
+          "statusAirInjectionManifoldBottomDR",
+          "0x1b6ae8"
+        ],
+        [
+          "statusAirInjectionManifoldMiddleDR",
+          "0x1b6af0"
+        ],
+        [
+          "statusAirInjectionManifoldTopDR",
+          "0x1b6af8"
+        ]
+      ]
+    },
+    {
+      "name": "AirConditionPSStatusWrapper",
+      "wrapper_address": "0x1b6a18",
+      "members": [
+        [
+          "statusAirDistributionProgramPS",
+          "0x1b6a48"
+        ],
+        [
+          "temperatureTargetPSIHKA",
+          "0x1b6a50"
+        ],
+        [
+          "statusBlowerAutomaticPS",
+          "0x1b6a58"
+        ],
+        [
+          "statusBlowerSettingPS",
+          "0x1b6a60"
+        ],
+        [
+          "statusStratificationPS",
+          "0x1b6a68"
+        ]
+      ]
+    },
+    {
+      "name": "OperationStratificationSeatHeatingWrapper",
+      "wrapper_address": "0x1b5da0",
+      "members": [
+        [
+          "operationSeatHeaterAIC3Tier",
+          "0x1b5e30"
+        ],
+        [
+          "oPFunctionNeckHeaterAICPassenger",
+          "0x1b5e38"
+        ],
+        [
+          "oPFunctionNeckHeaterAICDriver",
+          "0x1b5e40"
+        ],
+        [
+          "oPFunctionStageNeckHeaterAICPassenger",
+          "0x1b5e48"
+        ],
+        [
+          "oPFunctionStageNeckHeaterAICDriver",
+          "0x1b5e50"
+        ],
+        [
+          "oPFunctionStageSeatClimateAICPassengerRear",
+          "0x1b5e58"
+        ],
+        [
+          "oPFunctionStageSeatHeaterAICPassengerRear",
+          "0x1b5e60"
+        ],
+        [
+          "oPFunctionStageSeatClimateAICDriverRear",
+          "0x1b5e68"
+        ],
+        [
+          "oPFunctionStageSeatHeaterAICDriverRear",
+          "0x1b5e70"
+        ],
+        [
+          "oPFunctionStageSeatClimateAICPassenger",
+          "0x1b5e78"
+        ],
+        [
+          "oPFunctionStageSeatHeaterAICPassenger",
+          "0x1b5e80"
+        ],
+        [
+          "oPFunctionStageSeatClimateAICDriver",
+          "0x1b5e88"
+        ],
+        [
+          "oPFunctionStageSeatHeaterAICDriver",
+          "0x1b5e90"
+        ],
+        [
+          "oPStratificationSeatHeaterAICPassengerRear",
+          "0x1b5e98"
+        ],
+        [
+          "oPStratificationSeatHeaterAICDriverRear",
+          "0x1b5ea0"
+        ],
+        [
+          "oPStratificationSeatHeaterAICPassenger",
+          "0x1b5ea8"
+        ],
+        [
+          "oPStratificationSeatHeaterAICDriver",
+          "0x1b5eb0"
+        ]
+      ]
     }
   ],
   "cautions": [
     "Member and wrapper names are generated proxy type evidence, not proof of target-car field availability.",
     "ELF BSS symbol addresses are not service, instance, event, method or field IDs.",
     "Interface ownership and wire serialization remain unresolved.",
-    "DR/PS stratification members are not explicitly rear-compartment members."
+    "DR/PS stratification members are not explicitly rear-compartment members.",
+    "ControlExtendedClimateFunctionalities2Wrapper contains writable DR/PS stratification controls, but DR/PS does not explicitly identify rear/FOND.",
+    "OperationStratificationSeatHeatingWrapper contains rear AIC seat-heater/seat-climate stratification members; these are not evidence of rear air-flap control.",
+    "The generic ControlClimateFondWrapper has no member explicitly named rear air stratification, but other stratification-related wrappers exist in the same DSO."
   ],
   "wrapper_api_semantics": {
     "StatusClimateFondWrapper": {
@@ -274,6 +445,24 @@
       "api": "CommonAPI::Event + CommonAPI::ReadonlyAttribute",
       "deployment_signature": "StructDeployment< EnumerationDeployment<uint8_t>, EnumerationDeployment<uint8_t> >",
       "member_to_type_order": "DR/PS member names known; wire order not independently captured"
+    },
+    "ControlExtendedClimateFunctionalities2Wrapper": {
+      "api": "CommonAPI::Attribute; setValueAsync and getValueAsync symbols are present",
+      "deployment_signature": "StructDeployment with mixed 8-bit IntegerDeployment and EnumerationDeployment members",
+      "member_to_type_order": "unresolved"
+    },
+    "AirConditionDRStatusWrapper": {
+      "api": "CommonAPI::Event + CommonAPI::ReadonlyAttribute",
+      "member_to_type_order": "field type order not fully decoded"
+    },
+    "AirConditionPSStatusWrapper": {
+      "api": "CommonAPI::Event + CommonAPI::ReadonlyAttribute",
+      "member_to_type_order": "field type order not fully decoded"
+    },
+    "OperationStratificationSeatHeatingWrapper": {
+      "api": "CommonAPI::Attribute; setValueAsync and getValueAsync symbols are present",
+      "deployment_signature": "StructDeployment with mixed 8-bit IntegerDeployment and EnumerationDeployment members",
+      "member_to_type_order": "unresolved"
     }
   },
   "sync_context": {
