@@ -85,6 +85,10 @@ Its extracted strings also contain separate names for `LT_Slider_ClimateRound`, 
 
 The full raw `hmicoredummyid8.pba` bytes are not present in the available climate payload or research bundle. The string index is enough to confirm the references and offsets, but not enough to reconstruct their parent bindings. No semantic label for either dummy instance can be read from the nearby extracted strings.
 
+## External-source check
+
+On 2026-12-01, exact public searches for `eWidgetType_ClimateSliderButtonIncrease`, `LT_Slider_ClimateMenu_8_2`, and `hmicoredummyid8.pba` returned no relevant public source definitions or raw PBA copies. This does not prove that no such material exists privately; it means public search did not provide an independently usable mapping in this pass.
+
 ## 5. What can and cannot be concluded
 
 **Confirmed:**
