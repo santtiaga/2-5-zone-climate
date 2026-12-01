@@ -161,3 +161,12 @@ See [main climate PBA parameter-flow analysis](oem-main-climate-pba-parameter-fl
 ## Related ClimateSlider cursor package
 
 The payload contains `deliveries/climatesliderbuttoncursor`, a separate cursor-state asset with `cursoredShape`, `pressedShape`, `frameShape` and `activeShape` layers. This asset is referenced by `LT_Slider_ClimateRound.pbw`; the production PBA `st_car_climate_2023_main_player_haxn.pba` does not reference that round-slider parent. The cursor is therefore not confirmed as part of the production main climate page. It is also not the `buttonbarslider` package referenced by `LT_Slider_ClimateMenu_8_2`. The latter's background and foreground asset directories remain absent from the resource archives currently available for this analysis. The cursor's compact geometry and shader resources are documented separately in [ClimateSliderButtonCursor](oem-climate-slider-button-cursor.md).
+
+
+## Correction: the two buttonbarslider deliveries exist in the full source inventory
+
+The earlier statement that these resources were absent applied to the focused 413-file climate payload, not to the full source filesystem. A separate inventory for SWFK 0000a6b1_007_023_004 lists both deliveries and the SHA-256 values of their files. The focused archive omitted them because its ID8 path filter did not contain the generic token buttonbarslider.
+
+The raw resource files are not currently present in the workspace, so their geometry, textures and GLSL remain undecoded. The inventory and extraction correction are documented in [buttonbarslider resource availability](oem-buttonbarslider-resource-availability.md). The revised extractor now explicitly includes this delivery family.
+
+The main slider contract is traced separately in [ClimateMenu slider contract](oem-climatemenu-slider-contract.md).
