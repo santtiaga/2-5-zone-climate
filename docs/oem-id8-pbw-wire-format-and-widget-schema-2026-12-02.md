@@ -4,7 +4,7 @@
 
 Inspected the recovered PBW files as protobuf wire-format messages without assuming a .proto schema. The binary begins with a single length-delimited field 1 wrapper; its payload is the widget descriptor message. This is directly visible in the byte stream (for example Stage widget.pbw starts `0A D0 16`, followed by the length-delimited field-1 body).
 
-The inventory contains 1,208 PBW files in the recovered global artifact. Their unwrapped root messages use a stable set of field numbers. Counts below are field occurrences across all 1,208 files, not counts of files:
+The `id8/` subtree contains 1,208 PBW files (1,192 class_default icon/image widgets plus 16 widgetasset PBWs). The separately extracted `ivi/common/id8/widget/` shared library contains another 16 PBWs, bringing the currently recovered total to 1,224. The field census below is scoped to the 1,208 files under `id8/`; shared-shell PBWs are analyzed separately in `oem-id8-shared-shell-widget-contracts-2026-12-02.md`. Counts below are field occurrences across those 1,208 `id8/` files, not counts of files:
 
 | Root field | Wire type | Occurrences | Observed content |
 |---:|---:|---:|---|
