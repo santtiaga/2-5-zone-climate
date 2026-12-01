@@ -137,6 +137,12 @@ The user explicitly redirected the investigation away from Climate-specific work
 
 The global research ledger is `docs/mgu22-global-hmi-rendering-research.md`.
 
+### Archive audit and next extraction step
+
+The currently uploaded `MGU_climate_upload.zip` was inspected: it is a Climate-filtered subset selected from the original `ivi_fs.zip`, `ext_fs.zip` and `ROOT_rootfs.zip`, not the complete filesystem archives. It contains neither raw UITheme/Hmicolor ELF payloads nor the shared generic PBW/icon binaries needed for global rendering analysis. The separate ELF string scan is also Climate-keyword scoped.
+
+Use the existing system-wide `tools/collect_mgu22_global_hmi.py` against the extracted full filesystem. It collects the complete shared HMI tree and ID8 assetDB, global theme/color/context/font resources, descriptors and referenced visual dependencies, with hashes and a manifest. This is the intended route to unlock actual binary decoding; no additional Climate-only extraction is needed.
+
 ### New inventory findings
 
 The existing filesystem inventory contains these separate SOME/IP families (all captured as stripped AArch64 ELF objects):
