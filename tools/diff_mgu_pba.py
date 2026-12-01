@@ -84,7 +84,14 @@ def _compare_component(left: dict[str, Any], right: dict[str, Any]) -> dict[str,
                 "after": bv["widget_name"],
             } if av["widget_name"] != bv["widget_name"] else None,
         })
+    left_order = list(left_children.keys())
+    right_order = list(right_children.keys())
+    order_change = None if left_order == right_order else {
+        "before": left_order,
+        "after": right_order,
+    }
     return {
+        "child_order_change": order_change,
         "added_children": [
             {"identity": key, **_child_view(right_children[key])} for key in added
         ],
@@ -108,6 +115,13 @@ def diff_pba(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
             modified.append({"identity": identity, **delta})
 
     root_inputs = _multiset_delta(left.get("root_inputs", []), right.get("root_inputs", []))
+    left_component_order = list(left_components.keys())
+    right_component_order = list(right_components.keys())
+    component_order_changed = left_component_order != right_component_order
+    child_order_changes = [
+        {"component_identity": item["identity"], **item["child_order_change"]}
+        for item in modified if item["child_order_change"] is not None
+    ]
     return {
         "left": {"source": left.get("source"), "pba_name": left.get("pba_name")},
         "right": {"source": right.get("source"), "pba_name": right.get("pba_name")},
@@ -121,7 +135,17 @@ def diff_pba(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
             "modified": modified,
         },
         "root_inputs": root_inputs,
+        "ordering": {
+            "component_instances": {
+                "changed": component_order_changed,
+                "before": left_component_order,
+                "after": right_component_order,
+            },
+            "child_widgets": child_order_changes,
+        },
         "summary": {
+            "component_order_changed": component_order_changed,
+            "child_order_changes": len(child_order_changes),
             "added_components": len(added),
             "removed_components": len(removed),
             "modified_components": len(modified),
@@ -149,7 +173,7 @@ def diff_pba(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
             "Matching is structural and name-based; matching names do not prove runtime or visual equivalence.",
             "Unparsed protobuf fields are not compared because the current PBA parser does not expose their semantics.",
             "Resource FIDs inside decoded authored overrides are compared as observed values, not resolved to RAMSES payloads.",
-            "Component and child ordering is not treated as semantic unless it changes the decoded identities or records.",
+            "Serialized component/child ordering differences are reported as structural observations; they are not interpreted as draw order, z-order or runtime execution order.",
         ],
     }
 
