@@ -159,7 +159,7 @@ def parse_override(record: bytes) -> dict[str, Any] | None:
     if not name or value is None:
         return None
     result: dict[str, Any] = {"name": name, "raw_hex": value.hex()}
-    fids = collect_fids(value)
+    fids = collect_fids(value, field_path=(2,))
     strings = collect_strings(value)
     scalars = collect_scalars(value)
     if fids:
