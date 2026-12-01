@@ -176,3 +176,7 @@ unrelated to the new Value-to-progress curves.
 Full details: docs/oem-buttonbarslider-decoded.md. Machine-readable model
 curves: research/buttonbarslider_model_curves.json.
 
+
+## Follow-up: wider archive and Value provenance
+
+A later pass compared this generic ClimateMenu `Value` contract with the separate explicitly temperature-typed `LT_Slider_ClimateBar` family, inspected the named fan-speed overlay PBA, and indexed the two extra dummy-app references. The live meaning/provider for ClimateMenu `Value` remains unresolved. See [ClimateMenu Value provenance follow-up](oem-climatemenu-value-provenance-followup.md) for exact offsets, hashes, evidence boundaries and the next required source artifacts.
