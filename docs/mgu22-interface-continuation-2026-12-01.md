@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01  
 **Branch:** `research/mgu22-resource-id-joins`  
-**Scope:** continue native MGU22 climate UI research without requesting new user uploads.
+**Scope:** continue native MGU22 research without requesting new user uploads. The current research focus is global ID8/MGU22 window rendering, shared components, theme/color infrastructure, icons, typography, focus and interaction—not Climate-only analysis. Climate findings remain one reference sample.
 
 ## Conversation-history boundary
 
@@ -122,3 +122,38 @@ Priority has changed from ClimateProvider-to-widget mapping to:
 3. generic `assetDB/icons/class_default` widgets and bitmap packages;
 4. cross-applet PBW/PBX/PBA comparison for layout, colors, focus, state and animation;
 5. global font and resource registry discovery.
+
+
+## Scope pivot — global MGU22 HMI rendering
+
+The user explicitly redirected the investigation away from Climate-specific work. The active scope is now platform-wide:
+- common window and panel composition;
+- reusable widgets and PBW/PBA/PBX contracts;
+- OEM theme/color services and palette;
+- icon families and bitmap/resource-ID joins;
+- typography;
+- focus, selection, enabled/disabled states and event routing;
+- transitions and animation behavior.
+
+The global research ledger is `docs/mgu22-global-hmi-rendering-research.md`.
+
+### New inventory findings
+
+The existing filesystem inventory contains separate components for:
+- UITheme proxy and stub;
+- Hmicolor proxy and stub;
+- ColorRegistryUpdateService stub.
+
+This is evidence that color/theme infrastructure is distributed across several SOME/IP library components. Their exact interface contracts and responsibilities are not yet decoded; do not assume UITheme alone owns all palette values.
+
+The inventory also contains a generic shared widget:
+`ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportMenuBarPanelFadeTrigger.pbw`,
+and independent icon packages under `id8/assetDB/icons/class_default/`, including SelfLevelingSuspension SUV/Sedan variants and SelfTimer. These are the next non-climate PBW samples for validating generic node semantics and resource joins.
+
+### New collection utility
+
+Added `tools/collect_mgu22_global_hmi.py` on this branch. It collects the complete shared HMI tree and ID8 assetDB, global theme/color/font/context components, font files, descriptor references and visual dependencies, with a SHA-256 manifest. It has not been run in this session because the raw filesystem bytes are not present in the current indexed Library material.
+
+### Evidence boundary
+
+The current Library materials include a filesystem inventory and climate-oriented extracted reports/scripts, not the raw bytes of the generic PBW/icon packages or global theme/color ELF files. Therefore this pass identifies concrete targets and improves the collection workflow; it does not claim to have decoded those binaries or recovered OEM color values.
