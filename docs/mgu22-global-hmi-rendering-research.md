@@ -310,3 +310,27 @@ python tools/build_mgu22_cross_artifact_inventory.py \
 ```
 
 Seven standard-library tests cover exact and normalized name matching, no substring matching, ambiguous duplicate PBW stems, namespace separation for FIDs and RAMSES identities, PBW named references, and empty input. The test is included in GitHub Actions.
+
+
+## Fixed64 PBA reference investigation (2026-12-01)
+
+The observed wrapper fields 68/69 are now treated as fixed64 reference observations, not assumed 32-bit FIDs. `tools/inspect_mgu_pba_instances.py` preserves the full uint64, high32, low32 candidate, raw bytes and nested field path. The parser test uses a non-zero high32 value to ensure no upper bits are silently discarded.
+
+Added `tools/scan_mgu22_fixed64_reference_occurrences.py` to search existing extracted roots and ZIP archives for:
+- the complete uint64 in little- and big-endian byte order;
+- low32 and high32 projections in both byte orders;
+- common ASCII hex spellings of the low32 candidate.
+
+Example:
+```bash
+python tools/scan_mgu22_fixed64_reference_occurrences.py \
+  --value 0x000000005000090E \
+  --archive /path/ivi_fs.zip \
+  --archive /path/ext_fs.zip \
+  --archive /path/ROOT_rootfs.zip \
+  --out reports/fid-5000090e-occurrences.json
+```
+
+The scanner reports file/member and byte offsets. These are occurrence candidates only: 32-bit values can collide, and even a full 64-bit match needs enclosing-structure analysis to establish whether it is a definition, reference, unrelated scalar or coincidental byte sequence. The current uploaded archive subset does not contain the full raw shared widget and generic icon corpus, so no real corpus-wide resolution result is claimed yet.
+
+Tests cover full/split pattern generation, chunk-boundary scanning and de-duplication, ZIP member offsets and textual sidecar hits. The suite is part of GitHub Actions.
