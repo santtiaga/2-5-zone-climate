@@ -46,7 +46,7 @@ This project deliberately keeps that signal raw until it is checked against the 
 - Subscribes read-only to the additional fields above.
 - Displays raw values, truncating only the on-screen string if it is unusually long; the state model retains the full received value.
 - Does not infer rear-left/rear-right from `operationZone` values.
-- Does not send SOME/IP field writes or IHKA RoutineControl commands. The separate vehicle-profile layer uses the App Kit ReadOnlyDiag wrapper for UDS 22 F1 50 ECU discovery and physical 22 F1 90 VIN reads only.
+- The SOME/IP climate monitor subscribes read-only and does not write climate fields. The application separately contains an experimental, manually armed IHKA RoutineControl writer on the isolated IHKA test page; see `docs/ihka-diagnostics.md`.
 
 ## Required target-car validation
 
@@ -56,3 +56,25 @@ This project deliberately keeps that signal raw until it is checked against the 
 4. Only then add a normalized zone model to the UI.
 
 The E-Sys NCD/CAFD backup does not by itself prove the runtime SOME/IP payload structure or the operation-zone enum mapping.
+
+
+## Additional rear-zone structures found in the raw native proxy ELF
+
+The recovered `libde.bmw.infotainment.climate.proxy.someip.so.3.2.3-54.1.1` contains the interface strings `de.bmw.infotainment.climate.Climate:v1_0` and `de.bmw.infotainment.climate.Climate2:v1_1`, plus generated rear-climate wrapper symbols. The exact binary provenance and member list are recorded in [the rear proxy contract](oem-climate-proxy-rear-contract.md).
+
+The important generated structures are:
+
+- `StatusClimateFondWrapper`: rear mode, blower, air injection, MAX A/C and left/right rear temperature status members.
+- `ControlClimateFondWrapper`: rear left/right temperature, blower, mode, MAX A/C and air-injection control members.
+- `StatusACFond2Wrapper` / `ControlACFondWrapper`: 2-tier/3-tier rear-zone status and control vocabulary.
+- `StatusOperatingElementStratificationWrapper`: DR/PS operating-element stratification status members.
+
+These are native proxy type/member names. They are not yet a complete runtime signal catalogue: service ownership, event/method IDs, enum values, payload field order and availability on the target G31 still need to be decoded or captured. The app does not yet subscribe to these candidate rear structures.
+
+### Stratification and rear-zone mapping
+
+The DR/PS stratification wrapper is not explicitly named for the rear compartment. The rear `ControlClimateFondWrapper` member list does not contain a member explicitly named rear stratification. The separate ClimateMaster API has `requestStratificationTemperature` and `statusTemperatureStratification`, but no direct mapping to `AIC_FOND_SCHICHT_POT` has been established.
+
+The proxy also contains generated `StatusSync` and `OperationSync` types. Their numeric enum values and relationship to the user's observed rear 100% special state are unresolved. Do not equate these types with UDS selector `0x17` or candidate byte `0x64`.
+
+The app's signal list should be expanded only after the generated proxy ownership and the target head unit's actual SOME/IP catalog have been joined. Do not add guessed event names to the manifest: one invalid field can cause a subscription setup failure.
