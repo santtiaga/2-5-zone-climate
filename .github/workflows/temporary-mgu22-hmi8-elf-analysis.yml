@@ -42,6 +42,7 @@ jobs:
           sha256sum "$FILE" > recovery/Hmi8.sha256
           readelf -n "$FILE" > recovery/Hmi8.notes.txt
           readelf -h "$FILE" > recovery/Hmi8.elf-header.txt
+          readelf -SW "$FILE" > recovery/Hmi8.sections.txt
           readelf -dW "$FILE" > recovery/Hmi8.dynamic.txt
           readelf -Ws "$FILE" > recovery/Hmi8.dynsym.txt
           readelf -rW "$FILE" > recovery/Hmi8.relocations.txt
@@ -63,7 +64,23 @@ jobs:
             echo "CClimateAppletVariantClient factory"; llvm-objdump -d --start-address=0x7c44360 --stop-address=0x7c443c0 "$FILE"
             echo "CarClimatePublish factory"; llvm-objdump -d --start-address=0x7c4c400 --stop-address=0x7c4c458 "$FILE"
             echo "CAppletDeveloperSidPublish205 factory"; llvm-objdump -d --start-address=0x7c5b8c0 --stop-address=0x7c5b918 "$FILE"
-          } > recovery/Hmi8.climate-factory-functions.disasm.txt
+           } > recovery/Hmi8.climate-factory-functions.disasm.txt
+          {
+            echo "ClimateProvider::onRearLockChanged"; llvm-objdump -d --start-address=0x7c65670 --stop-address=0x7c660e4 "$FILE"
+            echo "DevClimateMaster::setAbsoluteTemperature"; llvm-objdump -d --start-address=0x7bcf3a0 --stop-address=0x7bcf7ec "$FILE"
+            echo "DevClimateMasterMapper::convert(CStatusTemperature)"; llvm-objdump -d --start-address=0x7c31ee0 --stop-address=0x7c31f68 "$FILE"
+            echo "ClimateMasterProxy::requestTemperature"; llvm-objdump -d --start-address=0x7bf73a0 --stop-address=0x7bf7534 "$FILE"
+            echo "ClimateMasterProxy::requestTemperatureAsync"; llvm-objdump -d --start-address=0x7bf1500 --stop-address=0x7bf1620 "$FILE"
+            echo "DevClimateMaster::onStatusTemperature"; llvm-objdump -d --start-address=0x7bcc370 --stop-address=0x7bcc7c4 "$FILE"
+            echo "DevClimateMasterMapper::convert(vector<CStatusTemperature>)"; llvm-objdump -d --start-address=0x7c360c4 --stop-address=0x7c362cc "$FILE"
+          } > recovery/Hmi8.climate-temperature-paths.disasm.txt
+          {
+            echo "Global/service-related data around 0x1064608f8"; llvm-objdump -s --start-address=0x1064608d0 --stop-address=0x106460980 "$FILE"
+            echo "Global/plugin-related data around 0x10658b10"; llvm-objdump -s --start-address=0x10658ae0 --stop-address=0x10658b80 "$FILE"
+            echo "Global/provider-related data around 0x10697bb0"; llvm-objdump -s --start-address=0x10697b80 --stop-address=0x10697c40 "$FILE"
+            echo "Global data around 0x106810540"; llvm-objdump -s --start-address=0x106810520 --stop-address=0x1068105a0 "$FILE"
+            echo "Plugin identifier/string around 0xd6dfe58"; llvm-objdump -s --start-address=0xd6dfe30 --stop-address=0xd6dfe90 "$FILE"
+          } > recovery/Hmi8.climate-provider-data-dumps.txt
           grep -n -E 'ClimateAppletServices|ClimateApplet|CClimateAppletVariantClient|CarClimatePublish|CAppletDeveloperSidPublish205|ClimateProvider|IDevCarClimateMaster|ACTIONURI_CAR_CLIMATE' recovery/Hmi8.dynsym.txt recovery/Hmi8.relocations.txt > recovery/Hmi8.climate-symbol-relocation-hits.txt || true
 
       - name: Upload focused ELF analysis
