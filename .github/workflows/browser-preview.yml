@@ -2,7 +2,7 @@ name: Browser preview
 
 on:
   push:
-    branches: [main]
+    branches: [main, work/mgu22-native-climate-shell]
     paths:
       - "web-preview/**"
       - ".github/workflows/browser-preview.yml"
