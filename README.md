@@ -362,3 +362,8 @@ Next: decode compact mesh buffers and bitmap payloads, then join parent PBW stat
 ### Decoded ID8 textures and mesh topology — 2026-12-02
 
 The extraction workflow now successfully decodes all eight selected component packages. Run [46763038707](https://github.com/santtiaga/2-5-zone-climate/actions/runs/46763038707), artifact `15548697690`, contains 20 decoded PNGs, raw vertex/UV/color/index arrays and manifests. The most significant new finding is the OnOffSwitch body mesh: 1,398 vertices and 648 triangles, unlike the quad-based Checkbox/Radiobutton layers. Selectionbar is composed from separate panel, menubar, triangle, edge and shadow geometry; DirectTouchButton's segment bar is a 40-vertex/20-triangle mesh with three UV sets. The decoded bitmaps are shader inputs/masks and must not be mistaken for final rendered colours. See [decoded textures and mesh topology](docs/oem-id8-decoded-textures-mesh-topology-2026-12-02.md).
+
+
+### Start Menu tile background and masking — 2026-12-02
+
+The global package also contains `tiles_background/wbitmaps.res`. Its single resource `tiles_mask.png` decodes to a 531×717 RGB grayscale vertical ramp (bright top → dark bottom), not a finished tile image. `ImportTileBackgroundAsset.pbw` exposes `ImageMaskedAppearance`, `Mask_POI` / `Mask_None`, image aspect-ratio fitting and calculated texture scales. `ImportTileBackground.pbw` forwards visibility, animated opacity, mask and fullscreen-graphic state. `BasicTile.pbw` confirms a layered tile composition with header, image/background, content preview, panel overlay, shadow, loading and cursor/focus paths. See [Start Menu tile background mask and composition](docs/oem-id8-startmenu-tile-background-mask-and-composition-2026-12-02.md).
