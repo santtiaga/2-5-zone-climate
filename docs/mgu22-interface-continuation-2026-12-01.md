@@ -139,14 +139,14 @@ The global research ledger is `docs/mgu22-global-hmi-rendering-research.md`.
 
 ### New inventory findings
 
-The existing filesystem inventory contains separate components for:
-- UITheme proxy and stub;
-- Hmicolor proxy and stub;
-- ColorRegistryUpdateService stub.
+The existing filesystem inventory contains these separate SOME/IP families (all captured as stripped AArch64 ELF objects):
+- UITheme proxy/stub — Build IDs `667e146bd2c74805a376e160f1238e132172869c` / `9b3c23eb8599cefd0f353002e7dfad30b770ac2f`;
+- Hmicolor proxy/stub — Build IDs `0fb8e3892ea7a5ca29a6c08526948d260d3537e6` / `4b56fa4881a74ddacf22fbb7d720a53cf52b3ee7`;
+- ColorRegistryUpdateService stub only — Build ID `38350f6d6fe919f9ad53827a2c43a19d1392857`;
+- HmiContext2 proxy/stub — Build IDs `2df911c91d2804a1f3023b0944221683289c9848` / `269eeebb46cff0fd8cc2b3f814d18e0aeb1187ba`;
+- HmiMenuSettings proxy/stub — Build IDs `42248de755ab7d0ec59901bba97f91afd94b41c8` / `29291554192c471898469968eb66d4cce65ce1f3`.
 
-This is evidence that color/theme infrastructure is distributed across several SOME/IP library components. Their exact interface contracts and responsibilities are not yet decoded; do not assume UITheme alone owns all palette values.
-
-The inventory additionally contains HmiContext2 proxy/stub libraries and an HmiMenuSettings stub. These are high-priority leads for shared UI context/menu state, although their exact contracts remain unverified.
+This is evidence that appearance/color infrastructure and HMI context/menu state are split across several service families. Exact interface contracts, service IDs, methods, event fields and responsibilities remain undecoded; do not assume UITheme alone owns all palette values or infer menu behavior from library names. The current inventory search did not find a file named `someip-interfaces.json`, but that negative search does not rule out differently named deployment metadata or interface data embedded in packages.
 
 The inventory also contains a generic shared widget:
 `ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportMenuBarPanelFadeTrigger.pbw`,
