@@ -270,4 +270,4 @@ The tool was verified by fetching all four committed files from `research/mgu22-
 - PBA 32-bit FIDs, PBW node/port IDs and RAMSES 128-bit identities remain separate namespaces. No FID-to-bitmap mapping is claimed.
 - Added seven tests in `tests/test_build_mgu22_cross_artifact_inventory.py` and enabled them in `.github/workflows/tests.yml`.
 - Commits: tool `87810fcb4912b96d0bb80865d227e3a4ee710768`; tests `fbb6e7489f7c60ed6629f19867012a31744e7c07`; workflow `fe39e79ccb26944c6b6672da49a5e5566ee23d05`; research doc `ed359d172dfd4ff0f9fe78d900cd4c0fd61ebfea`.
-- CI for the new inventory tests is awaiting confirmation.
+- The workflow commit passed in GitHub Actions run **46678465938**; the explicit `Run cross-artifact inventory tests` step completed successfully.
