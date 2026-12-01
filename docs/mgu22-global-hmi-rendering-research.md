@@ -292,13 +292,13 @@ This is deliberately an observation about decoded PBA structure only. It does no
 
 Added `tools/build_mgu22_cross_artifact_inventory.py`, which consumes JSON exports from the existing PBA parser, PBW logic-graph inspector and RAMSES bitmap decoder. It emits one machine-readable inventory containing:
 - PBA child widget instances, component context and parameter mappings;
-- PBA resource FID observations, retaining the 32-bit value and wrapper-field provenance;
+- PBA fixed64 resource-reference observations, retaining full uint64, high32/low32 candidates and nested field-path provenance;
 - PBW named logic nodes, node/port type IDs and named source references;
 - RAMSES bitmap names, sidecar IDs, TOC/data hashes, TOC indices and payload-order indices;
 - candidate PBA-child → PBW-file edges only when the child widget name matches the PBW source filename stem after case/punctuation normalization;
 - unmatched and ambiguous widget-name candidates.
 
-The builder intentionally does **not** join PBA FIDs to RAMSES bitmap identities: the observed PBA FID is a 32-bit value, while the RAMSES bitmap sidecar/TOC/data identities are 128-bit values, and no verified mapping is currently available. PBW numeric node/port IDs also remain in their own namespace. Exact-name PBA→PBW matches are labelled candidate-only, not confirmed runtime dependencies.
+The builder intentionally does **not** join PBA fixed64 reference observations to RAMSES bitmap identities: the semantic interpretation of PBA wrapper fields 68/69 is not fully established, while RAMSES bitmap sidecar/TOC/data identities are 128-bit values, and no verified mapping is currently available. PBW numeric node/port IDs also remain in their own namespace. Exact-name PBA→PBW matches are labelled candidate-only, not confirmed runtime dependencies.
 
 Usage:
 ```bash
