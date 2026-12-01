@@ -116,3 +116,5 @@ jobs:
 # Trigger MGU CommonAPI/SOME-IP config extraction.
 
 # Trigger HMI plugin library path inventory.
+
+# Trigger IVI shared-library path inventory.
