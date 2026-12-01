@@ -110,6 +110,38 @@ class PbaDiffTests(unittest.TestCase):
         self.assertEqual(result["summary"]["added_overrides"], 1)
         self.assertEqual(result["summary"]["removed_overrides"], 1)
 
+
+    def test_reports_component_instance_order_changes(self):
+        left = sample()
+        right = sample()
+        left["components"].append({"instance_name": "Footer", "children": []})
+        right["components"].append({"instance_name": "Footer", "children": []})
+        right["components"].reverse()
+
+        result = diffmod.diff_pba(left, right)
+
+        self.assertTrue(result["ordering"]["component_instances"]["changed"])
+        self.assertEqual(result["summary"]["component_order_changed"], True)
+        self.assertEqual(result["ordering"]["component_instances"]["before"],
+                         ["Main#0", "Footer#0"])
+        self.assertEqual(result["ordering"]["component_instances"]["after"],
+                         ["Footer#0", "Main#0"])
+
+    def test_reports_child_widget_order_changes(self):
+        left = sample(children=[
+            {"widget_name": "First", "parameter_mappings": [], "authored_overrides": []},
+            {"widget_name": "Second", "parameter_mappings": [], "authored_overrides": []},
+        ])
+        right = sample(children=list(reversed(left["components"][0]["children"])))
+
+        result = diffmod.diff_pba(left, right)
+
+        self.assertEqual(result["summary"]["child_order_changes"], 1)
+        self.assertEqual(result["ordering"]["child_widgets"][0]["before"],
+                         ["First#0", "Second#0"])
+        self.assertEqual(result["ordering"]["child_widgets"][0]["after"],
+                         ["Second#0", "First#0"])
+
     def test_identical_structures_have_empty_delta(self):
         result = diffmod.diff_pba(sample(), sample())
         self.assertEqual(result["summary"]["modified_components"], 0)
