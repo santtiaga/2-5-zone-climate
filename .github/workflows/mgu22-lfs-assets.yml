@@ -114,3 +114,5 @@ jobs:
 # Trigger CommonAPI climate deployment path search.
 
 # Trigger MGU CommonAPI/SOME-IP config extraction.
+
+# Trigger HMI plugin library path inventory.
