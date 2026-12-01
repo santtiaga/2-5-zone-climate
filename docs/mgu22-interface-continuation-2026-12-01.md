@@ -252,3 +252,12 @@ The tool was verified by fetching all four committed files from `research/mgu22-
 - The integration test writes baseline/candidate PBA bytes, calls the real `parse_pba()` parser on both, then verifies that `diff_pba()` detects changed mappings and overrides.
 - Commit: `e37b8dfd2ebc3832ce97e2b70b0d8b66e0c65d68`.
 - CI for this exact commit has not yet been checked. Previous PBA structural-diff commits did pass the workflow, including run **46675576865** for checkpoint commit `69b355d9ce4875d920206343dc0bf445a5d5f4f0`.
+
+
+### PBA serialized-order diff
+
+- Extended `tools/diff_mgu_pba.py` to report before/after order for top-level component instances and child widget instances.
+- Added regression tests for component reordering and child-widget reordering.
+- Ordering is reported as a structural observation only; it is not interpreted as draw order, z-order, layout stacking or runtime execution order.
+- Commits: `cd9be2637d1603c6379bfadf72ccdbb3b7a832ad` (tool), `9f3a1054a0e2bff1cbea187fa6f9cf6a10362827` (tests), `741b4ff46f50710a53219963db442530654e9545` (research note).
+- The binary parser-to-diff integration test passed in GitHub Actions run **46677613282**. The new ordering tests are pending the next workflow result.
