@@ -1,4 +1,5 @@
 name: Export MGU22 climate source assets
+# Re-run with corrected PBR multi-filter decoder and include ID8 debug registry pages.
 
 on:
   push:
