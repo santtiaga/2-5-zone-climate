@@ -40,7 +40,7 @@ jobs:
           CLIMATE_APPLET="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_climate"
           COMMON_APPLET="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/hmicommonapplet"
           while IFS= read -r -d '' f; do
-            rel="\${f##*/}"
+            rel="${f##*/}"
             cp "$f" "$OUT/applet-pba/"
             if python3 tools/inspect_mgu_pba_instances.py "$f" --json "$OUT/pba-json/$rel.json" --summary > "$OUT/pba-json/$rel.summary.txt" 2> "$OUT/pba-json/$rel.stderr.txt"; then
               echo "OK $rel" >> "$OUT/pba-json/PARSE-STATUS.txt"
