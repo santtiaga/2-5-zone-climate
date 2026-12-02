@@ -62,7 +62,7 @@ The preview loads the theme registry before the shared interaction module. This 
 
 ## Graphics primitives and preview publishing
 
-`web-preview/mgu22-ui-graphics.js` supplies generic line pictograms for the workbench, a renderer, and provenance metadata. Every SVG is tagged `project-placeholder` / `not-oem`; no icon is represented as recovered BMW artwork. The screen uses the registry for list categories, seats, media, playback and driving modes.
+`web-preview/mgu22-ui-assets.js` is the canonical asset catalogue. It assigns each asset a stable ID, semantic role, provenance, confidence, source package/resource ID/evidence reference (null until resolved), supported states, scaling mode and replacement rule. `web-preview/mgu22-ui-graphics.js` renders generic line pictograms from that catalogue. Every SVG carries asset ID, provenance and confidence attributes; every current icon is explicitly `project-placeholder` / `not-oem`.\n\n`web-preview/mgu22-ui-graphics.css` contains reusable icon-state and surface primitives. The theme registry consumes the same canonical catalogue, preventing the theme and renderer from silently drifting into separate icon inventories. OEM acceptance requires a resource ID, source package, evidence reference and asset kind; a semantic label alone is insufficient.
 
 The visual layer now exposes semantic tokens and reusable states for hover, selected, disabled and keyboard focus, stronger separators, inset surfaces and panel elevation. These are styling primitives for the project preview; their numeric values remain provisional.
 
@@ -86,7 +86,7 @@ The canonical published preview path is `web-preview/mgu22-native-shell.html`. I
 5. Resolve the generic icon widget families against exact bitmap IDs and state variants; do not draw replacement icons from semantic names.
 6. Decode titlebar, list/table, dropdown, slider and focus/selection resource graphs from unrelated application families.
 7. Recover theme/font service contracts and actual app text classes before treating the project palette or typography as OEM.
-8. Replace the workbench placeholders with source-backed assets only after exact resource joins and state bindings are confirmed.
+8. Replace the workbench placeholders with source-backed assets only after exact resource joins and state bindings are confirmed.\n9. Keep the canonical asset catalogue synchronized with every new icon/artwork; tests enforce one metadata record per rendered icon.\n10. Add OEM entries alongside placeholders first, compare their variants/states, then switch the UI mapping only after visual validation.
 
 ## Safety boundary
 
