@@ -54,3 +54,12 @@ Validation:
 - ARGB1555 decoder regression test: success.
 - Native MGU preview build: success.
 - Browser preview deployment and full Tests workflow were still running at the last status check; no claim of deployment completion is made here.
+
+
+## Applying source bitmaps to widget states (2026-12-03)
+
+The browser Native Shell now uses the two decoded Fan resources inside the DirectTouchButton example itself, not only in a detached asset sample. The default example renders `icon_Fan` and the selected/active example renders `icon_Fan_filled`. This demonstrates the source bitmap treatment at control scale while keeping the two source resources distinct. It is an illustrative widget-state pairing, not yet proof that the original BMW PBA binds the filled bitmap to the selected state of this exact control family.
+
+The other extracted climate icon packages remain available in the hydrated export artifact, but they are not substituted into unrelated navigation entries until their consuming PBA/PBW state graph is joined. In particular, do not infer that every selected state uses a `_filled` asset solely from its filename.
+
+Next: decode and inventory the remaining climate bitmap packages into a stable public-preview asset bundle, then join each image to its PBA/PBW consumer and state before wiring it into production-like navigation.
