@@ -41,3 +41,7 @@
 .oem-bitmap-state strong{display:block;font-size:10px;font-weight:500}
 .oem-bitmap-state small{display:block;margin-top:4px;color:var(--muted);font-size:8px;line-height:1.35}
 @media(max-width:900px){.oem-bitmap-samples{grid-template-columns:1fr}}
+
+
+/* Original climate bitmap use inside ID8-style DirectTouchButton examples. */
+.oem-dtb-bitmap{width:42px;height:42px;flex:0 0 42px;border:0;background:transparent}.oem-dtb-bitmap img{width:34px;height:34px;object-fit:contain;display:block}.oem-dtb-bitmap-row{min-height:62px}.oem-dtb-bitmap-row .oem-dtb-copy strong{font-size:12px}.oem-dtb-bitmap-row .oem-dtb-copy small{font-size:9px}
