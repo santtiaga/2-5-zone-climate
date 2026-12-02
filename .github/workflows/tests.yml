@@ -28,6 +28,7 @@ jobs:
           node tests/oem_climate_round_curves_full.test.js
           node tests/mgu22_climate_ui.test.js
           node tests/mgu22_ui_components.test.js
+          node tests/mgu22_ui_theme.test.js
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -91,4 +92,5 @@ jobs:
           for (const script of scripts) new Function(script);
           NODE
           node --check web-preview/mgu22-ui-components.js
-          node -e "require('./web-preview/mgu22-ui-components.js'); console.log('Shared UI component module syntax passed')"
+          node --check web-preview/mgu22-ui-theme.js
+          node -e "require('./web-preview/mgu22-ui-components.js'); require('./web-preview/mgu22-ui-theme.js'); console.log('Shared UI modules syntax passed')"
