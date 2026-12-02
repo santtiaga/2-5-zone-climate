@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MGU22 · Application UI workbench</title>
 <style>
-:root{color-scheme:dark;--bg:#0b0c0d;--surface:#191b1d;--surface2:#222528;--surface3:#2b3034;--line:rgba(222,230,234,.13);--line2:rgba(222,230,234,.075);--text:#edf1f3;--dim:#a1a9ae;--muted:#737d83;--accent:#fb5326;--accent-soft:rgba(251,83,38,.13);--blue:#6bb9e8;--green:#76c6a4;--amber:#e4b66f}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:"BMW Type Next","Arial",sans-serif}body{padding:24px}.app{max-width:1440px;margin:auto;min-height:calc(100vh - 48px);border:1px solid var(--line);background:linear-gradient(180deg,#17191b 0,#111314 100%);display:flex;flex-direction:column}
+:root{color-scheme:dark;--window:#17191b;--focus-ring:#fb5326;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--radius-none:0px;--radius-subtle:2px;--font-family:"BMW Type Next",Arial,sans-serif;--font-body:13px;--font-caption:10px;--font-weight-regular:400;--font-weight-medium:500;--bg:#0b0c0d;--surface:#191b1d;--surface2:#222528;--surface3:#2b3034;--line:rgba(222,230,234,.13);--line2:rgba(222,230,234,.075);--text:#edf1f3;--dim:#a1a9ae;--muted:#737d83;--accent:#fb5326;--accent-soft:rgba(251,83,38,.13);--blue:#6bb9e8;--green:#76c6a4;--amber:#e4b66f}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--font-family)}body{padding:24px}.app{max-width:1440px;margin:auto;min-height:calc(100vh - 48px);border:1px solid var(--line);background:linear-gradient(180deg,#17191b 0,#111314 100%);display:flex;flex-direction:column}
 .topbar{height:74px;display:flex;align-items:center;padding:0 30px;border-bottom:1px solid var(--line);gap:28px;background:linear-gradient(180deg,rgba(255,255,255,.035),transparent)}
 .brand{display:flex;align-items:center;gap:14px;min-width:225px}.mark{width:26px;height:26px;border:1px solid var(--accent);transform:rotate(45deg);position:relative}.mark:before,.mark:after{content:"";position:absolute;background:var(--accent)}.mark:before{width:1px;height:18px;left:12px;top:3px}.mark:after{height:1px;width:18px;left:3px;top:12px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em;text-transform:uppercase}.brand strong{display:block;font-size:17px;font-weight:500;letter-spacing:.02em;margin-top:3px}
 .appnav{display:flex;align-self:stretch;gap:4px;align-items:stretch}.appnav button{position:relative;background:transparent;border:0;color:var(--dim);padding:0 17px;font:inherit;font-size:13px;cursor:pointer}.appnav button.active{color:var(--text)}.appnav button.active:after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:2px;background:var(--accent)}.topmeta{margin-left:auto;color:var(--muted);font-size:10px;letter-spacing:.12em}
@@ -16,7 +16,7 @@
 .detail{padding:20px}.detail h2{font-size:16px;font-weight:500;margin:0 0 7px}.detail p{font-size:11px;line-height:1.55;color:var(--dim);margin:0 0 20px}.detail-row{padding:14px 0;border-top:1px solid var(--line2);display:flex;justify-content:space-between;align-items:center;gap:12px}.detail-row label{font-size:11px;color:var(--dim)}.detail-row output{font-size:12px;color:var(--text);font-variant-numeric:tabular-nums}
 .control{margin:16px 0 20px}.control-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.control-head label{font-size:11px;color:var(--dim)}.control-head output{font-size:12px;color:var(--text);font-variant-numeric:tabular-nums}.range{width:100%;accent-color:var(--accent);cursor:pointer}.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:9px;margin-top:7px}
 .select{width:100%;height:42px;border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:0 12px;font:inherit;font-size:12px}
-.action{height:38px;border:1px solid rgba(251,83,38,.55);background:var(--accent-soft);color:var(--text);padding:0 16px;font:inherit;font-size:11px;cursor:pointer}.action:focus,.item:focus,.appnav button:focus{outline:1px solid var(--accent);outline-offset:2px}
+.action{height:38px;border:1px solid rgba(251,83,38,.55);background:var(--accent-soft);color:var(--text);padding:0 16px;font:inherit;font-size:11px;cursor:pointer}.action:focus,.item:focus,.appnav button:focus{outline:1px solid var(--focus-ring);outline-offset:2px}
 .state{display:inline-flex;align-items:center;gap:7px;color:var(--green);font-size:10px;letter-spacing:.08em}.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
 .tabrow{display:flex;gap:2px;border-bottom:1px solid var(--line);padding:0 18px}.tabrow button{border:0;background:transparent;color:var(--dim);font:inherit;font-size:11px;padding:14px 14px;cursor:pointer;position:relative}.tabrow button.active{color:var(--text)}.tabrow button.active:after{content:"";height:2px;position:absolute;bottom:-1px;left:10px;right:10px;background:var(--accent)}
 .equalizer{padding:24px 18px 28px;display:grid;grid-template-columns:repeat(5,1fr);gap:18px;min-height:245px}.band{display:flex;flex-direction:column;align-items:center;gap:9px}.band output{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}.band input{writing-mode:vertical-lr;direction:rtl;height:132px;width:22px;accent-color:var(--accent)}.band small{font-size:9px;color:var(--muted);letter-spacing:.08em}
@@ -84,7 +84,8 @@
 </main>
 <footer class="footer"><span>MGU22 APPLICATION UI · COMPONENT WORKBENCH · NO VEHICLE COMMANDS</span><span>PROVISIONAL VISUAL SKIN · SOURCE JOIN PENDING</span></footer>
 </div>
+<script src="mgu22-ui-theme.js"></script>
 <script src="mgu22-ui-components.js"></script>
-<script>window.MGU22UI.mount(document);</script>
+<script>window.MGU22Theme.apply(window.MGU22Theme.provisionalTheme);window.MGU22UI.mount(document);</script>
 </body>
 </html>
