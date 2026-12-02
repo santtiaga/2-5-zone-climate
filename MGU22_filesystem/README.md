@@ -75,3 +75,4 @@ These notes distinguish confirmed string-level observations from interpretations
 - [Ambient-colour, tile and spatial-control contracts](research/id8-ambient-color-tile-and-spatial-control-contracts-2026-12-02.md) — detailed palette/channel bindings, missing delivery coverage, 3-slot tile and compound slider contracts, and row/seat/tier spotlight coordinate families.
 
 - [Text classes, color registries and ColorBackground asset](research/id8-text-color-classes-and-colorbackground-asset-2026-12-02.md) — maps shared text-class parameter indirection, semantic system color tokens, exact ambient palette key families, and the recovered three-color ColorBackground shader/material delivery.
+- [ColorBackground shader reconstruction and token audit](research/id8-colorbackground-shader-and-token-audit-2026-12-02.md) — decoded the embedded GLSL, two-UV scalable quad, three-color blend intervals, mask/alpha behavior, and archive-wide coverage for shared layout/font tokens.
