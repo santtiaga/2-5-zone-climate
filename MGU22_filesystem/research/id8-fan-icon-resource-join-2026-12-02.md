@@ -112,3 +112,29 @@ The selective audit workflow completed successfully and produced a reproducible 
 - [ ] Resolve the formal RAMSES format-code-2 name from the source format registry.
 - [ ] Resolve parent applet consumers and the precise selected-state condition.
 - [ ] Integrate the verified regular outline/filled pair into the application shell and visually validate it.
+
+
+## Common icon framework and consumer scan (2026-12-02)
+
+The follow-up LFS extraction also recovered the common definitions:
+
+- `ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/Icon.pbw`
+- `ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_IconClasses.pbw`
+- `ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widgetasset/icon/icon.pbw`
+
+Decoded string observations:
+
+- `Icon.pbw` declares both `eWidgetType_Icon` and `eWidgetType_Image`, with Color, Visible, ImageId, Opacity, Brightness, TextureScaleU/V, ContainerActive, Appearance and preferred-size parameters.
+- `LT_IconClasses.pbw` defines reusable classes including Standard, Slider, Status, Checkbox, OnOffSwitch, Radiobutton, Inline, Large, App_Matrix, Nav_AdditionalInfo, Nav_ChargingType, ID8_2_Large and Dynamic. Most classes resolve width/height through named constants such as `IconClass_Standard_Width` and `IconClass_Standard_Height`.
+- The generic `widgetasset/icon/icon.pbw` exposes an Image-based asset contract with Color, Visible, Opacity, ContainerActive and ImageId.
+
+A raw-string scan of the recovered applet PBA corpus produced **no direct references** to `icon_Fan`, `icon_Fan_filled` or `icon_Fan_Small`. This is a negative string-level result only: it does not prove that the assets are unused, because consumers may refer through class/resource IDs, imported asset IDs, or runtime data rather than semantic filenames.
+
+The audit artifact now includes the source packages, decoder manifests, 2-channel preview reconstructions, the RGBA previews, the common icon PBWs, a consumer-scan report and an indexed contact sheet. See the [successful icon-audit workflow run](https://github.com/santtiaga/2-5-zone-climate/actions/runs/46919268108).
+
+## Remaining work after the common-framework pass
+
+1. Resolve the common Icon / IconClass parameter contract against the fan PBW's `Icon_Default` and `standard` fields.
+2. Search parent applet PBA instance records and AssetDB ID registries for indirect consumers; the semantic-name grep is not enough.
+3. Identify the formal RAMSES format-code-2 enum and validate LA interpretation against the renderer or an OEM capture.
+4. Integrate the outline/filled visual pair in the application shell only after the class and state mapping is understood.
