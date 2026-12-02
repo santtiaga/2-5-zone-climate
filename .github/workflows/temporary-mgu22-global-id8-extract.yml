@@ -142,23 +142,31 @@ jobs:
             pkg="$PKGROOT/$rel"
             [[ -f "$pkg/meshes.res" && -f "$pkg/meshes.res.attributes" ]] || continue
             safe="${rel//\//__}"
+            effect_args=()
+            if [[ -f "$pkg/effects.res" && -f "$pkg/effects.res.ids" ]]; then
+              effect_args=(--effects-res "$pkg/effects.res" --effects-ids "$pkg/effects.res.ids")
+            fi
             python3 tools/decode_ramses_27_compact_meshes.py "$pkg/meshes.res" \
               --attributes "$pkg/meshes.res.attributes" \
-              --out "$OUT/decoded-assets/$safe/mesh"
+              --out "$OUT/decoded-assets/$safe/mesh" "${effect_args[@]}"
             if [[ -f "$pkg/bitmaps.res" && -f "$pkg/bitmaps.res.ids" ]]; then
               python3 tools/decode_ramses_27_mipmap_bitmaps.py "$pkg/bitmaps.res" \
                 --ids "$pkg/bitmaps.res.ids" \
                 --out "$OUT/decoded-assets/$safe/bitmaps"
             fi
           done
-          # Decode seat-asset mesh/bitmap payloads separately from common widgetasset deliveries.
+          # Decode seat-asset mesh/bitmap/effect payloads separately from common widgetasset deliveries.
           SEATROOT="$OUT/id8/assetDB/high/3D/Assets/SeatComfort/FrontSeats"
           for d in ID8_SeatComfort_SeatBMW ID8_SeatComfort_Massage_LOW ID8_SeatComfort_Massage_HIGH; do
             pkg="$SEATROOT/$d"
             [[ -f "$pkg/meshes.res" && -f "$pkg/meshes.res.attributes" ]] || continue
+            effect_args=()
+            if [[ -f "$pkg/effects.res" && -f "$pkg/effects.res.ids" ]]; then
+              effect_args=(--effects-res "$pkg/effects.res" --effects-ids "$pkg/effects.res.ids")
+            fi
             python3 tools/decode_ramses_27_compact_meshes.py "$pkg/meshes.res" \
               --attributes "$pkg/meshes.res.attributes" \
-              --out "$OUT/decoded-assets/seatdb__$d/mesh"
+              --out "$OUT/decoded-assets/seatdb__$d/mesh" "${effect_args[@]}"
             if [[ -f "$pkg/bitmaps.res" && -f "$pkg/bitmaps.res.ids" ]]; then
               if ! python3 tools/decode_ramses_27_mipmap_bitmaps.py "$pkg/bitmaps.res" \
                 --ids "$pkg/bitmaps.res.ids" \
