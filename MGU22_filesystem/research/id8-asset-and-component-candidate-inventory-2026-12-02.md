@@ -274,3 +274,17 @@ See [Selectionbar color and cross-applet FID audit](id8-selectionbar-color-and-c
 | FID `0x50000911` | candidate | all-archive PBA byte scan | Only climate Selectionbar PBA occurrence found in this archive |
 
 **Caution:** raw four-byte matches are not semantic joins. They are candidate PBA locations; do not assume every match is an icon field or map these values directly to AssetDB packages. The full report records the scan scope, filenames and evidence boundary.
+
+
+## Cross-applet FID distribution and system palette — pass 16
+
+See [cross-applet resource-FID distribution and system palette audit](id8-cross-applet-resource-fid-distribution-and-system-palette-audit-2026-12-02.md).
+
+| Candidate / mechanism | Relevance | Evidence state | Updated finding |
+|---|---|---|---|
+| `0x50000137` | candidate / high-value ventilation anchor | full 6,406-entry archive; exact PBA byte scan | 15 occurrences across 8 PBAs; climate main-player authored override anchors it to `IconVentilation`, but non-climate semantics remain unassigned |
+| `0x5000002A` | candidate | full archive; exact PBA byte scan | 20 occurrences across 14 PBAs spanning parking, device list, climate, My Modes, FESRUEKO, personalization, Alexa and MPP |
+| `0x50000911` | candidate | full archive; exact PBA byte scan | One occurrence, in the climate Selectionbar PBA |
+| `system_colorregistry.pbc` | candidate / shared UI palette | decoded 253-byte PBC | Ten generic serialized color values; not a Selectionbar-specific state palette, and runtime channel order remains to be verified |
+
+**Evidence boundary:** numeric PBA byte recurrence is not a semantic resource join. Preserve the component/parameter context and join to AssetDB/RES/IDS before assigning an icon name or using a state variant.
