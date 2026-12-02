@@ -35,3 +35,25 @@ Applied the accumulated cross-application ID8 research to the browser Native She
 3. Decode titlebar, list/table, dropdown, focus and selection animation resources from unrelated applet families to avoid climate-only assumptions.
 4. Decode UITheme/Hmicolor/ColorRegistryUpdateService contracts and theme registry payloads before replacing provisional token values.
 5. Compare the rendered browser page with a real MGU22 screenshot/on-device capture and tune geometry only from measured evidence.
+
+ 
+### Background, surface and material pass (2026-12-03)
+
+The Native Shell now applies a more deliberate layered material treatment, based on the existing design-system requirements rather than pretending that a decoded global BMW wallpaper or texture has been found.
+
+**Research-backed direction already present in this repository**
+- `docs/mgu22-ui-design-system.md`: neutral charcoal base, vertical/radial luminance, graphite surfaces, restrained translucent highlights, low-contrast graphite panel gradient, fine cool separators, short angled/faceted highlight and explicit avoidance of heavy shadows, large radii and nested SaaS cards.
+- `research/mgu22_colorregistry_default_climate_tokens.json`: the default ID8 ColorRegistry contains 948 definitions. The exact source token `Content_Button_Background` is `#060D13`; climate-specific neutral slider backgrounds include `#17191A` and `#3E4145`. These are used only in their semantic scope: the button token as the base of OEM-control examples, and climate slider colors as named climate references, not as universal app background tokens.
+- `docs/mgu22-global-hmi-rendering-research.md`: UITheme, Hmicolor and ColorRegistryUpdateService are distinct service families in the captured filesystem, but their exact contracts and ownership of global surfaces/palette remain unresolved.
+
+**Changes in this pass**
+- Added layered charcoal illumination to the page and app frame: restrained radial lift, vertical falloff and low-opacity faceted sheen.
+- Made the main workspace read as one continuous graphite plane with a fine perimeter, top-edge glint and restrained split between content and detail rail; avoided nested cards and heavy drop shadows.
+- Refined header, rows, inset surfaces and DirectTouchButton examples with low-contrast edge highlights and separators.
+- Applied the exact `Content_Button_Background` source value only as the base material for the OEM-control example buttons. The overlay and bevel treatment remains project-authored CSS.
+
+**Evidence boundary**
+No global OEM background bitmap, generic panel texture, universal surface gradient or exact window-chrome shader has yet been joined to a shared application consumer. The new background and panel materials are an evidence-led reconstruction of the documented design direction, not recovered OEM texture assets or a pixel-exact claim. The climate slider background tokens are not generalized to all applications.
+
+**Next source-recovery target**
+Inspect shared ID8 widget/resource families and cross-applet PBW/PBA/PBX joins for title/header backgrounds, selection surfaces, list/table stripline, focus/pressed transitions and shared shader/effect assets. Decode UITheme/Hmicolor/ColorRegistryUpdateService contracts before replacing any provisional global palette values.
