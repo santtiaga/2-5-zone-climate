@@ -83,7 +83,19 @@ Its `widget.pbw` identifies a generated/model widget named `SeatGrafix`, with mo
 - Rueko/massage overlay;
 - seven independent highlight surfaces: backrest, backrest tilt, backrest width, headrest, lumbar, seat and seat cushion.
 
-The seven highlight surfaces are independent geometry nodes rather than one monolithic highlight mesh. The decoded mesh attribute manifest contains seven unique descriptors reused by these shapes; each listed shape is a quad with four vertices and a six-index/two-triangle index buffer. This is a layered spatial-control composition.
+The seven highlight surfaces are independent scene nodes, but they share the same quad vertex buffer, UV rectangle and six-index/two-triangle index buffer. Their visible differences come from distinct per-zone texture inputs, not seven separately sculpted polygon outlines. The PBX material wiring provides an exact zone-to-texture join:
+
+| Highlight scene node | Shader node | Texture |
+|---|---|---|
+| `HL_Seat_OverShape` | `WI_HwShader61` | `WI_Texture2d46_bitmap` |
+| `HL_SeatCushion_OverShape` | `WI_HwShader62` | `WI_Texture2d47_bitmap` |
+| `HL_Backrest_OverShape` | `WI_HwShader63` | `WI_Texture2d48_bitmap` |
+| `HL_BackrestWidth_OverShape` | `WI_HwShader64` | `WI_Texture2d49_bitmap` |
+| `HL_Headrest_OverShape` | `WI_HwShader65` | `WI_Texture2d50_bitmap` |
+| `HL_Lumbar_OverShape` | `WI_HwShader66` | `WI_Texture2d51_bitmap` |
+| `HL_BackrestTilt_OverShape` | `WI_HwShader67` | `WI_Texture2d52_bitmap` |
+
+This is a layered spatial-control composition: a shared rectangular surface is reused seven times, with each shader/texture pair providing the zone-specific artwork.
 
 The scene also contains separate rendering/shadow materials and named custom shader nodes `WI_HwShader61` through `WI_HwShader67`, plus `WI_HwShader69`. The recovered `effects.res` exposes the material shader sources for the seat shadow and overlay materials. The overlay fragment path samples two textures, mixes them using a blend uniform and applies opacity; the shadow path samples a texture and scales its alpha by opacity. The custom HW shader source for the seven highlight nodes is not present in the two decoded material programs, so their exact color/focus equations remain unresolved.
 
