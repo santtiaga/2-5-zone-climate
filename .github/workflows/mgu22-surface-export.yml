@@ -75,6 +75,14 @@ jobs:
             strings "$p" >> "$OUT/PBA_STRINGS.txt"
             echo >> "$OUT/PBA_STRINGS.txt"
           done
+          mkdir -p "$OUT/decoded-pba"
+          : > "$OUT/PBA_INSTANCE_SUMMARY.txt"
+          for p in "$OUT/source/ivi-pba"/*.pba; do
+            name="$(basename "$p" .pba)"
+            python3 tools/inspect_mgu_pba_instances.py "$p" \
+              --json "$OUT/decoded-pba/$name.json" --summary \
+              >> "$OUT/PBA_INSTANCE_SUMMARY.txt" || echo "PBA parse failed: $name"
+          done
           for name in ColorBackground DirectTouchButton GraphicFrame GraphicFrameReflection BasicButtonRound BasicList BasicPopup BasicToolbelt Checkbox Radiobutton Textflat PanelBackground StageBackground ShadowArea ShadowGraphic TouchAreaSeparators LT_Button_DTB LT_Button_SelectionBar LT_List_SelectionBar LT_State_SelectionBar SelectionbarBackgroundSharedProxy SelectionbarBackAreaSharedProxy ImportBackgroundOverlay ImportStageBackground ImportShadow ImportPanels ImportPanelsPopup ImportSurfaceId ImportForegroundElements ImportAnimationClass_Tablet_SelectionBar ImportMenuBarPanel ImportBackArrowPanel ImportArrow LT_Titlebar LT_Button_Controlbar LT_Button_SelectionBar LT_State_Controlbar LT_State_SelectionBar LT_State_Popup_Selectionbar LT_List_SelectionBar LT_List_Controlbar LT_Button_ValueList_Controlbar LT_State_SeatSettings LT_Table_SeatSettings LT_Table_Equalizer LT_Table_MyModes LT_Table_Graphic LT_Tile_Graphic ImportTitlebarSlot ImportTitlebarOverwrite TitlebarSharedProxy; do
             cp "$IVI/$name.pbw" "$OUT/source/ivi-widget/"
           done
