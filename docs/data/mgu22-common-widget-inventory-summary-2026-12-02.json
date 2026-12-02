@@ -1,0 +1,239 @@
+{
+  "format": "mgu22-common-widget-inventory-summary-v1",
+  "date": "2026-12-02",
+  "provenance": {
+    "workflow_run": 46757616093,
+    "artifact_id": 15546046770,
+    "source": "ivi/common/id8/widget/"
+  },
+  "corpus": {
+    "pbw_files": 653,
+    "decoded": 653,
+    "wire_errors": 0,
+    "root_layouts": {
+      "field_1_only": 532,
+      "field_2_only": 76,
+      "fields_1_and_2": 45
+    },
+    "provisional_non_launcher_candidates": 608,
+    "excluded_launcher_family_files": 45
+  },
+  "import_scan": {
+    "unique_import_symbols": 212,
+    "total_occurrences": 1110,
+    "filename_resolved_in_same_directory": 4,
+    "warning": "Import symbols are logical module references; failure to match a PBW basename in this one directory does not prove that the module is absent from the filesystem."
+  },
+  "common_imports": [
+    {
+      "symbol": "ImportAnimationClass_ScrollAreaContent_Bindings",
+      "occurrences": 105
+    },
+    {
+      "symbol": "ImportAnimationClass_ScrollAreaContent_VerticalList",
+      "occurrences": 96
+    },
+    {
+      "symbol": "ImportTextClass_Color_List_Primary",
+      "occurrences": 64
+    },
+    {
+      "symbol": "ImportTextClass_ColorAsExternal_List_Primary",
+      "occurrences": 53
+    },
+    {
+      "symbol": "ImportTabletBasic",
+      "occurrences": 31
+    },
+    {
+      "symbol": "ImportTabletRenderPasses",
+      "occurrences": 30
+    },
+    {
+      "symbol": "ImportTabletAnimationStandard_Bindings",
+      "occurrences": 26
+    },
+    {
+      "symbol": "ImportTabletAnimationStandard",
+      "occurrences": 25
+    },
+    {
+      "symbol": "ImportShadow",
+      "occurrences": 21
+    },
+    {
+      "symbol": "ImportCursor",
+      "occurrences": 19
+    }
+  ],
+  "application_examples": [
+    {
+      "pbw": "LT_State_ListTable",
+      "root_fields": {
+        "1": 9
+      },
+      "widget_types": [
+        "eWidgetType_StaticArea",
+        "eWidgetType_ListBasic",
+        "eWidgetType_ExternalSceneWrapperNoOffset",
+        "eWidgetType_TouchAreaSeparator_EventList",
+        "eWidgetType_TouchAreaSeparatorHorizontal",
+        "eWidgetType_FilterBar",
+        "eWidgetType_Stripline",
+        "eWidgetType_DirectTouchButtonNavi"
+      ],
+      "parameter_tokens": 36,
+      "imports": 3
+    },
+    {
+      "pbw": "LT_State_SeatSettings",
+      "root_fields": {
+        "1": 4,
+        "2": 1
+      },
+      "widget_types": [
+        "eWidgetType_TabletCursor",
+        "eWidgetType_StaticAreaSeatTable",
+        "eWidgetType_StaticAreaButtons",
+        "eWidgetType_GeneralStaticAreaSeat",
+        "eWidgetType_StaticArea"
+      ],
+      "parameter_tokens": 13,
+      "imports": 17
+    },
+    {
+      "pbw": "LT_State_PlayerLiveCar",
+      "root_fields": {
+        "1": 1
+      },
+      "widget_types": [
+        "eWidgetType_PlayerBasic",
+        "eWidgetType_StaticArea",
+        "eWidgetType_Vehicle_Content",
+        "eWidgetType_SelectionBarBackgroundProxy"
+      ],
+      "parameter_tokens": 19,
+      "imports": 0
+    },
+    {
+      "pbw": "LT_Table_Equalizer",
+      "root_fields": {
+        "1": 2
+      },
+      "widget_types": [
+        "eWidgetType_Equalizer",
+        "eWidgetType_Internal_Textclass_Equalizer",
+        "eWidgetType_Asset"
+      ],
+      "parameter_tokens": 43,
+      "imports": 0
+    },
+    {
+      "pbw": "LT_Table_Efficiency",
+      "root_fields": {
+        "1": 2
+      },
+      "widget_types": [
+        "eWidgetType_EfficiencySlider",
+        "eWidgetType_Asset",
+        "eWidgetType_Stripline_JourneyInfo"
+      ],
+      "parameter_tokens": 4,
+      "imports": 0
+    },
+    {
+      "pbw": "LT_Table_MyModes",
+      "root_fields": {
+        "1": 1,
+        "2": 1
+      },
+      "widget_types": [
+        "eWidgetType_Asset",
+        "eWidgetType_Progressbar_Continuous"
+      ],
+      "parameter_tokens": 15,
+      "imports": 1
+    },
+    {
+      "pbw": "LT_Button_Dropdown",
+      "root_fields": {
+        "1": 1
+      },
+      "widget_types": [
+        "eWidgetType_InputFieldDropdown",
+        "eWidgetType_Internal_DropDown_InInputField",
+        "eWidgetType_ValueList"
+      ],
+      "parameter_tokens": 8,
+      "imports": 7
+    },
+    {
+      "pbw": "LT_Button_ValueList",
+      "root_fields": {
+        "1": 2
+      },
+      "widget_types": [
+        "eWidgetType_Button_ValueListWithTouch",
+        "eWidgetType_ValueList"
+      ],
+      "parameter_tokens": 4,
+      "imports": 2
+    },
+    {
+      "pbw": "LT_Slider",
+      "root_fields": {
+        "1": 12
+      },
+      "widget_types": [
+        "eWidgetType_SliderLeftButton_Standard",
+        "eWidgetType_SliderBar_Horizontal",
+        "eWidgetType_SliderRightButton_Standard",
+        "eWidgetType_SliderBar_Volume",
+        "eWidgetType_SliderBar_Alev4"
+      ],
+      "parameter_tokens": 8,
+      "imports": 7
+    },
+    {
+      "pbw": "BasicList",
+      "root_fields": {
+        "1": 1
+      },
+      "widget_types": [
+        "eWidgetType_ListBasic",
+        "eWidgetType_TabletCursor"
+      ],
+      "parameter_tokens": 25,
+      "imports": 13
+    },
+    {
+      "pbw": "BasicPlayer",
+      "root_fields": {
+        "1": 1
+      },
+      "widget_types": [
+        "eWidgetType_PlayerBasic",
+        "eWidgetType_TabletCursor"
+      ],
+      "parameter_tokens": 17,
+      "imports": 14
+    },
+    {
+      "pbw": "BasicPopup",
+      "root_fields": {
+        "1": 1
+      },
+      "widget_types": [
+        "eWidgetType_TabletCursor"
+      ],
+      "parameter_tokens": 11,
+      "imports": 12
+    }
+  ],
+  "evidence_limits": [
+    "Raw protobuf wire parsing is verified; nested field semantics remain partially unresolved.",
+    "Filename-based launcher exclusion is a provisional scope filter, not an OEM classification.",
+    "Import-name occurrences are not yet joined to their canonical source paths or runtime module loader.",
+    "No pixel-accurate geometry or live runtime behavior is inferred from this inventory."
+  ]
+}
