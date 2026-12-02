@@ -54,6 +54,8 @@ jobs:
           IVI=MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget
           OUT=/tmp/mgu22-native-surfaces
           mkdir -p "$OUT/source/widgetasset/deliveries" "$OUT/source/ivi-widget" "$OUT/decoded-bitmaps"
+          cp "MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc" "$OUT/source/colorregistry.ptc"
+          strings "$OUT/source/colorregistry.ptc" > "$OUT/COLORREGISTRY_STRINGS.txt"
           for name in colorbackground background panel directtouch tiles tilesshadow radiobutton rangehorizont slider textflat touchseparator stripline masterline buttonbarslider; do
             cp -R "$ROOT/$name" "$OUT/source/widgetasset/deliveries/"
           done
