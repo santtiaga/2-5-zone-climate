@@ -50,7 +50,11 @@ This is an app-level design system inspired by the visual language of BMW iDrive
 
 
 
-### Verified OEM resource extraction (2026-12-03)
+#
+
+The Native Shell background/surface refinement adds layered charcoal illumination, a continuous graphite workspace plane, restrained edge glints/faceting and source-scoped `Content_Button_Background` (`#060D13`) for OEM-control examples. Global window materials remain reconstructed project CSS; no shared OEM background texture or universal surface shader has yet been confirmed. Details and evidence boundaries: [Native Shell visual refinement](docs/mgu22-native-shell-visual-refinement-2026-12-03.md).
+
+## Verified OEM resource extraction (2026-12-03)
 
 The focused MGU22 export now hydrates and inspects the BMWTNAutomotive font family and the default ID8 ColorRegistry. The extracted `colorregistry.ptc` contains 948 color definitions; climate tokens and their source hash are recorded in `research/mgu22_colorregistry_default_climate_tokens.json`. Font metadata and hashes are in `research/mgu22_font_family_inventory.json`. The Adaptive/Sport/My Mode registry variants are exported but still require decoding. Proprietary font binaries are not copied into the public browser preview; their metrics are used as evidence for future typography work.
 
