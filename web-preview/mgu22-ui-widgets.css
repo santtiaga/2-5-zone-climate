@@ -8,4 +8,8 @@
 .transport-button{width:42px;height:42px;padding:0}
 .transport-button [data-icon]{display:grid;place-items:center}
 .detail-row[data-widget-family="value-row"] small{margin-left:auto;color:var(--muted);font-size:10px}
-\n.seat-widget-grid{display:flex;flex-wrap:wrap;gap:12px;padding:20px}\n.seat-widget-grid .seat-control{flex:1 1 145px;flex-direction:column;min-height:110px}\n.seat-widget-grid .seat-control output{margin:0}\n.media-transport{padding:10px 12px}\n
+
+.seat-widget-grid{display:flex;flex-wrap:wrap;gap:12px;padding:20px}
+.seat-widget-grid .seat-control{flex:1 1 145px;flex-direction:column;min-height:110px}
+.seat-widget-grid .seat-control output{margin:0}
+.media-transport{padding:10px 12px}
