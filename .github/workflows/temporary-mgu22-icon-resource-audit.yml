@@ -1,0 +1,69 @@
+name: Temporary MGU22 icon resource audit
+
+on:
+  push:
+    branches:
+      - research/mgu22-resource-id-joins
+    paths:
+      - .github/workflows/temporary-mgu22-icon-resource-audit.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-icon-resources:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout research branch without bulk LFS download
+        uses: actions/checkout@v4
+        with:
+          ref: research/mgu22-resource-id-joins
+          lfs: false
+
+      - name: Pull original ID8 icon AssetDB payloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          ROOT="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default"
+          git lfs pull --include="$ROOT/**"
+          test -d "$ROOT"
+          mkdir -p "$RUNNER_TEMP/icon-audit"
+          find "$ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort > "$RUNNER_TEMP/icon-audit/icon-folders.txt"
+          find "$ROOT" -type f -printf '%P\t%s bytes\n' | sort > "$RUNNER_TEMP/icon-audit/file-manifest.txt"
+          : > "$RUNNER_TEMP/icon-audit/semantic-hits.txt"
+          while IFS= read -r -d '' f; do
+            if strings -a "$f" 2>/dev/null | grep -iE 'fan(_filled)?|blower|ventilat|air.?flow|air.?distribution' >/tmp/icon-hit-lines.txt; then
+              {
+                echo "### $f"
+                cat /tmp/icon-hit-lines.txt
+                echo
+              } >> "$RUNNER_TEMP/icon-audit/semantic-hits.txt"
+            fi
+          done < <(find "$ROOT" -type f \( -name '*.ids' -o -name '*.pbw' -o -name '*.pbx' -o -name '*.json' -o -name '*.xml' \) -print0)
+          # Preserve complete source packages for every semantic hit so RES/IDS/PBW joins remain reproducible.
+          while IFS= read -r f; do
+            [[ "$f" == "### "* ]] || continue
+            src="${f#\#\#\# }"
+            rel="${src#"$ROOT"/}"
+            pkg="${rel%%/*}"
+            [[ -n "$pkg" ]] && mkdir -p "$RUNNER_TEMP/icon-audit/packages/$pkg"
+          done < "$RUNNER_TEMP/icon-audit/semantic-hits.txt"
+          while IFS= read -r f; do
+            [[ "$f" == "### "* ]] || continue
+            src="${f#\#\#\# }"
+            rel="${src#"$ROOT"/}"
+            pkg="${rel%%/*}"
+            [[ -n "$pkg" ]] && cp -a "$ROOT/$pkg" "$RUNNER_TEMP/icon-audit/packages/" 2>/dev/null || true
+          done < "$RUNNER_TEMP/icon-audit/semantic-hits.txt"
+          cp -a "$ROOT" "$RUNNER_TEMP/icon-audit/class_default"
+          cd "$RUNNER_TEMP"
+          zip -qr mgu22-icon-resource-audit.zip icon-audit
+
+      - name: Upload icon inspection artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-icon-resource-audit
+          path: ${{ runner.temp }}/mgu22-icon-resource-audit.zip
+          retention-days: 7
