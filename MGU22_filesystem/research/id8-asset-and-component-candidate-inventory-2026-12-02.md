@@ -148,3 +148,20 @@ See [climate applet screen composition](id8-climate-applet-screen-composition-20
 | LT_Table_Climate_8_2_Automatic / Manual | high-value | main-player PBA references | Separate automatic and manual climate compositions |
 | LT_Button_Climate_8_2_Manual_* | high-value | main-player PBA references | Manual control-button family for seat/ventilation/demister zones |
 | LT_Slider_Climate_8_2_Manual_Left/Right/Center | high-value | main-player PBA references | Three manual slider placements/variants |
+
+
+## Embedded-app and spatial-light OEM components (2026-12-02 passes 06–07)
+
+| Candidate | Relevance | Evidence state | Reusable properties / dependencies |
+|---|---|---|---|
+| LT_State_ListTable in vehicle settings | high-value | confirmed PBA consumer | Same list-table grammar as rear climate; 1-row/2-row buttons, checkbox, preview and titlebar |
+| LT_Tile_3DTB | high-value | PBA consumers + PBW decoded | BasicTile with up to 3 independently configured DirectTouchButton subwidgets, mask/fullscreen graphic and shadow passes |
+| LT_Tile_MyModes | high-value | PBA consumer + PBW decoded | Header/Subhead typography, title/active text, Masterline, icon/artwork and nested DTB |
+| LT_Button_Labeled_ColorCard | high-value | PBA consumer + PBW decoded | ColorCard asset, label, selected/checked/opacity state, 3 color channels, ambient palette sets |
+| LT_PreviewTable_AmbientLight | high-value | PBA consumer + PBW decoded | AmbientColorPreview asset, Color1–4, background/accent brightness, scale/opacity and ReducedWhileDriving |
+| LT_PreviewTable_Flexlight | high-value | PBA consumer + PBW decoded | Flexlight preview with size/temperature/brightness/reflection |
+| LT_Table_InteriorLight | high-value | PBA consumer + PBW decoded | Vehicle graphic asset, render pass and geometry tied to Global_ClimateAreaHeight |
+| LT_Button_Spotlight | high-value | PBA consumer + PBW decoded | Round spatial button, state/icon/color and E2/E3 row/side/tier position mapping |
+| LT_Tile_Slider | high-value | PBA consumer + PBW decoded | Vertical tile slider with optional icon actions, increase/decrease controls, value/filling/focus states |
+| LT_Tile_MyModes fullscreen artwork pattern | high-value | 50 PBAs surveyed | Separate fullscreen-with-bar artwork state and mode-specific tables/artwork assets |
+| LT_State_Wide_Bar_Tiles | high-value | cross-applet PBA evidence | Shared wide-bar tile shell used by My Modes, interior and exterior lighting |
