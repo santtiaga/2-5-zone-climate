@@ -78,3 +78,4 @@ These notes distinguish confirmed string-level observations from interpretations
 - [ColorBackground shader reconstruction and token audit](research/id8-colorbackground-shader-and-token-audit-2026-12-02.md) — decoded the embedded GLSL, two-UV scalable quad, three-color blend intervals, mask/alpha behavior, and archive-wide coverage for shared layout/font tokens.
 
 - [Fan icon default/filled resource pair](research/id8-fan-icon-resource-join-2026-12-02.md) — decoded 84×84 outline/filled/small fan variants, exact RES/IDS IDs and LFS hashes, common Icon/IconClass contracts, and the applet-consumer scan.
+- [ID8 menu-large icon family](research/id8-menu-large-icon-family-2026-12-02.md) — separate 92-package `class_menu_large` collection, dedicated Fan/Navigation/Settings/DriveSettings/seat/media icons, and guidance not to confuse menu-large assets with compact sidebar icons.
