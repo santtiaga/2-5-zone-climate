@@ -43,9 +43,9 @@ jobs:
           # Create transparent previews for 2-channel luminance/alpha payloads and an indexed contact sheet.
           python3 - <<'PY'
           from pathlib import Path
-          import json
+          import json, os
           from PIL import Image, ImageDraw
-          root = Path("$RUNNER_TEMP") / "icon-audit" / "decoded"
+          root = Path(os.environ["RUNNER_TEMP"]) / "icon-audit" / "decoded"
           names = ["icon_Fan", "icon_Fan_filled", "icon_Fan_Small", "icon_Climate_AC", "icon_Climate_Airdistribution"]
           tiles = []
           for name in names:
@@ -74,7 +74,7 @@ jobs:
               sheet.paste(image.resize((100, 100), Image.Resampling.NEAREST), (x + 40, 40), image.resize((100, 100), Image.Resampling.NEAREST))
               draw.text((x + 8, 150), name, fill=(240, 240, 240))
               draw.text((x + 8, 168), f"{item['width']}x{item['height']} fmt={item['format_code']}", fill=(185, 190, 195))
-          sheet.save(Path("$RUNNER_TEMP") / "icon-audit" / "icon-contact-sheet.png")
+          sheet.save(Path(os.environ["RUNNER_TEMP"]) / "icon-audit" / "icon-contact-sheet.png")
           PY
           find "$OUT" -type f -print0 | sort -z | xargs -0 sha256sum > "$OUT/SHA256SUMS.txt"
           find "$OUT" -type f | sort > "$OUT/FILE-MANIFEST.txt"
