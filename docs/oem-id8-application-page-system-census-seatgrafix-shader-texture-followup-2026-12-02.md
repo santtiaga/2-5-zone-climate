@@ -87,19 +87,33 @@ The seven highlight surfaces are independent geometry nodes rather than one mono
 
 The scene also contains separate rendering/shadow materials and named custom shader nodes `WI_HwShader61` through `WI_HwShader67`, plus `WI_HwShader69`. The recovered `effects.res` exposes the material shader sources for the seat shadow and overlay materials. The overlay fragment path samples two textures, mixes them using a blend uniform and applies opacity; the shadow path samples a texture and scales its alpha by opacity. The custom HW shader source for the seven highlight nodes is not present in the two decoded material programs, so their exact color/focus equations remain unresolved.
 
-## SeatBMW bitmap payload format: decoder boundary discovered
+## SeatBMW bitmap payload format: RGBA8 mip chains recovered
 
-The SeatBMW `bitmaps.res` contains 13 named bitmap records. Unlike the already-decoded common-widget bitmap subset, the payload records in this package do not all use the same fixed header length. Calculating the header length from the resource record size yields 49, 81 or 85 bytes depending on the record. A fixed 49-byte payload offset therefore fails for most SeatBMW records.
+The SeatBMW `bitmaps.res` contains 13 named bitmap records. Their payload headers are not a single fixed size: deriving each header length as `record_size - payload_size` yields 49, 81 or 85 bytes. A fixed 49-byte offset therefore misreads most records. All 13 LZ4 payloads decompress successfully when the per-record header length is used.
 
-A variable-header extraction recovered all 13 LZ4 payloads and their raw SHA-256 values. Four records have conventional RGBA byte counts and were exported as PNG:
-- `WI_Texture2d68_bitmap`, 512×512 RGBA;
-- `WI_Texture2d69_bitmap`, 512×512 RGBA;
-- `WITex_Seat_Shadow_bitmap`, 960×315 RGBA;
-- `WITex_Seat_Shadow1_bitmap`, 960×315 RGBA.
+The apparent non-RGBA byte counts are explained by mipmaps. For nine records, the raw payload size exactly equals four bytes per pixel summed across the complete mip dimension chain (successive floor-halving down to 1×1). Four records contain only the base RGBA level. Thus all 13 records are consistent with RGBA8 pixel data; nine carry full mip chains and four are single-level.
 
-The remaining nine records have raw payload sizes that do not divide into ordinary 3- or 4-byte pixels at their declared dimensions. They are retained as raw payloads and are not mislabeled as decoded PNGs. Their exact GPU texture encoding (and any block layout/mipmap interpretation) remains unknown. The named `__ALA___WITex_Seat_Rendering_bitmap` and `__ALA___WITex_Seat_Rendering1_bitmap` records are likely central to the seat artwork, but their raw payloads need a format-aware decoder before visual reconstruction.
+| Texture | Base dimensions | RGBA levels |
+|---|---:|---:|
+| `WI_Texture2d50_bitmap` | 320×260 | 9 |
+| `WI_Texture2d49_bitmap` | 480×420 | 9 |
+| `WI_Texture2d52_bitmap` | 400×400 | 9 |
+| `WI_Texture2d68_bitmap` | 512×512 | 1 |
+| `WITex_Seat_Shadow_bitmap` | 960×315 | 1 |
+| `__ALA___WITex_Seat_Rendering_bitmap` | 960×960 | 10 |
+| `WI_Texture2d51_bitmap` | 340×420 | 9 |
+| `WI_Texture2d48_bitmap` | 620×700 | 10 |
+| `WITex_Seat_Shadow1_bitmap` | 960×315 | 1 |
+| `__ALA___WITex_Seat_Rendering1_bitmap` | 512×512 | 10 |
+| `WI_Texture2d69_bitmap` | 512×512 | 1 |
+| `WI_Texture2d47_bitmap` | 640×420 | 10 |
+| `WI_Texture2d46_bitmap` | 640×860 | 10 |
 
-This finding is important: the generic bitmap decoder should not be silently changed to assume one global header size or one global pixel layout. A follow-up should add a format-aware path with per-record validation and preserve raw bytes/hashes.
+The two `__ALA___WITex_Seat_Rendering*` textures now export as ordinary top-level RGBA images. They are clearly seat-artwork texture atlases, not opaque or proprietary pixel formats. The shadow textures also decode as RGBA. The remaining named `WI_Texture2d*` images are decoded the same way, with each mip level emitted separately.
+
+A new reproducible decoder, `tools/decode_ramses_27_mipmap_bitmaps.py`, derives the header length per record, validates the payload header against the TOC/index, decompresses LZ4, detects exact RGBA8 mip prefixes by byte count, and exports each level as PNG. Unknown layouts are preserved as raw bytes instead of being guessed. The helper tests cover full chains, single levels, partial prefixes and unresolved sizes in `tests/test_ramses_27_mipmap_bitmaps.py`; the test is included in the repository test workflow.
+
+This replaces the earlier provisional interpretation that nine payloads had unknown GPU pixel formats. The mip-chain explanation is directly supported by exact byte-count equality for all nine multi-level records and successful RGBA image export.
 
 ## Reusable application design-system conclusions
 
