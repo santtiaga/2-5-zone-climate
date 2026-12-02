@@ -28,6 +28,7 @@ jobs:
           git lfs install
           ROOT="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default"
           git lfs pull --include="$ROOT/icon_Fan/**,$ROOT/icon_Fan_filled/**,$ROOT/icon_Fan_Small/**,$ROOT/icon_Climate_AC/**,$ROOT/icon_Climate_Airdistribution/**"
+          python3 -m pip install --user lz4 pillow
           OUT="$RUNNER_TEMP/icon-audit"
           mkdir -p "$OUT/source" "$OUT/decoded"
           for d in icon_Fan icon_Fan_filled icon_Fan_Small icon_Climate_AC icon_Climate_Airdistribution; do
