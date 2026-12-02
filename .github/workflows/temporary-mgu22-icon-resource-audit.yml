@@ -31,8 +31,7 @@ jobs:
           W="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget"
           AS="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widgetasset"
           APPLET="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet"
-          DB="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/db"
-          git lfs pull --include="$ROOT/icon_Fan/**,$ROOT/icon_Fan_filled/**,$ROOT/icon_Fan_Small/**,$ROOT/icon_Climate_AC/**,$ROOT/icon_Climate_Airdistribution/**,$MENU/icon_Menu_Large_Fan/**,$MENU/icon_Menu_Large_Navigation/**,$MENU/icon_Menu_Large_Settings/**,$MENU/icon_Menu_Large_DriveSettings/**,$MENU/icon_Menu_Large_LeftSeat/**,$MENU/icon_Menu_Large_RearSeatView/**,$MENU/icon_Menu_Large_RadioPresets/**,$MENU/icon_Menu_Large_ShortMessages/**,$MENU/icon_Menu_Large_MyModes/**,$W/Icon.pbw,$W/LT_IconClasses.pbw,$AS/icon/icon.pbw,$APPLET/**/*.pba,$DB/sqltext.db,$DB/sqlspeech.db"
+          git lfs pull --include="$ROOT/**,$MENU/**,$W/Icon.pbw,$W/LT_IconClasses.pbw,$AS/icon/icon.pbw,$APPLET/**,**/sqltext.db,**/sqlspeech.db"
           python3 -m pip install --user lz4 pillow
           OUT="$RUNNER_TEMP/icon-audit"
           mkdir -p "$OUT/source" "$OUT/decoded" "$OUT/common-widget" "$OUT/applet-pba" "$OUT/pba-json" "$OUT/db"
@@ -64,14 +63,9 @@ jobs:
               except Exception as e: out.append(f"OPEN_ERROR {e}")
           open(sys.argv[3],"w").write("\n".join(out))
           PYSQL
-          for f in hmicorefunctionbar.pba hmicoremenu.pba hmicoregeneral.pba; do
-            cp "$COMMON_APPLET/$f" "$OUT/applet-pba/"
-            if python3 tools/inspect_mgu_pba_instances.py "$COMMON_APPLET/$f" --json "$OUT/pba-json/$f.json" --summary > "$OUT/pba-json/$f.summary.txt" 2> "$OUT/pba-json/$f.stderr.txt"; then
-              echo "OK $f" >> "$OUT/pba-json/PARSE-STATUS.txt"
-            else
-              echo "ERROR $f (see $f.stderr.txt)" >> "$OUT/pba-json/PARSE-STATUS.txt"
-            fi
-          done
+          else
+            echo "SQLite databases not found under extracted filesystem" > "$OUT/db/DB-STATUS.txt"
+          fi
           : > "$OUT/fan-applet-consumer-hits.txt"
           while IFS= read -r -d '' f; do
             if strings -a "$f" 2>/dev/null | grep -iE 'icon_Fan(_filled)?|icon_Fan_Small' >/tmp/fan-pba-hits.txt; then
@@ -141,4 +135,4 @@ jobs:
           name: mgu22-icon-resource-audit
           path: ${{ runner.temp }}/mgu22-icon-resource-audit.zip
           retention-days: 7
-# Manual audit trigger
+# Expanded audit: parse every applet PBA and discover SQLite DB paths dynamically.
