@@ -82,13 +82,16 @@ The canonical published preview path is `web-preview/mgu22-native-shell.html`. I
 
 ## Next safe implementation steps
 
-1. Replace generic icon placeholders with resource-backed OEM assets only after resolving resource IDs and source packages.\n2. Replace the provisional token set with source-backed theme values only after UITheme/Hmicolor contracts are decoded; keep evidence metadata attached to each token set.
+1. Replace generic icon placeholders with resource-backed OEM assets only after resolving resource IDs and source packages.
+2. Replace the provisional token set with source-backed theme values only after UITheme/Hmicolor contracts are decoded; keep evidence metadata attached to each token set.
 3. Continue consolidating component behavior and accessibility states in the shared project-side layer, keeping it distinct from recovered OEM classes.
 4. Join the common application PBW imports to RES/IDS/PBX/attributes/PBVAR/PBC/PBCONST resources. Prioritize text classes and list animation imports when data-analysis access returns.
 5. Resolve the generic icon widget families against exact bitmap IDs and state variants; do not draw replacement icons from semantic names.
 6. Decode titlebar, list/table, dropdown, slider and focus/selection resource graphs from unrelated application families.
 7. Recover theme/font service contracts and actual app text classes before treating the project palette or typography as OEM.
-8. Replace the workbench placeholders with source-backed assets only after exact resource joins and state bindings are confirmed.\n9. Keep the canonical asset catalogue synchronized with every new icon/artwork; tests enforce one metadata record per rendered icon.\n10. Add OEM entries alongside placeholders first, compare their variants/states, then switch the UI mapping only after visual validation.
+8. Replace the workbench placeholders with source-backed assets only after exact resource joins and state bindings are confirmed.
+9. Keep the canonical asset catalogue synchronized with every new icon/artwork; tests enforce one metadata record per rendered icon.
+10. Add OEM entries alongside placeholders first, compare their variants/states, then switch the UI mapping only after visual validation.
 
 ## Safety boundary
 
