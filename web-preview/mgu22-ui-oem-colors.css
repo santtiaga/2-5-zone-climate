@@ -1,0 +1,56 @@
+/* MGU22 OEM color-registry joins.
+ * Source: MGU22_filesystem/.../widget/colorregistry.ptc
+ * Evidence: research/mgu22_colorregistry_default_climate_tokens.json
+ * Only exact registry values with clear semantic names are applied here.
+ * Generic window/panel backgrounds remain provisional until ColorBackground
+ * delivery/shader/bitmap joins are complete.
+ */
+:root{
+  --oem-content-primary-grey:#3E454C;
+  --oem-climate-hot-1:#EF1616;
+  --oem-climate-hot-2:#FF3031;
+  --oem-climate-cold-1:#1871D7;
+  --oem-climate-cold-2:#2D8BF7;
+  --oem-climate-slider-bg-n1:#3E4145;
+  --oem-climate-slider-bg-n2:#17191A;
+  --oem-climate-slider-bg-c1:#124A96;
+  --oem-climate-slider-bg-h1:#910E0E;
+  --oem-climate-slider-active-n1:#889BAE;
+  --oem-climate-slider-active-n2:#002E54;
+  --oem-climate-slider-active-c1:#1256A3;
+  --oem-climate-slider-active-c2:#000B5E;
+  --oem-climate-slider-active-h1:#5B0C0C;
+  --oem-climate-slider-active-h2:#450F0F;
+  --oem-climate-slider-inactive-n1:#2B2D30;
+  --oem-climate-slider-contour:#9AA5B2;
+  --oem-climate-slider-auto:#869AAD;
+  --oem-climate-slider-manual-n1:#576675;
+  --oem-climate-slider-manual-n2:#CDD2E3;
+  --oem-climate-slider-manual-selected:#9DB3C8;
+  --oem-climate-bg-neutral:#687990;
+  --oem-climate-separator-1:#A8B4BA;
+  --oem-climate-separator-2:#616975;
+  --oem-climate-separator-3:#49515B;
+  --oem-button-background:#060D13;
+}
+/* ID8 climate slider palette: neutral, cold and hot tracks are distinct
+   registry families; selected/manual state has its own contour and fill. */
+.oem-climate-track{background:linear-gradient(180deg,var(--oem-climate-slider-bg-n1),var(--oem-climate-slider-bg-n2));}
+.oem-climate-track[data-zone="cold"]{background:linear-gradient(90deg,var(--oem-climate-slider-bg-c1),var(--oem-climate-slider-bg-n2));}
+.oem-climate-track[data-zone="hot"]{background:linear-gradient(90deg,var(--oem-climate-slider-bg-n2),var(--oem-climate-slider-bg-h1));}
+.oem-climate-track[data-state="inactive"]{background:linear-gradient(180deg,var(--oem-climate-slider-inactive-n1),#000);}
+.oem-climate-track[data-state="active"]{border-color:var(--oem-climate-slider-contour);}
+.oem-climate-track[data-state="active"][data-zone="cold"]{background:linear-gradient(90deg,var(--oem-climate-slider-active-c1),var(--oem-climate-slider-active-c2));}
+.oem-climate-track[data-state="active"][data-zone="hot"]{background:linear-gradient(90deg,var(--oem-climate-slider-active-h1),var(--oem-climate-slider-active-h2));}
+.oem-climate-thumb{background:var(--oem-climate-slider-manual-n2);border-color:var(--oem-climate-slider-contour);}
+.oem-climate-thumb[aria-pressed="true"],.oem-climate-thumb[data-selected="true"]{background:var(--oem-climate-slider-manual-selected);}
+.oem-climate-separator{background:var(--oem-climate-separator-3);}
+.oem-climate-separator[data-strength="medium"]{background:var(--oem-climate-separator-2);}
+.oem-climate-separator[data-strength="strong"]{background:var(--oem-climate-separator-1);}
+/* PBW-derived button surface: use the registry's explicit button background.
+   Keep state geometry and selection contracts independent from the palette. */
+.oem-dtb{background:var(--oem-button-background);}
+.oem-dtb.is-selected{border-color:var(--oem-climate-slider-contour);background:linear-gradient(180deg,rgba(157,179,200,.12),rgba(6,13,19,.96));}
+.oem-dtb.is-selected .oem-checkmark{color:var(--oem-climate-slider-manual-n2);}
+/* Ambient color-card swatches remain data-driven: the registry confirms
+   channel counts/semantic IDs, but not the sample RGBs currently displayed. */
