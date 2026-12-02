@@ -1,12 +1,21 @@
 "use strict";
-const assert = require("node:assert/strict");
-const graphics = require("../web-preview/mgu22-ui-graphics.js");
-
+const assert=require("node:assert/strict");
+const catalog=require("../web-preview/mgu22-ui-assets.js");
+const graphics=require("../web-preview/mgu22-ui-graphics.js");
+const theme=require("../web-preview/mgu22-ui-theme.js");
 assert.ok(graphics.iconIds.includes("seat"));
-assert.match(graphics.renderIcon("seat", 24), /data-asset-id="icon\.generic\.seat"/);
-assert.match(graphics.renderIcon("seat", 24), /data-provenance="project-placeholder"/);
-assert.match(graphics.renderIcon("unknown", 18), /icon\.generic\.list/);
-assert.match(graphics.renderIcon("media", 100), /width="64"/);
-assert.equal(graphics.provenance.source, "project-placeholder");
-assert.equal(graphics.provenance.confidence, "not-oem");
-console.log("MGU22 graphics registry tests passed");
+assert.match(graphics.renderIcon("seat",24),/data-asset-id="icon\.generic\.seat"/);
+assert.match(graphics.renderIcon("seat",24),/data-provenance="project-placeholder"/);
+assert.match(graphics.renderIcon("unknown",18),/icon\.generic\.list/);
+assert.match(graphics.renderIcon("media",100),/width="64"/);
+assert.equal(graphics.provenance.source,"project-placeholder");
+assert.equal(graphics.provenance.confidence,"not-oem");
+for(const id of graphics.iconIds){const asset=catalog.get("icon.generic."+id);assert.ok(asset,"Missing asset metadata for "+id);assert.equal(asset.provenance,"project-placeholder");assert.equal(asset.confidence,"not-oem");assert.ok(asset.states.includes("selected"));assert.equal(theme.getAsset(asset.id),asset);}
+assert.ok(catalog.get("artwork.media-default"));
+assert.equal(catalog.list().length,graphics.iconIds.length+1);
+const valid={kind:"bitmap",provenance:"oem-resource",resourceId:"resource-123",sourcePackage:"id8/ivi/common",evidenceRef:"docs/resource-join.md#resource-123"};
+assert.equal(catalog.validateOEMAsset(valid),true);
+assert.equal(catalog.validateOEMAsset({...valid,evidenceRef:""}),false);
+assert.equal(catalog.validateOEMAsset({...valid,sourcePackage:""}),false);
+assert.equal(catalog.validateOEMAsset(catalog.get("icon.generic.list")),false);
+console.log("MGU22 graphics and asset catalogue tests passed");
