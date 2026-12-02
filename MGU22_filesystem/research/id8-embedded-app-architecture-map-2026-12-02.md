@@ -162,3 +162,21 @@ Do not upgrade a candidate to decoded or visually verified without the correspon
 The Library copy of `mgu22-id8-all-applet-pbas.zip` was found and materialized successfully (18,929,169 bytes). Its nested `mgu22-global-id8.zip` (20,538,228 bytes; 6,406 entries) provides actual common ID8 PBW payloads and decoded widget-delivery bitmap/mesh manifests. Therefore, the LFS pointer limitation described above does **not** block continued decoding of the shared ID8 PBW/control corpus. It still applies to the full 4.8 GB extracted `ivi_fs` tree and applet-specific PBA/font files that have no separately materialized source archive.
 
 The first decoded component families and exact evidence are recorded in [shared control primitives and assets](id8-shared-control-primitives-and-assets-2026-12-02.md) and [navigation and proxy architecture](id8-navigation-and-proxy-architecture-2026-12-02.md).
+
+
+## Applet registration IDs recovered from XML descriptors (pass 05)
+
+A 102-entry descriptor-recovery archive was materialized and checked (ZIP integrity passed). The descriptors register applet/plugin bundles and variant clients; they do not contain the screen PBA graph. Confirmed IDs:
+
+| Embedded app | Applet ID | Descriptor |
+|---|---:|---|
+| Vehicle settings | `0x00000201` | `car_settings.xml` |
+| Exterior lighting | `0x00000202` | `car_exteriorlight.xml` |
+| Climate | `0x00000205` | `car_climate.xml` |
+| Seats | `0x00000209` | `car_seat.xml` |
+| Live vehicle | `0x0000020b` | `car_livecar.xml` |
+| Vehicle | `0x0000020d` | `car_vehicle.xml` |
+| Interior lighting | `0x0000020f` | `car_interiorlight.xml` |
+| My Modes 2 | `0x00000219` | `car_mymodes2.xml` |
+
+Each descriptor includes plugin/service and `IApplet` registrations; several also include `IHmiAppVariantClient` and `IAppletPublish` entries. These are useful stable applet identifiers for joining runtime traces and applet-specific resources, but they are not screen IDs or resource IDs.
