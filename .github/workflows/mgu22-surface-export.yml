@@ -1,0 +1,80 @@
+name: Export MGU22 native application surfaces
+
+on:
+  push:
+    branches:
+      - work/mgu22-native-climate-shell
+    paths:
+      - .github/workflows/mgu22-surface-export.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-native-surfaces:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS smudge
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          lfs: false
+
+      - name: Fetch focused ID8 widget and surface resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          git lfs pull --include="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ColorBackground.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/DirectTouchButton.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/GraphicFrame.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/GraphicFrameReflection.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/BasicButtonRound.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/BasicList.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/BasicPopup.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/BasicToolbelt.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/Checkbox.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/Radiobutton.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/Textflat.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/PanelBackground.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/StageBackground.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ShadowArea.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ShadowGraphic.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/TouchAreaSeparators.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_Button_DTB.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_Button_SelectionBar.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_List_SelectionBar.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_State_SelectionBar.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/SelectionbarBackgroundSharedProxy.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/SelectionbarBackAreaSharedProxy.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportBackgroundOverlay.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportStageBackground.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportShadow.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportPanels.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportPanelsPopup.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportSurfaceId.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportForegroundElements.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportAnimationClass_Tablet_SelectionBar.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportMenuBarPanel.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportBackArrowPanel.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportArrow.pbw,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/colorbackground/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/background/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/directtouch/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/tiles/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/tilesshadow/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/radiobutton/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/rangehorizont/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/slider/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/textflat/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/touchseparator/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/stripline/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/masterline/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/buttonbarslider/**"
+
+      - name: Verify that LFS payloads are hydrated
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT=MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries
+          for f in "$ROOT/colorbackground/id8_colorbackground/bitmaps.res" "$ROOT/colorbackground/id8_colorbackground/scene.pbx" "$ROOT/directtouch/id8_direct_touch_button/widget.pbw"; do
+            test -s "$f"
+            if head -n 1 "$f" | grep -q 'git-lfs.github.com/spec'; then
+              echo "LFS pointer was not hydrated: $f" >&2
+              exit 1
+            fi
+          done
+
+      - name: Install resource decoder dependencies
+        run: python3 -m pip install --disable-pip-version-check pillow lz4
+
+      - name: Assemble native surface source export
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT=MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries
+          IVI=MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget
+          OUT=/tmp/mgu22-native-surfaces
+          mkdir -p "$OUT/source/widgetasset/deliveries" "$OUT/source/ivi-widget" "$OUT/decoded-bitmaps"
+          for name in colorbackground background panel directtouch tiles tilesshadow radiobutton rangehorizont slider textflat touchseparator stripline masterline buttonbarslider; do
+            cp -R "$ROOT/$name" "$OUT/source/widgetasset/deliveries/"
+          done
+          for name in ColorBackground DirectTouchButton GraphicFrame GraphicFrameReflection BasicButtonRound BasicList BasicPopup BasicToolbelt Checkbox Radiobutton Textflat PanelBackground StageBackground ShadowArea ShadowGraphic TouchAreaSeparators LT_Button_DTB LT_Button_SelectionBar LT_List_SelectionBar LT_State_SelectionBar SelectionbarBackgroundSharedProxy SelectionbarBackAreaSharedProxy ImportBackgroundOverlay ImportStageBackground ImportShadow ImportPanels ImportPanelsPopup ImportSurfaceId ImportForegroundElements ImportAnimationClass_Tablet_SelectionBar ImportMenuBarPanel ImportBackArrowPanel ImportArrow; do
+            cp "$IVI/$name.pbw" "$OUT/source/ivi-widget/"
+          done
+          python3 -m pip install --disable-pip-version-check pillow lz4
+          while IFS= read -r -d '' res; do
+            ids="${res}.ids"
+            if [ -f "$ids" ]; then
+              rel="${res#"$ROOT/"}"
+              dest="$OUT/decoded-bitmaps/${rel%/bitmaps.res}"
+              mkdir -p "$dest"
+              python3 tools/decode_ramses_27_bitmaps.py "$res" --ids "$ids" --out "$dest" || echo "Bitmap decode failed: $rel"
+            fi
+          done < <(find "$OUT/source/widgetasset/deliveries" -type f -name bitmaps.res -print0)
+          find "$OUT" -type f -printf '%P\t%s bytes\n' | sort > "$OUT/FILE_MANIFEST.txt"
+          cd /tmp
+          zip -qr mgu22-native-surfaces.zip mgu22-native-surfaces
+
+      - name: Upload source and decoded surface assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-native-surfaces
+          path: /tmp/mgu22-native-surfaces.zip
+          retention-days: 7
