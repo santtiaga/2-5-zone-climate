@@ -1,0 +1,16 @@
+const assert=require("node:assert/strict");
+const OEM=require("../web-preview/mgu22-ui-oem-primitives.js");
+assert.equal(OEM.systemColors.length,10);
+assert.equal(OEM.ambientSets.standard.length,15);
+assert.equal(OEM.ambientSets.rueko.length,11);
+assert.equal(OEM.ambientSets.mSport.channels,3);
+assert.match(OEM.renderDirectTouchButton({title:"Heat",selected:true}),/is-selected/);
+assert.match(OEM.renderCheckbox("Auto",true),/type="checkbox"/);
+assert.match(OEM.renderRadio("Driver",true,"side"),/type="radio"/);
+assert.match(OEM.renderSwitch("Ambient",true),/role="switch"/);
+assert.match(OEM.renderColorCard("Palette",["#111","#222","#333"],true),/is-selected/);
+assert.match(OEM.renderAmbientPreview(["#111","#222","#333","#444"]),/--c4:#444/);
+assert.match(OEM.renderTile3("Three",[{title:"A"},{title:"B"},{title:"C"}]),/oem-dtb/);
+assert.match(OEM.renderTextflat("Header","Body"),/oem-textflat/);
+assert.equal(OEM.textClasses.standardSmall.resolved,false);
+console.log("MGU22 OEM primitive contract tests passed");
