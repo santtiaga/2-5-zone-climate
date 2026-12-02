@@ -99,3 +99,22 @@ Every pass must:
 6. keep the production `main` branch and `work/mgu22-native-climate-shell` untouched unless explicitly requested.
 
 This inventory is intended to be cumulative. Avoid one-off findings that remain only in chat.
+
+
+## Decoded shared-control candidates (2026-12-02 pass 02)
+
+The following candidates have moved beyond filename-only discovery. Their PBW payload strings and/or decoded RES bitmap manifests were inspected in `mgu22-id8-all-applet-pbas.zip`; see [shared control primitives and assets](id8-shared-control-primitives-and-assets-2026-12-02.md) for exact evidence and source paths.
+
+| Candidate family | Relevance | Evidence state | Reusable findings |
+|---|---|---|---|
+| DirectTouchButton | high-value | decoded PBW + bitmap manifest | Composite Icon/Checkbox/OnOffSwitch, focus/pressed/enabled/opacity/segment/toggle state; 1/2/3-segment and shadow/highlight textures |
+| Checkbox | high-value | decoded PBW + bitmap manifest | Separate 36×36 frame and 33×33 checkmark layers; Checked/Enabled/Opacity/ContainerActive; ExternalColor |
+| Radiobutton | high-value | decoded PBW + bitmap manifest | Separate 35×35 outer/frame layers; Checked/Enabled/Opacity/ContainerActive |
+| OnOffSwitch | high-value | decoded PBW + bitmap manifest | 64×64 body textures, Checked/Disabled/Focused, Layout1/Layout2, SwipeLeft/SwipeRight signals |
+| TouchFeedback | high-value | decoded PBW + bitmap manifest | Pressed/Visible primitive and two 512×512 RGBA textures |
+| Selectionbar panel | high-value | decoded bitmap manifest | Noise tile, mask, edge, outer shadow, tile and 325×480 main texture; mesh/material join pending |
+| Textflat | candidate | decoded PBW strings | ContentPreview/Textflat/TextflatNavi variants; FadeoutLength/FadeoutOffset/Opacity and scroll fade parameters |
+| LT_Titlebar regular | high-value | decoded PBW strings | LT_TextClass_Title, eParam_Text, four margin parameters, horizontal layout, ListEntryInterface/Bindings |
+| Selectionbar animation import | high-value | decoded PBW strings | Position animation, menu/closed widths, fade-in/out, animation value and curve control points P1/P2; numeric defaults pending |
+
+**Important interpretation note:** decoded bitmap previews for some control deliveries are packed/material textures rather than final UI color swatches. Preserve raw RGBA/RGB data and material metadata; do not infer final colors or replace with flat CSS shapes before resolving PBX/effects/material bindings.
