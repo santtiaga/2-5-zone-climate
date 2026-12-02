@@ -34,8 +34,18 @@ jobs:
           git lfs pull --include="$ROOT/icon_Fan/**,$ROOT/icon_Fan_filled/**,$ROOT/icon_Fan_Small/**,$ROOT/icon_Climate_AC/**,$ROOT/icon_Climate_Airdistribution/**,$MENU/icon_Menu_Large_Fan/**,$MENU/icon_Menu_Large_Navigation/**,$MENU/icon_Menu_Large_Settings/**,$MENU/icon_Menu_Large_DriveSettings/**,$MENU/icon_Menu_Large_LeftSeat/**,$MENU/icon_Menu_Large_RearSeatView/**,$MENU/icon_Menu_Large_RadioPresets/**,$MENU/icon_Menu_Large_ShortMessages/**,$MENU/icon_Menu_Large_MyModes/**,$W/Icon.pbw,$W/LT_IconClasses.pbw,$AS/icon/icon.pbw,$APPLET/**/*.pba"
           python3 -m pip install --user lz4 pillow
           OUT="$RUNNER_TEMP/icon-audit"
-          mkdir -p "$OUT/source" "$OUT/decoded" "$OUT/common-widget"
+          mkdir -p "$OUT/source" "$OUT/decoded" "$OUT/common-widget" "$OUT/applet-pba" "$OUT/pba-json"
           cp "$W/Icon.pbw" "$W/LT_IconClasses.pbw" "$AS/icon/icon.pbw" "$OUT/common-widget/"
+          CLIMATE_APPLET="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_climate"
+          COMMON_APPLET="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/hmicommonapplet"
+          for f in st_car_climate_2023_sb_haxn.pba st_car_climate_2023_bar_haxn.pba st_car_climate_2023_main_player_haxn.pba st_car_climate_2023_settings_haxn.pba; do
+            cp "$CLIMATE_APPLET/$f" "$OUT/applet-pba/"
+            python3 tools/inspect_mgu_pba_instances.py "$CLIMATE_APPLET/$f" --json "$OUT/pba-json/$f.json" --summary > "$OUT/pba-json/$f.summary.txt"
+          done
+          for f in hmicorefunctionbar.pba hmicoremenu.pba hmicoregeneral.pba; do
+            cp "$COMMON_APPLET/$f" "$OUT/applet-pba/"
+            python3 tools/inspect_mgu_pba_instances.py "$COMMON_APPLET/$f" --json "$OUT/pba-json/$f.json" --summary > "$OUT/pba-json/$f.summary.txt"
+          done
           : > "$OUT/fan-applet-consumer-hits.txt"
           while IFS= read -r -d '' f; do
             if strings -a "$f" 2>/dev/null | grep -iE 'icon_Fan(_filled)?|icon_Fan_Small' >/tmp/fan-pba-hits.txt; then
