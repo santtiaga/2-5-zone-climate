@@ -429,6 +429,6 @@ The 2026-12-02 application-page follow-up counts 411 physical PBA files as 403 u
 
 The shared titlebar uses `LT_TextClass_Title` and four independent tokenized margins. MediaPlayer rows use dedicated primary/remaining-time text classes, a separate progressbar and independently laid-out cover/frequency/icon/time regions. Its metadata area is composed separately from the list and optional video region.
 
-SeatSettings uses the `SeatGrafix` generated/model widget. The SeatBMW PBX scene has ten mesh-shape nodes: seat image, shadow, massage overlay and seven independent seat-zone highlights. Its bitmap package contains mixed 49/81/85-byte payload headers; four conventional RGBA records were exported as PNG, while nine nonstandard raw textures remain unclassified.
+SeatSettings uses the `SeatGrafix` generated/model widget. The SeatBMW PBX scene has ten mesh-shape nodes: seat image, shadow, massage overlay and seven independent seat-zone highlights. Its 13 bitmap payloads use per-record 49/81/85-byte headers; all decode as RGBA8 when mip chains are accounted for (nine full chains, four single-level). The two main seat-rendering textures are now exported as PNG mip levels with the reproducible variable-header decoder.
 
 See [application page-system census and SeatGrafix shader/texture follow-up](docs/oem-id8-application-page-system-census-seatgrafix-shader-texture-followup-2026-12-02.md) for counts, token names, asset evidence, hashes and unresolved work.
