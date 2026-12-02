@@ -27,14 +27,14 @@
 @media(max-width:900px){body{padding:0}.app{min-height:100vh;border:0}.topbar{padding:0 16px;gap:12px}.brand{min-width:0}.appnav{overflow:auto}.appnav button{padding:0 10px}.topmeta{display:none}.content{padding:22px 16px}.workspace{grid-template-columns:1fr}.footer{padding:0 16px}}
 </style>
 <link rel="stylesheet" href="mgu22-ui-graphics.css?v=20261202-assets1">
-<link rel="stylesheet" href="mgu22-ui-widgets.css?v=20261202-widgets1">
+<link rel="stylesheet" href="mgu22-ui-widgets.css?v=20261202-widgets1">\n<link rel="stylesheet" href="mgu22-ui-oem-primitives.css?v=20261202-oem1">
 </head>
 <body>
 <div class="app">
 <header class="topbar">
   <div class="brand"><div class="mark" aria-hidden="true"></div><div><small>MGU22 · Application UI</small><strong>Native application UI shell</strong></div></div>
   <nav class="appnav" aria-label="Application sections">
-    <button class="active" data-screen="list">List &amp; Table</button><button data-screen="seats">Seat Settings</button><button data-screen="media">Media</button><button data-screen="equalizer">Equalizer</button><button data-screen="efficiency">Efficiency</button><button data-screen="modes">My Modes</button>
+    <button class="active" data-screen="list">List &amp; Table</button><button data-screen="seats">Seat Settings</button><button data-screen="media">Media</button><button data-screen="equalizer">Equalizer</button><button data-screen="efficiency">Efficiency</button><button data-screen="modes">My Modes</button><button data-screen="oem">OEM Controls</button>
   </nav>
   <div class="topmeta">APP UI STUDY · SIMULATED</div>
 </header>
@@ -70,6 +70,15 @@
     <div class="item"><div class="glyph" data-icon="efficiency"></div><div class="itemcopy"><strong>Efficient</strong><small>Energy-conscious settings</small></div><div class="value">Available</div></div>
   </div></section><aside class="pane detail"><h2>Mode composition</h2><p>The recovered MyModes table references a continuous progress bar and asset nodes. Exact mode artwork and transitions are pending resource joins.</p><div class="detail-row"><label>Selected mode</label><output>Personal</output></div><div class="detail-row"><label>Progress element</label><output>Continuous</output></div><div class="detail-row"><label>Vehicle connection</label><output>Not connected</output></div></aside></div>
 </section>
+<section class="screen" id="screen-oem">
+  <div class="heading"><div><div class="eyebrow">Shared ID8 primitives · PBW-derived</div><h1>OEM control families</h1></div><div class="hint">DirectTouchButton · Checkbox · Switch · ColorCard</div></div>
+  <div class="oem-section">
+    <section class="pane"><div class="pane-head"><strong>Direct touch controls</strong><span>SHARED WIDGET FAMILY</span></div><div class="oem-stack" id="oem-dtb-samples"></div><div class="oem-evidence">Structural contract from DirectTouchButton.pbw: icon, checkbox, background, shadow and touch-feedback children; selected/focus/disabled states are separate. Artwork and exact geometry remain provisional.</div></section>
+    <section class="pane"><div class="pane-head"><strong>Selection controls</strong><span>CHECKBOX · RADIO · ON/OFF</span></div><div class="oem-stack" id="oem-choice-samples"></div><div class="oem-evidence">Checkbox.pbw, Radiobutton.pbw and OnOffSwitch.pbw confirm separate checked/enabled/focus contracts. These are project-side renderings of those contracts.</div></section>
+    <section class="pane"><div class="pane-head"><strong>Ambient colour</strong><span>3-CHANNEL CARD / 4-CHANNEL PREVIEW</span></div><div class="oem-stack" id="oem-color-samples"></div><div class="oem-evidence">ColorCard uses three color channels; AmbientPreview uses four. Palette identifiers are retained as data bindings; sample swatches below are placeholders, not decoded BMW RGB values.</div></section>
+    <section class="pane"><div class="pane-head"><strong>Tile composition &amp; text classes</strong><span>3DTB · TEXTFLAT</span></div><div class="oem-stack" id="oem-tile-samples"></div><div class="oem-evidence">LT_Tile_3DTB contains three independently bound DirectTouchButton slots. Text class references are retained as semantic tokens; font sizes and baseline values are not yet resolved.</div></section>
+  </div>
+</section>
 </main>
 <footer class="footer"><span>MGU22 NATIVE SHELL · APPLICATION UI · NO VEHICLE COMMANDS</span><span>PROVISIONAL VISUAL SKIN · SOURCE JOIN PENDING</span></footer>
 </div>
@@ -77,7 +86,7 @@
 <script src="mgu22-ui-theme.js?v=20261202-assets1"></script>
 <script src="mgu22-ui-components.js"></script>
 <script src="mgu22-ui-graphics.js?v=20261202-assets1"></script>
-<script src="mgu22-ui-widgets.js?v=20261202-widgets1"></script>
+<script src="mgu22-ui-widgets.js?v=20261202-widgets1"></script>\n<script src="mgu22-ui-oem-primitives.js?v=20261202-oem1"></script>
 <script>
 window.MGU22Theme.apply(window.MGU22Theme.provisionalTheme);
 const W=window.MGU22Widgets;
@@ -100,7 +109,7 @@ document.getElementById("equalizer-widget-bands").innerHTML=[
 document.getElementById("media-transport-slot").innerHTML=W.renderMediaTransport("playing");
 W.mount(document);
 window.MGU22UI.mount(document);
-window.MGU22Graphics.mount(document);
+window.MGU22Graphics.mount(document);\nconst OEM=window.MGU22OEM;\ndocument.getElementById("oem-dtb-samples").innerHTML=[\n  OEM.renderDirectTouchButton({title:"Seat heating",subtitle:"Selected function",icon:"SEAT",selected:true}),\n  OEM.renderDirectTouchButton({title:"Seat ventilation",subtitle:"Available function",icon:"AIR"}),\n  OEM.renderDirectTouchButton({title:"Unavailable function",subtitle:"Disabled state",icon:"—",disabled:true})\n].join("");\ndocument.getElementById("oem-choice-samples").innerHTML=OEM.renderCheckbox("Automatic climate",true)+OEM.renderCheckbox("Reduced intensity",false)+OEM.renderRadio("Driver side",true,"oem-side")+OEM.renderRadio("Passenger side",false,"oem-side")+OEM.renderSwitch("Ambient lighting",true)+OEM.renderSwitch("Reading lights",false);\ndocument.getElementById("oem-color-samples").innerHTML=OEM.renderColorCard("ColorSet01 · sample",["#43555e","#8c9b95","#c0a58c"],true)+OEM.renderColorCard("ColorSetMTrack · sample",["#1b4e83","#6c2529","#d0d5d8"],false)+OEM.renderAmbientPreview(["#344b58","#7d9a8b","#d1a37c","#465a64"]);\ndocument.getElementById("oem-tile-samples").innerHTML=OEM.renderTile3("Three-slot tile · LT_Tile_3DTB",[{title:"Auto",icon:"A",selected:true},{title:"Manual",icon:"M"},{title:"Off",icon:"0"}])+OEM.renderTextflat("Widget header","Secondary description uses a separate TextClass_Widget_Subhead style.");\nOEM.mount(document);
 </script>
 </body>
 </html>
