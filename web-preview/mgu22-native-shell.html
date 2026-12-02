@@ -51,6 +51,96 @@ body{padding:0;background:var(--bg);font-size:13px;font-feature-settings:"tnum" 
 .media-art{border-radius:0!important;box-shadow:none!important}.transport-button{border-radius:0;background:transparent}
 .item:focus-visible,.appnav button:focus-visible,.action:focus-visible,.tabrow button:focus-visible,.oem-dtb:focus-visible,.seat-control:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
 @media(max-width:980px){.topbar{padding:0 18px}.brand{min-width:100%;padding:12px 0}.appnav{width:100%;height:48px}.appnav button{padding:0 12px}.topmeta{display:none}.content{padding:24px 18px}.workspace{grid-template-columns:1fr;gap:22px}.workspace>.pane:first-child{padding-right:0}.workspace>.pane.detail{border-left:0;border-top:1px solid var(--line);padding:20px 0 0}.footer{padding:0 18px;gap:12px}}
+
+/* MGU22 depth and surface pass — reconstructed from the project design-system notes.
+   These global materials are project-rendered, not extracted OEM texture assets. */
+:root{
+ --oem-button-background:#060D13;
+ --oem-climate-neutral-base:#17191A;
+ --oem-climate-neutral-track:#3E4145;
+ --surface-edge:rgba(210,220,226,.13);
+ --surface-glint:rgba(235,242,246,.055);
+}
+body{
+ background:
+   radial-gradient(ellipse 78% 58% at 50% -18%,rgba(116,130,140,.12),transparent 72%),
+   radial-gradient(ellipse 54% 46% at 92% 104%,rgba(72,83,91,.075),transparent 76%),
+   linear-gradient(180deg,#0d0f10 0%,#090a0b 48%,#070809 100%);
+}
+.app{
+ position:relative;isolation:isolate;
+ background:
+   radial-gradient(ellipse 70% 44% at 50% 0%,rgba(125,139,148,.075),transparent 74%),
+   linear-gradient(180deg,#17191b 0%,#121416 34%,#0e1012 100%);
+}
+.app:before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:
+   linear-gradient(116deg,transparent 0 34%,rgba(255,255,255,.012) 34.1%,transparent 34.45%),
+   radial-gradient(ellipse 44% 34% at 8% 0%,rgba(255,255,255,.025),transparent 76%);
+}
+.topbar{
+ position:relative;
+ background:
+   linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008) 72%,rgba(0,0,0,.08)),
+   #151719;
+ border-bottom-color:rgba(210,220,226,.14);
+}
+.topbar:after{
+ content:"";position:absolute;left:4.2%;right:4.2%;bottom:-1px;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(225,234,239,.16) 12%,rgba(225,234,239,.08) 88%,transparent);
+ pointer-events:none;
+}
+.workspace{
+ position:relative;isolation:isolate;
+ border:1px solid var(--surface-edge);
+ background:
+   linear-gradient(154deg,rgba(255,255,255,.032) 0%,rgba(255,255,255,.009) 28%,transparent 58%),
+   linear-gradient(180deg,rgba(33,37,40,.76),rgba(20,23,25,.72));
+}
+.workspace:before{
+ content:"";position:absolute;left:0;right:0;top:0;height:1px;pointer-events:none;
+ background:linear-gradient(90deg,rgba(255,255,255,.17),rgba(255,255,255,.045) 34%,transparent 72%);
+}
+.workspace:after{
+ content:"";position:absolute;right:0;top:0;width:118px;height:52px;pointer-events:none;opacity:.34;
+ background:linear-gradient(135deg,transparent 49.2%,rgba(255,255,255,.045) 49.7%,transparent 50.3%);
+ clip-path:polygon(0 0,100% 0,100% 100%,34% 100%);
+}
+.workspace>.pane:first-child{background:linear-gradient(180deg,rgba(255,255,255,.008),transparent 38%);}
+.workspace>.pane.detail{background:linear-gradient(145deg,rgba(0,0,0,.10),transparent 62%);}
+.pane-head{background:linear-gradient(180deg,rgba(255,255,255,.018),transparent);border-bottom-color:rgba(210,220,226,.10);}
+.rows{background:linear-gradient(180deg,rgba(0,0,0,.045),transparent 18%);}
+.item{border-bottom-color:rgba(210,220,226,.075);}
+.item.selected{background:linear-gradient(90deg,rgba(251,83,38,.12),rgba(251,83,38,.035) 44%,transparent 100%);}
+.detail-row{border-top-color:rgba(210,220,226,.075);}
+.surface-inset{
+ background:
+   linear-gradient(180deg,rgba(255,255,255,.025),transparent 24%),
+   linear-gradient(180deg,rgba(0,0,0,.24),rgba(255,255,255,.008));
+ border-color:rgba(210,220,226,.10);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
+}
+.oem-dtb{
+ background:
+   linear-gradient(105deg,rgba(255,255,255,.035),rgba(255,255,255,.008)),
+   var(--oem-button-background);
+ border-color:rgba(210,220,226,.14);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+}
+.oem-dtb.is-selected{
+ background:
+   linear-gradient(90deg,rgba(251,83,38,.13),rgba(255,255,255,.012)),
+   var(--oem-button-background);
+ border-color:rgba(251,83,38,.62);
+}
+.oem-bitmap-frame{background:var(--oem-climate-neutral-base);border-color:rgba(210,220,226,.10);}
+.mgu-surface,.mgu-surface-raised{box-shadow:inset 0 1px 0 rgba(255,255,255,.025);}
+@media(max-width:900px){
+ .workspace{border-left:0;border-right:0}
+ .workspace:after{display:none}
+}
+
 </style>
 <link rel="stylesheet" href="mgu22-ui-graphics.css?v=20261203-id8surface2">
 <link rel="stylesheet" href="mgu22-ui-widgets.css?v=20261203-id8surface1">
