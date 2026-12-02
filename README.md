@@ -494,7 +494,7 @@ See [application panel/stage Content bindings and page-type selection](docs/oem-
 
 The missing Content color join is now resolved from the DIDUI BMW `colorregistry_*.ptc` files. The base `colorregistry.ptc` has 948 definitions but does not contain the generic app panel face or StageBackground B1–B6 keys. Eight mode-specific registries each contain 610 definitions, with a matching `colorMode` tag on every record.
 
-The generic panel face colors vary by profile: Adaptive uses P1/P2/P3 `#151C25 / #1B232E / #212B39`; Sport uses `#0A0A12 / #1F2232 / #272B45`; MPA uses `#1B232E` for all three faces. Panel edge, focus and triangle accents remain constant across all eight checked profiles. StageBackground B1–B6 vary much more strongly and must be taken from the active colorMode.
+The generic panel face colors vary by profile: Adaptive uses P1/P2/P3 `#151C25 / #1B232E / #212B39`; Sport uses `#0A0A12 / #1F2232 / #272B45`; MPA uses `#1B232E` for all three faces. Panel edge, focus and triangle accents remain constant across all eight checked profiles. StageBackground B1–B6 vary much more strongly and must be taken from the active colorMode. The static files prove that these profiles exist, but not which colorMode a particular head unit currently selects; Adaptive is a reference profile, not a proven universal default.
 
 The source code also exposes the HMI's Color Registry Inspector (`8079/ColorRegistryWS`) and Const Registry Inspector (`8079/ConstRegistryWS`). Their read requests are documented in the report. The live Const Registry is the next source for the still-unresolved page-shell geometry tokens; generic shadow constants and asset defaults must not be substituted.
 
