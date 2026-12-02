@@ -12,6 +12,10 @@ assert.equal(graphics.provenance.source,"project-placeholder");
 assert.equal(graphics.provenance.confidence,"not-oem");
 for(const id of graphics.iconIds){const asset=catalog.get("icon.generic."+id);assert.ok(asset,"Missing asset metadata for "+id);assert.equal(asset.provenance,"project-placeholder");assert.equal(asset.confidence,"not-oem");assert.ok(asset.states.includes("selected"));assert.equal(theme.getAsset(asset.id),asset);}
 assert.ok(catalog.get("artwork.media-default"));
+assert.equal(catalog.sourceResources.length,5);
+assert.ok(catalog.sourceResources.every((resource)=>resource.provenance==="oem-lfs-pointer"&&resource.status==="indexed-only-payload-not-inspected"));
+assert.equal(catalog.sourceResources.find((resource)=>resource.id==="font.BMWTNA_RG").sizeBytes,336464);
+assert.equal(catalog.sourceResources.find((resource)=>resource.id==="theme.colorregistry.adaptive").kind,"color-registry");
 assert.equal(catalog.list().length,graphics.iconIds.length+1);
 const valid={kind:"bitmap",provenance:"oem-resource",resourceId:"resource-123",sourcePackage:"id8/ivi/common",evidenceRef:"docs/resource-join.md#resource-123"};
 assert.equal(catalog.validateOEMAsset(valid),true);
