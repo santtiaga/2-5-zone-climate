@@ -32,6 +32,7 @@ jobs:
           node tests/mgu22_ui_graphics.test.js
           node tests/mgu22_ui_widgets.test.js
           node tests/mgu22_ui_oem_primitives.test.js
+          node tests/mgu22_ui_oem_icons.test.js
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -102,4 +103,5 @@ jobs:
           node --check web-preview/mgu22-ui-graphics.js
           node --check web-preview/mgu22-ui-widgets.js
           node --check web-preview/mgu22-ui-oem-primitives.js
+          node --check web-preview/mgu22-ui-oem-icons.js
           node -e "require('./web-preview/mgu22-ui-components.js'); require('./web-preview/mgu22-ui-assets.js'); require('./web-preview/mgu22-ui-theme.js'); require('./web-preview/mgu22-ui-graphics.js'); require('./web-preview/mgu22-ui-widgets.js'); require('./web-preview/mgu22-ui-oem-primitives.js'); console.log('Shared UI modules syntax passed')"
