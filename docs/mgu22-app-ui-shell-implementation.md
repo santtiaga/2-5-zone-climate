@@ -56,13 +56,15 @@ The primitives bind to semantic data attributes/classes in the preview and do no
 - `provisionalTheme` contains the current workbench palette, spacing, radius and typography tokens. Every value is explicitly tagged `project-provisional`; none is presented as a decoded OEM UITheme/Hmicolor value.
 - `apply()` maps semantic token names to CSS custom properties and marks the document with theme ID/evidence attributes.
 - `assets` is a provenance-aware placeholder registry. Placeholder glyphs/artwork are explicitly `project-placeholder` / `not-oem`.
-- `validateOEMAsset()` requires both a resource ID and source package before an asset can be accepted as OEM-backed. The schema is a guardrail, not proof that any resource has already been resolved.
+- `validateOEMAsset()` requires both a resource ID and source package before an asset can be accepted as OEM-backed. The shared catalogue additionally requires an evidence reference and asset kind. This is a validation guardrail, not proof that any resource has already been resolved.
 
 The preview loads the theme registry before the shared interaction module. This makes future OEM resource joins replaceable without rewriting application screens.
 
 ## Graphics primitives and preview publishing
 
-`web-preview/mgu22-ui-assets.js` is the canonical asset catalogue. It assigns each asset a stable ID, semantic role, provenance, confidence, source package/resource ID/evidence reference (null until resolved), supported states, scaling mode and replacement rule. `web-preview/mgu22-ui-graphics.js` renders generic line pictograms from that catalogue. Every SVG carries asset ID, provenance and confidence attributes; every current icon is explicitly `project-placeholder` / `not-oem`.\n\n`web-preview/mgu22-ui-graphics.css` contains reusable icon-state and surface primitives. The theme registry consumes the same canonical catalogue, preventing the theme and renderer from silently drifting into separate icon inventories. OEM acceptance requires a resource ID, source package, evidence reference and asset kind; a semantic label alone is insufficient.
+`web-preview/mgu22-ui-assets.js` is the canonical asset catalogue. It assigns each asset a stable ID, semantic role, provenance, confidence, source package/resource ID/evidence reference (null until resolved), supported states, scaling mode and replacement rule. `web-preview/mgu22-ui-graphics.js` renders generic line pictograms from that catalogue. Every SVG carries asset ID, provenance and confidence attributes; every current icon is explicitly `project-placeholder` / `not-oem`.
+
+`web-preview/mgu22-ui-graphics.css` contains reusable icon-state and surface primitives. The theme registry consumes the same canonical catalogue, preventing the theme and renderer from silently drifting into separate icon inventories. OEM acceptance requires a resource ID, source package, evidence reference and asset kind; a semantic label alone is insufficient.
 
 The visual layer now exposes semantic tokens and reusable states for hover, selected, disabled and keyboard focus, stronger separators, inset surfaces and panel elevation. These are styling primitives for the project preview; their numeric values remain provisional.
 
