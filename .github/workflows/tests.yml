@@ -27,6 +27,7 @@ jobs:
           node tests/oem_curve.test.js
           node tests/oem_climate_round_curves_full.test.js
           node tests/mgu22_climate_ui.test.js
+          node tests/mgu22_ui_components.test.js
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -69,7 +70,7 @@ jobs:
         run: |
           node - <<'NODE'
           const fs = require('fs');
-          const files = ['web-preview/index.html', 'web-preview/mgu22-native-shell.html'];
+          const files = ['web-preview/index.html', 'web-preview/mgu22-native-shell.html', 'web-preview/mgu22-app-ui-shell.html'];
           const scripts = [];
           for (const file of files) {
             const html = fs.readFileSync(file, 'utf8');
@@ -88,5 +89,8 @@ jobs:
           }
           if (!scripts.length) throw new Error('No inline browser script found');
           for (const script of scripts) new Function(script);
-          console.log('Browser preview JavaScript syntax passed');
+          NODE
+          node --check web-preview/mgu22-ui-components.js
+          node -e "require('./web-preview/mgu22-ui-components.js'); console.log('Shared UI component module syntax passed')"
+          # Inline scripts are checked above; the shared module is checked separately.
           NODE
