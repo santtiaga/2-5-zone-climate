@@ -69,11 +69,11 @@ The Native App Shell now reuses original ID8 StageBackground and panel texture i
 Original decoded panel/direct-touch bitmap inputs are published under `web-preview/assets/id8-panels/` (basic, selectionbar, statusbar, toolbelt, toolbelt_8_2, widget overlay and DirectTouchButton). These are shader inputs, not finished panel screenshots; the browser does not yet claim pixel-identical panel rendering. PanelBackground PBW routes separate types to separate asset families, and SelectionBar/Controlbar use independent shared background and panel contracts.
 
 - Browser preview: [MGU22 Native Shell](https://santtiaga.github.io/2-5-zone-climate/mgu22-native-shell.html?v=20261203-stage1)
-- Stage/panel shader and mesh extraction: [research report](research/id8-stage-panel-shader-mesh-decode-2026-12-03.md)
-- PanelBackground type-to-asset joins: [research report](research/id8-panelbackground-type-asset-joins-2026-12-03.md)
-- Shared titlebar/selectionbar/controlbar contracts: [research report](research/id8-shared-app-chrome-widget-contracts-2026-12-03.md)
-- PBW logic graph joins: [research report](research/id8-shared-widget-pbw-logic-joins-2026-12-03.md)
-- Application PBA cross-check: [research report](research/id8-application-pba-cross-check-2026-12-03.md)
+- Stage/panel shader and mesh extraction: [research report](https://github.com/santtiaga/2-5-zone-climate/blob/research/mgu22-resource-id-joins/research/id8-stage-panel-shader-mesh-decode-2026-12-03.md)
+- PanelBackground type-to-asset joins: [research report](https://github.com/santtiaga/2-5-zone-climate/blob/research/mgu22-resource-id-joins/research/id8-panelbackground-type-asset-joins-2026-12-03.md)
+- Shared titlebar/selectionbar/controlbar contracts: [research report](https://github.com/santtiaga/2-5-zone-climate/blob/research/mgu22-resource-id-joins/research/id8-shared-app-chrome-widget-contracts-2026-12-03.md)
+- PBW logic graph joins: [research report](https://github.com/santtiaga/2-5-zone-climate/blob/research/mgu22-resource-id-joins/research/id8-shared-widget-pbw-logic-joins-2026-12-03.md)
+- Application PBA cross-check: [research report](https://github.com/santtiaga/2-5-zone-climate/blob/research/mgu22-resource-id-joins/research/id8-application-pba-cross-check-2026-12-03.md)
 
 The original working climate app and `main` remain untouched. Implementation is isolated to `work/mgu22-native-climate-shell`; research notes and extracted conclusions are committed to `research/mgu22-resource-id-joins`.
 
