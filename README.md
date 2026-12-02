@@ -461,3 +461,12 @@ The 403-unique-PBA census confirms that internal app pages predominantly use one
 The report follows the one-row and two-row PBW compositions, the vertical scroll-area geometry/scrollbar contract, and the stripline's separate asset/shadow pass. It distinguishes specialized MediaPlayer rows from generic application rows and excludes tile/Start Menu structures from the visual-style conclusions.
 
 See [common application list, row and content composition census](docs/oem-id8-common-application-list-row-and-content-composition-census-2026-12-02.md).
+
+
+## MGU22 internal application page shells, panel and stage-background architecture
+
+The common widget library exposes different internal app page shells rather than one universal card/background: BasicList uses a dynamic default PanelBackground and a shared titlebar; BasicPlayer uses panels plus StageBackground; BasicWideTablet_NoPanel and SeatSettings use StageBackground without ImportPanels; BasicOverlay uses the popup panel type; BasicPopup separates outer overlay/panel/cursor from the inner popup list content.
+
+PanelBackground is a parameterized asset surface with independent dimensions, corners, edge-only mode, background opacity, navigation/second-level states and five independent shadow regions. ImportPanels couples visibility/opacity to content and container state and puts the panel in its own dynamic render pass. StageBackground is a separate shared environment asset (id8_Background_Stage) with StageType/Visible/SpotBrightness controls. The report details these layers, source hashes and unresolved panel-type-to-asset joins.
+
+See [internal application page shells, panel, stage and popup architecture](docs/oem-id8-internal-app-page-shells-panel-stage-and-popup-architecture-2026-12-02.md).
