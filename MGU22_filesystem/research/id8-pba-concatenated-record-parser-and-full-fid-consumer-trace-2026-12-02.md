@@ -87,3 +87,20 @@ Updated `tools/inspect_mgu_pba_instances.py` so future investigations parse ever
 2. Trace the runtime/resource import path for Selectionbar/MenuBar icon and text color providers.
 3. Inspect the exact caller state for regular Selectionbar buttons before deciding whether the selected icon changes, receives external tint, or uses cursor/active-path treatment.
 4. Keep all prototype changes blocked on an OEM-confirmed state/resource join.
+
+
+## 6. Full-corpus SelectionBar instance audit
+
+Using the corrected all-record parser, the archive contains **72 `LT_Button_SelectionBar` instances across 31 PBA files**. Across those instances, the authored child-parameter override names are:
+
+| Parameter | Authored override count |
+|---|---:|
+| `Text` | 78 |
+| `Icon` | 49 |
+| Any `Selected`, `SelectedIcon`, `ActiveIcon`, or state-specific icon parameter | 0 |
+
+This is a corpus-wide observation, not just a climate-app example. The regular SelectionBar button instances supply their label and/or one icon resource; none of the 72 instances authors a second selected/active icon value or a per-instance selected-state override.
+
+Combined with the shared PBW result (regular `LT_Button_SelectionBar` has no `eParam_Selected`→`Checked` mapping and no alternate icon slot), the strongest current explanation is that the active navigation appearance is driven by the parent SelectionBar's navigation/focus/cursor state and/or the shared external color/style path—not by swapping each entry from outline to a separate filled icon package.
+
+**Boundary:** this does not prove which exact tint or focus treatment is rendered at runtime, and does not exclude dynamic state arriving through a binding not represented as an authored PBA override. It does mean there is no corpus evidence supporting a blanket `icon_Fan` → `icon_Fan_filled` replacement for the selected SelectionBar item.
