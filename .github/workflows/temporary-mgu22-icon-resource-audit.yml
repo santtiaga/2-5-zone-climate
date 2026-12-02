@@ -123,3 +123,4 @@ jobs:
           name: mgu22-icon-resource-audit
           path: ${{ runner.temp }}/mgu22-icon-resource-audit.zip
           retention-days: 7
+# Manual audit trigger
