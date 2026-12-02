@@ -41,3 +41,16 @@ Both bitmap payloads and sidecars are included in the export. The two sidecar ID
 2. Decode and compare the non-default color registries before choosing an app theme.
 3. Join icon package/resource identities to the consuming PBA/PBW parameters; preserve RAMSES IDs and PBA FIDs as distinct namespaces.
 4. Only then replace preview placeholders with original bitmap assets and exact selected/default state variants.
+
+
+## Verified Fan bitmap decode and Native Shell application (2026-12-03)
+
+The export workflow now decodes the original Fan icon packages to PNG. The normal `icon_Fan` payload uses RAMSES format code 2, 16-bit little-endian ARGB1555; the filled `icon_Fan_filled` payload uses format code 5, RGBA8888. Both are 84 × 84 pixels. The ARGB1555 decoder path is implemented in `tools/decode_ramses_27_bitmaps.py` and covered by `tests/test_decode_ramses_27_bitmaps.py`.
+
+The exact bitmap previews are embedded as data URIs in `web-preview/mgu22-ui-oem-icons.js` and displayed in the Native Shell's OEM Controls study. The two variants remain separate resources and are not yet bound to a production climate navigation state graph. The original source image hashes, RAMSES sidecar IDs and decoded PNG hashes are recorded in `research/mgu22_fan_icon_resource_join.json`.
+
+Validation:
+- Resource export workflow run 16: success; hydrated LFS files, verified non-pointer payloads, decoded selected bitmap packages and uploaded the artifact.
+- ARGB1555 decoder regression test: success.
+- Native MGU preview build: success.
+- Browser preview deployment and full Tests workflow were still running at the last status check; no claim of deployment completion is made here.
