@@ -14,7 +14,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from mgu22_pbw_inspect import DecodeError, collect_text, decode, parse_wire, unwrap_pbw
+from mgu22_pbw_inspect import DecodeError, collect_text, decode, parse_wire
 
 
 def unique(values: list[str]) -> list[str]:
@@ -23,14 +23,17 @@ def unique(values: list[str]) -> list[str]:
 
 def inspect(path: Path, root: Path) -> dict:
     raw = path.read_bytes()
-    inner = unwrap_pbw(raw)
-    tree = decode(inner)
+    # PBW payloads are not uniformly wrapped in one field-1 envelope.
+    # Some files contain repeated field-1 records, field-2 records, or both.
+    # Decode the complete wire message and preserve its actual root fields.
+    tree = decode(raw)
     tokens = unique(collect_text(tree))
     counts = Counter(str(item["field"]) for item in tree)
     return {
         "path": path.relative_to(root).as_posix(),
         "bytes": len(raw),
-        "root_message_bytes": len(inner),
+        "root_message_bytes": len(raw),
+        "root_wire_format": "raw-protobuf-wire",
         "root_field_counts": dict(sorted(counts.items(), key=lambda pair: int(pair[0]))),
         "widget_types": [s for s in tokens if s.startswith("eWidgetType_")],
         "parameters": [s for s in tokens if s.startswith(("eParam_", "eProperty_", "eSignal_"))],
@@ -57,7 +60,7 @@ def main() -> int:
         except (OSError, DecodeError, ValueError) as exc:
             errors.append({"path": str(path), "error": str(exc)})
     result = {
-        "format": "mgu22-pbw-inventory-v1",
+        "format": "mgu22-pbw-inventory-v2",
         "root": str(root),
         "file_count": len(files),
         "decoded_count": len(records),
