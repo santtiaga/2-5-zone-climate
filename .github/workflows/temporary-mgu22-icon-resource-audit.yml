@@ -27,10 +27,20 @@ jobs:
           set -euo pipefail
           git lfs install
           ROOT="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default"
-          git lfs pull --include="$ROOT/icon_Fan/**,$ROOT/icon_Fan_filled/**,$ROOT/icon_Fan_Small/**,$ROOT/icon_Climate_AC/**,$ROOT/icon_Climate_Airdistribution/**"
+          W="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget"
+          AS="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widgetasset"
+          APPLET="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet"
+          git lfs pull --include="$ROOT/icon_Fan/**,$ROOT/icon_Fan_filled/**,$ROOT/icon_Fan_Small/**,$ROOT/icon_Climate_AC/**,$ROOT/icon_Climate_Airdistribution/**,$W/Icon.pbw,$W/LT_IconClasses.pbw,$AS/icon/icon.pbw,$APPLET/**/*.pba"
           python3 -m pip install --user lz4 pillow
           OUT="$RUNNER_TEMP/icon-audit"
-          mkdir -p "$OUT/source" "$OUT/decoded"
+          mkdir -p "$OUT/source" "$OUT/decoded" "$OUT/common-widget"
+          cp "$W/Icon.pbw" "$W/LT_IconClasses.pbw" "$AS/icon/icon.pbw" "$OUT/common-widget/"
+          : > "$OUT/fan-applet-consumer-hits.txt"
+          while IFS= read -r -d '' f; do
+            if strings -a "$f" 2>/dev/null | grep -iE 'icon_Fan(_filled)?|icon_Fan_Small' >/tmp/fan-pba-hits.txt; then
+              { echo "### $f"; cat /tmp/fan-pba-hits.txt; echo; } >> "$OUT/fan-applet-consumer-hits.txt"
+            fi
+          done < <(find "$APPLET" -type f -name '*.pba' -print0)
           for d in icon_Fan icon_Fan_filled icon_Fan_Small icon_Climate_AC icon_Climate_Airdistribution; do
             cp -a "$ROOT/$d" "$OUT/source/"
             echo "## $d" >> "$OUT/source-package-status.txt"
