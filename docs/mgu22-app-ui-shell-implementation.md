@@ -8,7 +8,7 @@
 
 The climate PBA is a source of OEM graphics, meshes and shader examples, but it is not the global template for all ID8 applications. The workbench therefore treats climate as one asset family and uses the cross-application PBW census to define the component catalogue.
 
-The new browser workbench is isolated at `web-preview/mgu22-app-ui-shell.html`. It does not replace the existing climate preview or change the MGU app entry point. Shared project-side primitives live in `web-preview/mgu22-ui-components.js`; they are not claimed to be BMW runtime classes.
+The new browser workbench is isolated at `web-preview/mgu22-app-ui-shell.html`. It does not replace the existing climate preview or change the MGU app entry point. Shared project-side primitives live in `web-preview/mgu22-ui-components.js`; theme tokens and asset provenance are isolated in `web-preview/mgu22-ui-theme.js`. Neither module is claimed to be BMW runtime code.
 
 ## Recovered application component families
 
@@ -49,6 +49,17 @@ The layout is an engineering scaffold for comparing component families. It is no
 
 The primitives bind to semantic data attributes/classes in the preview and do not depend on vehicle APIs. Their purpose is to keep interaction behavior consistent while visual resources are progressively replaced. Unit coverage is in `tests/mgu22_ui_components.test.js` and is included in the branch test workflow.
 
+## Theme and asset registry
+
+`web-preview/mgu22-ui-theme.js` separates visual tokens and asset identities from the screen markup:
+
+- `provisionalTheme` contains the current workbench palette, spacing, radius and typography tokens. Every value is explicitly tagged `project-provisional`; none is presented as a decoded OEM UITheme/Hmicolor value.
+- `apply()` maps semantic token names to CSS custom properties and marks the document with theme ID/evidence attributes.
+- `assets` is a provenance-aware placeholder registry. Placeholder glyphs/artwork are explicitly `project-placeholder` / `not-oem`.
+- `validateOEMAsset()` requires both a resource ID and source package before an asset can be accepted as OEM-backed. The schema is a guardrail, not proof that any resource has already been resolved.
+
+The preview loads the theme registry before the shared interaction module. This makes future OEM resource joins replaceable without rewriting application screens.
+
 ## Visual evidence and limits
 
 - The current charcoal/graphite palette and orange focus accent are project-authored provisional tokens. They are **not** established OEM UITheme/Hmicolor values.
@@ -61,12 +72,13 @@ The primitives bind to semantic data attributes/classes in the preview and do no
 
 ## Next safe implementation steps
 
-1. Continue consolidating component behavior and accessibility states in the shared project-side layer, keeping it distinct from recovered OEM classes.
-2. Join the common application PBW imports to RES/IDS/PBX/attributes/PBVAR/PBC/PBCONST resources. Prioritize text classes and list animation imports when data-analysis access returns.
-3. Resolve the generic icon widget families against exact bitmap IDs and state variants; do not draw replacement icons from semantic names.
-4. Decode titlebar, list/table, dropdown, slider and focus/selection resource graphs from unrelated application families.
-5. Recover theme/font service contracts and actual app text classes before treating the project palette or typography as OEM.
-6. Replace the workbench placeholders with source-backed assets only after exact resource joins and state bindings are confirmed.
+1. Replace the provisional token set with source-backed theme values only after UITheme/Hmicolor contracts are decoded; keep evidence metadata attached to each token set.
+2. Continue consolidating component behavior and accessibility states in the shared project-side layer, keeping it distinct from recovered OEM classes.
+3. Join the common application PBW imports to RES/IDS/PBX/attributes/PBVAR/PBC/PBCONST resources. Prioritize text classes and list animation imports when data-analysis access returns.
+4. Resolve the generic icon widget families against exact bitmap IDs and state variants; do not draw replacement icons from semantic names.
+5. Decode titlebar, list/table, dropdown, slider and focus/selection resource graphs from unrelated application families.
+6. Recover theme/font service contracts and actual app text classes before treating the project palette or typography as OEM.
+7. Replace the workbench placeholders with source-backed assets only after exact resource joins and state bindings are confirmed.
 
 ## Safety boundary
 
