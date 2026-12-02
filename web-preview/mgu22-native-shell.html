@@ -41,34 +41,21 @@
 <section class="screen active" id="screen-list">
   <div class="heading"><div><div class="eyebrow">Application component · LT_State_ListTable</div><h1>List and table patterns</h1></div><div class="hint">Selection · filtering · navigation</div></div>
   <div class="workspace">
-    <section class="pane"><div class="pane-head"><strong>Available functions</strong><span>6 ITEMS</span></div><div class="list-tools"><input class="search" placeholder="Search functions" aria-label="Search functions"><button class="filter">Filter⌄</button></div><div class="rows" id="function-list">
-      <div class="item selected" tabindex="0"><div class="glyph" data-icon="settings"></div><div class="itemcopy"><strong>Vehicle settings</strong><small>Configure vehicle behaviour</small></div><div class="value">Available</div><div class="chevron">›</div></div>
-      <div class="item" tabindex="0"><div class="glyph" data-icon="assist"></div><div class="itemcopy"><strong>Driver assistance</strong><small>Assistance and safety functions</small></div><div class="value">12 options</div><div class="chevron">›</div></div>
-      <div class="item" tabindex="0"><div class="glyph" data-icon="light"></div><div class="itemcopy"><strong>Exterior lighting</strong><small>Light and visibility settings</small></div><div class="value">Automatic</div><div class="chevron">›</div></div>
-      <div class="item" tabindex="0"><div class="glyph" data-icon="light"></div><div class="itemcopy"><strong>Interior lighting</strong><small>Ambient and reading lights</small></div><div class="value">On</div><div class="chevron">›</div></div>
-      <div class="item" tabindex="0"><div class="glyph" data-icon="doors"></div><div class="itemcopy"><strong>Doors and access</strong><small>Locking and access behaviour</small></div><div class="value">›</div></div>
-      <div class="item" tabindex="0"><div class="glyph" data-icon="display"></div><div class="itemcopy"><strong>Display settings</strong><small>Screen and presentation</small></div><div class="value">›</div></div>
-    </div></section>
+    <section class="pane"><div class="pane-head"><strong>Available functions</strong><span>6 ITEMS</span></div><div class="list-tools"><input class="search" placeholder="Search functions" aria-label="Search functions"><button class="filter">Filter⌄</button></div><div class="rows" id="function-list" data-widget-family="list-table"></div></section>
     <aside class="pane detail"><h2>Vehicle settings</h2><p>Selected row detail area. The list/table family is represented in the recovered application PBW inventory; exact production spacing, typeface and icon artwork remain to be verified against source resources.</p><div class="detail-row"><label>Component family</label><output>LT_State_ListTable</output></div><div class="detail-row"><label>Focus state</label><output>Selected row</output></div><div class="detail-row"><label>Interaction</label><output>Rotary / touch</output></div><div class="detail-row"><label>Source status</label><span class="state"><i class="dot"></i>STRUCTURE FOUND</span></div><button class="action" style="margin-top:20px">Open selected item</button></aside>
   </div>
 </section>
 <section class="screen" id="screen-seats">
   <div class="heading"><div><div class="eyebrow">Application component · LT_State_SeatSettings</div><h1>Seat settings</h1></div><div class="hint">Seat table · seat buttons · state</div></div>
-  <div class="workspace"><section class="pane"><div class="pane-head"><strong>Seat configuration</strong><span>SIMULATED STATE</span></div><div class="rows">
-    <div class="item selected" tabindex="0"><div class="glyph" data-icon="seat"></div><div class="itemcopy"><strong>Driver seat</strong><small>Position and comfort functions</small></div><div class="value">Profile 1</div><div class="chevron">›</div></div>
-    <div class="item" tabindex="0"><div class="glyph" data-icon="passenger"></div><div class="itemcopy"><strong>Passenger seat</strong><small>Comfort functions</small></div><div class="value">Standard</div><div class="chevron">›</div></div>
-    <div class="item" tabindex="0"><div class="glyph" data-icon="modes"></div><div class="itemcopy"><strong>Memory positions</strong><small>Store and recall positions</small></div><div class="value">2 saved</div><div class="chevron">›</div></div>
-  </div></section><aside class="pane detail"><h2>Driver seat</h2><p>Seat Settings is a separate application state family in the shared PBW set. The glyphs here are placeholders, not recovered BMW icon bitmaps.</p><div class="detail-row"><label>Seat heating</label><output>Level 2</output></div><div class="detail-row"><label>Seat ventilation</label><output>Off</output></div><div class="detail-row"><label>Memory</label><output>Position 1</output></div><button class="action">Adjust settings</button></aside></div>
+  <div class="workspace"><section class="pane"><div class="pane-head"><strong>Seat configuration</strong><span>SIMULATED STATE</span></div><div class="seat-widget-grid" id="seat-widget-grid"></div></section><aside class="pane detail"><h2>Driver seat</h2><p>Seat Settings is a separate application state family in the shared PBW set. The glyphs here are placeholders, not recovered BMW icon bitmaps.</p><div class="detail-row"><label>Seat heating</label><output>Level 2</output></div><div class="detail-row"><label>Seat ventilation</label><output>Off</output></div><div class="detail-row"><label>Memory</label><output>Position 1</output></div><button class="action">Adjust settings</button></aside></div>
 </section>
 <section class="screen" id="screen-media">
   <div class="heading"><div><div class="eyebrow">Application component · LT_State_PlayerLiveCar</div><h1>Media player</h1></div><div class="hint">PlayerBasic · StaticArea · Vehicle_Content</div></div>
-  <div class="workspace"><section class="pane"><div class="pane-head"><strong>Now playing</strong><span>DEMO CONTENT</span></div><div style="padding:30px;display:flex;gap:22px;align-items:center"><div class="media-art" style="width:146px;height:146px;background:linear-gradient(145deg,#394247,#171b1e);border:1px solid var(--line);display:grid;place-items:center;color:#c3ccd1" data-icon="media" data-icon-size="48"></div><div><div class="eyebrow">LOCAL AUDIO SOURCE</div><h2 style="font-size:21px;font-weight:400;margin:0 0 8px">Track title</h2><div style="font-size:12px;color:var(--dim)">Artist · Album</div><div class="progress"><i></i></div><div style="font-size:10px;color:var(--muted)">01:42 &nbsp; / &nbsp; 03:28</div></div></div><div class="rows"><div class="item selected"><div class="glyph" data-icon="play"></div><div class="itemcopy"><strong>Playback</strong><small>Player state component</small></div><div class="value">Playing</div></div></div></section><aside class="pane detail"><h2>Player component</h2><p>The recovered PlayerLiveCar state imports PlayerBasic, StaticArea, Vehicle_Content and SelectionBarBackgroundProxy. This panel is only a layout probe.</p><div class="detail-row"><label>Current state</label><output>Playing</output></div><div class="detail-row"><label>Artwork</label><output>Placeholder</output></div></aside></div>
+  <div class="workspace"><section class="pane"><div class="pane-head"><strong>Now playing</strong><span>DEMO CONTENT</span></div><div style="padding:30px;display:flex;gap:22px;align-items:center"><div class="media-art" style="width:146px;height:146px;background:linear-gradient(145deg,#394247,#171b1e);border:1px solid var(--line);display:grid;place-items:center;color:#c3ccd1" data-icon="media" data-icon-size="48"></div><div><div class="eyebrow">LOCAL AUDIO SOURCE</div><h2 style="font-size:21px;font-weight:400;margin:0 0 8px">Track title</h2><div style="font-size:12px;color:var(--dim)">Artist · Album</div><div class="progress"><i></i></div><div style="font-size:10px;color:var(--muted)">01:42 &nbsp; / &nbsp; 03:28</div></div></div><div class="rows" id="media-transport-slot"></div></section><aside class="pane detail"><h2>Player component</h2><p>The recovered PlayerLiveCar state imports PlayerBasic, StaticArea, Vehicle_Content and SelectionBarBackgroundProxy. This panel is only a layout probe.</p><div class="detail-row"><label>Current state</label><output>Playing</output></div><div class="detail-row"><label>Artwork</label><output>Placeholder</output></div></aside></div>
 </section>
 <section class="screen" id="screen-equalizer">
   <div class="heading"><div><div class="eyebrow">Application component · LT_Table_Equalizer</div><h1>Equalizer</h1></div><div class="hint">Equalizer · Internal_Textclass_Equalizer · Asset</div></div>
-  <div class="workspace"><section class="pane"><div class="pane-head"><strong>Sound profile</strong><span>SIMULATED CONTROLS</span></div><div class="equalizer">
-    <div class="band"><output>+2</output><input type="range" min="-6" max="6" value="2"><small>60 Hz</small></div><div class="band"><output>+1</output><input type="range" min="-6" max="6" value="1"><small>250 Hz</small></div><div class="band"><output>0</output><input type="range" min="-6" max="6" value="0"><small>1 kHz</small></div><div class="band"><output>−1</output><input type="range" min="-6" max="6" value="-1"><small>4 kHz</small></div><div class="band"><output>+2</output><input type="range" min="-6" max="6" value="2"><small>12 kHz</small></div>
-  </div></section><aside class="pane detail"><h2>Equalizer</h2><p>PBW inventory confirms a dedicated equalizer table and text-class import. Exact band count, typography and visual treatment are not inferred from the component name.</p><label style="font-size:11px;color:var(--dim)">Preset</label><select class="select" style="margin-top:9px"><option>Personal</option><option>Studio</option><option>Concert</option></select><div class="detail-row" style="margin-top:14px"><label>State</label><output>Local demo</output></div></aside></div>
+  <div class="workspace"><section class="pane"><div class="pane-head"><strong>Sound profile</strong><span>SIMULATED CONTROLS</span></div><div class="equalizer" id="equalizer-widget-bands"></div></section><aside class="pane detail"><h2>Equalizer</h2><p>PBW inventory confirms a dedicated equalizer table and text-class import. Exact band count, typography and visual treatment are not inferred from the component name.</p><label style="font-size:11px;color:var(--dim)">Preset</label><select class="select" style="margin-top:9px"><option>Personal</option><option>Studio</option><option>Concert</option></select><div class="detail-row" style="margin-top:14px"><label>State</label><output>Local demo</output></div></aside></div>
 </section>
 <section class="screen" id="screen-efficiency">
   <div class="heading"><div><div class="eyebrow">Application component · LT_Table_Efficiency</div><h1>Efficiency</h1></div><div class="hint">EfficiencySlider · JourneyInfo</div></div>
@@ -89,6 +76,29 @@
 <script src="mgu22-ui-theme.js?v=20261202-assets1"></script>
 <script src="mgu22-ui-components.js"></script>
 <script src="mgu22-ui-graphics.js?v=20261202-assets1"></script>\n<script src="mgu22-ui-widgets.js?v=20261202-widgets1"></script>
-<script>window.MGU22Theme.apply(window.MGU22Theme.provisionalTheme);window.MGU22UI.mount(document);window.MGU22Graphics.mount(document);</script>
+<script>
+window.MGU22Theme.apply(window.MGU22Theme.provisionalTheme);
+const W=window.MGU22Widgets;
+document.getElementById("function-list").innerHTML=[
+{icon:"settings",title:"Vehicle settings",subtitle:"Configure vehicle behaviour",value:"Available",selected:true},
+{icon:"assist",title:"Driver assistance",subtitle:"Assistance and safety functions",value:"12 options"},
+{icon:"light",title:"Exterior lighting",subtitle:"Light and visibility settings",value:"Automatic"},
+{icon:"light",title:"Interior lighting",subtitle:"Ambient and reading lights",value:"On"},
+{icon:"doors",title:"Doors and access",subtitle:"Locking and access behaviour"},
+{icon:"display",title:"Display settings",subtitle:"Screen and presentation"}
+].map(W.renderAppListRow).join("");
+document.getElementById("seat-widget-grid").innerHTML=[
+{icon:"seat",label:"Driver seat",value:"Profile 1",selected:true},
+{icon:"passenger",label:"Passenger seat",value:"Standard"},
+{icon:"modes",label:"Memory positions",value:"2 saved"}
+].map(W.renderSeatControl).join("");
+document.getElementById("equalizer-widget-bands").innerHTML=[
+{label:"60 Hz",value:2},{label:"250 Hz",value:1},{label:"1 kHz",value:0},{label:"4 kHz",value:-1},{label:"12 kHz",value:2}
+].map(W.renderEqualizerBand).join("");
+document.getElementById("media-transport-slot").innerHTML=W.renderMediaTransport("playing");
+W.mount(document);
+window.MGU22UI.mount(document);
+window.MGU22Graphics.mount(document);
+</script>
 </body>
 </html>
