@@ -155,3 +155,10 @@ High-value candidates:
 - `inferred`: likely semantic role based on names or references, not yet validated.
 
 Do not upgrade a candidate to decoded or visually verified without the corresponding payload and inspection.
+
+
+## Access update (pass 02, 2026-12-02)
+
+The Library copy of `mgu22-id8-all-applet-pbas.zip` was found and materialized successfully (18,929,169 bytes). Its nested `mgu22-global-id8.zip` (20,538,228 bytes; 6,406 entries) provides actual common ID8 PBW payloads and decoded widget-delivery bitmap/mesh manifests. Therefore, the LFS pointer limitation described above does **not** block continued decoding of the shared ID8 PBW/control corpus. It still applies to the full 4.8 GB extracted `ivi_fs` tree and applet-specific PBA/font files that have no separately materialized source archive.
+
+The first decoded component families and exact evidence are recorded in [shared control primitives and assets](id8-shared-control-primitives-and-assets-2026-12-02.md) and [navigation and proxy architecture](id8-navigation-and-proxy-architecture-2026-12-02.md).
