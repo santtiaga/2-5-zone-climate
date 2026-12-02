@@ -229,3 +229,18 @@ This is the first direct PBA-level resource-FID evidence for the fan/ventilation
 The available audit payload was re-opened and the three standard fan packages plus nine `class_menu_large` packages were inspected at bitmap and PBW level. The standard `icon_Fan` outline uses the `eWidgetType_Icon` / `Icon_Default` contract; `icon_Fan_filled` is an image widget using `eParam_ImageId`; `icon_Fan_Small` is a third, separate image package. All are 84×84. The nine menu-large assets are 114×114 image widgets with colorful square artwork and should be treated as large menu artwork, not compact sidebar glyphs absent a consumer trace.
 
 PBA FID `0x50000137` recurs as the climate ventilation icon input and as the first selection-bar icon candidate. This supports a fan/ventilation semantic, but does not prove a direct join to the `icon_Fan_filled` package. The currently available artifact has no SQLite databases or global FID index; the FID-to-package and selected-state joins remain open. See [fan/sidebar asset classification](id8-fan-sidebar-asset-classification-2026-12-02.md).
+
+
+## Climate selectionbar composition and icon FID candidates (2026-12-02 pass 13)
+
+See [Selectionbar PBA composition and state boundary](id8-selectionbar-pba-composition-and-state-boundary-2026-12-02.md).
+
+| Candidate | Relevance | Evidence state | Reusable findings |
+|---|---|---|---|
+| LT_State_SelectionBar / LT_List_SelectionBar | high-value | parsed climate PBA + decoded shared PBW | Four-entry climate navigation list, cursor/active-path and left/right shift architecture |
+| LT_Button_SelectionBar | high-value | parsed climate PBA + decoded shared PBW | Child Text/Icon inputs; primary selectionbar text class; horizontal content layout; icon margins depend on visible-element count |
+| Climate selectionbar icon FIDs | candidate | authored PBA overrides | Four icon FID candidates: 0x50000137, 0x50000911, 0x5000002A, 0x5000002A; global package joins pending |
+| Climate selectionbar text FIDs | candidate | authored PBA overrides | Three entries have one Text FID each; fourth has three Text FID overrides whose state/meaning is unresolved |
+| LT_State_Controlbar / LT_Button_Controlbar | candidate / global chrome | parsed shared PBA | Separate functionbar with Mode and SecondLevelActive root inputs; caller supplies Icon, Text and SelectionType |
+
+**State boundary:** the climate PBA does not author a per-entry Selected/Focused/Pressed or alternate icon override. Do not mark the icon_Fan / icon_Fan_filled transition as confirmed until the shared button state contract and runtime caller are traced.
