@@ -118,3 +118,15 @@ The following candidates have moved beyond filename-only discovery. Their PBW pa
 | Selectionbar animation import | high-value | decoded PBW strings | Position animation, menu/closed widths, fade-in/out, animation value and curve control points P1/P2; numeric defaults pending |
 
 **Important interpretation note:** decoded bitmap previews for some control deliveries are packed/material textures rather than final UI color swatches. Preserve raw RGBA/RGB data and material metadata; do not infer final colors or replace with flat CSS shapes before resolving PBX/effects/material bindings.
+
+
+## Navigation/proxy architecture candidates (2026-12-02 pass 03)
+
+See [navigation and proxy architecture](id8-navigation-and-proxy-architecture-2026-12-02.md) for decoded PBW evidence.
+
+| Candidate | Relevance | Evidence state | Reusable findings |
+|---|---|---|---|
+| TitlebarSharedProxy + ImportTitlebarSlot | high-value | decoded | Proxy redirection, shared titlebar area, focus/stack/visibility/animation state forwarding and content slot |
+| LT_State_Statusbar + StatusbarAreaSharedProxy | candidate | decoded | Stateful status panel, time, status-area redirection, preferred-size scripts, shadow/render passes, projected-mode layout |
+| LT_State_SelectionBar + selectionbar shared proxies | high-value | decoded | List, background panel, back area, arrow, cursor, foreground/background entrypoints, active-path and left/right shift state |
+| BasicToolbelt + LT_State_Toolbelt | candidate / global chrome only | decoded | Drawer flap, drag area, pan offsets, open/close state, duration/animation parameters, Recommendations/System/Shortcuts categories; not assumed for embedded apps |
