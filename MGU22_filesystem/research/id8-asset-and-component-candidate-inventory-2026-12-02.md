@@ -165,3 +165,18 @@ See [climate applet screen composition](id8-climate-applet-screen-composition-20
 | LT_Tile_Slider | high-value | PBA consumer + PBW decoded | Vertical tile slider with optional icon actions, increase/decrease controls, value/filling/focus states |
 | LT_Tile_MyModes fullscreen artwork pattern | high-value | 50 PBAs surveyed | Separate fullscreen-with-bar artwork state and mode-specific tables/artwork assets |
 | LT_State_Wide_Bar_Tiles | high-value | cross-applet PBA evidence | Shared wide-bar tile shell used by My Modes, interior and exterior lighting |
+
+
+## Fan icon default/filled resource pair (2026-12-02 pass 09)
+
+See [ID8 fan icon resource discovery and variant join](id8-fan-icon-resource-join-2026-12-02.md). Exact OEM AssetDB directories have been located in the full extracted filesystem:
+
+| Candidate family | Relevance | Evidence state | Reusable finding |
+|---|---|---|---|
+| `icon_Fan` | high-value | exact source path + RES/IDS/PBW LFS pointers | Default/outline fan icon candidate |
+| `icon_Fan_filled` | high-value | exact source path + RES/IDS/PBW LFS pointers | Filled-state counterpart candidate |
+| `icon_Fan_Small` | candidate | exact source path + RES/IDS/PBW LFS pointers | Separate small-size family; dimensions/consumer still pending |
+
+Source root: `MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default/`.
+
+The source files and LFS SHA-256 values are recorded in the dedicated report. The regular and filled names establish a plausible pair, but do not yet prove selected-state semantics. Bitmap decoding, visual comparison, class binding and applet consumer lookup remain pending.
