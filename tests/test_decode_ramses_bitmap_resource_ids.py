@@ -32,29 +32,29 @@ class BitmapIdentityTests(unittest.TestCase):
     def test_semantic_ids_preserves_multiple_names_for_one_toc(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "aliases.res.ids"
+            first = bytes.fromhex("00112233445566778899aabbccddeeff")
+            second = bytes.fromhex("00112233445566778899aabbccddeefe")
+            first_hash = (first[:8][::-1] + first[8:][::-1]).hex()
+            second_hash = (second[:8][::-1] + second[8:][::-1]).hex()
+            path.write_text(
+                "0x" + first.hex() + " primary_name\n"
+                + "0x" + second.hex() + " alternate_name\n",
+                encoding="utf-8",
+            )
+            # Two distinct semantic IDs may resolve to the same TOC resource.
+            result = decoder.semantic_ids(path, {first_hash: 4, second_hash: 4})
+        self.assertEqual(result[4]["name"], "primary_name")
+        self.assertEqual(result[4]["aliases"][0]["name"], "alternate_name")
+
+    def test_semantic_ids_rejects_repeated_alias_identifier(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "duplicate.res.ids"
             printed = bytes.fromhex("00112233445566778899aabbccddeeff")
             canonical = (printed[:8][::-1] + printed[8:][::-1]).hex()
-            sidecar_id = "0x" + printed.hex()
-            path.write_text(
-                sidecar_id + " primary_name\n" + sidecar_id[:-1] + "0 alternate_name\n",
-                encoding="utf-8",
-            )
-            # Use two distinct printed IDs that normalise to the same TOC hash.
-            second = bytes.fromhex("00112233445566778899aabbccddeefe")
-            second_id = "0x" + second.hex()
-            path.write_text(
-                sidecar_id + " primary_name\n" + second_id + " alternate_name\n",
-                encoding="utf-8",
-            )
-            second_canonical = (second[:8][::-1] + second[8:][::-1]).hex()
-            self.assertEqual(second_canonical, (second[:8][::-1] + second[8:][::-1]).hex())
-            # Test a two-alias table by mapping the transformed values to the same TOC index.
-            result = decoder.semantic_ids(
-                path,
-                {canonical: 4, second_canonical: 4},
-            )
-            self.assertEqual(result[4]["name"], "primary_name")
-            self.assertEqual(result[4]["aliases"][0]["name"], "alternate_name")
+            record = "0x" + printed.hex() + " first_name\n"
+            path.write_text(record + record.replace("first_name", "second_name"), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate sidecar id"):
+                decoder.semantic_ids(path, {canonical: 4})
 
     def test_semantic_ids_requires_full_main_toc_coverage(self):
         with tempfile.TemporaryDirectory() as temp:
