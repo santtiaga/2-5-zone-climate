@@ -1,0 +1,13 @@
+/* Project-side MGU22 graphic states. Values remain provisional until OEM token joins. */
+.mgu-icon{display:block;flex:0 0 auto;overflow:visible}
+.mgu-icon[data-provenance="project-placeholder"]{opacity:.92}
+[data-asset-state="selected"] .mgu-icon{opacity:1}
+[data-asset-state="disabled"] .mgu-icon{opacity:.38}
+.mgu-state-selected{background:var(--state-selected)}
+.mgu-state-hover{background:var(--state-hover)}
+.mgu-state-focus{outline:2px solid var(--focus-ring);outline-offset:2px}
+.mgu-state-disabled{opacity:var(--state-disabled-opacity);pointer-events:none}
+.mgu-surface{background:var(--surface);border:1px solid var(--line)}
+.mgu-surface-raised{background:var(--surface2);border:1px solid var(--line)}
+.mgu-separator{height:1px;width:100%;background:var(--line2)}
+.mgu-separator-strong{height:1px;width:100%;background:var(--line-strong)}
