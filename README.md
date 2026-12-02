@@ -477,3 +477,14 @@ See [internal application page shells, panel, stage and popup architecture](docs
 The new asset-level pass decoded the actual `WIDGET_PANEL_BASIC`, `WIDGET_PANEL_POPUP` and `WIDGET_BACKGROUND` packages. The basic app panel is a three-channel RGB material mask composed with three external color inputs, a 32×32 single-channel noise resource and separate geometry passes for corners, edges, shadows and navigation-selection shadow. The popup uses a different panel face material and a four-texture edge composition shader. The StageBackground is a separate full-screen quad with independent gradient, glow, home-spot and player-list-spot branches; it is not the page panel.
 
 Mesh geometry counts, bitmap dimensions, shader equations, source hashes and unresolved Content/theme joins are documented in [application panel and StageBackground geometry and shaders](docs/oem-id8-app-panel-assets-stage-background-geometry-and-shaders-2026-12-02.md). A channel-separated visual reference sheet is included with the research artifacts.
+
+
+## MGU22 application panel and stage Content bindings
+
+The 2026-12-02 follow-up joins page shell enums to actual app-state PBWs and traces Content input names to material uniforms. BasicList uses the `default` panel mode; BasicPlayer authors `PanelType=player` and `StageType=player` with its panel hidden by default; BasicOverlay authors `PanelType=popup`; BasicPopup is a separate `ImportPanelsPopup` / `PopupTouchBG` composition. MediaPlayer uses the PlayerBasic root, while SeatSettings and Rueko import `StageBackground` in `player` mode without `ImportPanels`.
+
+The basic panel asset's declared defaults include SizeX=600, SizeZ=700, CornerSizeZ=300, ShadowWidth=50 and ShadowStrength=0.7. The popup asset declares CornerSizeZ=10, and StageBackground declares a 1920×720 model size. These are asset defaults, not final on-screen values: PanelBackground passes size and symbolic geometry-token overrides from the page shell.
+
+Exact shader Content bindings are now recorded: Basic panel face A/B/C uses P1/P3/P2; popup face A/B/C uses P3/P2/P1 and has five distinct edge Content inputs; StageBackground uses B1/B2/B3/B5/B6 for its gradient, glow and spot colors, while B4 is declared but unbound in this scene. The system color registry does not resolve these Content IDs to final RGB values; panel geometry tokens also remain unresolved.
+
+See [application panel/stage Content bindings and page-type selection](docs/oem-id8-application-panel-stage-content-bindings-and-page-type-selection-2026-12-02.md) and the [machine-readable binding map](docs/data/oem-id8-application-panel-stage-content-bindings-2026-12-02.json).
