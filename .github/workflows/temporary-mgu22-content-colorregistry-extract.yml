@@ -43,9 +43,7 @@ jobs:
             MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry_Artmode_01.ptc
             MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry_Efficiency.ptc
             MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry_Joy.ptc
-            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry_MPA.ptc
             MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry_Relax.ptc
-            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry_Silent.ptc
             MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry_Sport.ptc
             MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmwm/id8/widget/colorregistry.ptc
             MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/rr/id8/widget/colorregistry.ptc
@@ -59,6 +57,26 @@ jobs:
             MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/constRegistry/static/js/app.js
             MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/constRegistry/static/js/manifest.js
             MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/constRegistry/static/js/vendor.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/index.html
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/css/app.css
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/css/app.css.map
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/icon.png
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/app.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/app.js.map
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/manifest.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/manifest.js.map
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/vendor.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/vendor.js.map
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/index.html
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/css/app.css
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/css/app.css.map
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/icon.png
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/app.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/app.js.map
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/manifest.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/manifest.js.map
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/vendor.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/vendor.js.map
           )
           INCLUDES="$(IFS=,; echo "${FILES[*]}")"
           git lfs pull --include="$INCLUDES"
