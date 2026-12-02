@@ -93,4 +93,7 @@ These notes distinguish confirmed string-level observations from interpretations
 
 - [Extracted-filesystem AssetDB coverage and LFS boundary](research/id8-extracted-filesystem-assetdb-coverage-and-lfs-boundary-2026-12-02.md) — inventories the committed `ivi_fs` PBW/PBA/PBX/RES/IDS coverage, the limited visible AssetDB package slice, and why Git LFS pointers in this tree cannot resolve the PBA FID-to-icon package join.
 
+
+- [Git LFS artifact retrieval validation](../research/id8-lfs-artifact-retrieval-validation-2026-12-02.md) — confirms a successful selective LFS pull from GitHub Actions, records the retrievable icon-audit artifact and diagnoses the later packaging-only `DB` shell failure.
+
 - [Color-registry subsystems and SelectionBar provider boundary](research/id8-color-registry-subsystems-and-selectionbar-provider-boundary-2026-12-02.md) — separates HMI `.pbc` registries from DIDUI theme/mode `.ptc` registries, records ColorRegistry webapp/update-service path leads, and keeps the HMI SelectionBar external-color provider unresolved.
