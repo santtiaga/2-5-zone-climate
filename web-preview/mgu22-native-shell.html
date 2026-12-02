@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MGU22 · Native application UI shell</title>
 <style>
-:root{color-scheme:dark;--window:#17191b;--focus-ring:#fb5326;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--radius-none:0px;--radius-subtle:2px;--font-family:"BMW Type Next",Arial,sans-serif;--font-body:13px;--font-caption:10px;--font-weight-regular:400;--font-weight-medium:500;--line-strong:rgba(222,230,234,.18);--state-hover:rgba(255,255,255,.045);--state-selected:rgba(251,83,38,.13);--state-disabled-opacity:.38;--focus-background:rgba(251,83,38,.08);--panel-shadow:0 14px 40px rgba(0,0,0,.18);--bg:#0b0c0d;--surface:#191b1d;--surface2:#222528;--surface3:#2b3034;--line:rgba(222,230,234,.13);--line2:rgba(222,230,234,.075);--text:#edf1f3;--dim:#a1a9ae;--muted:#737d83;--accent:#fb5326;--accent-soft:rgba(251,83,38,.13);--blue:#6bb9e8;--green:#76c6a4;--amber:#e4b66f}
+:root{color-scheme:dark;--window:#171717;--focus-ring:#fb5326;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--radius-none:0px;--radius-subtle:2px;--font-family:"BMW Type Next","Arial",sans-serif;--font-body:13px;--font-caption:10px;--font-weight-regular:400;--font-weight-medium:500;--line-strong:rgba(210,210,210,.18);--state-hover:rgba(255,255,255,.045);--state-selected:rgba(251,83,38,.12);--state-disabled-opacity:.38;--focus-background:rgba(251,83,38,.08);--panel-shadow:none;--bg:#090909;--surface:#1c1c1c;--surface2:#222222;--surface3:#292929;--line:rgba(210,210,210,.15);--line2:rgba(210,210,210,.09);--text:#f2f6fa;--dim:#a3a3a3;--muted:#777777;--accent:#fb5326;--accent-soft:rgba(251,83,38,.12);--blue:#4da9e8;--green:#69c6a5;--amber:#e7b66e}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--font-family)}body{padding:24px}.app{max-width:1440px;margin:auto;min-height:calc(100vh - 48px);border:1px solid var(--line);background:linear-gradient(180deg,#17191b 0,#111314 100%);display:flex;flex-direction:column}
 .topbar{height:74px;display:flex;align-items:center;padding:0 30px;border-bottom:1px solid var(--line);gap:28px;background:linear-gradient(180deg,rgba(255,255,255,.035),transparent)}
 .brand{display:flex;align-items:center;gap:14px;min-width:225px}.mark{width:26px;height:26px;border:1px solid var(--accent);transform:rotate(45deg);position:relative}.mark:before,.mark:after{content:"";position:absolute;background:var(--accent)}.mark:before{width:1px;height:18px;left:12px;top:3px}.mark:after{height:1px;width:18px;left:3px;top:12px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em;text-transform:uppercase}.brand strong{display:block;font-size:17px;font-weight:500;letter-spacing:.02em;margin-top:3px}
@@ -25,46 +25,72 @@
 .mgu-divider{height:1px;background:var(--line2);width:100%}.mgu-divider.strong{background:var(--line-strong)}.surface-inset{background:linear-gradient(180deg,rgba(0,0,0,.22),rgba(255,255,255,.012));border:1px solid var(--line2)}.footer{height:38px;border-top:1px solid var(--line);padding:0 30px;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:9px;letter-spacing:.09em}
 .screen{display:none}.screen.active{display:block}.screen .workspace{min-height:440px}
 @media(max-width:900px){body{padding:0}.app{min-height:100vh;border:0}.topbar{padding:0 16px;gap:12px}.brand{min-width:0}.appnav{overflow:auto}.appnav button{padding:0 10px}.topmeta{display:none}.content{padding:22px 16px}.workspace{grid-template-columns:1fr}.footer{padding:0 16px}}
+
+/* Research-driven MGU22 application surface refinement (project rendering; OEM metrics remain unverified). */
+body{padding:0;background:var(--bg);font-size:13px;font-feature-settings:"tnum" 1}
+.app{max-width:none;min-height:100vh;margin:0;border:0;background:linear-gradient(180deg,#171717 0,#111 100%)}
+.topbar{height:auto;min-height:58px;flex-wrap:wrap;gap:0;padding:0 4.2%;background:#151515;border-bottom:1px solid var(--line)}
+.brand{min-width:190px;gap:0;padding:0 24px 0 0}.brand .mark{display:none}.brand small{font-size:9px;letter-spacing:.11em;color:var(--muted)}.brand strong{font-size:14px;font-weight:500;letter-spacing:0;margin-top:2px}
+.appnav{height:58px;gap:0;align-items:stretch;overflow-x:auto;scrollbar-width:none}.appnav::-webkit-scrollbar{display:none}.appnav button{padding:0 17px;font-size:12px;white-space:nowrap;color:#a3a3a3}.appnav button.active{color:#f2f6fa}.appnav button.active:after{left:16px;right:16px;height:2px;background:var(--accent)}
+.topmeta{font-size:9px;letter-spacing:.1em;color:#777}
+.content{width:min(100%,1600px);margin:0 auto;padding:34px 4.2% 28px}
+.heading{margin-bottom:20px;align-items:center}.eyebrow{font-size:9px;letter-spacing:.1em;color:#a3a3a3;margin-bottom:6px}.heading h1{font-size:24px;font-weight:400;letter-spacing:0}.hint{font-size:10px;color:#777;letter-spacing:.02em}
+.workspace{grid-template-columns:minmax(0,1.7fr) minmax(270px,.72fr);gap:0;align-items:stretch}
+.pane{border:0;background:transparent;box-shadow:none}.workspace>.pane:first-child{padding-right:34px}.workspace>.pane.detail{border-left:1px solid var(--line2);padding:8px 0 8px 30px}
+.pane-head{height:42px;padding:0;border-bottom:1px solid var(--line);margin-bottom:0}.pane-head strong{font-size:12px;font-weight:500;letter-spacing:0}.pane-head span{font-size:9px;letter-spacing:.08em}
+.rows{padding:0}.item{min-height:66px;padding:0 14px;gap:14px;border-bottom:1px solid var(--line2)}.item .glyph{display:none}.itemcopy strong{font-size:13px;font-weight:400}.itemcopy small{font-size:10px;color:var(--muted);margin-top:4px}.item.selected{background:linear-gradient(90deg,rgba(251,83,38,.12),rgba(251,83,38,.025));}.item.selected:before{left:0;top:0;bottom:0;width:2px}.value{font-size:11px;color:#a3a3a3}.chevron{margin-left:8px;font-size:0}.chevron .mgu-icon{width:15px;height:15px;color:#777}
+.detail{padding:0}.detail h2{font-size:15px;font-weight:500;margin:0 0 8px}.detail p{font-size:11px;line-height:1.55;color:#a3a3a3;margin:0 0 16px;max-width:48ch}.detail-row{padding:12px 0;border-top:1px solid var(--line2)}.detail-row label{font-size:11px;color:#a3a3a3}.detail-row output{font-size:12px;color:#f2f6fa}
+.control{margin:14px 0 18px}.select{height:38px;border:1px solid var(--line);background:#222;color:var(--text);border-radius:0}.action{height:36px;border:1px solid rgba(251,83,38,.6);background:rgba(251,83,38,.08);border-radius:0;font-size:11px}.action:hover{background:rgba(251,83,38,.16)}
+.tabrow{padding:0;border-bottom:1px solid var(--line)}.tabrow button{font-size:11px;padding:13px 15px}.tabrow button.active:after{background:var(--accent)}
+.equalizer{padding:22px 0;gap:12px}.band input{accent-color:var(--accent)}
+.list-tools{padding:12px 0;border-bottom:1px solid var(--line2)}.search,.filter{height:34px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--text)}.filter{border:1px solid var(--line);padding:0 14px}
+.footer{height:34px;padding:0 4.2%;border-top:1px solid var(--line2);font-size:8px;letter-spacing:.07em}
+.screen .workspace{min-height:410px}
+.oem-section{gap:28px}.oem-stack{padding:16px 0;gap:8px}.oem-dtb{border:0;border-bottom:1px solid var(--line2);background:transparent;min-height:58px;padding:10px 12px}.oem-dtb:hover:not(:disabled){background:var(--state-hover)}.oem-dtb.is-selected{border-color:var(--line2);background:var(--state-selected)}.oem-dtb-icon{border:0;width:24px;height:24px}.oem-color-card{border:1px solid var(--line);border-radius:0;background:#1c1c1c}.oem-ambient-preview{border-radius:0}.oem-tile3{border:0;border-top:1px solid var(--line);background:transparent;padding:14px 0}.oem-switch{border-radius:2px}.oem-switch i{border-radius:1px}
+.seat-widget-grid{padding:18px 0;gap:8px}.seat-widget-grid .seat-control{border-radius:0;background:transparent;border-width:0 0 1px;border-color:var(--line2);min-height:92px}.seat-widget-grid .seat-control.selected{border-color:var(--accent);background:var(--state-selected)}
+.media-art{border-radius:0!important;box-shadow:none!important}.transport-button{border-radius:0;background:transparent}
+.item:focus-visible,.appnav button:focus-visible,.action:focus-visible,.tabrow button:focus-visible,.oem-dtb:focus-visible,.seat-control:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+@media(max-width:980px){.topbar{padding:0 18px}.brand{min-width:100%;padding:12px 0}.appnav{width:100%;height:48px}.appnav button{padding:0 12px}.topmeta{display:none}.content{padding:24px 18px}.workspace{grid-template-columns:1fr;gap:22px}.workspace>.pane:first-child{padding-right:0}.workspace>.pane.detail{border-left:0;border-top:1px solid var(--line);padding:20px 0 0}.footer{padding:0 18px;gap:12px}}
 </style>
-<link rel="stylesheet" href="mgu22-ui-graphics.css?v=20261202-assets2">
-<link rel="stylesheet" href="mgu22-ui-widgets.css?v=20261202-widgets2">
-<link rel="stylesheet" href="mgu22-ui-oem-primitives.css?v=20261202-oem2">
+<link rel="stylesheet" href="mgu22-ui-graphics.css?v=20261203-id8surface1">
+<link rel="stylesheet" href="mgu22-ui-widgets.css?v=20261203-id8surface1">
+<link rel="stylesheet" href="mgu22-ui-oem-primitives.css?v=20261203-id8surface1">
 </head>
 <body>
 <div class="app">
 <header class="topbar">
-  <div class="brand"><div class="mark" aria-hidden="true"></div><div><small>MGU22 · Application UI</small><strong>Native application UI shell</strong></div></div>
+  <div class="brand"><div class="mark" aria-hidden="true"></div><div><small>BMW ID8 · APPLICATION STUDY</small><strong>Vehicle settings</strong></div></div>
   <nav class="appnav" aria-label="Application sections">
-    <button class="active" data-screen="list">List &amp; Table</button><button data-screen="seats">Seat Settings</button><button data-screen="media">Media</button><button data-screen="equalizer">Equalizer</button><button data-screen="efficiency">Efficiency</button><button data-screen="modes">My Modes</button><button data-screen="oem">OEM Controls</button>
+    <button class="active" data-screen="list">Settings</button><button data-screen="seats">Seats</button><button data-screen="media">Media</button><button data-screen="equalizer">Sound</button><button data-screen="efficiency">Efficiency</button><button data-screen="modes">My Modes</button><button data-screen="oem">Controls</button>
   </nav>
-  <div class="topmeta">APP UI STUDY · SIMULATED</div>
+  <div class="topmeta">ID8 · APPLICATION VIEW</div>
 </header>
 <main class="content">
 <section class="screen active" id="screen-list">
-  <div class="heading"><div><div class="eyebrow">Application component · LT_State_ListTable</div><h1>List and table patterns</h1></div><div class="hint">Selection · filtering · navigation</div></div>
+  <div class="heading"><div><div class="eyebrow">SETTINGS</div><h1>Vehicle settings</h1></div><div class="hint">Functions</div></div>
   <div class="workspace">
-    <section class="pane"><div class="pane-head"><strong>Available functions</strong><span>6 ITEMS</span></div><div class="list-tools"><input class="search" placeholder="Search functions" aria-label="Search functions"><button class="filter">Filter⌄</button></div><div class="rows" id="function-list" data-widget-family="list-table"></div></section>
+    <section class="pane"><div class="pane-head"><strong>Functions</strong><span>6 ITEMS</span></div><div class="list-tools"><input class="search" placeholder="Search functions" aria-label="Search functions"><button class="filter">Filter⌄</button></div><div class="rows" id="function-list" data-widget-family="list-table"></div></section>
     <aside class="pane detail"><h2>Vehicle settings</h2><p>Selected row detail area. The list/table family is represented in the recovered application PBW inventory; exact production spacing, typeface and icon artwork remain to be verified against source resources.</p><div class="detail-row"><label>Component family</label><output>LT_State_ListTable</output></div><div class="detail-row"><label>Focus state</label><output>Selected row</output></div><div class="detail-row"><label>Interaction</label><output>Rotary / touch</output></div><div class="detail-row"><label>Source status</label><span class="state"><i class="dot"></i>STRUCTURE FOUND</span></div><button class="action" style="margin-top:20px">Open selected item</button></aside>
   </div>
 </section>
 <section class="screen" id="screen-seats">
-  <div class="heading"><div><div class="eyebrow">Application component · LT_State_SeatSettings</div><h1>Seat settings</h1></div><div class="hint">Seat table · seat buttons · state</div></div>
+  <div class="heading"><div><div class="eyebrow">SEATS</div><h1>Seat settings</h1></div><div class="hint">Seat table · seat buttons · state</div></div>
   <div class="workspace"><section class="pane"><div class="pane-head"><strong>Seat configuration</strong><span>SIMULATED STATE</span></div><div class="seat-widget-grid" id="seat-widget-grid"></div></section><aside class="pane detail"><h2>Driver seat</h2><p>Seat Settings is a separate application state family in the shared PBW set. The glyphs here are placeholders, not recovered BMW icon bitmaps.</p><div class="detail-row"><label>Seat heating</label><output>Level 2</output></div><div class="detail-row"><label>Seat ventilation</label><output>Off</output></div><div class="detail-row"><label>Memory</label><output>Position 1</output></div><button class="action">Adjust settings</button></aside></div>
 </section>
 <section class="screen" id="screen-media">
-  <div class="heading"><div><div class="eyebrow">Application component · LT_State_PlayerLiveCar</div><h1>Media player</h1></div><div class="hint">PlayerBasic · StaticArea · Vehicle_Content</div></div>
+  <div class="heading"><div><div class="eyebrow">MEDIA</div><h1>Media player</h1></div><div class="hint">PlayerBasic · StaticArea · Vehicle_Content</div></div>
   <div class="workspace"><section class="pane"><div class="pane-head"><strong>Now playing</strong><span>DEMO CONTENT</span></div><div style="padding:30px;display:flex;gap:22px;align-items:center"><div class="media-art" style="width:146px;height:146px;background:linear-gradient(145deg,#394247,#171b1e);border:1px solid var(--line);display:grid;place-items:center;color:#c3ccd1" data-icon="media" data-icon-size="48"></div><div><div class="eyebrow">LOCAL AUDIO SOURCE</div><h2 style="font-size:21px;font-weight:400;margin:0 0 8px">Track title</h2><div style="font-size:12px;color:var(--dim)">Artist · Album</div><div class="progress"><i></i></div><div style="font-size:10px;color:var(--muted)">01:42 &nbsp; / &nbsp; 03:28</div></div></div><div class="rows" id="media-transport-slot"></div></section><aside class="pane detail"><h2>Player component</h2><p>The recovered PlayerLiveCar state imports PlayerBasic, StaticArea, Vehicle_Content and SelectionBarBackgroundProxy. This panel is only a layout probe.</p><div class="detail-row"><label>Current state</label><output>Playing</output></div><div class="detail-row"><label>Artwork</label><output>Placeholder</output></div></aside></div>
 </section>
 <section class="screen" id="screen-equalizer">
-  <div class="heading"><div><div class="eyebrow">Application component · LT_Table_Equalizer</div><h1>Equalizer</h1></div><div class="hint">Equalizer · Internal_Textclass_Equalizer · Asset</div></div>
+  <div class="heading"><div><div class="eyebrow">SOUND</div><h1>Equalizer</h1></div><div class="hint">Equalizer · Internal_Textclass_Equalizer · Asset</div></div>
   <div class="workspace"><section class="pane"><div class="pane-head"><strong>Sound profile</strong><span>SIMULATED CONTROLS</span></div><div class="equalizer" id="equalizer-widget-bands"></div></section><aside class="pane detail"><h2>Equalizer</h2><p>PBW inventory confirms a dedicated equalizer table and text-class import. Exact band count, typography and visual treatment are not inferred from the component name.</p><label style="font-size:11px;color:var(--dim)">Preset</label><select class="select" style="margin-top:9px"><option>Personal</option><option>Studio</option><option>Concert</option></select><div class="detail-row" style="margin-top:14px"><label>State</label><output>Local demo</output></div></aside></div>
 </section>
 <section class="screen" id="screen-efficiency">
-  <div class="heading"><div><div class="eyebrow">Application component · LT_Table_Efficiency</div><h1>Efficiency</h1></div><div class="hint">EfficiencySlider · JourneyInfo</div></div>
+  <div class="heading"><div><div class="eyebrow">EFFICIENCY</div><h1>Efficiency</h1></div><div class="hint">EfficiencySlider · JourneyInfo</div></div>
   <div class="workspace"><section class="pane"><div class="pane-head"><strong>Journey overview</strong><span>DEMO VALUES</span></div><div style="padding:24px 20px"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px"><div><div class="eyebrow">Consumption</div><div style="font-size:28px;font-weight:300">5.2</div><div style="font-size:10px;color:var(--muted)">L / 100 km</div></div><div><div class="eyebrow">Distance</div><div style="font-size:28px;font-weight:300">184</div><div style="font-size:10px;color:var(--muted)">km</div></div><div><div class="eyebrow">Average speed</div><div style="font-size:28px;font-weight:300">62</div><div style="font-size:10px;color:var(--muted)">km/h</div></div></div><div class="detail-row" style="margin-top:24px"><label>Efficiency target</label><output>Balanced</output></div><div class="progress"><i style="width:72%"></i></div></div></section><aside class="pane detail"><h2>Efficiency controls</h2><p>The efficiency table imports an EfficiencySlider and JourneyInfo. This screen demonstrates a value slider plus journey summary, not verified OEM data fields.</p><div class="control"><div class="control-head"><label>Driving style</label><output id="eff-value">3 / 5</output></div><input class="range" id="eff-slider" type="range" min="1" max="5" value="3"><div class="scale"><span>Comfort</span><span>Efficient</span></div></div></aside></div>
 </section>
 <section class="screen" id="screen-modes">
-  <div class="heading"><div><div class="eyebrow">Application component · LT_Table_MyModes</div><h1>My Modes</h1></div><div class="hint">Asset · Progressbar_Continuous</div></div>
+  <div class="heading"><div><div class="eyebrow">DRIVING MODES</div><h1>My Modes</h1></div><div class="hint">Asset · Progressbar_Continuous</div></div>
   <div class="workspace"><section class="pane"><div class="pane-head"><strong>Driving modes</strong><span>LOCAL DEMO</span></div><div class="rows">
     <div class="item selected"><div class="glyph" data-icon="modes"></div><div class="itemcopy"><strong>Personal</strong><small>Individual vehicle configuration</small></div><div class="value">Active</div></div>
     <div class="item"><div class="glyph" data-icon="efficiency"></div><div class="itemcopy"><strong>Sport</strong><small>Dynamic response</small></div><div class="value">Available</div></div>
@@ -81,7 +107,7 @@
   </div>
 </section>
 </main>
-<footer class="footer"><span>MGU22 NATIVE SHELL · WORK BRANCH PREVIEW · NO VEHICLE COMMANDS</span><span>PROVISIONAL VISUAL SKIN · SOURCE JOIN PENDING</span></footer>
+<footer class="footer"><span>BMW ID8 APPLICATION STUDY · LOCAL INTERACTION ONLY</span><span>PROVISIONAL VISUAL SKIN · SOURCE JOIN PENDING</span></footer>
 </div>
 <script src="mgu22-ui-assets.js?v=20261202-assets2"></script>
 <script src="mgu22-ui-theme.js?v=20261202-assets2"></script>
