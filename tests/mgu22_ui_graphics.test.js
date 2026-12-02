@@ -5,7 +5,7 @@ const graphics=require("../web-preview/mgu22-ui-graphics.js");
 const theme=require("../web-preview/mgu22-ui-theme.js");
 assert.ok(graphics.iconIds.includes("seat"));
 assert.ok(graphics.iconIds.includes("pause"));
-assert.match(graphics.renderIcon("pause",20),/icon\\.generic\\.pause/);
+assert.ok(graphics.renderIcon("pause",20).includes("data-asset-id=\"icon.generic.pause\""));
 assert.match(graphics.renderIcon("seat",24),/data-asset-id="icon\.generic\.seat"/);
 assert.match(graphics.renderIcon("seat",24),/data-provenance="project-placeholder"/);
 assert.match(graphics.renderIcon("unknown",18),/icon\.generic\.list/);
