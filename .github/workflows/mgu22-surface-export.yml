@@ -10,9 +10,14 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   export-native-surfaces:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout without bulk LFS smudge
@@ -113,3 +118,15 @@ jobs:
           name: mgu22-native-surfaces
           path: /tmp/mgu22-native-surfaces.zip
           retention-days: 7
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload updated browser preview
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web-preview
+
+      - name: Deploy updated browser preview
+        id: deployment
+        uses: actions/deploy-pages@v4
