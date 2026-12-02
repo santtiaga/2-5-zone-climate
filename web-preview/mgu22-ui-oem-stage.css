@@ -1,0 +1,24 @@
+/* Original MGU22 StageBackground bitmap layers.
+   Source package: widgetasset/deliveries/background/Stage/id8_Background_Stage.
+   The OEM PBW exposes three floor-spot textures and a parameterized shader.
+   This CSS uses the unmodified bitmaps as a restrained browser approximation;
+   shader uniforms, mesh projection and StageType behavior are not yet reproduced. */
+.app:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-image:
+    url("assets/id8-stage/tex_floorspot_bitmap.png"),
+    url("assets/id8-stage/tex_floorspot1_bitmap.png"),
+    url("assets/id8-stage/tex_floorspot2_bitmap.png");
+  background-size:100% auto,100% auto,100% auto;
+  background-position:center top,center top,center top;
+  background-repeat:no-repeat;
+  opacity:.22;
+  mix-blend-mode:screen;
+}
+@media(max-width:980px){
+  .app:after{opacity:.16;background-size:100% auto,100% auto,100% auto;}
+}
