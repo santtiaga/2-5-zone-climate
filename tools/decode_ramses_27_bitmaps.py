@@ -48,9 +48,19 @@ def semantic_ids(path: Path, toc_hashes: dict[str, int]) -> dict[int, dict]:
         if key not in toc_hashes:
             raise ValueError(f"{path}:{line_no}: no TOC hash for {m.group(2)}")
         idx = toc_hashes[key]
+        alias = {"name": m.group(2), "sidecar_id": m.group(1).lower()}
         if idx in result:
-            raise ValueError(f"{path}:{line_no}: duplicate TOC id {idx}")
-        result[idx] = {"name": m.group(2), "sidecar_id": m.group(1).lower()}
+            # One TOC payload may have multiple semantic names in a sidecar.
+            # Preserve later names as aliases rather than discarding them or
+            # failing the entire package decode.
+            if alias["sidecar_id"] == result[idx]["sidecar_id"] or any(
+                item["sidecar_id"] == alias["sidecar_id"]
+                for item in result[idx].get("aliases", [])
+            ):
+                raise ValueError(f"{path}:{line_no}: duplicate sidecar id {alias['sidecar_id']}")
+            result[idx].setdefault("aliases", []).append(alias)
+        else:
+            result[idx] = alias
     if len(result) != len(toc_hashes):
         raise ValueError("The .ids sidecar does not cover every main TOC entry")
     return result
@@ -101,6 +111,7 @@ def decode(res_path: Path, ids_path: Path, out_dir: Path) -> dict:
             "toc_hash": toc_hash.hex(), "data_hash": data_hash.hex(),
             "resource_index": resource_index, "width": width, "height": height,
             "format_code": format_code, "swizzle": swizzle,
+            "semantic_aliases": names[idx].get("aliases", []),
         }
 
     count = u32(data, index_offset)
