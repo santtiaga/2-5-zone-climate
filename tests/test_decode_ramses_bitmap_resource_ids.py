@@ -32,28 +32,27 @@ class BitmapIdentityTests(unittest.TestCase):
     def test_semantic_ids_preserves_multiple_names_for_one_toc(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "aliases.res.ids"
-            first = bytes.fromhex("00112233445566778899aabbccddeeff")
-            second = bytes.fromhex("00112233445566778899aabbccddeefe")
-            first_hash = (first[:8][::-1] + first[8:][::-1]).hex()
-            second_hash = (second[:8][::-1] + second[8:][::-1]).hex()
+            printed = bytes.fromhex("00112233445566778899aabbccddeeff")
+            canonical = (printed[:8][::-1] + printed[8:][::-1]).hex()
+            sidecar_id = "0x" + printed.hex()
             path.write_text(
-                "0x" + first.hex() + " primary_name\n"
-                + "0x" + second.hex() + " alternate_name\n",
+                sidecar_id + " primary_name\n"
+                + sidecar_id + " alternate_name\n",
                 encoding="utf-8",
             )
-            # Two distinct semantic IDs may resolve to the same TOC resource.
-            result = decoder.semantic_ids(path, {first_hash: 4, second_hash: 4})
+            result = decoder.semantic_ids(path, {canonical: 4})
         self.assertEqual(result[4]["name"], "primary_name")
         self.assertEqual(result[4]["aliases"][0]["name"], "alternate_name")
+        self.assertEqual(result[4]["aliases"][0]["sidecar_id"], printed.hex())
 
-    def test_semantic_ids_rejects_repeated_alias_identifier(self):
+    def test_semantic_ids_rejects_repeated_identical_record(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "duplicate.res.ids"
             printed = bytes.fromhex("00112233445566778899aabbccddeeff")
             canonical = (printed[:8][::-1] + printed[8:][::-1]).hex()
-            record = "0x" + printed.hex() + " first_name\n"
-            path.write_text(record + record.replace("first_name", "second_name"), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "duplicate sidecar id"):
+            record = "0x" + printed.hex() + " same_name\n"
+            path.write_text(record + record, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate sidecar record"):
                 decoder.semantic_ids(path, {canonical: 4})
 
     def test_semantic_ids_requires_full_main_toc_coverage(self):
