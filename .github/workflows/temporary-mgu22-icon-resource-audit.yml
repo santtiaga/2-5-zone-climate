@@ -21,43 +21,26 @@ jobs:
           ref: research/mgu22-resource-id-joins
           lfs: false
 
-      - name: Pull original ID8 icon AssetDB payloads
+      - name: Pull only fan and climate icon packages
         shell: bash
         run: |
           set -euo pipefail
           git lfs install
           ROOT="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default"
-          git lfs pull --include="$ROOT/**"
-          test -d "$ROOT"
-          mkdir -p "$RUNNER_TEMP/icon-audit"
-          find "$ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort > "$RUNNER_TEMP/icon-audit/icon-folders.txt"
-          find "$ROOT" -type f -printf '%P\t%s bytes\n' | sort > "$RUNNER_TEMP/icon-audit/file-manifest.txt"
-          : > "$RUNNER_TEMP/icon-audit/semantic-hits.txt"
-          while IFS= read -r -d '' f; do
-            if strings -a "$f" 2>/dev/null | grep -iE 'fan(_filled)?|blower|ventilat|air.?flow|air.?distribution' >/tmp/icon-hit-lines.txt; then
-              {
-                echo "### $f"
-                cat /tmp/icon-hit-lines.txt
-                echo
-              } >> "$RUNNER_TEMP/icon-audit/semantic-hits.txt"
-            fi
-          done < <(find "$ROOT" -type f \( -name '*.ids' -o -name '*.pbw' -o -name '*.pbx' -o -name '*.json' -o -name '*.xml' \) -print0)
-          # Preserve complete source packages for every semantic hit so RES/IDS/PBW joins remain reproducible.
-          while IFS= read -r f; do
-            [[ "$f" == "### "* ]] || continue
-            src="${f#\#\#\# }"
-            rel="${src#"$ROOT"/}"
-            pkg="${rel%%/*}"
-            [[ -n "$pkg" ]] && mkdir -p "$RUNNER_TEMP/icon-audit/packages/$pkg"
-          done < "$RUNNER_TEMP/icon-audit/semantic-hits.txt"
-          while IFS= read -r f; do
-            [[ "$f" == "### "* ]] || continue
-            src="${f#\#\#\# }"
-            rel="${src#"$ROOT"/}"
-            pkg="${rel%%/*}"
-            [[ -n "$pkg" ]] && cp -a "$ROOT/$pkg" "$RUNNER_TEMP/icon-audit/packages/" 2>/dev/null || true
-          done < "$RUNNER_TEMP/icon-audit/semantic-hits.txt"
-          cp -a "$ROOT" "$RUNNER_TEMP/icon-audit/class_default"
+          git lfs pull --include="$ROOT/icon_Fan/**,$ROOT/icon_Fan_filled/**,$ROOT/icon_Fan_Small/**,$ROOT/icon_Climate_AC/**,$ROOT/icon_Climate_Airdistribution/**"
+          OUT="$RUNNER_TEMP/icon-audit"
+          mkdir -p "$OUT/source" "$OUT/decoded"
+          for d in icon_Fan icon_Fan_filled icon_Fan_Small icon_Climate_AC icon_Climate_Airdistribution; do
+            cp -a "$ROOT/$d" "$OUT/source/"
+            echo "## $d" >> "$OUT/source-package-status.txt"
+            find "$ROOT/$d" -maxdepth 1 -type f -printf '%f\t%s bytes\n' | sort >> "$OUT/source-package-status.txt"
+          done
+          for d in icon_Fan icon_Fan_filled icon_Fan_Small icon_Climate_AC icon_Climate_Airdistribution; do
+            pkg="$ROOT/$d"
+            python3 tools/decode_ramses_27_bitmaps.py "$pkg/wbitmaps.res" --ids "$pkg/wbitmaps.res.ids" --out "$OUT/decoded/$d"
+          done
+          find "$OUT" -type f -print0 | sort -z | xargs -0 sha256sum > "$OUT/SHA256SUMS.txt"
+          find "$OUT" -type f | sort > "$OUT/FILE-MANIFEST.txt"
           cd "$RUNNER_TEMP"
           zip -qr mgu22-icon-resource-audit.zip icon-audit
 
