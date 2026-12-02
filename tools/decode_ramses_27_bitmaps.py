@@ -131,7 +131,17 @@ def decode(res_path: Path, ids_path: Path, out_dir: Path) -> dict:
         if len(raw) != raw_size:
             raise ValueError(f"Data index {data_index}: decoded length mismatch")
         bpp, rem = divmod(raw_size, meta["width"] * meta["height"])
-        mode = {3: "RGB", 4: "RGBA"}.get(bpp) if rem == 0 else None
+        # RAMSES bitmap format code 2 is 16-bit ARGB1555 in the recovered
+        # ID8 icon packages. Keep this explicit: 2-byte payloads are not RGB565.
+        pixel_format = None
+        mode = None
+        if rem == 0:
+            if bpp == 3:
+                mode, pixel_format = "RGB", "RGB888"
+            elif bpp == 4:
+                mode, pixel_format = "RGBA", "RGBA8888"
+            elif bpp == 2 and format_code == 2:
+                mode, pixel_format = "RGBA", "ARGB1555"
         item = {
             **meta, "data_index": data_index, "resource_kind": kind,
             "raw_size": raw_size, "compressed_size": comp_size,
@@ -145,7 +155,27 @@ def decode(res_path: Path, ids_path: Path, out_dir: Path) -> dict:
         item["raw_file"] = raw_name
         if mode:
             png_name = safe + ".png"
-            Image.frombytes(mode, (meta["width"], meta["height"]), raw).save(out_dir / png_name, optimize=True)
+            if pixel_format == "ARGB1555":
+                rgba = bytearray(meta["width"] * meta["height"] * 4)
+                for pixel_index in range(meta["width"] * meta["height"]):
+                    value = struct.unpack_from("<H", raw, pixel_index * 2)[0]
+                    alpha = 255 if value & 0x8000 else 0
+                    red = (value >> 10) & 0x1F
+                    green = (value >> 5) & 0x1F
+                    blue = value & 0x1F
+                    offset = pixel_index * 4
+                    rgba[offset:offset + 4] = bytes((
+                        (red << 3) | (red >> 2),
+                        (green << 3) | (green >> 2),
+                        (blue << 3) | (blue >> 2),
+                        alpha,
+                    ))
+                Image.frombytes("RGBA", (meta["width"], meta["height"]), bytes(rgba)).save(
+                    out_dir / png_name, optimize=True)
+            else:
+                Image.frombytes(mode, (meta["width"], meta["height"]), raw).save(
+                    out_dir / png_name, optimize=True)
+            item["pixel_format"] = pixel_format
             item["png_file"] = png_name
         bitmaps.append(item)
         pos += DATA_INDEX_ENTRY
