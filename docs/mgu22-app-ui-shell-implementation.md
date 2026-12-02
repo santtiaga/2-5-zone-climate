@@ -70,6 +70,18 @@ The visual layer now exposes semantic tokens and reusable states for hover, sele
 
 The canonical published preview path is `web-preview/mgu22-native-shell.html`. It now mirrors the application UI workbench, so the existing GitHub Pages URL `/mgu22-native-shell.html` points to the app-screen study rather than the earlier climate-only mock. The separate `mgu22-app-ui-shell.html` remains available for development.
 
+
+
+### Additional OEM source-resource index
+
+A directory inventory of the checked-in MGU22 filesystem tree found:
+
+- Shared fonts under `/usr/share/didui/common/font`, including `BMWTNA_RG.otf` (336,464 bytes) and `BMWTNA_LG.otf` (330,200 bytes). The repository stores both as Git LFS pointers; their font tables/glyph coverage have not been inspected in this pass.
+- ID8 color registries under `/usr/share/didui/bmw/id8/widget`, including `colorregistry.ptc`, `colorregistry_Adaptive.ptc` and `colorregistry_Sport.ptc`. These are also Git LFS pointers; no token values are inferred from filenames.
+- The inspected `id8/widgetasset` subtree contains only `guiding` assets. The inspected `common/widgetasset` subtree contains `offscreenbufferHUD`, `scene_camera_crane` and `scene_remote`. These are not generic application icon packs and are not substituted into settings/media/seat UI.
+
+The five source files are indexed in `MGU22AssetCatalog.sourceResources` with exact path, LFS object SHA-256 and byte size. They are marked `oem-lfs-pointer` / `indexed-only-payload-not-inspected`, separate from renderable assets. They must not be used as live font or theme inputs until their LFS payloads are available and decoded. This keeps the current provisional palette and font fallback honest while preserving exact source identities for the next resource pass.
+
 ## Visual evidence and limits
 
 - The current charcoal/graphite palette and orange focus accent are project-authored provisional tokens. They are **not** established OEM UITheme/Hmicolor values.
