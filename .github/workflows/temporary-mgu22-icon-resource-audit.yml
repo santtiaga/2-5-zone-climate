@@ -40,11 +40,19 @@ jobs:
           COMMON_APPLET="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/hmicommonapplet"
           for f in st_car_climate_2023_sb_haxn.pba st_car_climate_2023_bar_haxn.pba st_car_climate_2023_main_player_haxn.pba st_car_climate_2023_settings_haxn.pba; do
             cp "$CLIMATE_APPLET/$f" "$OUT/applet-pba/"
-            python3 tools/inspect_mgu_pba_instances.py "$CLIMATE_APPLET/$f" --json "$OUT/pba-json/$f.json" --summary > "$OUT/pba-json/$f.summary.txt"
+            if python3 tools/inspect_mgu_pba_instances.py "$CLIMATE_APPLET/$f" --json "$OUT/pba-json/$f.json" --summary > "$OUT/pba-json/$f.summary.txt" 2> "$OUT/pba-json/$f.stderr.txt"; then
+              echo "OK $f" >> "$OUT/pba-json/PARSE-STATUS.txt"
+            else
+              echo "ERROR $f (see $f.stderr.txt)" >> "$OUT/pba-json/PARSE-STATUS.txt"
+            fi
           done
           for f in hmicorefunctionbar.pba hmicoremenu.pba hmicoregeneral.pba; do
             cp "$COMMON_APPLET/$f" "$OUT/applet-pba/"
-            python3 tools/inspect_mgu_pba_instances.py "$COMMON_APPLET/$f" --json "$OUT/pba-json/$f.json" --summary > "$OUT/pba-json/$f.summary.txt"
+            if python3 tools/inspect_mgu_pba_instances.py "$COMMON_APPLET/$f" --json "$OUT/pba-json/$f.json" --summary > "$OUT/pba-json/$f.summary.txt" 2> "$OUT/pba-json/$f.stderr.txt"; then
+              echo "OK $f" >> "$OUT/pba-json/PARSE-STATUS.txt"
+            else
+              echo "ERROR $f (see $f.stderr.txt)" >> "$OUT/pba-json/PARSE-STATUS.txt"
+            fi
           done
           : > "$OUT/fan-applet-consumer-hits.txt"
           while IFS= read -r -d '' f; do
