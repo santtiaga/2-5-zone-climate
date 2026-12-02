@@ -47,7 +47,7 @@ The layout is an engineering scaffold for comparing component families. It is no
 - list search filtering;
 - escaped HTML render helpers for list rows and detail rows.
 
-The primitives bind to semantic data attributes/classes in the preview and do not depend on vehicle APIs. Their purpose is to keep interaction behavior consistent while visual resources are progressively replaced. Unit coverage is in `tests/mgu22_ui_components.test.js` and is included in the branch test workflow.
+The primitives bind to semantic data attributes/classes in the preview and do not depend on vehicle APIs. Their purpose is to keep interaction behavior consistent while visual resources are progressively replaced. Unit coverage is in `tests/mgu22_ui_components.test.js`, `tests/mgu22_ui_graphics.test.js` and `tests/mgu22_ui_widgets.test.js`, and is included in the branch test workflow.
 
 ## Theme and asset registry
 
@@ -64,7 +64,7 @@ The preview loads the theme registry before the shared interaction module. This 
 
 `web-preview/mgu22-ui-assets.js` is the canonical asset catalogue. It assigns each asset a stable ID, semantic role, provenance, confidence, source package/resource ID/evidence reference (null until resolved), supported states, scaling mode and replacement rule. `web-preview/mgu22-ui-graphics.js` renders generic line pictograms from that catalogue. Every SVG carries asset ID, provenance and confidence attributes; every current icon is explicitly `project-placeholder` / `not-oem`.
 
-`web-preview/mgu22-ui-graphics.css` contains reusable icon-state and surface primitives. The theme registry consumes the same canonical catalogue, preventing the theme and renderer from silently drifting into separate icon inventories. OEM acceptance requires a resource ID, source package, evidence reference and asset kind; a semantic label alone is insufficient.
+`web-preview/mgu22-ui-graphics.css` contains reusable icon-state and surface primitives. `web-preview/mgu22-ui-widgets.js` adds reusable templates for application list rows, value rows, seat controls, equalizer bands and media transport; `mgu22-ui-widgets.css` provides their provisional presentation. The templates are based on the recovered component families (`LT_State_ListTable`, `LT_State_SeatSettings`, `LT_Table_Equalizer`, `LT_State_PlayerLiveCar`) but do not claim OEM pixel geometry or exact runtime behavior. All text is HTML-escaped, disabled/selected states are semantic, and these widgets are disconnected from vehicle signals and commands. The theme registry consumes the same canonical catalogue, preventing the theme and renderer from silently drifting into separate icon inventories. OEM acceptance requires a resource ID, source package, evidence reference and asset kind; a semantic label alone is insufficient.
 
 The visual layer now exposes semantic tokens and reusable states for hover, selected, disabled and keyboard focus, stronger separators, inset surfaces and panel elevation. These are styling primitives for the project preview; their numeric values remain provisional.
 
@@ -103,7 +103,7 @@ The five source files are indexed in `MGU22AssetCatalog.sourceResources` with ex
 7. Recover theme/font service contracts and actual app text classes before treating the project palette or typography as OEM.
 8. Replace the workbench placeholders with source-backed assets only after exact resource joins and state bindings are confirmed.
 9. Keep the canonical asset catalogue synchronized with every new icon/artwork; tests enforce one metadata record per rendered icon.
-10. Add OEM entries alongside placeholders first, compare their variants/states, then switch the UI mapping only after visual validation.
+10. Add OEM entries alongside placeholders first, compare their variants/states, then switch the UI mapping only after visual validation.\n11. Promote the widget templates from demo use into the app workbench one component family at a time; compare the PBW structure and state transitions before treating a template as a native-equivalent component.
 
 ## Safety boundary
 
