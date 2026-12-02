@@ -443,3 +443,12 @@ Text classes expose separate font size/style, line height, baseline, alignment, 
 The same report records exact SeatGrafix highlight-node-to-bitmap joins for all seven adjustable seat zones, base seat artwork and two shadow layers. All thirteen SeatBMW bitmaps now decode consistently as RGBA8 when their nine complete mip chains and four single-level textures are correctly handled.
 
 See [shared application title, typography, separator and popup contracts](docs/oem-id8-common-application-title-typography-separator-popup-contracts-2026-12-02.md).
+
+
+## MGU22 SeatSettings Rueko, adjustment-point and massage-preview pipeline
+
+The SeatSettings follow-up traces the Rueko adjustment arrows to the dedicated `id8_seatcomfort_points` model, with seven semantic focus zones, separately controlled visibility/inactive states, four directional adjustment arrows and five dedicated material effects. The model contains 41 unique mesh shapes and 19 single-level RGBA textures.
+
+`LT_PreviewTable_SeatMassage` composes separate Seat, SeatOverlay and Massage assets. Driver and co-driver parent PBAs correlate `High=1` with Massage resource candidate `0x50000281`, and `High=0` with `0x50000282`. The two massage model packages have materially different topology: HIGH uses ten semantic active points in two five-position rows; LOW uses three active points and a distinct simpler wobble shader. Both share the same source-derived shadow shader program. The report details the shader equations, byte layouts, animation controls and remaining FID registry uncertainty.
+
+The extraction workflow now decodes effect shader sources from the SeatComfort point model, overlay surface and 3D seat/massage assets. See [SeatSettings Rueko, points and massage preview pipeline](docs/oem-id8-seatsettings-rueko-points-and-massage-preview-pipeline-2026-12-02.md).
