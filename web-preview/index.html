@@ -181,6 +181,14 @@ main{padding:22px 16px;min-height:430px}
 /* OEM ID8 fan pictograms: outline when inactive, filled when Climate is selected. */
 .nav-icon.nav-fan{width:30px;height:30px;display:block;background-color:currentColor;-webkit-mask:url("assets/oem_id8/icons/icon_Fan_V01.png") center/contain no-repeat;mask:url("assets/oem_id8/icons/icon_Fan_V01.png") center/contain no-repeat}
 .nav button.active .nav-icon.nav-fan{-webkit-mask-image:url("assets/oem_id8/icons/icon_Fan_filled_V01.png");mask-image:url("assets/oem_id8/icons/icon_Fan_filled_V01.png")}
+
+/* OEM ID8 navigation pictograms; source PNG alpha is used as a tintable mask. */
+.nav-icon.nav-oem{width:30px;height:30px;display:block;background-color:currentColor;-webkit-mask-position:center;-webkit-mask-size:contain;-webkit-mask-repeat:no-repeat;mask-position:center;mask-size:contain;mask-repeat:no-repeat}
+.nav-icon.nav-status{-webkit-mask-image:url("assets/oem_id8/icons/icon_EngineTemperature_V01.png");mask-image:url("assets/oem_id8/icons/icon_EngineTemperature_V01.png")}
+.nav-icon.nav-system{-webkit-mask-image:url("assets/oem_id8/icons/icon_Settings_V01.png");mask-image:url("assets/oem_id8/icons/icon_Settings_V01.png")}
+.nav-icon.nav-catalog{-webkit-mask-image:url("assets/oem_id8/icons/icon_ListOfDevices_V01.png");mask-image:url("assets/oem_id8/icons/icon_ListOfDevices_V01.png")}
+.nav-icon.nav-someip{-webkit-mask-image:url("assets/oem_id8/icons/icon_MobileData_V01.png");mask-image:url("assets/oem_id8/icons/icon_MobileData_V01.png")}
+.nav-icon.nav-lab{-webkit-mask-image:url("assets/oem_id8/icons/icon_SelfTimer_V01.png");mask-image:url("assets/oem_id8/icons/icon_SelfTimer_V01.png")}
 </style>
 <style id="greyOrangePaletteStyles">
 /* Grey Orange color palette only. */
@@ -479,7 +487,7 @@ main{padding:clamp(22px,3vw,38px)!important;min-height:470px!important}
 <body><div class="app">
 <header class="top"><div class="brand-wrap"><span class="brand-mark" aria-hidden="true"></span><div class="brand">2.5 ZONE CLIMATE</div></div><div class="tag">MGU22 HMI STUDY&nbsp; · &nbsp;BUILD 0.1.9</div></header>
 <div class="layout"><nav class="nav" aria-label="App pages">
-<button class="active" data-page="0" aria-label="Climate" title="Climate"><span class="nav-icon nav-fan" aria-hidden="true"></span></button><button data-page="1" aria-label="IHKA status" title="IHKA status"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v11"/><circle cx="12" cy="17" r="4"/><path d="M8 5H5v14h3M16 5h3v14h-3"/></svg></button><button data-page="2" aria-label="System" title="System"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg></button><button data-page="3" aria-label="Catalog" title="Catalog"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button><button data-page="4" aria-label="SOME/IP" title="SOME/IP"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M10.9 7l-4.8 9M13.1 7l4.8 9M7.2 18h9.6"/></svg></button><button data-page="5" aria-label="Round slider lab" title="Round slider lab"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2M8 2.8l1.5 1.8M16 2.8l-1.5 1.8"/></svg></button>
+<button class="active" data-page="0" aria-label="Climate" title="Climate"><span class="nav-icon nav-fan" aria-hidden="true"></span></button><button data-page="1" aria-label="IHKA status" title="IHKA status"><span class="nav-icon nav-oem nav-status" aria-hidden="true"></span></button><button data-page="2" aria-label="System" title="System"><span class="nav-icon nav-oem nav-system" aria-hidden="true"></span></button><button data-page="3" aria-label="Catalog" title="Catalog"><span class="nav-icon nav-oem nav-catalog" aria-hidden="true"></span></button><button data-page="4" aria-label="SOME/IP" title="SOME/IP"><span class="nav-icon nav-oem nav-someip" aria-hidden="true"></span></button><button data-page="5" aria-label="Round slider lab" title="Round slider lab"><span class="nav-icon nav-oem nav-lab" aria-hidden="true"></span></button>
 </nav>
 <main id="screen" aria-live="polite"></main>
 <div class="foot"><span>G31 LCI 520d MHEV · IHKA4 / IHKA_G05</span><span>Simulation only — no connection to vehicle or SOME/IP</span></div>

@@ -31,7 +31,7 @@ jobs:
       - name: Stage OEM navigation icon assets
         run: |
           mkdir -p web-preview/assets/oem_id8/icons
-          cp assets/oem_id8/icons/icon_Fan_V01.png assets/oem_id8/icons/icon_Fan_filled_V01.png web-preview/assets/oem_id8/icons/
+          cp assets/oem_id8/icons/*.png web-preview/assets/oem_id8/icons/
       - name: Upload browser preview
         uses: actions/upload-pages-artifact@v3
         with:
