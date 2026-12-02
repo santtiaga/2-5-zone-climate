@@ -32,7 +32,7 @@ class Ramses27MipmapBitmapTests(unittest.TestCase):
 
     def test_non_rgba_or_unmatched_payload_is_unresolved(self):
         self.assertIsNone(reader.rgba_mip_prefix(12345, 960, 960))
-        self.assertIsNone(reader.rgba_mip_prefix(5 * 960 * 960, 960, 960))
+        self.assertIsNone(reader.rgba_mip_prefix(3 * 960 * 960, 960, 960))
 
 
 if __name__ == "__main__":
