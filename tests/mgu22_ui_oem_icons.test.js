@@ -20,6 +20,12 @@ assert.equal(icons.assets.fan.sidecarId, "f08c872a9b341c7db2d134e3881aa81c");
 assert.equal(icons.assets.fanFilled.sidecarId, "c45ceebfd0bafbec826366307f2886bf");
 
 const html = icons.renderFanStateSamples();
+const defaultButton = icons.renderFanButton("Fan", "Default", false, false);
+const selectedButton = icons.renderFanButton("Fan", "Selected", true, true);
+assert.match(defaultButton, /icon_Fan/);
+assert.match(defaultButton, /aria-pressed="false"/);
+assert.match(selectedButton, /icon_Fan_filled/);
+assert.match(selectedButton, /aria-pressed="true"/);
 assert.equal((html.match(/<img /g) || []).length, 2);
 assert.match(html, /Fan · default/);
 assert.match(html, /Fan · filled/);
