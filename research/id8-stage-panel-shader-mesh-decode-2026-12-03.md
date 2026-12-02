@@ -113,3 +113,8 @@ The full 948-entry `colorregistry.ptc` was hydrated and converted to its readabl
 | `Content_AmbientLight_Preview_Background_C2` | `#10131FFF` |
 
 These are **semantic candidates only**. The suffixes B1/B2/B3 and the Panel_Widget/Panel_Add_Widget names make the first groups relevant to panel material research, but the current PBA parser has not yet joined them to the exact `PanelBasic.u_ColorA/B/C` or StageBackground uniform inputs. The white Spot2/Spot3 entries may be related to spot colors, but no direct FID-to-uniform join has been established. Do not silently use these as confirmed shader values.
+
+
+## StageBackground browser layer correction
+
+After reading the actual fragment shader, the browser approximation was narrowed to the always-sampled `tex0` alpha mask (`tex_floorspot_bitmap`) with a restrained white tint. The Home and Player/List textures (`tex1` and `tex2`) remain stored as source assets but are not overlaid in the generic shell until the active applet's `StageType`, `u_home`, `u_ListSpot`, spot colors and intensity are joined. This avoids treating the RGB channels of shader data textures as if they were finished full-color images.
