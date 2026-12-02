@@ -244,3 +244,17 @@ See [Selectionbar PBA composition and state boundary](id8-selectionbar-pba-compo
 | LT_State_Controlbar / LT_Button_Controlbar | candidate / global chrome | parsed shared PBA | Separate functionbar with Mode and SecondLevelActive root inputs; caller supplies Icon, Text and SelectionType |
 
 **State boundary:** the climate PBA does not author a per-entry Selected/Focused/Pressed or alternate icon override. Do not mark the icon_Fan / icon_Fan_filled transition as confirmed until the shared button state contract and runtime caller are traced.
+
+
+## Selectionbar binary PBW audit — pass 14
+
+See [Selectionbar binary PBW audit](id8-selectionbar-binary-pbw-audit-2026-12-02.md). Exact binary payloads were extracted from the existing `mgu22-id8-all-applet-pbas.zip` Library archive and decoded recursively.
+
+| Component | Relevance | Evidence state | Reusable findings |
+|---|---|---|---|
+| `LT_Button_SelectionBar` | high-value | exact binary PBW | `Icon` child uses `LT_IconClass_Standard`; `Graphic` maps from `Icon`; text uses `LT_TextClass_Selectionbar_Primary`; horizontal content layout and named margins |
+| `LT_Button_SelectionBar_OnOffSwitch` | candidate / special case | exact binary PBW | Separate `OnOffSwitch` child; `Checked` maps to `eParam_Selected`; do not generalize this to regular icon buttons |
+| `LT_List_SelectionBar` | high-value | exact binary PBW | Visible-element-count-dependent top margins, spacing and element heights for 1–5 entries |
+| `LT_State_SelectionBar` | high-value | exact binary PBW | Parent composes list, shared background, back area, arrow, cursor, shadow and render entrypoints; exposes active path, leaf, focus and shift state |
+
+**State boundary update:** the regular icon-button PBW does not declare `eParam_Selected`, a second selected-icon slot or an alternate icon input. The OnOffSwitch variant does declare the Selected mapping. Thus the regular fan outline/filled pair remains a visual hypothesis, not a confirmed native selected-state transition. Selection may instead involve focus/active-path treatment or another runtime-provided mechanism; those paths remain to be tested.
