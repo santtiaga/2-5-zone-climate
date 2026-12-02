@@ -73,3 +73,8 @@ The icon AssetDB is divided into presentation-class roots such as `class_default
 Confirmed: applet directory structure, exact PBA filenames, Git LFS object hashes/sizes, and presence of the PBA structural parser.
 
 Not yet confirmed: PBA component names, resource FID values, icon family bindings, selected/active state conditions, or exact visual consumer mapping. No sidebar icon substitutions should be made solely from these filename candidates.
+
+
+## Audit workflow preparation
+
+The temporary icon-audit workflow has been extended to copy and structurally parse the four high-priority climate PBAs (`sb`, `bar`, `main_player`, `settings`) plus `hmicorefunctionbar`, `hmicoremenu` and `hmicoregeneral`. It will emit source PBAs, parser JSON and readable summaries into the artifact. The workflow file is updated in the research branch; a new run for that workflow revision has not yet been observed, so no PBA instance/FID conclusions are claimed here.
