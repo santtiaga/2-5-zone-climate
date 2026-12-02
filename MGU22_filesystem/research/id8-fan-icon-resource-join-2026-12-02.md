@@ -73,3 +73,42 @@ A temporary GitHub Actions audit was added on this research branch to pull the o
 4. Decode the three common icon PBWs and trace class/resource references to the AssetDB IDs.
 5. Find actual applet consumers and verify whether default/filled is the correct state pair for a selected navigation item.
 6. Only after that, replace the shell's temporary icon glyphs with the original assets and record the integration commit separately.
+
+
+## Decoded bitmap results (2026-12-02)
+
+A selective GitHub Actions LFS pull completed successfully for the fan and climate icon packages. The original RES/IDS/PBW files were downloaded and decoded with the repository's RAMSES 27 bitmap decoder. The decoder output was independently checked against the exact sidecar IDs.
+
+| Asset | Semantic bitmap | Resource ID | Canvas | RAMSES format | Preview interpretation |
+|---|---|---|---:|---:|---|
+| `icon_Fan` | `icon_Fan_V01.png` | `0xf08c872a9b341c7db2d134e3881aa81c` | 84×84 | code 2, 2 bytes/pixel | Luminance/alpha (LA) reconstruction; thin outline |
+| `icon_Fan_filled` | `icon_Fan_filled_V01.png` | `0xc45ceebfd0bafbec826366307f2886bf` | 84×84 | code 5, RGBA8 | Filled white fan |
+| `icon_Fan_Small` | `icon_Fan_Small_V01.png` | `0x740c04ced5e50a226df6bbc50c3fd464` | 84×84 | code 5, RGBA8 | Smaller outline glyph in the same canvas |
+| `icon_Climate_AC` | `icon_Climate_AC_V01.png` | see its IDS sidecar | 84×84 | code 2, 2 bytes/pixel | LA preview reconstruction |
+| `icon_Climate_Airdistribution` | `icon_Climate_Airdistribution_V01.png` | `0x751ec8a9a852835f7aad103c395459e8` | 84×84 | code 2, 2 bytes/pixel | LA preview reconstruction |
+
+The format-2 raw payloads are two-channel and have not yet been assigned a formal enum name from BMW's format registry. For visual inspection they were interpreted as luminance + alpha (LA), which produces the expected monochrome transparent glyph. The original raw payloads are retained; do not rewrite the OEM data as RGBA or discard it.
+
+The regular fan and filled fan are a strong visual pair: the first is outline-only and the second is solid-filled, both with the same 84×84 canvas. `icon_Fan_Small` is visibly smaller inside that canvas and is a distinct size variant. This supports using the regular outline and filled pair for the side-menu default/selected visuals, while keeping the small variant separate.
+
+## Widget-definition observations
+
+The decoded PBW strings establish a subtle implementation difference:
+
+- `icon_Fan` declares `eWidgetType_Icon`, `eParam_IconType`, `Icon_Default`, and the `standard` icon type, alongside Color/Opacity/Visible/Brightness parameters.
+- `icon_Fan_filled` and `icon_Fan_Small` declare `eWidgetType_Image` and bind their named PNG through `eParam_ImageId`; they expose Color/Opacity/Visible/Brightness parameters but do not expose the same IconType field in the decoded strings.
+
+Thus the source names and previews prove the visual variants, but do not prove that the two PBWs share an identical runtime class contract. A shell integration should use the correct widget/image path for each asset rather than forcing them through one assumed IconType API.
+
+The selective audit workflow completed successfully and produced a reproducible source/decoder artifact. The source files, decoded raw payloads, and manifests were included. A separate preview/contact-sheet pass is being added so the 2-channel format-2 icons are rendered consistently alongside the RGBA8 variants.
+
+## Updated status
+
+- [x] Exact source paths and LFS object IDs recorded.
+- [x] Fan outline, filled and small bitmap resources decoded.
+- [x] Sidecar semantic IDs joined to the main RES TOC by the repository decoder.
+- [x] 84×84 dimensions and raw pixel formats recorded.
+- [x] PBW widget-type differences inspected.
+- [ ] Resolve the formal RAMSES format-code-2 name from the source format registry.
+- [ ] Resolve parent applet consumers and the precise selected-state condition.
+- [ ] Integrate the verified regular outline/filled pair into the application shell and visually validate it.
