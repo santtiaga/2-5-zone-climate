@@ -1,0 +1,55 @@
+{
+  "source_directory": "MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/font",
+  "family": "BMWTNAutomotive",
+  "files": [
+    {
+      "file": "BMWTNA_LG.otf",
+      "family_name": "BMWTNAutomotive_LG",
+      "weight_class": 300,
+      "width_class": 5,
+      "size_bytes": 330200,
+      "sha256": "d81d7777c7dd292cddb7a4a21f2a22d66aeadf233ddd66166c50bae0e5af769a",
+      "units_per_em": 1000,
+      "ascender": 1075,
+      "descender": -280,
+      "glyph_count": 1799
+    },
+    {
+      "file": "BMWTNA_RG.otf",
+      "family_name": "BMWTNAutomotive_RG",
+      "weight_class": 400,
+      "width_class": 5,
+      "size_bytes": 336464,
+      "sha256": "f15af36e1244658b06688dcfe799e0c118613215f1b231c3b774af1437bd00d5",
+      "units_per_em": 1000,
+      "ascender": 1075,
+      "descender": -280,
+      "glyph_count": 1799
+    },
+    {
+      "file": "BMWTNA_MDCN.otf",
+      "family_name": "BMWTNAutomotive_MDCN",
+      "weight_class": 500,
+      "width_class": 3,
+      "size_bytes": 348816,
+      "sha256": "1a79efe3224e9a7d046cdf665893ac51f2856919ff473348b13aa3eab1e6c7ae",
+      "units_per_em": 1000,
+      "ascender": 1075,
+      "descender": -280,
+      "glyph_count": 1799
+    },
+    {
+      "file": "BMWTNA_RGCN.otf",
+      "family_name": "BMWTNAutomotive_RGCN",
+      "weight_class": 400,
+      "width_class": 3,
+      "size_bytes": 339164,
+      "sha256": "ff7aca86d00267a4c7c96ac2edb4f1e83f945cb201392e9f980c68ec4262f5c8",
+      "units_per_em": 1000,
+      "ascender": 1075,
+      "descender": -280,
+      "glyph_count": 1799
+    }
+  ],
+  "note": "Metrics read from hydrated OTF payloads using fontTools. Weight/width classes follow OpenType OS/2 fields."
+}
