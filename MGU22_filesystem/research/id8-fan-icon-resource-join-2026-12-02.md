@@ -84,7 +84,7 @@ A selective GitHub Actions LFS pull completed successfully for the fan and clima
 | `icon_Fan` | `icon_Fan_V01.png` | `0xf08c872a9b341c7db2d134e3881aa81c` | 84×84 | code 2, 2 bytes/pixel | Luminance/alpha (LA) reconstruction; thin outline |
 | `icon_Fan_filled` | `icon_Fan_filled_V01.png` | `0xc45ceebfd0bafbec826366307f2886bf` | 84×84 | code 5, RGBA8 | Filled white fan |
 | `icon_Fan_Small` | `icon_Fan_Small_V01.png` | `0x740c04ced5e50a226df6bbc50c3fd464` | 84×84 | code 5, RGBA8 | Smaller outline glyph in the same canvas |
-| `icon_Climate_AC` | `icon_Climate_AC_V01.png` | see its IDS sidecar | 84×84 | code 2, 2 bytes/pixel | LA preview reconstruction |
+| `icon_Climate_AC` | `icon_Climate_AC_V01.png` | `0x936aa874a0fd06c8d5886265bd107d08` | 84×84 | code 2, 2 bytes/pixel | LA preview reconstruction |
 | `icon_Climate_Airdistribution` | `icon_Climate_Airdistribution_V01.png` | `0x751ec8a9a852835f7aad103c395459e8` | 84×84 | code 2, 2 bytes/pixel | LA preview reconstruction |
 
 The format-2 raw payloads are two-channel and have not yet been assigned a formal enum name from BMW's format registry. For visual inspection they were interpreted as luminance + alpha (LA), which produces the expected monochrome transparent glyph. The original raw payloads are retained; do not rewrite the OEM data as RGBA or discard it.
