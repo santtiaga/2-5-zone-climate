@@ -50,8 +50,7 @@ Related provider and resource analysis:
 - [Hmi8 applet resource list and provider entry points](../docs/oem-climate-applet-hmi8-resource-list-and-provider.md)
 - [ClimateMaster proxy ELF deployment analysis](../docs/oem-climatemaster-elf-deployment-analysis.md)
 
-These path records establish that the resources and LFS objects are represented in the repository. They do not prove that every LFS payload has been independently downloaded and re-hashed after upload.
-
+These path records establish that the resources and LFS objects are represented in the repository. They do not prove that every LFS payload has been independently downloaded and re-hashed after the push.
 
 ## ID8 application-interface research (2026-12-02)
 
@@ -81,3 +80,4 @@ These notes distinguish confirmed string-level observations from interpretations
 - [ID8 menu-large icon family](research/id8-menu-large-icon-family-2026-12-02.md) — separate 92-package `class_menu_large` collection, dedicated Fan/Navigation/Settings/DriveSettings/seat/media icons, and guidance not to confuse menu-large assets with compact sidebar icons.
 - [ID8 climate applet and shared navigation trace](research/id8-climate-applet-navigation-resource-trace-2026-12-02.md) — exact PBA targets for climate sidebar/main player and shared HMI function-bar/menu, with LFS hashes and the structural parser path for the next resource-ID join.
 - [Climate PBA audit execution status](research/id8-climate-pba-audit-execution-status-2026-12-02.md) — records the missing workflow run, hardens per-PBA parser error handling, and defines the evidence gate for the compact-sidebar resource join.
+- [Climate PBA resource-FID audit](research/id8-climate-pba-resource-fid-audit-2026-12-02.md) — successful parse of seven climate/shared-navigation PBAs; identifies the climate ventilation FID `0x50000137`, climate-bar icon inputs, selection-bar icon candidates, and the caller-provided icon contract of the shared function bar. The global FID-to-package join remains open.
