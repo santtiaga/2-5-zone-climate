@@ -200,3 +200,10 @@ Format 2 is retained as raw two-channel data; LA is used only for the preview re
 The same selective LFS audit decoded the shared `Icon.pbw`, `LT_IconClasses.pbw` and `widgetasset/icon/icon.pbw` definitions. The class family includes Standard, Slider, Status, Checkbox, OnOffSwitch, Radiobutton, Inline, Large, App_Matrix, Nav_AdditionalInfo, Nav_ChargingType, ID8_2_Large and Dynamic. This is a high-value shared UI contract for matching OEM icon dimensions and widget behavior.
 
 A semantic-string scan across recovered applet PBAs found no direct `icon_Fan*` references. This remains a negative string-level result only; indirect ID/class/resource joins are still required. See the [fan icon report](id8-fan-icon-resource-join-2026-12-02.md) for the common-widget observations and audit artifact.
+
+
+### Separate menu-large icon class discovered — pass 10
+
+The original `assetDB/icons/` root contains separate presentation-class directories, including `class_default`, `class_menu_large`, `class_ID8_2_large`, `class_hud`, `class_status` and speller classes. `class_menu_large` contains 92 packages and includes dedicated assets for Fan, Navigation, Settings, DriveSettings, LeftSeat, RearSeatView, RadioPresets, ShortMessages and MyModes.
+
+This is a distinct family from the standard 84×84 fan icon and should not be substituted into compact side navigation without verifying the actual consumer. See [ID8 menu-large icon family and class separation](id8-menu-large-icon-family-2026-12-02.md).
