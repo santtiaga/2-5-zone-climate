@@ -84,14 +84,7 @@
 </main>
 <footer class="footer"><span>MGU22 APPLICATION UI · COMPONENT WORKBENCH · NO VEHICLE COMMANDS</span><span>PROVISIONAL VISUAL SKIN · SOURCE JOIN PENDING</span></footer>
 </div>
-<script>
-const buttons=[...document.querySelectorAll('[data-screen]')];
-const screens=[...document.querySelectorAll('.screen')];
-buttons.forEach(b=>b.addEventListener('click',()=>{buttons.forEach(x=>x.classList.toggle('active',x===b));screens.forEach(s=>s.classList.toggle('active',s.id==='screen-'+b.dataset.screen));}));
-document.querySelectorAll('.item').forEach(item=>item.addEventListener('click',()=>{const group=item.parentElement;group.querySelectorAll('.item').forEach(x=>x.classList.toggle('selected',x===item));}));
-document.querySelectorAll('.band input').forEach(input=>input.addEventListener('input',()=>{input.parentElement.querySelector('output').textContent=(input.value>0?'+':'')+input.value;}));
-const eff=document.getElementById('eff-slider');eff.addEventListener('input',()=>document.getElementById('eff-value').textContent=eff.value+' / 5');
-const search=document.querySelector('.search');search.addEventListener('input',()=>{const q=search.value.toLowerCase();document.querySelectorAll('#function-list .item').forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(q));});
-</script>
+<script src="mgu22-ui-components.js"></script>
+<script>window.MGU22UI.mount(document);</script>
 </body>
 </html>
