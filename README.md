@@ -62,6 +62,21 @@ The original `icon_Fan` and `icon_Fan_filled` bitmaps have been decoded from RAM
 
 See [MGU22 UI design system](docs/mgu22-ui-design-system.md) for tokens, component rules and implementation boundaries. The native MGU22 rear-zone proxy findings are recorded in [the rear proxy contract](docs/oem-climate-proxy-rear-contract.md), and the combined IHKA/MGU22 research checkpoint is in [the IHKA research consolidation](docs/ihka-research-consolidation-2026-12-01.md).
 
+## MGU22 shared application surfaces (2026-12-03)
+
+The Native App Shell now reuses original ID8 StageBackground and panel texture inputs from the hydrated MGU22 LFS deliveries. The StageBackground fragment shader and compact mesh were decoded; the browser preview currently uses only the always-sampled `tex0` alpha mask as a restrained glow layer. The Home and Player/List spot maps remain available as source assets until their StageType and runtime uniform values are joined.
+
+Original decoded panel/direct-touch bitmap inputs are published under `web-preview/assets/id8-panels/` (basic, selectionbar, statusbar, toolbelt, toolbelt_8_2, widget overlay and DirectTouchButton). These are shader inputs, not finished panel screenshots; the browser does not yet claim pixel-identical panel rendering. PanelBackground PBW routes separate types to separate asset families, and SelectionBar/Controlbar use independent shared background and panel contracts.
+
+- Browser preview: [MGU22 Native Shell](https://santtiaga.github.io/2-5-zone-climate/mgu22-native-shell.html?v=20261203-stage1)
+- Stage/panel shader and mesh extraction: [research report](research/id8-stage-panel-shader-mesh-decode-2026-12-03.md)
+- PanelBackground type-to-asset joins: [research report](research/id8-panelbackground-type-asset-joins-2026-12-03.md)
+- Shared titlebar/selectionbar/controlbar contracts: [research report](research/id8-shared-app-chrome-widget-contracts-2026-12-03.md)
+- PBW logic graph joins: [research report](research/id8-shared-widget-pbw-logic-joins-2026-12-03.md)
+- Application PBA cross-check: [research report](research/id8-application-pba-cross-check-2026-12-03.md)
+
+The original working climate app and `main` remain untouched. Implementation is isolated to `work/mgu22-native-climate-shell`; research notes and extracted conclusions are committed to `research/mgu22-resource-id-joins`.
+
 ## MGU22 production-topology shell (0.1.12)
 
 The new visual shell is being developed on `work/mgu22-native-climate-shell`, based on the recovered research branch. It follows the production climate PBA topology (Automatic/Manual tables, airflow/seat visualization, seven manual buttons, three numeric sliders and the ClimateMenu side/touch slider family). The circular ClimateRound asset remains a separate demo/reusable widget and is not used as the production main control.
