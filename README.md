@@ -421,3 +421,14 @@ The SeatSettings AssetDB follow-up recovered the `ID8_SeatComfort_SeatBMW` SeatG
 ### MediaPlayer parent applets and dedicated media-entry controls — 2026-12-02
 
 A complete census of 403 recovered applet PBAs finds 13 actual `LT_State_MediaPlayer` root instances across Connected Devices, PADI, Radio, SiriusXM and TV. Their page composition varies by applet: Titlebar/List/MetaInfo are common, while Video is independently included for video-capable pages. The richest ConnectedDevices instance mixes MediaEntry 1Row/2Row entries, icon-left rows, scroll labels, MetaInfo and VideoView. MediaEntry rows have dedicated cover/loading/gloss, playback, progress/buffer, time, frequency and download states; MetaInfo is a separate title/artist/cover/logo panel; VideoView adds progress/speedlock, popup panel background, BML touch controls and drag handling. See [MediaPlayer parent applets and media-entry widgets](docs/oem-id8-mediaplayer-parent-pbas-mediaentry-widgets-2026-12-02.md).
+
+
+## MGU22 application page-system census and SeatGrafix follow-up
+
+The 2026-12-02 application-page follow-up counts 411 physical PBA files as 403 unique payloads and 61 root-state types. `LT_Titlebar_Regular` appears 180 times across the unique PBA corpus, including ListTable, MediaPlayer, Equalizer and SeatSettings page archetypes. Launcher-only states are excluded from app visual-style inference.
+
+The shared titlebar uses `LT_TextClass_Title` and four independent tokenized margins. MediaPlayer rows use dedicated primary/remaining-time text classes, a separate progressbar and independently laid-out cover/frequency/icon/time regions. Its metadata area is composed separately from the list and optional video region.
+
+SeatSettings uses the `SeatGrafix` generated/model widget. The SeatBMW PBX scene has ten mesh-shape nodes: seat image, shadow, massage overlay and seven independent seat-zone highlights. Its bitmap package contains mixed 49/81/85-byte payload headers; four conventional RGBA records were exported as PNG, while nine nonstandard raw textures remain unclassified.
+
+See [application page-system census and SeatGrafix shader/texture follow-up](docs/oem-id8-application-page-system-census-seatgrafix-shader-texture-followup-2026-12-02.md) for counts, token names, asset evidence, hashes and unresolved work.
