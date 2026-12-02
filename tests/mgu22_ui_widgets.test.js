@@ -1,0 +1,17 @@
+"use strict";
+const assert=require("node:assert/strict");
+const widgets=require("../web-preview/mgu22-ui-widgets.js");
+const row=widgets.renderAppListRow({icon:"seat",title:"Driver seat",subtitle:"Position and memory",value:"Active",selected:true});
+assert.match(row,/data-icon="seat"/);
+assert.match(row,/aria-selected="true"/);
+assert.match(row,/class="item selected"/);
+assert.match(widgets.renderAppListRow({title:"<img>",disabled:true}),/&lt;img&gt;/);
+assert.match(widgets.renderAppListRow({title:"Unavailable",disabled:true}),/aria-disabled="true"/);
+assert.match(widgets.renderValueRow("Position","1"),/data-widget-family="value-row"/);
+assert.match(widgets.renderSeatControl({label:"Driver",selected:true,value:"Memory 1"}),/aria-pressed="true"/);
+assert.match(widgets.renderSeatControl({label:"Passenger",disabled:true}),/disabled/);
+assert.match(widgets.renderEqualizerBand({label:"250 Hz",value:20,min:-6,max:6}),/value="6"/);
+assert.match(widgets.renderEqualizerBand({label:"60 Hz",value:-2}),/value="-2"/);
+assert.match(widgets.renderMediaTransport("playing"),/data-state="playing"/);
+assert.match(widgets.renderMediaTransport("paused"),/data-state="paused"/);
+console.log("MGU22 application widget templates tests passed");
