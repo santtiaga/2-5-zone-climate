@@ -82,7 +82,7 @@ The widget overlay element has independent top/bottom navigation triangles, edge
 - `tiles` belongs to the separate tile family and must not be used to turn the app shell into Start Menu.
 - `popup` and `overlay` are independent overlay surfaces.
 - `default` maps to `id8_panel_basic`; the PanelBasic RGB mask and shader must be reconstructed as a material, not drawn as a finished texture.
-- The current preview now publishes original StageBackground PNGs. The panel/direct-touch bitmap publishing step is being added separately; no claim is made that these panel materials are already rendered in the browser.
+- Original StageBackground PNGs and decoded panel/direct-touch bitmap inputs are now committed under `web-preview/assets/id8-stage/` and `web-preview/assets/id8-panels/`. The browser currently uses only the StageBackground `tex0` alpha-mask approximation; the panel materials are published as source assets but are not yet rendered as panel surfaces.
 
 ## Next steps
 
