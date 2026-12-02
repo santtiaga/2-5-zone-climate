@@ -1,0 +1,23 @@
+{
+  "source_root": "MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default",
+  "family": "icon_Fan",
+  "variants": [
+    {
+      "directory": "icon_Fan",
+      "widget_type": "eWidgetType_Icon",
+      "image_id": "icon_Fan_V01.png",
+      "sidecar_id": "f08c872a9b341c7db2d134e3881aa81c",
+      "source": "wbitmaps.res.ids",
+      "lfs_payload_extracted": true
+    },
+    {
+      "directory": "icon_Fan_filled",
+      "widget_type": "eWidgetType_Image",
+      "image_id": "icon_Fan_filled_V01.png",
+      "sidecar_id": "c45ceebfd0bafbec826366307f2886bf",
+      "source": "wbitmaps.res.ids",
+      "lfs_payload_extracted": true
+    }
+  ],
+  "identity_note": "The 128-bit .res.ids values are RAMSES bitmap sidecar IDs, not PBA FIDs. Keep the two namespaces separate."
+}
