@@ -499,3 +499,10 @@ The generic panel face colors vary by profile: Adaptive uses P1/P2/P3 `#151C25 /
 The source code also exposes the HMI's Color Registry Inspector (`8079/ColorRegistryWS`) and Const Registry Inspector (`8079/ConstRegistryWS`). Their read requests are documented in the report. The live Const Registry is the next source for the still-unresolved page-shell geometry tokens; generic shadow constants and asset defaults must not be substituted.
 
 See [application panel and StageBackground Content colors](docs/oem-id8-app-panel-stage-content-colorregistry-2026-12-02.md) and the [machine-readable mode palettes](docs/data/oem-id8-content-colorregistry-app-palettes-2026-12-02.json).
+
+
+### Complete common PBW inventory and parser correction — 2026-12-02
+
+A re-download and raw-wire pass over the verified global ID8 artifact found a parser defect: the previous inventory helper assumed every PBW had exactly one outer field-1 envelope. The corpus actually uses repeated field-1 records, field-2 records and mixed field-1/field-2 roots. The corrected parser now decodes the complete wire message and preserves root field counts without assigning undocumented meanings. It successfully parsed **653/653 PBWs with zero wire-format errors**: 532 field-1-only, 76 field-2-only and 45 mixed-root files. A provisional filename filter excluding 45 explicitly launcher-oriented PBWs leaves 608 application/shared-library candidates; this is a working scope filter, not proof that every candidate is app-only. Regression tests cover single- and multi-field roots. See [the PBW inventory parser correction report](docs/oem-id8-pbw-inventory-parser-correction-2026-12-02.md). The corrected inventory tool is `scripts/research/mgu22_common_widget_inventory.py`.
+
+**Next:** generate and retain the full corrected JSON inventory, then build the recursive PBW import/dependency graph and join it to the 403 unique parent applet PBAs. Start Menu/tile structures remain excluded from app-page style derivation.
