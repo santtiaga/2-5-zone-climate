@@ -8,7 +8,7 @@
 
 The climate PBA is a source of OEM graphics, meshes and shader examples, but it is not the global template for all ID8 applications. The workbench therefore treats climate as one asset family and uses the cross-application PBW census to define the component catalogue.
 
-The new browser workbench is isolated at `web-preview/mgu22-app-ui-shell.html`. It does not replace the existing climate preview or change the MGU app entry point.
+The new browser workbench is isolated at `web-preview/mgu22-app-ui-shell.html`. It does not replace the existing climate preview or change the MGU app entry point. Shared project-side primitives live in `web-preview/mgu22-ui-components.js`; they are not claimed to be BMW runtime classes.
 
 ## Recovered application component families
 
@@ -37,6 +37,18 @@ The first implementation pass uses a deliberately small app-window frame:
 
 The layout is an engineering scaffold for comparing component families. It is not a claim that every BMW applet uses the same two-column composition.
 
+## Shared component layer
+
+`web-preview/mgu22-ui-components.js` now provides a small reusable layer for:
+
+- application tab navigation, including left/right, Home and End keyboard navigation;
+- selectable list rows with selected/disabled ARIA state and arrow-key navigation;
+- range controls with synchronized value labels;
+- list search filtering;
+- escaped HTML render helpers for list rows and detail rows.
+
+The primitives bind to semantic data attributes/classes in the preview and do not depend on vehicle APIs. Their purpose is to keep interaction behavior consistent while visual resources are progressively replaced. Unit coverage is in `tests/mgu22_ui_components.test.js` and is included in the branch test workflow.
+
 ## Visual evidence and limits
 
 - The current charcoal/graphite palette and orange focus accent are project-authored provisional tokens. They are **not** established OEM UITheme/Hmicolor values.
@@ -49,11 +61,12 @@ The layout is an engineering scaffold for comparing component families. It is no
 
 ## Next safe implementation steps
 
-1. Join the common application PBW imports to RES/IDS/PBX/attributes/PBVAR/PBC/PBCONST resources. Prioritize text classes and list animation imports.
-2. Resolve the generic icon widget families against exact bitmap IDs and state variants; do not draw replacement icons from semantic names.
-3. Decode titlebar, list/table, dropdown, slider and focus/selection resource graphs from unrelated application families.
-4. Recover theme/font service contracts and actual app text classes before treating the project palette or typography as OEM.
-5. Replace the workbench placeholders with source-backed assets only after exact resource joins and state bindings are confirmed.
+1. Continue consolidating component behavior and accessibility states in the shared project-side layer, keeping it distinct from recovered OEM classes.
+2. Join the common application PBW imports to RES/IDS/PBX/attributes/PBVAR/PBC/PBCONST resources. Prioritize text classes and list animation imports when data-analysis access returns.
+3. Resolve the generic icon widget families against exact bitmap IDs and state variants; do not draw replacement icons from semantic names.
+4. Decode titlebar, list/table, dropdown, slider and focus/selection resource graphs from unrelated application families.
+5. Recover theme/font service contracts and actual app text classes before treating the project palette or typography as OEM.
+6. Replace the workbench placeholders with source-backed assets only after exact resource joins and state bindings are confirmed.
 
 ## Safety boundary
 
