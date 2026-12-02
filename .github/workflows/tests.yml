@@ -25,6 +25,7 @@ jobs:
           node tests/oem_climate_bar_curves.test.js
           node tests/oem_cursor_geometry.test.js
           node tests/oem_curve.test.js
+          node tests/nav_fan_icons.test.js
       - name: Check browser preview JavaScript syntax
         run: |
           node - <<'NODE'
