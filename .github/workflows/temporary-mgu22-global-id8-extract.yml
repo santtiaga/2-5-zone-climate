@@ -118,6 +118,7 @@ jobs:
           git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB > "$OUT/id8/assetDB-all-paths.txt"
           git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset > "$OUT/id8/widgetasset-all-paths.txt"
           # Decode recovered mesh attribute arrays and bitmap payloads into a reproducible inspection tree.
+          # Bitmap sidecar aliases are retained by the decoder; popup packages may reuse TOC resources under multiple semantic names.
           python3 -m pip install --user lz4 pillow
           export PYTHONPATH="$HOME/.local/lib/python3.12/site-packages:$HOME/.local/lib/python3.11/site-packages:${PYTHONPATH:-}"
           PKGROOT="$OUT/id8/widgetasset"
