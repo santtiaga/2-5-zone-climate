@@ -31,21 +31,39 @@ jobs:
           W="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget"
           AS="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widgetasset"
           APPLET="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet"
-          git lfs pull --include="$ROOT/icon_Fan/**,$ROOT/icon_Fan_filled/**,$ROOT/icon_Fan_Small/**,$ROOT/icon_Climate_AC/**,$ROOT/icon_Climate_Airdistribution/**,$MENU/icon_Menu_Large_Fan/**,$MENU/icon_Menu_Large_Navigation/**,$MENU/icon_Menu_Large_Settings/**,$MENU/icon_Menu_Large_DriveSettings/**,$MENU/icon_Menu_Large_LeftSeat/**,$MENU/icon_Menu_Large_RearSeatView/**,$MENU/icon_Menu_Large_RadioPresets/**,$MENU/icon_Menu_Large_ShortMessages/**,$MENU/icon_Menu_Large_MyModes/**,$W/Icon.pbw,$W/LT_IconClasses.pbw,$AS/icon/icon.pbw,$APPLET/**/*.pba"
+          DB="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/db"
+          git lfs pull --include="$ROOT/icon_Fan/**,$ROOT/icon_Fan_filled/**,$ROOT/icon_Fan_Small/**,$ROOT/icon_Climate_AC/**,$ROOT/icon_Climate_Airdistribution/**,$MENU/icon_Menu_Large_Fan/**,$MENU/icon_Menu_Large_Navigation/**,$MENU/icon_Menu_Large_Settings/**,$MENU/icon_Menu_Large_DriveSettings/**,$MENU/icon_Menu_Large_LeftSeat/**,$MENU/icon_Menu_Large_RearSeatView/**,$MENU/icon_Menu_Large_RadioPresets/**,$MENU/icon_Menu_Large_ShortMessages/**,$MENU/icon_Menu_Large_MyModes/**,$W/Icon.pbw,$W/LT_IconClasses.pbw,$AS/icon/icon.pbw,$APPLET/**/*.pba,$DB/sqltext.db,$DB/sqlspeech.db"
           python3 -m pip install --user lz4 pillow
           OUT="$RUNNER_TEMP/icon-audit"
-          mkdir -p "$OUT/source" "$OUT/decoded" "$OUT/common-widget" "$OUT/applet-pba" "$OUT/pba-json"
+          mkdir -p "$OUT/source" "$OUT/decoded" "$OUT/common-widget" "$OUT/applet-pba" "$OUT/pba-json" "$OUT/db"
           cp "$W/Icon.pbw" "$W/LT_IconClasses.pbw" "$AS/icon/icon.pbw" "$OUT/common-widget/"
           CLIMATE_APPLET="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_climate"
           COMMON_APPLET="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/hmicommonapplet"
-          for f in st_car_climate_2023_sb_haxn.pba st_car_climate_2023_bar_haxn.pba st_car_climate_2023_main_player_haxn.pba st_car_climate_2023_settings_haxn.pba; do
-            cp "$CLIMATE_APPLET/$f" "$OUT/applet-pba/"
-            if python3 tools/inspect_mgu_pba_instances.py "$CLIMATE_APPLET/$f" --json "$OUT/pba-json/$f.json" --summary > "$OUT/pba-json/$f.summary.txt" 2> "$OUT/pba-json/$f.stderr.txt"; then
-              echo "OK $f" >> "$OUT/pba-json/PARSE-STATUS.txt"
+          while IFS= read -r -d '' f; do
+            rel="\${f##*/}"
+            cp "$f" "$OUT/applet-pba/"
+            if python3 tools/inspect_mgu_pba_instances.py "$f" --json "$OUT/pba-json/$rel.json" --summary > "$OUT/pba-json/$rel.summary.txt" 2> "$OUT/pba-json/$rel.stderr.txt"; then
+              echo "OK $rel" >> "$OUT/pba-json/PARSE-STATUS.txt"
             else
-              echo "ERROR $f (see $f.stderr.txt)" >> "$OUT/pba-json/PARSE-STATUS.txt"
+              echo "ERROR $rel (see $rel.stderr.txt)" >> "$OUT/pba-json/PARSE-STATUS.txt"
             fi
-          done
+          done < <(find "$CLIMATE_APPLET" -maxdepth 1 -type f -name '*.pba' -print0 | sort -z)
+          cp "$DB/sqltext.db" "$DB/sqlspeech.db" "$OUT/db/"
+          python3 - "$OUT/db/sqltext.db" "$OUT/db/sqlspeech.db" "$OUT/db/sqlite-schema.txt" <<'PYSQL'
+          import sqlite3, sys
+          out=[]
+          for path in sys.argv[1:3]:
+              out.append(f"## {path}")
+              try:
+                  db=sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+                  for (name, sql) in db.execute("select name, sql from sqlite_master where type in ('table','view') order by name"):
+                      out.append(f"### {name}\n{sql}")
+                      cols=[x[1] for x in db.execute(f"pragma table_info('{name}')")]
+                      out.append("columns="+", ".join(cols))
+                  db.close()
+              except Exception as e: out.append(f"OPEN_ERROR {e}")
+          open(sys.argv[3],"w").write("\n".join(out))
+          PYSQL
           for f in hmicorefunctionbar.pba hmicoremenu.pba hmicoregeneral.pba; do
             cp "$COMMON_APPLET/$f" "$OUT/applet-pba/"
             if python3 tools/inspect_mgu_pba_instances.py "$COMMON_APPLET/$f" --json "$OUT/pba-json/$f.json" --summary > "$OUT/pba-json/$f.summary.txt" 2> "$OUT/pba-json/$f.stderr.txt"; then
