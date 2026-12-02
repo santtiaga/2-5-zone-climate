@@ -100,3 +100,34 @@ Therefore:
 2. Trace the climate PBA's four icon FIDs through the global FID registry and the standard icon class to RES/IDS package IDs.
 3. Inspect the text-color imports and focus/active path state to determine whether regular selected entries change glyph color/opacity rather than image identity.
 4. Compare a non-climate applet that uses the same Selectionbar and verify whether its ordinary icon buttons follow the same contract.
+
+
+## 6. Standard icon class and color path cross-check
+
+Two more original common PBWs from the same nested archive were decoded:
+
+| Widget | Source path | Bytes | SHA-256 |
+|---|---|---:|---|
+| `Icon` | `ivi/common/id8/widget/Icon.pbw` | 616 | `fe5519cf84f1c775c79a48842cabe36c0775c9d61a98955b2c98a09b4918932b` |
+| `LT_IconClasses` | `ivi/common/id8/widget/LT_IconClasses.pbw` | 4,508 | `eaf05032e58e09cb716ea28386bf7ebd8b10639c241f1811512ece114183ae35` |
+
+The class definitions show:
+
+- `LT_IconClass_Standard` specializes `LT_IconClass_Regular` and obtains width/height through `IconClass_Standard_Width` and `IconClass_Standard_Height`.
+- `LT_IconClass_Regular` hosts `Graphic` as an `eWidgetType_Asset`, with `eParam_AssetId` mapped from the `Graphic` input.
+- The regular class also exposes `Checked`, `eParam_Color`, `UseExternalColor` and `ExternalColor`; its child has a color binding that references those values and `COLOR_WHITE`.
+- The common `Icon.pbw` supports both `eWidgetType_Icon` and `eWidgetType_Image`, and exposes `eParam_Color`, `eParam_ImageId`, `eParam_Opacity`, `eParam_Brightness`, `eParam_Appearance`, preferred-size and container-active parameters.
+
+This refines the earlier state conclusion: the standard icon class has a generic `Checked` and color/external-color contract, but the inspected `LT_Button_SelectionBar` does not wire its button-level `eParam_Selected` into that `Checked` input. The PBW also does not establish that `Checked` means navigation selection rather than another asset-specific state.
+
+The base button imports `ImportTextClass_ColorAsExternal_Selectionbar_Primary` as well as `ImportTextClass_Color_Selectionbar_Primary`. This is a plausible path for shared semantic color treatment between label and glyph, but the imported color-class implementation is not present in the recovered inner PBW corpus. Do not infer the selected color or actual tint until that provider is decoded.
+
+### Updated interpretation
+
+There are now three distinct state mechanisms visible in the Selectionbar family:
+
+1. Parent navigation/cursor state: active path, leaf mode, focus, cursor and left/right shift capability.
+2. Generic icon-class state: `Checked`, `UseExternalColor` and `ExternalColor` inside `LT_IconClass_Regular`.
+3. Dedicated switch selected state: `LT_Button_SelectionBar_OnOffSwitch.Checked` is explicitly mapped from `eParam_Selected`.
+
+Only mechanism 3 is explicitly connected to `eParam_Selected` in the inspected PBW. The exact visual response of mechanisms 1 and 2 remains open.
