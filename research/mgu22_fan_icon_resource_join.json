@@ -8,7 +8,14 @@
       "image_id": "icon_Fan_V01.png",
       "sidecar_id": "f08c872a9b341c7db2d134e3881aa81c",
       "source": "wbitmaps.res.ids",
-      "lfs_payload_extracted": true
+      "lfs_payload_extracted": true,
+      "format_code": 2,
+      "pixel_format": "ARGB1555",
+      "decoded_png": "web-preview/mgu22-ui-oem-icons.js#fan",
+      "decoded_png_sha256": "210109851dc4425d04caf7ed2b8d2fd58bc2bc718bcdc2f0a0357260ce6bf3fd",
+      "decoded_raw_sha256": "2b1bad1d3bc168884007add13e46b418114cdb0ec44a20663699e68e98a3dfda",
+      "decoded_dimensions": "84x84",
+      "decoder_test": "tests/test_decode_ramses_27_bitmaps.py"
     },
     {
       "directory": "icon_Fan_filled",
@@ -16,8 +23,15 @@
       "image_id": "icon_Fan_filled_V01.png",
       "sidecar_id": "c45ceebfd0bafbec826366307f2886bf",
       "source": "wbitmaps.res.ids",
-      "lfs_payload_extracted": true
+      "lfs_payload_extracted": true,
+      "format_code": 5,
+      "pixel_format": "RGBA8888",
+      "decoded_png": "web-preview/mgu22-ui-oem-icons.js#fanFilled",
+      "decoded_png_sha256": "75dc35c6c276f479882160e2680929290f32e487a10932639f2d76535e0c6ef1",
+      "decoded_raw_sha256": "0fd94f537c56947c281b444c08f3d15feaddda147b80fe7c3f47bb7a3c0b3b78",
+      "decoded_dimensions": "84x84"
     }
   ],
-  "identity_note": "The 128-bit .res.ids values are RAMSES bitmap sidecar IDs, not PBA FIDs. Keep the two namespaces separate."
+  "identity_note": "The 128-bit .res.ids values are RAMSES bitmap sidecar IDs, not PBA FIDs. Keep the two namespaces separate.",
+  "decoder_note": "RAMSES format_code 2 decoded as little-endian ARGB1555; format_code 5 as RGBA8888. Both 84x84 source bitmaps are now rendered in the Native Shell OEM Controls study. The ARGB1555 path has a dedicated regression test."
 }
