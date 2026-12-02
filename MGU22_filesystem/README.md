@@ -61,8 +61,8 @@ The current research target is the reusable interface system inside ID8 applicat
 
 These notes distinguish confirmed string-level observations from interpretations that still require schema/runtime validation.
 
-- [ID8 asset and component candidate inventory](research/id8-asset-and-component-candidate-inventory-2026-12-02.md)
-- [Fan/sidebar asset classification](research/id8-fan-sidebar-asset-classification-2026-12-02.md) — distinguishes standard outline/filled/small fan glyphs from 114×114 menu-large artwork, and records the remaining `0x50000137` global FID join gap. — cumulative register for useful OEM icons, graphics, reusable UI components, states, resource joins, and contact sheets. This is now part of the workflow for every research pass.
+- [ID8 asset and component candidate inventory](research/id8-asset-and-component-candidate-inventory-2026-12-02.md) — cumulative register for useful OEM icons, graphics, reusable UI components, states, resource joins, and contact sheets; update it during every research pass.
+- [Fan/sidebar asset classification](research/id8-fan-sidebar-asset-classification-2026-12-02.md) — distinguishes standard outline/filled/small fan glyphs from 114×114 menu-large artwork, and records the remaining `0x50000137` global FID join gap.
 - [Embedded-app architecture map](research/id8-embedded-app-architecture-map-2026-12-02.md) — first filesystem-wide map of target embedded applets, shared navigation/control widgets, typography/font resources, animation imports, color registries, and graphics/material candidates. Includes LFS payload-access limitations and evidence labels.
 - [Shared control primitives and OEM assets](research/id8-shared-control-primitives-and-assets-2026-12-02.md) — decoded DirectTouchButton, Checkbox, Radiobutton, OnOffSwitch, TouchFeedback, Textflat and Titlebar PBWs, plus bitmap manifests and Selectionbar animation parameters.
 - [Navigation and proxy architecture](research/id8-navigation-and-proxy-architecture-2026-12-02.md) — decoded TitlebarSharedProxy/slot, Statusbar state/proxy, Selectionbar list/background/back-area/cursor architecture, and Toolbelt drawer subsystem.
@@ -85,3 +85,5 @@ These notes distinguish confirmed string-level observations from interpretations
 
 - [Climate icon FID join investigation](research/id8-climate-icon-fid-join-investigation-2026-12-02.md) — maps repeated climate use of `0x50000137` to ventilation-related slots, records the selection-bar text/icon FID pairs, distinguishes package-local 128-bit bitmap IDs from PBA FIDs, and identifies the SQLite databases and expanded audit needed for the remaining join.
 - [Selectionbar PBA composition and state boundary](research/id8-selectionbar-pba-composition-and-state-boundary-2026-12-02.md) — maps the four-entry climate `LT_State_SelectionBar` composition, child Text/Icon FID candidates, separates Selectionbar from the global Functionbar and ListTable, and records why active/inactive icon switching is not yet proven.
+
+- [Selectionbar binary PBW audit](research/id8-selectionbar-binary-pbw-audit-2026-12-02.md) — exact binary inspection of regular icon button, OnOffSwitch variant, count-dependent list geometry and parent navigation state; confirms `eParam_Selected` is bound in the switch variant, not the regular icon button.
