@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "scope": "internal application page shells and their panel/stage visual resources; launcher/tile art excluded",
+  "evidence": {
+    "extraction_run_id": 46826041924,
+    "archive_sha256": "a9be679a9655ce42dcb76a52e079f2293e8cdcbab39e5236f5be1c97dd0c6b07",
+    "caveat": "Mappings are PBW interface and shader-input bindings. They do not resolve runtime Content IDs to final RGB values."
+  },
+  "page_shells": [
+    {
+      "widget": "BasicList",
+      "root_type": "eWidgetType_ListBasic",
+      "imports": [
+        "ImportPanels",
+        "ImportTitlebar"
+      ],
+      "panel_type": {
+        "value": "default",
+        "source": "PanelBackground default propagated through ImportPanels",
+        "confidence": "directly observed defaults"
+      },
+      "stage_background": false,
+      "interpretation": "default panel-backed list/table shell"
+    },
+    {
+      "widget": "BasicPlayer",
+      "root_type": "eWidgetType_PlayerBasic",
+      "panel_type": {
+        "value": "player",
+        "source": "authored enum input",
+        "confidence": "direct"
+      },
+      "panel_visible_default": false,
+      "stage_type": {
+        "value": "player",
+        "source": "authored enum input",
+        "confidence": "direct"
+      },
+      "imports": [
+        "ImportPanels",
+        "ImportStageBackground"
+      ],
+      "interpretation": "player shell can carry both panel and StageBackground; panel is hidden by default",
+      "unresolved": "player PanelType to specific widgetasset package mapping"
+    },
+    {
+      "widget": "BasicOverlay",
+      "root_type": "eWidgetType_OverlayBasic",
+      "panel_type": {
+        "value": "popup",
+        "source": "authored enum input",
+        "confidence": "direct"
+      },
+      "corner_token": "Global_PopupOverlay_Panel_CornerSizeZ",
+      "imports": [
+        "ImportPanels"
+      ],
+      "package_candidate": "WIDGET_PANEL_POPUP",
+      "package_mapping_confidence": "semantic WidgetNameHint match; exact ImportPanelBackgroundPanelType map is opaque"
+    },
+    {
+      "widget": "BasicPopup",
+      "root_type": "composite popup shell",
+      "imports": [
+        "ImportPanelsPopup",
+        "eWidgetType_PopupTouchBG",
+        "background overlay",
+        "cursor",
+        "arrow",
+        "popup overlay animations"
+      ],
+      "interpretation": "separate popup container composition; not merely BasicOverlay with popup panel type"
+    },
+    {
+      "widget": "LT_State_MediaPlayer",
+      "root_type": "eWidgetType_PlayerBasic",
+      "stage_shell": "BasicPlayer",
+      "regions": [
+        "List",
+        "MetaInfo",
+        "Video",
+        "SelectionBarBackgroundCustomProxy"
+      ]
+    },
+    {
+      "widget": "LT_State_SeatSettings",
+      "root_type": "eWidgetType_TabletCursor",
+      "stage_type": "player",
+      "imports": [
+        "ImportStageBackground"
+      ],
+      "panel_import": false
+    },
+    {
+      "widget": "LT_State_SeatSettings_Rueko",
+      "root_type": "eWidgetType_FullScreenBasic",
+      "stage_type": "player",
+      "imports": [
+        "ImportStageBackground"
+      ],
+      "panel_import": false
+    }
+  ],
+  "assets": {
+    "basic_panel": {
+      "widget_name_hint": "WIDGET_PANEL_BASIC",
+      "source_path": "id8/widgetasset/deliveries/panel/id8_panel_basic/widget.pbw",
+      "default_inputs": {
+        "SizeX": 600,
+        "SizeZ": 700,
+        "CornerSizeZ": 300,
+        "ShadowWidth": 50,
+        "ShadowStrength": 0.7,
+        "NavigationTransparency": 0,
+        "Opacity": 1,
+        "ContainerActive": 0,
+        "Composition": 0
+      },
+      "caveat": "defaults only; PanelBackground passes dynamic size and replaces CornerSizeZ from List_Panel_CornerSizeZ"
+    },
+    "popup_panel": {
+      "widget_name_hint": "WIDGET_PANEL_POPUP",
+      "source_path": "id8/widgetasset/deliveries/panel/id8_panel_popup/widget.pbw",
+      "default_inputs": {
+        "CornerSizeZ": 10,
+        "Opacity": 1,
+        "NavigationTransparency": 0,
+        "EdgesOnly": false,
+        "BackgroundOpacity": 1
+      },
+      "caveat": "defaults only; BasicOverlay may override corner size with Global_PopupOverlay_Panel_CornerSizeZ"
+    },
+    "stage_background": {
+      "widget_name_hint": "WIDGET_BACKGROUND",
+      "source_path": "id8/widgetasset/deliveries/background/Stage/id8_Background_Stage/widget.pbw",
+      "default_inputs": {
+        "SizeX": 1920,
+        "SizeZ": 720,
+        "SpotBrightness": 1,
+        "Dimmed": 0,
+        "Standard": 0,
+        "MainMenu": 0,
+        "Tablestack": 0
+      },
+      "shader_uniforms": {
+        "u_ColorA": "Content_Background_B1_V4",
+        "u_ColorB": "Content_Background_B2_V4",
+        "u_ColorGlow": "Content_Background_B3_V4",
+        "u_Color_Spot_B": "Content_Background_B5_V4",
+        "u_Color_Spot_A": "Content_Background_B6_V4",
+        "u_dim": "Dimmed",
+        "u_home": "MainMenu"
+      },
+      "unbound_declared_content_input": "Content_Background_B4_V4"
+    }
+  },
+  "content_bindings": {
+    "basic_panel": {
+      "input_aliases": {
+        "CONTENT_CID_SECONDARY_GREY": "Content_Panel_P1",
+        "CONTENT_CID_PRIMARY_GREY": "Content_Panel_P3",
+        "Content_Panel_P2": "Content_Panel_P2",
+        "Content_Triangle_T1": "Content_Panel_Triangle_T1",
+        "Content_Triangle_T2": "Content_Panel_Triangle_T2",
+        "Content_Panel_Edge_E1": "Content_Panel_Edge_E1",
+        "Content_Panel_Edge_E3": "Content_Panel_Edge_E3"
+      },
+      "shader_uniforms": {
+        "panelShape": {
+          "u_ColorA": "CONTENT_CID_SECONDARY_GREY_V4",
+          "u_ColorB": "CONTENT_CID_PRIMARY_GREY_V4",
+          "u_ColorC": "Content_Panel_P2_V4"
+        },
+        "topTriangle": {
+          "content": "Content_Triangle_T1_V4"
+        },
+        "bottomTriangle": {
+          "content": "Content_Triangle_T2_V4"
+        },
+        "edges": {
+          "u_Color1": "Content_Panel_Edge_E1_V4",
+          "u_Color": "Content_Panel_Edge_E3_V4"
+        },
+        "shadows": {
+          "content": "Black_V4"
+        }
+      }
+    },
+    "popup_panel": {
+      "input_aliases": {
+        "Content_Panel_P1": "Content_Panel_P1",
+        "Content_Panel_P2": "Content_Panel_P2",
+        "Content_Panel_P3": "Content_Panel_P3",
+        "Content_Panel_Edge_E1": "Content_Panel_Edge_E1",
+        "Content_Panel_Edge_E2": "Content_Panel_Edge_E2",
+        "Content_Panel_Edge_E3": "Content_Panel_Edge_E3",
+        "Content_Panel_Edge_E6": "Content_Panel_Edge_E6",
+        "Content_Panel_Edge_E7": "Content_Panel_Edge_E7",
+        "Content_Panel_Triangle_T1": "Content_Panel_Triangle_T1",
+        "Content_Panel_Triangle_T2": "Content_Panel_Triangle_T2",
+        "Content_Global_Shadow": "Content_Global_Shadow"
+      },
+      "shader_uniforms": {
+        "panelShape": {
+          "u_ColorA": "Content_Panel_P3_V4",
+          "u_ColorB": "Content_Panel_P2_V4",
+          "u_ColorC": "Content_Panel_P1_V4"
+        },
+        "allEdges": {
+          "u_Color1": "Content_Panel_Edge_E1_V4",
+          "u_Color2": "Content_Panel_Edge_E2_V4",
+          "u_Color3": "Content_Panel_Edge_E3_V4",
+          "u_Color4": "Content_Panel_Edge_E6_V4",
+          "u_Color5": "Content_Panel_Edge_E7_V4"
+        },
+        "triangles": {
+          "first": "Content_Panel_Triangle_T1_V4",
+          "second": "Content_Panel_Triangle_T2_V4"
+        },
+        "shadow": {
+          "content": "Content_Global_Shadow_V4"
+        }
+      }
+    }
+  },
+  "unresolved": {
+    "panel_type_selector": "ImportPanelBackgroundPanelType is referenced by PanelBackground, but its implementation/mapping table is not present in the extracted PBW set",
+    "player_panel": "PanelType player is known, but its asset-package mapping has not been proven",
+    "runtime_content_values": "No resolved Content registry mapping Content_Panel_* / Content_Background_* to final RGB/RGBA values was found in the extracted system_colorregistry.pbc or variantregistry_ext*.pbvar",
+    "geometry_tokens": [
+      "List_Panel_CornerSizeZ",
+      "Global_Panel_ShadowWidth",
+      "Global_Panel_ShadowStrength",
+      "Global_PopupOverlay_Panel_CornerSizeZ",
+      "Global_PanelNavigationTransparency"
+    ]
+  }
+}
