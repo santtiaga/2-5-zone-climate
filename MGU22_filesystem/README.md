@@ -73,3 +73,5 @@ These notes distinguish confirmed string-level observations from interpretations
 - [Lighting icon resource joins](research/id8-lighting-icon-resource-joins-2026-12-02.md) — exact RES/IDS IDs for AmbientLight, InteriorLighting and FlexLight icon variants; records missing ColorCard/preview delivery coverage without overclaiming.
 
 - [Ambient-colour, tile and spatial-control contracts](research/id8-ambient-color-tile-and-spatial-control-contracts-2026-12-02.md) — detailed palette/channel bindings, missing delivery coverage, 3-slot tile and compound slider contracts, and row/seat/tier spotlight coordinate families.
+
+- [Text classes, color registries and ColorBackground asset](research/id8-text-color-classes-and-colorbackground-asset-2026-12-02.md) — maps shared text-class parameter indirection, semantic system color tokens, exact ambient palette key families, and the recovered three-color ColorBackground shader/material delivery.
