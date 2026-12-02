@@ -58,5 +58,6 @@ These path records establish that the resources and LFS objects are represented 
 The current research target is the reusable interface system inside ID8 applications, not Start Menu/launcher tiles. New corpus findings are recorded here:
 - [Global ID8 application widget corpus census](research/id8-application-widget-corpus-census-2026-12-02.md) — 1,872 PBW entries and distribution across icon assets, common widgets, widget assets, and high assets.
 - [PBW wire-format and component vocabulary](research/id8-pbw-wire-format-and-component-vocabulary-2026-12-02.md) — protobuf-wire observations, component identifiers, and recurring state/binding parameters.
+- [Application widget examples](research/id8-application-widget-examples-2026-12-02.md) — decoded identifiers and behavior clues from search buttons, overlays, sliders, seat tables, preview tables, lists, and title bars.
 
 These notes distinguish confirmed string-level observations from interpretations that still require schema/runtime validation.
