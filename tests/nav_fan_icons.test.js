@@ -20,6 +20,12 @@ for(const [label,cls,file] of icons){
  assert.equal(b.readUInt32BE(16),84,p+" width should remain 84");
  assert.equal(b.readUInt32BE(20),84,p+" height should remain 84");
 }
-assert.match(html,/.nav button.active .nav-icon.nav-fan/);
-assert.match(html,/icon_Fan_filled_V01.png/);
-console.log("OEM ID8 navigation icon tests passed");
+// Regular LT_Button_SelectionBar has no SelectedIcon/alternate icon slot.
+// The parent navigation item owns the selected appearance (surface + tint).
+assert.match(html,/.nav button.active\\s*\\{/);
+assert.match(html,/.nav button.active:after/);
+assert.match(html,/aria-current="page"/);
+assert.match(html,/setAttribute\\('aria-current','page'\\)/);
+assert.doesNotMatch(html,/.nav button.active .nav-icon.nav-fan/);
+assert.doesNotMatch(html,/icon_Fan_filled_V01\\.png/);
+console.log("OEM ID8 navigation icon and parent selection-state tests passed");
