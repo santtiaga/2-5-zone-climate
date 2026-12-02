@@ -19,7 +19,7 @@
       width: 84, height: 84
     })
   });
-  function renderFanButton(title,subtitle,filled,selected){const a=filled?assets.fanFilled:assets.fan;return '<button type="button" class="oem-dtb oem-dtb-bitmap-row '+(selected?"is-selected":"")+'" aria-pressed="'+Boolean(selected)+'"><span class="oem-dtb-icon oem-dtb-bitmap"><img src="'+a.src+'" alt="" width="84" height="84"></span><span class="oem-dtb-copy"><strong>'+title+'</strong><small>'+subtitle+'</small></span></button>';}
+  function renderFanButton(title,subtitle,filled,selected){const a=filled?assets.fanFilled:assets.fan;return '<button type="button" class="oem-dtb oem-dtb-bitmap-row '+(selected?"is-selected":"")+'" aria-pressed="'+Boolean(selected)+'"><span class="oem-dtb-icon oem-dtb-bitmap"><img src="'+a.src+'" alt="" data-resource="'+(filled?"icon_Fan_filled":"icon_Fan")+'" width="84" height="84"></span><span class="oem-dtb-copy"><strong>'+title+'</strong><small>'+subtitle+'</small></span></button>';}
   function renderFanStateSamples(){
     return '<div class="oem-bitmap-samples">'+
       '<div class="oem-bitmap-state"><div class="oem-bitmap-frame"><img src="'+assets.fan.src+'" alt="BMW ID8 Fan default bitmap"></div><div><strong>Fan · default</strong><small>icon_Fan · ARGB1555 · 84 × 84</small></div></div>'+
