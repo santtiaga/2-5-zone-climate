@@ -207,3 +207,10 @@ A semantic-string scan across recovered applet PBAs found no direct `icon_Fan*` 
 The original `assetDB/icons/` root contains separate presentation-class directories, including `class_default`, `class_menu_large`, `class_ID8_2_large`, `class_hud`, `class_status` and speller classes. `class_menu_large` contains 92 packages and includes dedicated assets for Fan, Navigation, Settings, DriveSettings, LeftSeat, RearSeatView, RadioPresets, ShortMessages and MyModes.
 
 This is a distinct family from the standard 84×84 fan icon and should not be substituted into compact side navigation without verifying the actual consumer. See [ID8 menu-large icon family and class separation](id8-menu-large-icon-family-2026-12-02.md).
+
+
+### Actual applet composition targets located — pass 10 follow-up
+
+The filesystem exposes `car_climate` (27 PBA files), `car_seat` (12), `car_settings` (15) and `hmicommonapplet` (10). High-priority files include `st_car_climate_2023_sb_haxn.pba` (sidebar candidate), `st_car_climate_2023_main_player_haxn.pba`, `hmicorefunctionbar.pba` and `hmicoremenu.pba`. Exact LFS hashes and payload sizes are recorded in [ID8 climate applet and shared navigation resource trace](id8-climate-applet-navigation-resource-trace-2026-12-02.md).
+
+The repository already has `tools/inspect_mgu_pba_instances.py`, which can extract component/child widget structure, parameter mappings, authored overrides and candidate resource FIDs. The next join should be PBA structure → resource FID → RES/IDS → icon class, rather than raw filename grep.
