@@ -76,3 +76,5 @@ These notes distinguish confirmed string-level observations from interpretations
 
 - [Text classes, color registries and ColorBackground asset](research/id8-text-color-classes-and-colorbackground-asset-2026-12-02.md) — maps shared text-class parameter indirection, semantic system color tokens, exact ambient palette key families, and the recovered three-color ColorBackground shader/material delivery.
 - [ColorBackground shader reconstruction and token audit](research/id8-colorbackground-shader-and-token-audit-2026-12-02.md) — decoded the embedded GLSL, two-UV scalable quad, three-color blend intervals, mask/alpha behavior, and archive-wide coverage for shared layout/font tokens.
+
+- [Fan icon default/filled resource pair](research/id8-fan-icon-resource-join-2026-12-02.md) — exact original AssetDB paths for `icon_Fan`, `icon_Fan_filled` and `icon_Fan_Small`, with RES/IDS/PBW LFS hashes and pending decode steps.
