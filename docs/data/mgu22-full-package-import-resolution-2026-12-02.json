@@ -1,0 +1,270 @@
+{
+  "format": "mgu22-full-package-import-resolution-partial-v1",
+  "date": "2026-12-02",
+  "provenance": {
+    "workflow_run": 46757616093,
+    "artifact_id": 15546046770,
+    "package": "mgu22-global-id8.zip",
+    "package_entries": 5586
+  },
+  "package_inventory": {
+    "pbw": 1861,
+    "res": 1233,
+    "ids": 1219,
+    "pbx": 14,
+    "attributes": 14,
+    "pbvar": 2,
+    "pbc": 2,
+    "pbconst": 1,
+    "xml": 1,
+    "json": 1
+  },
+  "scan": {
+    "pbw_parsed": 1861,
+    "parse_errors": 0,
+    "import_occurrences": 1385,
+    "unique_import_symbols": 212,
+    "filename_heuristic_matched_symbols": 55,
+    "unmatched_symbols": 157,
+    "matched_occurrences": 366,
+    "unmatched_occurrences": 1019
+  },
+  "resolution_method": "Case-insensitive basename/path lookup for ImportSymbol, ImportSymbol.pbw/.res/.pbvar, and stripped Import prefix candidates. A match is a filename-level candidate, not proof of runtime binding. Unmatched does not mean missing.",
+  "key_observation": "Common-widget-only scan undercounted the full package import census: the complete 1,861-PBW package contains 1,385 import occurrences (versus 1,110 in the earlier 653-PBW common-widget subset).",
+  "evidence_limits": [
+    "Only PBW import tokens were scanned for this pass; .res/.ids/.pbx/.attributes and registry contents were inventoried but not yet semantically searched for import definitions.",
+    "Logical imports may resolve through registries, generated modules, aliases, or loader metadata rather than a same-named PBW.",
+    "Some symbols map to multiple PBW candidates, e.g. ImportCursor and ImportStageBackground; aliases require instance-level verification.",
+    "157 unmatched symbols remain unresolved, not classified as absent.",
+    "No PBA-to-PBW application-instance join is claimed in this pass."
+  ],
+  "top_imports": [
+    {
+      "symbol": "ImportAnimationClass_ScrollAreaContent_Bindings",
+      "occurrences": 131,
+      "using_files": 105
+    },
+    {
+      "symbol": "ImportAnimationClass_ScrollAreaContent_VerticalList",
+      "occurrences": 120,
+      "using_files": 96
+    },
+    {
+      "symbol": "ImportTextClass_ColorAsExternal_List_Primary",
+      "occurrences": 86,
+      "using_files": 53
+    },
+    {
+      "symbol": "ImportTextClass_Color_List_Primary",
+      "occurrences": 72,
+      "using_files": 64
+    },
+    {
+      "symbol": "ImportTextClass_ColorAsExternal_List_Secondary",
+      "occurrences": 52,
+      "using_files": 12
+    },
+    {
+      "symbol": "ImportTabletBasic",
+      "occurrences": 31,
+      "using_files": 31
+    },
+    {
+      "symbol": "ImportTabletRenderPasses",
+      "occurrences": 30,
+      "using_files": 30
+    },
+    {
+      "symbol": "ImportTabletAnimationStandard_Bindings",
+      "occurrences": 26,
+      "using_files": 26
+    },
+    {
+      "symbol": "ImportTabletAnimationStandard",
+      "occurrences": 25,
+      "using_files": 25
+    },
+    {
+      "symbol": "ImportTextClass_Color_List_Secondary",
+      "occurrences": 22,
+      "using_files": 16
+    },
+    {
+      "symbol": "ImportShadow",
+      "occurrences": 21,
+      "using_files": 21
+    },
+    {
+      "symbol": "ImportStartMenuWidgetBindings",
+      "occurrences": 21,
+      "using_files": 18
+    },
+    {
+      "symbol": "ImportContainerLongpressHandling",
+      "occurrences": 20,
+      "using_files": 19
+    },
+    {
+      "symbol": "ImportCursor",
+      "occurrences": 19,
+      "using_files": 19
+    },
+    {
+      "symbol": "ImportTextClass_ColorAsExternal_App_Matrix",
+      "occurrences": 17,
+      "using_files": 7
+    },
+    {
+      "symbol": "ImportTextClass_ColorAsExternal_List_Info_White",
+      "occurrences": 17,
+      "using_files": 7
+    },
+    {
+      "symbol": "ImportTouchArea",
+      "occurrences": 15,
+      "using_files": 15
+    },
+    {
+      "symbol": "ImportArrow",
+      "occurrences": 14,
+      "using_files": 14
+    },
+    {
+      "symbol": "ImportSpeedlock_Tiles",
+      "occurrences": 14,
+      "using_files": 14
+    },
+    {
+      "symbol": "ImportSpeedlock_Labels",
+      "occurrences": 14,
+      "using_files": 11
+    },
+    {
+      "symbol": "ImportSpeedlock_Buttons",
+      "occurrences": 14,
+      "using_files": 11
+    },
+    {
+      "symbol": "ImportContentPreviewFading",
+      "occurrences": 13,
+      "using_files": 13
+    },
+    {
+      "symbol": "ImportTextClass_ColorAsExternal_List_Info",
+      "occurrences": 13,
+      "using_files": 11
+    },
+    {
+      "symbol": "ImportTitlebar",
+      "occurrences": 12,
+      "using_files": 11
+    },
+    {
+      "symbol": "ImportTextClass_Color_List_Info",
+      "occurrences": 12,
+      "using_files": 11
+    },
+    {
+      "symbol": "ImportTextClass_ColorAsExternal_eWidgetType_Internal_Tile_InfoText",
+      "occurrences": 12,
+      "using_files": 3
+    },
+    {
+      "symbol": "ImportStageBackground",
+      "occurrences": 11,
+      "using_files": 11
+    },
+    {
+      "symbol": "ImportGroupFocus",
+      "occurrences": 10,
+      "using_files": 10
+    },
+    {
+      "symbol": "ImportBackgroundOverlay",
+      "occurrences": 8,
+      "using_files": 8
+    },
+    {
+      "symbol": "ImportSendTouchMissedOnBackgroundOverlay",
+      "occurrences": 8,
+      "using_files": 8
+    },
+    {
+      "symbol": "ImportSlotBasicContentBindings",
+      "occurrences": 8,
+      "using_files": 3
+    },
+    {
+      "symbol": "ImportForegroundElements",
+      "occurrences": 8,
+      "using_files": 8
+    },
+    {
+      "symbol": "ImportTextClass_Color_List_Info_White",
+      "occurrences": 8,
+      "using_files": 8
+    },
+    {
+      "symbol": "ImportCommonVideoCarPlay",
+      "occurrences": 8,
+      "using_files": 8
+    }
+  ],
+  "confirmed_filename_matches": [
+    "ImportAZEntry",
+    "ImportAnimationClass_ScrollAreaContent",
+    "ImportAnimationClass_ScrollAreaContent_ScrollEndAnimation",
+    "ImportAnimationClass_Tablet_Controlbar",
+    "ImportAnimationClass_Tablet_List",
+    "ImportAnimationClass_Tablet_PopupOverlay",
+    "ImportAnimationClass_Tablet_SelectionBar",
+    "ImportArrow",
+    "ImportBackArrowPanel",
+    "ImportBackgroundOverlay",
+    "ImportBlockShiftDownArrowIfFocused",
+    "ImportCommonVideoCarPlay",
+    "ImportContainerLongpressHandling",
+    "ImportContentPreviewFading",
+    "ImportCoverColorPicking",
+    "ImportCursor",
+    "ImportCursorBasic_Interface",
+    "ImportCursorLongPressAnimation",
+    "ImportDragAndDrop",
+    "ImportDropdown",
+    "ImportDynamicGraphicCompositionInTables",
+    "ImportForegroundElements",
+    "ImportGroupFocus",
+    "ImportIndexEntry",
+    "ImportInsertionCaret",
+    "ImportListeningModeColorPicking",
+    "ImportMainMenuWidgetVisible",
+    "ImportMenuBarPanel",
+    "ImportMenuBarPanelFadeTrigger",
+    "ImportMenuDockButtonPositionExchange",
+    "ImportPanels",
+    "ImportPanelsPopup",
+    "ImportProgressbarTouch",
+    "ImportProjectedModeAsiaBackground",
+    "ImportProjectedModeFadingAnimation",
+    "ImportReverseScrolling",
+    "ImportRouteColor",
+    "ImportScrollbarSignal",
+    "ImportShadow",
+    "ImportSoftScrolling",
+    "ImportStageBackground",
+    "ImportSurfaceId",
+    "ImportSwitchFloorBar",
+    "ImportTabletAnimationStandard",
+    "ImportTabletBasic",
+    "ImportTabletRenderPasses",
+    "ImportTileBackground",
+    "ImportTileBackgroundAsset",
+    "ImportTitlebarOverwrite",
+    "ImportTouchArea",
+    "ImportVehicleCameraPosition",
+    "ImportVehicleStatusIconColors",
+    "ImportWeatherWarningIconColors",
+    "ImportWidgetInfoCommand",
+    "ImportWidgetScreenPosition"
+  ]
+}
