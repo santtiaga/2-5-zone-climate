@@ -140,14 +140,22 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          SRC=/tmp/mgu22-native-surfaces/decoded-bitmaps/tmp/mgu22-native-surfaces/source/widgetasset/deliveries/background/Stage/id8_Background_Stage
+          ROOT=/tmp/mgu22-native-surfaces/decoded-bitmaps/tmp/mgu22-native-surfaces/source/widgetasset/deliveries
           mkdir -p web-preview/assets/id8-stage
-          cp "$SRC/tex_floorspot_bitmap.png" web-preview/assets/id8-stage/
-          cp "$SRC/tex_floorspot1_bitmap.png" web-preview/assets/id8-stage/
-          cp "$SRC/tex_floorspot2_bitmap.png" web-preview/assets/id8-stage/
+          cp "$ROOT/background/Stage/id8_Background_Stage/tex_floorspot_bitmap.png" web-preview/assets/id8-stage/
+          cp "$ROOT/background/Stage/id8_Background_Stage/tex_floorspot1_bitmap.png" web-preview/assets/id8-stage/
+          cp "$ROOT/background/Stage/id8_Background_Stage/tex_floorspot2_bitmap.png" web-preview/assets/id8-stage/
+          for item in basic popup selectionbar statusbar toolbelt toolbelt_8_2 widget_overlay_element; do
+            src="$ROOT/panel/id8_panel_$item"
+            dest="web-preview/assets/id8-panels/$item"
+            mkdir -p "$dest"
+            cp "$src"/*.png "$dest/"
+          done
+          mkdir -p web-preview/assets/id8-panels/directtouch
+          cp "$ROOT/directtouch/id8_direct_touch_button"/*.png web-preview/assets/id8-panels/directtouch/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web-preview/assets/id8-stage
+          git add web-preview/assets/id8-stage web-preview/assets/id8-panels
           if ! git diff --cached --quiet; then
             git commit -m "Add original MGU22 StageBackground light textures"
             git pull --rebase origin "$GITHUB_REF_NAME"
