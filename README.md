@@ -432,3 +432,14 @@ The shared titlebar uses `LT_TextClass_Title` and four independent tokenized mar
 SeatSettings uses the `SeatGrafix` generated/model widget. The SeatBMW PBX scene has ten mesh-shape nodes: seat image, shadow, massage overlay and seven independent seat-zone highlights. Its 13 bitmap payloads use per-record 49/81/85-byte headers; all decode as RGBA8 when mip chains are accounted for (nine full chains, four single-level). The seven SeatGrafix highlight nodes share one quad geometry but use seven distinct zone textures, now mapped exactly in the PBX scene. The two main seat-rendering textures are now exported as PNG mip levels with the reproducible variable-header decoder. The decoder is `tools/decode_ramses_27_mipmap_bitmaps.py`; its size-detection tests are in `tests/test_ramses_27_mipmap_bitmaps.py` and run in the Python CI stage.
 
 See [application page-system census and SeatGrafix shader/texture follow-up](docs/oem-id8-application-page-system-census-seatgrafix-shader-texture-followup-2026-12-02.md) for counts, token names, asset evidence, hashes and unresolved work.
+
+
+## MGU22 shared application title, typography, separator and popup contracts
+
+The 2026-12-02 follow-up documents the common `LT_Titlebar_Regular` contract and its title text class, four independent edge-margin tokens and specialist graphic variants. The 403-unique-PBA census confirms broad use across ListTable, Regular_ContentHidden, MediaPlayer, Equalizer and SeatSettings page archetypes.
+
+Text classes expose separate font size/style, line height, baseline, alignment, opacity, truncation and scroll/fade parameters. Popup headers use independent primary/secondary text classes and a separately controlled stripline. SmallPopup content (static header/list and scrolling list) is distinct from the BasicPopup overlay/panel/cursor/focus layer. The regular list stripline is an asset-backed widget with its own height and margin tokens, not a generic CSS border.
+
+The same report records exact SeatGrafix highlight-node-to-bitmap joins for all seven adjustable seat zones, base seat artwork and two shadow layers. All thirteen SeatBMW bitmaps now decode consistently as RGBA8 when their nine complete mip chains and four single-level textures are correctly handled.
+
+See [shared application title, typography, separator and popup contracts](docs/oem-id8-common-application-title-typography-separator-popup-contracts-2026-12-02.md).
