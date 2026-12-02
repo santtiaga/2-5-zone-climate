@@ -488,3 +488,14 @@ The basic panel asset's declared defaults include SizeX=600, SizeZ=700, CornerSi
 Exact shader Content bindings are now recorded: Basic panel face A/B/C uses P1/P3/P2; popup face A/B/C uses P3/P2/P1 and has five distinct edge Content inputs; StageBackground uses B1/B2/B3/B5/B6 for its gradient, glow and spot colors, while B4 is declared but unbound in this scene. The system color registry does not resolve these Content IDs to final RGB values; panel geometry tokens also remain unresolved.
 
 See [application panel/stage Content bindings and page-type selection](docs/oem-id8-application-panel-stage-content-bindings-and-page-type-selection-2026-12-02.md) and the [machine-readable binding map](docs/data/oem-id8-application-panel-stage-content-bindings-2026-12-02.json).
+
+
+## MGU22 application panel and StageBackground Content color registries
+
+The missing Content color join is now resolved from the DIDUI BMW `colorregistry_*.ptc` files. The base `colorregistry.ptc` has 948 definitions but does not contain the generic app panel face or StageBackground B1–B6 keys. Eight mode-specific registries each contain 610 definitions, with a matching `colorMode` tag on every record.
+
+The generic panel face colors vary by profile: Adaptive uses P1/P2/P3 `#151C25 / #1B232E / #212B39`; Sport uses `#0A0A12 / #1F2232 / #272B45`; MPA uses `#1B232E` for all three faces. Panel edge, focus and triangle accents remain constant across all eight checked profiles. StageBackground B1–B6 vary much more strongly and must be taken from the active colorMode.
+
+The source code also exposes the HMI's Color Registry Inspector (`8079/ColorRegistryWS`) and Const Registry Inspector (`8079/ConstRegistryWS`). Their read requests are documented in the report. The live Const Registry is the next source for the still-unresolved page-shell geometry tokens; generic shadow constants and asset defaults must not be substituted.
+
+See [application panel and StageBackground Content colors](docs/oem-id8-app-panel-stage-content-colorregistry-2026-12-02.md) and the [machine-readable mode palettes](docs/data/oem-id8-content-colorregistry-app-palettes-2026-12-02.json).
