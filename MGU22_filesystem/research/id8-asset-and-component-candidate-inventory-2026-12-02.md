@@ -130,3 +130,21 @@ See [navigation and proxy architecture](id8-navigation-and-proxy-architecture-20
 | LT_State_Statusbar + StatusbarAreaSharedProxy | candidate | decoded | Stateful status panel, time, status-area redirection, preferred-size scripts, shadow/render passes, projected-mode layout |
 | LT_State_SelectionBar + selectionbar shared proxies | high-value | decoded | List, background panel, back area, arrow, cursor, foreground/background entrypoints, active-path and left/right shift state |
 | BasicToolbelt + LT_State_Toolbelt | candidate / global chrome only | decoded | Drawer flap, drag area, pan offsets, open/close state, duration/animation parameters, Recommendations/System/Shortcuts categories; not assumed for embedded apps |
+
+
+## Embedded climate screen candidates (2026-12-02 pass 04)
+
+See [climate applet screen composition](id8-climate-applet-screen-composition-2026-12-02.md). These are direct references from applet-specific PBA payloads, not filename-only guesses.
+
+| Candidate | Relevance | Evidence state | Reusable findings |
+|---|---|---|---|
+| LT_State_ListTable | high-value | referenced by second- and third-row climate PBA | Shared settings list/table shell |
+| LT_CheckBox_1Row / LT_CheckBox_2Row | high-value | PBA references | One-/two-row checkbox variants |
+| LT_ValueList | high-value | PBA references | Header/value/type/icon/indentation slots |
+| LT_Slider_LeftJustified_Fill_Steps | high-value | PBA references | Stepped fill slider family |
+| LT_Slider_Center_Fill_Segmented_Climate | candidate | PBA reference | Centered segmented climate slider |
+| LT_Button_EditRoll_Value | candidate | PBA references | Editable value/roll control |
+| LT_StripLine_Regular | candidate | PBA reference | Structural separator |
+| LT_Table_Climate_8_2_Automatic / Manual | high-value | main-player PBA references | Separate automatic and manual climate compositions |
+| LT_Button_Climate_8_2_Manual_* | high-value | main-player PBA references | Manual control-button family for seat/ventilation/demister zones |
+| LT_Slider_Climate_8_2_Manual_Left/Right/Center | high-value | main-player PBA references | Three manual slider placements/variants |
