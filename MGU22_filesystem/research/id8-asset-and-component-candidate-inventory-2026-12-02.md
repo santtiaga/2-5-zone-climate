@@ -180,3 +180,16 @@ See [ID8 fan icon resource discovery and variant join](id8-fan-icon-resource-joi
 Source root: `MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default/`.
 
 The source files and LFS SHA-256 values are recorded in the dedicated report. The regular and filled names establish a plausible pair, but do not yet prove selected-state semantics. Bitmap decoding, visual comparison, class binding and applet consumer lookup remain pending.
+
+
+### Fan icon decode update — pass 09
+
+The selective LFS extraction and RAMSES 27 decoder now confirm the following original bitmaps:
+
+| Resource | Semantic ID | Canvas / format | Visual classification |
+|---|---|---|---|
+| `icon_Fan_V01.png` | `0xf08c872a9b341c7db2d134e3881aa81c` | 84×84, format 2, 2 Bpp | Outline fan |
+| `icon_Fan_filled_V01.png` | `0xc45ceebfd0bafbec826366307f2886bf` | 84×84, format 5, RGBA8 | Filled fan |
+| `icon_Fan_Small_V01.png` | `0x740c04ced5e50a226df6bbc50c3fd464` | 84×84, format 5, RGBA8 | Smaller outline glyph |
+
+Format 2 is retained as raw two-channel data; LA is used only for the preview reconstruction pending formal enum confirmation. PBW strings show the outline uses `eWidgetType_Icon` / `Icon_Default`, while filled and small use `eWidgetType_Image` / `eParam_ImageId`. See the dedicated report for source hashes and evidence boundaries.
