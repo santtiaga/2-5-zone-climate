@@ -15,7 +15,8 @@ modes:'<circle cx="12" cy="12" r="8"/><path d="M12 4v8l5 3"/>',
 doors:'<path d="M6 20V5l10-2 2 17z"/><circle cx="14" cy="12" r=".8"/>',
 display:'<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M8 21h8M12 17v4"/>',
 play:'<path d="m8 5 11 7-11 7z"/>',
-chevron:'<path d="m9 5 7 7-7 7"/>'
+chevron:'<path d="m9 5 7 7-7 7"/>',
+pause:'<path d="M8 5h3v14H8zM15 5h3v14h-3z"/>'
 });
 function renderIcon(id,size){const key=Object.prototype.hasOwnProperty.call(paths,id)?id:"list";const asset=catalog.get("icon.generic."+key);const dim=Math.max(12,Math.min(64,Number(size)||20));return '<svg class="mgu-icon" data-asset-id="'+asset.id+'" data-provenance="'+asset.provenance+'" data-confidence="'+asset.confidence+'" width="'+dim+'" height="'+dim+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[key]+"</svg>";}
 function mount(root){if(!root||!root.querySelectorAll)return;root.querySelectorAll("[data-icon]").forEach(function(node){node.innerHTML=renderIcon(node.getAttribute("data-icon"),node.getAttribute("data-icon-size"));node.classList.add("has-icon");});root.querySelectorAll("[data-graphic-state]").forEach(function(node){const state=node.getAttribute("data-graphic-state");if(["selected","focus","hover","disabled"].includes(state)){node.classList.add("mgu-state-"+state);node.setAttribute("data-asset-state",state);}});}
