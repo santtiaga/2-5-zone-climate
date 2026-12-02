@@ -94,6 +94,7 @@ These notes distinguish confirmed string-level observations from interpretations
 - [Extracted-filesystem AssetDB coverage and LFS boundary](research/id8-extracted-filesystem-assetdb-coverage-and-lfs-boundary-2026-12-02.md) — inventories the committed `ivi_fs` PBW/PBA/PBX/RES/IDS coverage, the limited visible AssetDB package slice, and why Git LFS pointers in this tree cannot resolve the PBA FID-to-icon package join.
 
 
+- [ID8 panel geometry, materials and applet-use evidence](../research/id8-panel-geometry-materials-applet-joins-2026-12-02.md) — scene-graph evidence for layered Selectionbar, Basic/Popup panels, Stage lighting shader and real applet control usage.
 - [Native ID8 application shell widget contracts](../research/id8-native-application-shell-contracts-2026-12-02.md) — preliminary string-level evidence for stage/panel surfaces, titlebar/statusbar shared proxies, popup/overlay containers, graphic frames and control primitives.
 - [Git LFS artifact retrieval validation](../research/id8-lfs-artifact-retrieval-validation-2026-12-02.md) — confirms a successful selective LFS pull from GitHub Actions, records the retrievable icon-audit artifact and diagnoses the later packaging-only `DB` shell failure.
 
