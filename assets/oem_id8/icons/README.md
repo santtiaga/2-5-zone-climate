@@ -9,6 +9,6 @@ Extracted unchanged from the user's MGU22 ID8 icon export archive, `mgu22-id8-ic
 | System | `icon_Settings_V01.png` | System settings |
 | Catalog | `icon_ListOfDevices_V01.png` | Catalog / structured list |
 | SOME/IP | `icon_MobileData_V01.png` | Network / data communication |
-| Round slider lab | `icon_SelfTimer_V01.png` | Instrument-like circular dial; closest matching OEM pictogram found |
+| Engineering lab (secondary) | `icon_SelfTimer_V01.png` | Instrument-like circular dial; retained for the experimental lab entry, not part of the primary SelectionBar navigation |
 
 All extracted PNGs retain their original 84 × 84 dimensions. The SelectionBar audit found no `SelectedIcon`, alternate-icon parameter, or selected-to-checked mapping on regular `LT_Button_SelectionBar` instances. The shell therefore keeps the Standard outline icon in both states and expresses selection through the parent navigation item's active surface and foreground tint. The separately packaged `icon_Fan_filled` image is not substituted without a consumer trace proving that pairing.
