@@ -112,6 +112,17 @@ jobs:
             background/graphicframe/id8_background_graphicframe_shadow \
             panel/id8_panel_basic \
             panel/id8_panel_popup \
+            panel/id8_panel_selectionbar \
+            panel/id8_panel_statusbar \
+            panel/id8_panel_toolbelt \
+            panel/id8_panel_toolbelt_8_2 \
+            panel/id8_panel_banner \
+            panel/id8_panel_widget \
+            panel/id8_panel_widget_overlay_element \
+            panel/id8_panel_tiles \
+            panel/id8_panel_welcome_goodbye \
+            panel/id8_panel_superstack_stage_configuration \
+            panel/id8_panel_superstack_widget \
             directtouch/id8_direct_touch_button; do
             python3 tools/decode_ramses_27_compact_meshes.py \
               "$ROOT/$rel/meshes.res" \
