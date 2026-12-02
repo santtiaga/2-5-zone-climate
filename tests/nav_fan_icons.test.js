@@ -8,7 +8,6 @@ const icons=[
  ["System","nav-system","icon_Settings_V01.png"],
  ["Catalog","nav-catalog","icon_ListOfDevices_V01.png"],
  ["SOME/IP","nav-someip","icon_MobileData_V01.png"],
- ["Round slider lab","nav-lab","icon_SelfTimer_V01.png"]
 ];
 for(const [label,cls,file] of icons){
  assert.match(html,new RegExp('aria-label="'+label+'"[^>]*><span class="nav-icon[^"]*'+cls));
@@ -24,6 +23,10 @@ for(const [label,cls,file] of icons){
 // The parent navigation item owns the selected appearance (surface + tint).
 assert.match(html,/.nav button.active\s*\{/);
 assert.match(html,/.nav button.active:after/);
+assert.equal((html.match(/data-page="/g)||[]).length,5,"primary navigation follows the five-item SelectionBar layout family");
+assert.match(html,/data-open-lab/);
+assert.match(html,/data-return-system/);
+assert.doesNotMatch(html,/data-page="5"/);
 assert.match(html,/aria-current="page"/);
 assert.match(html,/setAttribute\('aria-current','page'\)/);
 assert.doesNotMatch(html,/.nav button.active .nav-icon.nav-fan/);
