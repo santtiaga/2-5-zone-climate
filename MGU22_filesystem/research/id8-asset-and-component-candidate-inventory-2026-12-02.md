@@ -221,3 +221,11 @@ The repository already has `tools/inspect_mgu_pba_instances.py`, which can extra
 The temporary Actions audit successfully parsed all seven target PBA payloads (four climate applet PBAs and three shared HMI PBAs). The climate main-player PBA explicitly sets `LT_Table_Climate_8_2_Manual.IconVentilation = 0x50000137` and `IconWindscreenDemister = 0x50000931`; the same ventilation FID is present in the climate selection-bar PBA. The shared `LT_State_Controlbar` maps each button's `Icon` as caller-provided data, confirming that the common function bar itself does not hardcode a specific icon.
 
 This is the first direct PBA-level resource-FID evidence for the fan/ventilation path. The global FID → icon package join is still unresolved, so do not yet assert that `0x50000137` is the package-level ID for `icon_Fan_filled` or use that assumption to assign inactive/selected states. See [climate PBA resource-FID audit](id8-climate-pba-resource-fid-audit-2026-12-02.md).
+
+
+
+### Fan/sidebar asset classification — pass 12
+
+The available audit payload was re-opened and the three standard fan packages plus nine `class_menu_large` packages were inspected at bitmap and PBW level. The standard `icon_Fan` outline uses the `eWidgetType_Icon` / `Icon_Default` contract; `icon_Fan_filled` is an image widget using `eParam_ImageId`; `icon_Fan_Small` is a third, separate image package. All are 84×84. The nine menu-large assets are 114×114 image widgets with colorful square artwork and should be treated as large menu artwork, not compact sidebar glyphs absent a consumer trace.
+
+PBA FID `0x50000137` recurs as the climate ventilation icon input and as the first selection-bar icon candidate. This supports a fan/ventilation semantic, but does not prove a direct join to the `icon_Fan_filled` package. The currently available artifact has no SQLite databases or global FID index; the FID-to-package and selected-state joins remain open. See [fan/sidebar asset classification](id8-fan-sidebar-asset-classification-2026-12-02.md).
