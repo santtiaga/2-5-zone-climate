@@ -29,7 +29,7 @@ jobs:
           node tests/mgu22_climate_ui.test.js
           node tests/mgu22_ui_components.test.js
           node tests/mgu22_ui_theme.test.js
-          node tests/mgu22_ui_graphics.test.js
+          node tests/mgu22_ui_graphics.test.js\n          node tests/mgu22_ui_widgets.test.js
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -95,5 +95,5 @@ jobs:
           node --check web-preview/mgu22-ui-components.js
           node --check web-preview/mgu22-ui-theme.js
           node --check web-preview/mgu22-ui-assets.js
-          node --check web-preview/mgu22-ui-graphics.js
-          node -e "require('./web-preview/mgu22-ui-components.js'); require('./web-preview/mgu22-ui-assets.js'); require('./web-preview/mgu22-ui-theme.js'); require('./web-preview/mgu22-ui-graphics.js'); console.log('Shared UI modules syntax passed')"
+          node --check web-preview/mgu22-ui-graphics.js\n          node --check web-preview/mgu22-ui-widgets.js
+          node -e "require('./web-preview/mgu22-ui-components.js'); require('./web-preview/mgu22-ui-assets.js'); require('./web-preview/mgu22-ui-theme.js'); require('./web-preview/mgu22-ui-graphics.js'); require('./web-preview/mgu22-ui-widgets.js'); console.log('Shared UI modules syntax passed')"
