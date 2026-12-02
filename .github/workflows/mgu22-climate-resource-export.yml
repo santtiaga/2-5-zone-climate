@@ -1,5 +1,6 @@
 name: Export MGU22 climate source assets
 # Re-run with corrected PBR multi-filter decoder and include ID8 debug registry pages.
+# Re-run after adding verified ARGB1555 decoding for original ID8 Fan glyphs.
 
 on:
   push:
