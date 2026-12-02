@@ -304,3 +304,8 @@ See [PBA concatenated-record parser correction and full FID consumer trace](id8-
 | FID → AssetDB join | unresolved | cross-format scan | No direct numeric match in the archive's RES/IDS/PBW/PBC/PBX payloads; package-local bitmap hashes use a different namespace |
 
 **Parser correction:** earlier analysis inspected only the first top-level field-1 record in each PBA and did not support protobuf groups. The updated tool iterates all records and handles group wire types. Exact consumer paths and the corrected evidence boundary are in the pass 17 report.
+
+
+### Full-corpus SelectionBar state evidence — pass 17 follow-up
+
+The corrected parser found 72 `LT_Button_SelectionBar` instances in 31 PBA files. Across their authored overrides there are 78 `Text` values and 49 `Icon` values, with zero `Selected`, `SelectedIcon`, `ActiveIcon` or state-specific icon parameters. This broadens the no-icon-swap evidence beyond the climate applet. The shared PBW also has no regular-button Selected→Checked mapping or alternate icon slot. Active appearance is therefore more likely supplied by parent navigation/focus/cursor state and/or the shared color/style path. Exact runtime tint/focus behavior remains unproven; do not implement a global outline/filled swap as native behavior yet.
