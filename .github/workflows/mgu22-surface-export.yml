@@ -149,10 +149,16 @@ jobs:
             src="$ROOT/panel/id8_panel_$item"
             dest="web-preview/assets/id8-panels/$item"
             mkdir -p "$dest"
-            cp "$src"/*.png "$dest/"
+            if [ -d "$src" ] && compgen -G "$src/*.png" > /dev/null; then
+              cp "$src"/*.png "$dest/"
+            else
+              echo "No decoded PNGs for panel package: $item"
+            fi
           done
           mkdir -p web-preview/assets/id8-panels/directtouch
-          cp "$ROOT/directtouch/id8_direct_touch_button"/*.png web-preview/assets/id8-panels/directtouch/
+          if compgen -G "$ROOT/directtouch/id8_direct_touch_button/*.png" > /dev/null; then
+            cp "$ROOT/directtouch/id8_direct_touch_button"/*.png web-preview/assets/id8-panels/directtouch/
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add web-preview/assets/id8-stage web-preview/assets/id8-panels
