@@ -258,3 +258,19 @@ See [Selectionbar binary PBW audit](id8-selectionbar-binary-pbw-audit-2026-12-02
 | `LT_State_SelectionBar` | high-value | exact binary PBW | Parent composes list, shared background, back area, arrow, cursor, shadow and render entrypoints; exposes active path, leaf, focus and shift state |
 
 **State boundary update:** the regular icon-button PBW does not declare `eParam_Selected`, a second selected-icon slot or an alternate icon input. The OnOffSwitch variant does declare the Selected mapping. `LT_IconClass_Regular` separately exposes `Checked`, `UseExternalColor` and `ExternalColor`, but the button PBW does not wire its Selected parameter to Checked. Its color imports suggest a possible shared label/glyph tint path, but the provider implementation is not in the recovered PBW set. Thus the regular fan outline/filled pair remains a visual hypothesis, not a confirmed native selected-state transition. See the binary PBW audit for hashes and field-level evidence.
+
+
+## Selectionbar color and cross-applet FID audit — pass 15
+
+See [Selectionbar color and cross-applet FID audit](id8-selectionbar-color-and-cross-applet-fid-audit-2026-12-02.md).
+
+| Candidate / mechanism | Relevance | Evidence state | Reusable finding |
+|---|---|---|---|
+| Selectionbar primary color import | high-value | full-archive string scan | Same `ImportTextClass_ColorAsExternal_Selectionbar_Primary` and `ImportTextClass_Color_Selectionbar_Primary` imports occur in both `LT_Button_SelectionBar` and `LT_Button_MenuBar`; provider implementation absent |
+| Generic external text color | high-value | decoded `ImportTextClass.pbw` | Explicit `ExternalColor` / `UseExternalColor` inputs; does not itself resolve the Selectionbar provider |
+| System color registry | candidate | decoded PBC strings | Generic ten-color token set only; no Selectionbar semantic palette token found |
+| FID `0x50000137` | candidate | all-archive PBA byte scan | Reappears in 8 PBA files, including seat, charging, My Modes, IPA and dummy HMI; component/parameter contexts still need parsing |
+| FID `0x5000002A` | candidate | all-archive PBA byte scan | Reappears in 14 PBA files across parking, device list, My Modes, personalization, Alexa, MPP and other applets |
+| FID `0x50000911` | candidate | all-archive PBA byte scan | Only climate Selectionbar PBA occurrence found in this archive |
+
+**Caution:** raw four-byte matches are not semantic joins. They are candidate PBA locations; do not assume every match is an icon field or map these values directly to AssetDB packages. The full report records the scan scope, filenames and evidence boundary.
