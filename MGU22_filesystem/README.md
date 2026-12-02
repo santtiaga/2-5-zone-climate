@@ -61,3 +61,5 @@ The current research target is the reusable interface system inside ID8 applicat
 - [Application widget examples](research/id8-application-widget-examples-2026-12-02.md) — decoded identifiers and behavior clues from search buttons, overlays, sliders, seat tables, preview tables, lists, and title bars.
 
 These notes distinguish confirmed string-level observations from interpretations that still require schema/runtime validation.
+
+- [ID8 asset and component candidate inventory](research/id8-asset-and-component-candidate-inventory-2026-12-02.md) — cumulative register for useful OEM icons, graphics, reusable UI components, states, resource joins, and contact sheets. This is now part of the workflow for every research pass.
