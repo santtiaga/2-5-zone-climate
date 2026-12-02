@@ -40,6 +40,42 @@ jobs:
             pkg="$ROOT/$d"
             python3 tools/decode_ramses_27_bitmaps.py "$pkg/wbitmaps.res" --ids "$pkg/wbitmaps.res.ids" --out "$OUT/decoded/$d"
           done
+          # Create transparent previews for 2-channel luminance/alpha payloads and an indexed contact sheet.
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          from PIL import Image, ImageDraw
+          root = Path("$RUNNER_TEMP") / "icon-audit" / "decoded"
+          names = ["icon_Fan", "icon_Fan_filled", "icon_Fan_Small", "icon_Climate_AC", "icon_Climate_Airdistribution"]
+          tiles = []
+          for name in names:
+              folder = root / name
+              manifest = json.loads((folder / "manifest.json").read_text())
+              item = manifest["bitmaps"][0]
+              raw = (folder / item["raw_file"]).read_bytes()
+              size = (item["width"], item["height"])
+              if item["decoded_mode"] == "RGBA":
+                  image = Image.frombytes("RGBA", size, raw)
+              elif item["decoded_bytes_per_pixel"] == 2:
+                  image = Image.frombytes("LA", size, raw).convert("RGBA")
+              else:
+                  continue
+              preview = folder / (Path(item["raw_file"]).stem + ".preview.png")
+              image.save(preview)
+              tiles.append((name, image, item))
+          sheet = Image.new("RGB", (len(tiles) * 180, 230), (34, 37, 40))
+          draw = ImageDraw.Draw(sheet)
+          for index, (name, image, item) in enumerate(tiles):
+              x = index * 180
+              for y in range(40, 140, 10):
+                  for xx in range(x + 40, x + 140, 10):
+                      color = (74, 77, 80) if ((xx // 10 + y // 10) % 2) else (48, 51, 54)
+                      draw.rectangle((xx, y, xx + 9, y + 9), fill=color)
+              sheet.paste(image.resize((100, 100), Image.Resampling.NEAREST), (x + 40, 40), image.resize((100, 100), Image.Resampling.NEAREST))
+              draw.text((x + 8, 150), name, fill=(240, 240, 240))
+              draw.text((x + 8, 168), f"{item['width']}x{item['height']} fmt={item['format_code']}", fill=(185, 190, 195))
+          sheet.save(Path("$RUNNER_TEMP") / "icon-audit" / "icon-contact-sheet.png")
+          PY
           find "$OUT" -type f -print0 | sort -z | xargs -0 sha256sum > "$OUT/SHA256SUMS.txt"
           find "$OUT" -type f | sort > "$OUT/FILE-MANIFEST.txt"
           cd "$RUNNER_TEMP"
