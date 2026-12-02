@@ -68,6 +68,22 @@ jobs:
               python3 tools/decode_ramses_27_bitmaps.py "$res" --ids "$ids" --out "$dest" || echo "Bitmap decode failed: $rel"
             fi
           done < <(find "$OUT/source/widgetasset/deliveries" -type f -name bitmaps.res -print0)
+          mkdir -p "$OUT/decoded-meshes"
+          for rel in \
+            colorbackground/id8_colorbackground \
+            background/Stage/id8_Background_Stage \
+            background/graphicframe/id8_background_graphicframe \
+            background/graphicframe/id8_background_graphicframe_shadow \
+            panel/id8_panel_basic \
+            panel/id8_panel_popup \
+            directtouch/id8_direct_touch_button; do
+            python3 tools/decode_ramses_27_compact_meshes.py \
+              "$ROOT/$rel/meshes.res" \
+              --attributes "$ROOT/$rel/meshes.res.attributes" \
+              --effects-res "$ROOT/$rel/effects.res" \
+              --effects-ids "$ROOT/$rel/effects.res.ids" \
+              --out "$OUT/decoded-meshes/$rel" || echo "Mesh/shader decode failed: $rel"
+          done
           find "$OUT" -type f -printf '%P\t%s bytes\n' | sort > "$OUT/FILE_MANIFEST.txt"
           cd /tmp
           zip -qr mgu22-native-surfaces.zip mgu22-native-surfaces
