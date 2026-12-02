@@ -90,3 +90,26 @@ The segmented indicator shader uses three textures and independent segment/activ
 3. Generate isolated RGB channel masks from `tex_panel_bitmap` and use them with the recovered colors to build the panel's three-layer material.
 4. Decode CTM bounds/UVs for panel body, corners, edge and shadows; map them to CSS/SVG geometry with evidence-backed dimensions.
 5. Port the StageBackground GLSL to a small browser WebGL layer only after the actual StageType and uniform values are known; otherwise keep the labelled CSS approximation.
+
+
+## Full Color Registry: additional panel/stage candidates
+
+The full 948-entry `colorregistry.ptc` was hydrated and converted to its readable key/value representation. The following entries are relevant candidates by semantic name:
+
+| Registry key | RGBA |
+|---|---|
+| `ID8_2_Panel_Widget_Abdecker_B1` | `#1B26334D` |
+| `ID8_2_Panel_Widget_Abdecker_B2` | `#1B26334D` |
+| `ID8_2_Panel_Widget_Abdecker_B3` | `#1B263300` |
+| `ID8_2_Content_Panel_Widget_Edges_E13` | `#4A5768FF` |
+| `ID8_2_Content_Panel_Add_Widget_BG_B1` | `#698AAD66` |
+| `ID8_2_Content_Panel_Add_Widget_BG_B2` | `#3C5A7866` |
+| `ID8_2_Content_Panel_Add_Widget_BG_B3` | `#253D5666` |
+| `Content_Widget_Spot2` | `#FFFFFFFF` |
+| `Content_Widget_Spot3` | `#FFFFFFFF` |
+| `Content_ContainerActive` | `#FFFFFFFF` |
+| `Content_Global_Shadow` | `#000000FF` |
+| `Content_Dimmer` | `#000000CC` |
+| `Content_AmbientLight_Preview_Background_C2` | `#10131FFF` |
+
+These are **semantic candidates only**. The suffixes B1/B2/B3 and the Panel_Widget/Panel_Add_Widget names make the first groups relevant to panel material research, but the current PBA parser has not yet joined them to the exact `PanelBasic.u_ColorA/B/C` or StageBackground uniform inputs. The white Spot2/Spot3 entries may be related to spot colors, but no direct FID-to-uniform join has been established. Do not silently use these as confirmed shader values.
