@@ -288,3 +288,19 @@ See [cross-applet resource-FID distribution and system palette audit](id8-cross-
 | `system_colorregistry.pbc` | candidate / shared UI palette | decoded 253-byte PBC | Ten generic serialized color values; not a Selectionbar-specific state palette, and runtime channel order remains to be verified |
 
 **Evidence boundary:** numeric PBA byte recurrence is not a semantic resource join. Preserve the component/parameter context and join to AssetDB/RES/IDS before assigning an icon name or using a state variant.
+
+
+## PBA concatenated-record parser and complete FID consumer trace — pass 17
+
+See [PBA concatenated-record parser correction and full FID consumer trace](id8-pba-concatenated-record-parser-and-full-fid-consumer-trace-2026-12-02.md).
+
+| Candidate / mechanism | Relevance | Evidence state | Updated finding |
+|---|---|---|---|
+| PBA record parser | high-value research tooling | full corpus parse | 411 PBA files contain 1,832 concatenated top-level records; 160 files have multiple records. Parser now handles all records and legacy protobuf groups |
+| Corpus coverage | high-value | structural parse | 3,423 component instances and 7,655 child widgets across the 1,832 records; zero parse errors in this archive |
+| `0x50000137` | candidate / high-value ventilation anchor | full-record authored override trace | All 15 references across 8 PBAs are now mapped to component/child/parameter contexts. Explicit climate anchor: `IconVentilation`; reused in controlbar, 3D tile, IPA list and slider icon slots |
+| `0x5000002A` | candidate | full-record authored override trace | All 20 references across 14 PBAs are mapped to icon-bearing widget slots spanning parking, device list, climate, My Modes, FESRUEKO, IPA, personalization, Alexa and MPP |
+| `0x50000911` | candidate | full-record authored override trace | One reference, climate Selectionbar `LT_Button_SelectionBar.Icon` |
+| FID → AssetDB join | unresolved | cross-format scan | No direct numeric match in the archive's RES/IDS/PBW/PBC/PBX payloads; package-local bitmap hashes use a different namespace |
+
+**Parser correction:** earlier analysis inspected only the first top-level field-1 record in each PBA and did not support protobuf groups. The updated tool iterates all records and handles group wire types. Exact consumer paths and the corrected evidence boundary are in the pass 17 report.
