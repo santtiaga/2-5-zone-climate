@@ -1,0 +1,10 @@
+/* Project-side widget templates; styles intentionally remain provisional. */
+.seat-control,.transport-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
+.seat-control .glyph{border:0;width:28px;height:28px;flex-basis:28px}
+.seat-control.selected{border-color:var(--accent);background:var(--state-selected)}
+.seat-control:disabled{opacity:var(--state-disabled-opacity);cursor:not-allowed}
+.seat-control output{margin-left:10px;color:var(--dim);font-variant-numeric:tabular-nums}
+.media-transport{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:11px}
+.transport-button{width:42px;height:42px;padding:0}
+.transport-button [data-icon]{display:grid;place-items:center}
+.detail-row[data-widget-family="value-row"] small{margin-left:auto;color:var(--muted);font-size:10px}
