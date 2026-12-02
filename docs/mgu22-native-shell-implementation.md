@@ -53,6 +53,28 @@ The circular \`LT_Slider_ClimateRound\` belongs to a separate reusable/demo asse
 - \`assets/oem_id8/climate_bar_base.frag\`
 - \`assets/oem_id8/climate_bar_animation_curves.json\`
 
+## OEM filesystem resource resolution audit (2026-12-03)
+
+A direct path audit against the committed filesystem tree confirms that the relevant extracted UI resources are under:
+
+- `MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/font/`
+- `MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/`
+
+Do not use the similarly named `ROOT_rootfs/usr/share/didui/` path for these resources; that path does not exist in this branch.
+
+The following files are present in Git and were fetched as Git LFS pointers, not as usable font/registry payloads:
+
+| Resource | Git blob SHA | LFS SHA-256 | Size |
+|---|---|---|---:|
+| `common/font/BMWTNA_RG.otf` | `3dcfee62992b081de165f454f123097308312db3` | `f15af36e1244658b06688dcfe799e0c118613215f1b231c3b774af1437bd00d5` | 336,464 |
+| `bmw/id8/widget/colorregistry.ptc` | `42250a903294be67c1560b74625bf76c649ad783` | `6f6988c65373cf1520a80231f2c15c088d6f315815478a6a6a2b71df5a5bca90` | 131,659 |
+| `bmw/id8/widget/colorregistry_Adaptive.ptc` | `3d969c8c2eaf9adfc163e6a357388ba83fc7f52d` | `cad439036d044bd6ce3b1bf34a33c1781145aaa103db105fb1959b84eb97f964` | 107,118 |
+| `bmw/id8/widget/colorregistry_Sport.ptc` | `11ebd6b3dd23f1654659b4c45554c65b3fb8d9e8` | `2abd7273e24ff3a59089aba69e01e8a7bddba2d8326293b9609c94c9310d73e5` | 105,264 |
+
+This independently confirms the catalog's previously recorded LFS object IDs and sizes, but **does not** resolve actual font metrics or color values. A 131-byte Git LFS pointer is not the binary font/registry. No proprietary font or color data has been fabricated or substituted in the browser preview.
+
+The current repository tree also exposes the BMW ID8 widget registry variants (default, Adaptive, Sport, Efficiency, Joy, MPA, Relax, Silent and Artmode_01) as LFS-tracked files. The next extraction task is to materialize their LFS payloads through a GitHub-hosted workflow or an available archive, then inspect the decoded formats and record exact token/font mappings with hashes.
+
 ## Next implementation pass
 
 1. Resolve the five production PBA HMI resource IDs against the global HMI registry; do not infer icon identity from generic widget names.
