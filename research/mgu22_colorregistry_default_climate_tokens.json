@@ -1,0 +1,200 @@
+{
+  "source": "MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc",
+  "source_sha256": "6f6988c65373cf1520a80231f2c15c088d6f315815478a6a6a2b71df5a5bca90",
+  "registry_entry_count": 948,
+  "channel_order": "RRGGBBAA inferred from Black=000000FF and White=FFFFFFFF; raw hex retained",
+  "tokens": [
+    {
+      "key": "Content_Primary_Grey",
+      "rgba_hex": "3E454CFF",
+      "css": "#3E454C",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Hot1",
+      "rgba_hex": "EF1616FF",
+      "css": "#EF1616",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Hot2",
+      "rgba_hex": "FF3031FF",
+      "css": "#FF3031",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Cold1",
+      "rgba_hex": "1871D7FF",
+      "css": "#1871D7",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Cold2",
+      "rgba_hex": "2D8BF7FF",
+      "css": "#2D8BF7",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Slider_Background_N1",
+      "rgba_hex": "3E4145FF",
+      "css": "#3E4145",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Slider_Background_N2",
+      "rgba_hex": "17191AFF",
+      "css": "#17191A",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Slider_Background_C1",
+      "rgba_hex": "124A96FF",
+      "css": "#124A96",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Slider_Background_H1",
+      "rgba_hex": "910E0EFF",
+      "css": "#910E0E",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Slider_Background_Active_N1",
+      "rgba_hex": "889BAEFF",
+      "css": "#889BAE",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Slider_Background_Active_N2",
+      "rgba_hex": "002E54FF",
+      "css": "#002E54",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Slider_Background_Active_C1",
+      "rgba_hex": "1256A3FF",
+      "css": "#1256A3",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Slider_Background_Active_C2",
+      "rgba_hex": "000B5EFF",
+      "css": "#000B5E",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Slider_Background_Active_H1",
+      "rgba_hex": "5B0C0CFF",
+      "css": "#5B0C0C",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Slider_Background_Active_H2",
+      "rgba_hex": "450F0FFF",
+      "css": "#450F0F",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Slider_Background_Inactive_N1",
+      "rgba_hex": "2B2D30FF",
+      "css": "#2B2D30",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Slider_Background_Inactive_N2",
+      "rgba_hex": "000000FF",
+      "css": "#000000",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Slider_Contour_N1",
+      "rgba_hex": "9AA5B2FF",
+      "css": "#9AA5B2",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Slider_Automatic_N1",
+      "rgba_hex": "869AADFF",
+      "css": "#869AAD",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Slider_Manual_N1",
+      "rgba_hex": "576675FF",
+      "css": "#576675",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Slider_Manual_N2",
+      "rgba_hex": "CDD2E3FF",
+      "css": "#CDD2E3",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Slider_Manual_Selected_N1",
+      "rgba_hex": "9DB3C8FF",
+      "css": "#9DB3C8",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Background_H1",
+      "rgba_hex": "F02020FF",
+      "css": "#F02020",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Background_C1",
+      "rgba_hex": "2078F0FF",
+      "css": "#2078F0",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Background_N1",
+      "rgba_hex": "687990FF",
+      "css": "#687990",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Separator_S1",
+      "rgba_hex": "A8B4BAFF",
+      "css": "#A8B4BA",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Separator_S2",
+      "rgba_hex": "616975FF",
+      "css": "#616975",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Climate_Separator_S3",
+      "rgba_hex": "49515BFF",
+      "css": "#49515B",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Button_Background",
+      "rgba_hex": "060D13FF",
+      "css": "#060D13",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Cursor_H1",
+      "rgba_hex": "50D600FF",
+      "css": "#50D600",
+      "alpha": 255
+    },
+    {
+      "key": "Content_Cursor_H2",
+      "rgba_hex": "FF262EFF",
+      "css": "#FF262E",
+      "alpha": 255
+    },
+    {
+      "key": "Content_CursorGlow",
+      "rgba_hex": "FFFFFFFF",
+      "css": "#FFFFFF",
+      "alpha": 255
+    }
+  ]
+}
