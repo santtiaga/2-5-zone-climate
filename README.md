@@ -452,3 +452,12 @@ The SeatSettings follow-up traces the Rueko adjustment arrows to the dedicated `
 `LT_PreviewTable_SeatMassage` composes separate Seat, SeatOverlay and Massage assets. Driver and co-driver parent PBAs correlate `High=1` with Massage resource candidate `0x50000281`, and `High=0` with `0x50000282`. The two massage model packages have materially different topology: HIGH uses ten semantic active points in two five-position rows; LOW uses three active points and a distinct simpler wobble shader. Both share the same source-derived shadow shader program. The report details the shader equations, byte layouts, animation controls and remaining FID registry uncertainty.
 
 The extraction workflow now decodes effect shader sources from the SeatComfort point model, overlay surface and 3D seat/massage assets. See [SeatSettings Rueko, points and massage preview pipeline](docs/oem-id8-seatsettings-rueko-points-and-massage-preview-pipeline-2026-12-02.md).
+
+
+## MGU22 shared application list, row and content composition census
+
+The 403-unique-PBA census confirms that internal app pages predominantly use one-row settings entries, dedicated switches/checkboxes/radio buttons, a separate list stripline and an optional sibling content preview. Excluding launcher/tile roots, the corpus contains 304 generic `LT_Button_1Row` instances, 66 `LT_Button_1Row_1IconLeft`, 79 OnOffSwitch controls, 29 one-row checkboxes, 17 one-row radio buttons, 107 regular striplines and 121 standard preview tables.
+
+The report follows the one-row and two-row PBW compositions, the vertical scroll-area geometry/scrollbar contract, and the stripline's separate asset/shadow pass. It distinguishes specialized MediaPlayer rows from generic application rows and excludes tile/Start Menu structures from the visual-style conclusions.
+
+See [common application list, row and content composition census](docs/oem-id8-common-application-list-row-and-content-composition-census-2026-12-02.md).
