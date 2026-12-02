@@ -53,11 +53,8 @@ def semantic_ids(path: Path, toc_hashes: dict[str, int]) -> dict[int, dict]:
             # One TOC payload may have multiple semantic names in a sidecar.
             # Preserve later names as aliases rather than discarding them or
             # failing the entire package decode.
-            if alias["sidecar_id"] == result[idx]["sidecar_id"] or any(
-                item["sidecar_id"] == alias["sidecar_id"]
-                for item in result[idx].get("aliases", [])
-            ):
-                raise ValueError(f"{path}:{line_no}: duplicate sidecar id {alias['sidecar_id']}")
+            if alias in [result[idx], *result[idx].get("aliases", [])]:
+                raise ValueError(f"{path}:{line_no}: duplicate sidecar record {alias['sidecar_id']}")
             result[idx].setdefault("aliases", []).append(alias)
         else:
             result[idx] = alias
