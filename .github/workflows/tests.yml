@@ -92,5 +92,3 @@ jobs:
           NODE
           node --check web-preview/mgu22-ui-components.js
           node -e "require('./web-preview/mgu22-ui-components.js'); console.log('Shared UI component module syntax passed')"
-          # Inline scripts are checked above; the shared module is checked separately.
-          NODE
