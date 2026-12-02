@@ -309,3 +309,14 @@ See [PBA concatenated-record parser correction and full FID consumer trace](id8-
 ### Full-corpus SelectionBar state evidence — pass 17 follow-up
 
 The corrected parser found 72 `LT_Button_SelectionBar` instances in 31 PBA files. Across their authored overrides there are 78 `Text` values and 49 `Icon` values, with zero `Selected`, `SelectedIcon`, `ActiveIcon` or state-specific icon parameters. This broadens the no-icon-swap evidence beyond the climate applet. The shared PBW also has no regular-button Selected→Checked mapping or alternate icon slot. Active appearance is therefore more likely supplied by parent navigation/focus/cursor state and/or the shared color/style path. Exact runtime tint/focus behavior remains unproven; do not implement a global outline/filled swap as native behavior yet.
+
+
+## Extracted ivi_fs AssetDB coverage and LFS boundary — pass 18 (2026-12-02)
+
+See [extracted-filesystem AssetDB coverage and LFS boundary](id8-extracted-filesystem-assetdb-coverage-and-lfs-boundary-2026-12-02.md).
+
+The committed `ivi_fs` tree contains 12,682 entries, including 905 PBWs, 403 PBAs, 47 PBXs, 104 RES files, 72 IDS files and two PBC files. These binary entries are represented by Git LFS pointer blobs (typically 127–133 bytes) in the GitHub tree; path presence is verifiable, but the payload tables are not readable through the repository contents API.
+
+The visible `common/id8/assetDB` subtree has 121 entries and is a limited package slice: EEW contains ten named icon packages (BatteryStatus, Colored, ContactReplacementInitials, Favorite, NetworkStatus, NorthindicatorDirection/Perspective, QQAddFav, TrafficInfo, twoIconStack) plus other widget packages; a separate `icon_dummy` package is present. The generic `icon_Fan`, `icon_Fan_filled` and `icon_Fan_Small` packages are absent from this particular `ivi_fs` AssetDB subtree and remain sourced to the separately recovered package archive/source root. Do not merge these source slices or treat their counts as one corpus.
+
+**Join consequence:** the current committed `ivi_fs` LFS pointers cannot close the 32-bit PBA FID → package-local 128-bit bitmap ID mapping. The SelectionBar state conclusion remains unchanged: no authored alternate/selected icon parameter was found across 72 regular SelectionBar instances.
