@@ -214,3 +214,10 @@ This is a distinct family from the standard 84×84 fan icon and should not be su
 The filesystem exposes `car_climate` (27 PBA files), `car_seat` (12), `car_settings` (15) and `hmicommonapplet` (10). High-priority files include `st_car_climate_2023_sb_haxn.pba` (sidebar candidate), `st_car_climate_2023_main_player_haxn.pba`, `hmicorefunctionbar.pba` and `hmicoremenu.pba`. Exact LFS hashes and payload sizes are recorded in [ID8 climate applet and shared navigation resource trace](id8-climate-applet-navigation-resource-trace-2026-12-02.md).
 
 The repository already has `tools/inspect_mgu_pba_instances.py`, which can extract component/child widget structure, parameter mappings, authored overrides and candidate resource FIDs. The next join should be PBA structure → resource FID → RES/IDS → icon class, rather than raw filename grep.
+
+
+### Climate PBA resource-FID audit — pass 11
+
+The temporary Actions audit successfully parsed all seven target PBA payloads (four climate applet PBAs and three shared HMI PBAs). The climate main-player PBA explicitly sets `LT_Table_Climate_8_2_Manual.IconVentilation = 0x50000137` and `IconWindscreenDemister = 0x50000931`; the same ventilation FID is present in the climate selection-bar PBA. The shared `LT_State_Controlbar` maps each button's `Icon` as caller-provided data, confirming that the common function bar itself does not hardcode a specific icon.
+
+This is the first direct PBA-level resource-FID evidence for the fan/ventilation path. The global FID → icon package join is still unresolved, so do not yet assert that `0x50000137` is the package-level ID for `icon_Fan_filled` or use that assumption to assign inactive/selected states. See [climate PBA resource-FID audit](id8-climate-pba-resource-fid-audit-2026-12-02.md).
