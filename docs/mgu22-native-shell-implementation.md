@@ -70,3 +70,21 @@ The circular \`LT_Slider_ClimateRound\` belongs to a separate reusable/demo asse
 - The native-shell page path is `/mgu22-native-shell.html` on the Pages site; the existing full preview remains at the site root.
 - First deployment from the work branch failed before any job steps were reported. The repository Pages configuration must be checked in Settings → Pages and set to **GitHub Actions** if it is not already enabled; then rerun the Browser preview workflow.
 - Expected site URL: `https://santtiaga.github.io/2-5-zone-climate/`. Native shell: `https://santtiaga.github.io/2-5-zone-climate/mgu22-native-shell.html`. These URLs are expected, not yet verified live.
+
+
+## Shared ID8 controls applied (2026-12-02)
+
+The browser Native Shell now includes an **OEM Controls** study screen and a reusable project-side primitive module:
+
+- `web-preview/mgu22-ui-oem-primitives.js` / `.css` — DirectTouchButton, Checkbox, Radiobutton, OnOffSwitch, ColorCard, AmbientPreview, three-slot `LT_Tile_3DTB`, and Textflat-style content.
+- Text class references are carried as semantic contracts (`TextClass_Widget_Header`, `TextClass_Widget_Subhead`, `TextClass_List_Primary_Activated`, standard-small font/line/baseline parameters); unresolved numeric values are deliberately not invented.
+- System color registry semantic names are recorded separately from visual CSS values.
+- Ambient ColorCard remains a three-channel model; AmbientPreview remains a four-channel model. Sample swatches in the preview are explicitly placeholders, not BMW palette RGB values.
+- Three-slot tile child actions retain independent selected state. Checkbox, radio and switch are real local browser controls.
+- `tests/mgu22_ui_oem_primitives.test.js` covers the new contracts and render templates.
+
+The new UI is a research-driven browser preview, not a claim that the MGU native canvas renderer has been ported to use these DOM components. The existing `main.js`, `app.json`, `mgu22_climate_ui.js`, IHKA command path and original application screen were not changed by this pass. No vehicle commands are issued by the preview.
+
+### OEM fidelity boundaries
+
+Confirmed from PBW/PBA evidence: component families, child structure, parameter names, palette binding keys, channel counts, and semantic color token names. Not yet confirmed: resolved font metrics, RGB palette values, numerical layout tokens, missing ColorCard/AmbientPreview delivery binaries, and exact animation timing/easing. The ColorBackground shader/material delivery was found in the global ID8 archive, but has not been silently substituted for the separate missing ColorCard/AmbientPreview deliveries.
