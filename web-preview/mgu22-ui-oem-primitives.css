@@ -32,3 +32,12 @@
 .oem-textflat{display:grid;gap:5px;padding:12px 0;border-bottom:1px solid var(--line2)}.oem-textflat strong{font-size:13px;font-weight:500}.oem-textflat span{font-size:10px;line-height:1.45;color:var(--muted)}
 .oem-evidence{font-size:9px;line-height:1.5;color:var(--muted);padding:12px;border-top:1px solid var(--line2)}
 @media(max-width:900px){.oem-section{grid-template-columns:1fr}.oem-tile3>div{grid-template-columns:1fr}}
+
+/* Hydrated original ID8 Fan bitmap state references. */
+.oem-bitmap-samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 0 4px;border-top:1px solid var(--line2)}
+.oem-bitmap-state{display:flex;align-items:center;gap:10px;min-width:0}
+.oem-bitmap-frame{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;background:#17191a;border:1px solid var(--line2)}
+.oem-bitmap-frame img{width:28px;height:28px;object-fit:contain}
+.oem-bitmap-state strong{display:block;font-size:10px;font-weight:500}
+.oem-bitmap-state small{display:block;margin-top:4px;color:var(--muted);font-size:8px;line-height:1.35}
+@media(max-width:900px){.oem-bitmap-samples{grid-template-columns:1fr}}
