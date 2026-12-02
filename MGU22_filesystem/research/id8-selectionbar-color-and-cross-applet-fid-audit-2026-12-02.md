@@ -71,3 +71,20 @@ Not confirmed:
 2. Parse every PBA containing `0x50000137` and `0x5000002A` to identify the owning component/parameter field.
 3. Search global resource/provider payloads outside the applet-PBA archive for a numeric FID index; the PBA recurrence alone is insufficient.
 4. Inspect the Selectionbar/ MenuBar color class delivery and text color token source before choosing any selected-state tint in the prototype.
+
+
+## 6. MenuBar comparison narrows the shared icon-color hypothesis
+
+A direct string-level comparison of `LT_Button_MenuBar.pbw` (1,070 bytes) and `LT_Button_SelectionBar.pbw` (2,582 bytes) shows that both widgets use:
+
+- `LT_TextClass_Selectionbar_Primary`;
+- `LT_IconClass_Standard` with `Graphic` mapped from `Icon`;
+- `ImportTextClass_ColorAsExternal_Selectionbar_Primary`;
+- `ImportTextClass_Color_Selectionbar_Primary`;
+- `ListEntryInterface`, `ListEntryBindings` and vertical scroll-area animation imports.
+
+The MenuBar variant has a simpler layout: `Layout_2`, `Button_Menubar_Top_Margin`, `Button_Menubar_Spacing`, `Button_Menubar_Text_Margin`, `TextVisible` and `ElementSizePolicy`. It also exposes a second text slot `Text2`. Unlike the Selectionbar base PBW, the MenuBar PBW does not contain the dedicated `OnOffSwitch` variant or a `Checked`→`eParam_Selected` binding.
+
+This is strong structural evidence that the external-color import is a shared style dependency of both standard navigation glyphs and their primary text. It makes a shared tint/color treatment for the standard icon child more plausible than a fan-specific image swap. However, the importer is named as a text-class import and the provider implementation is absent, so the exact target child and color-state logic are still not proven.
+
+The next useful source is not another fan bitmap: it is the missing provider/color-class delivery or its generated runtime resource definition.
