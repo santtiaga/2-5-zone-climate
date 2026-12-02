@@ -1,0 +1,14 @@
+/* Reusable app-widget templates mapped to recovered ID8 application component families.
+ * Project-side HTML templates only; no OEM runtime behavior or vehicle writes.
+ */
+(function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;if(root)root.MGU22Widgets=api;})(typeof globalThis!=="undefined"?globalThis:this,function(){
+"use strict";
+function esc(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];});}
+function icon(name){return '<div class="glyph" data-icon="'+esc(name||"list")+'" aria-hidden="true"></div>';}
+function renderAppListRow(model){const m=model||{};const cls=["item"];if(m.selected)cls.push("selected");if(m.disabled)cls.push("disabled");return '<div class="'+cls.join(" ")+'" role="option" aria-selected="'+Boolean(m.selected)+'" aria-disabled="'+Boolean(m.disabled)+'" tabindex="'+(m.disabled?-1:0)+'">'+icon(m.icon)+'<div class="itemcopy"><strong>'+esc(m.title)+'</strong>'+(m.subtitle?'<small>'+esc(m.subtitle)+'</small>':"")+'</div>'+(m.value?'<div class="value">'+esc(m.value)+'</div>':"")+'<div class="chevron" data-icon="chevron" aria-hidden="true"></div></div>';}
+function renderValueRow(label,value,meta){return '<div class="detail-row" data-widget-family="value-row"><label>'+esc(label)+'</label><output>'+esc(value)+'</output>'+(meta?'<small>'+esc(meta)+'</small>':"")+'</div>';}
+function renderSeatControl(model){const m=model||{};const state=m.disabled?"disabled":(m.selected?"selected":"default");return '<button type="button" class="seat-control '+state+'" data-widget-family="seat-button" aria-pressed="'+Boolean(m.selected)+'" '+(m.disabled?"disabled":"")+'>'+icon(m.icon||"seat")+'<span>'+esc(m.label||"Seat")+'</span>'+(m.value?'<output>'+esc(m.value)+'</output>':"")+'</button>';}
+function renderEqualizerBand(model){const m=model||{};const min=Number.isFinite(Number(m.min))?Number(m.min):-6;const max=Number.isFinite(Number(m.max))?Number(m.max):6;const value=Math.max(min,Math.min(max,Number(m.value)||0));return '<label class="band" data-widget-family="equalizer-band"><output>'+ (value>0?"+":"") +value+'</output><input type="range" min="'+min+'" max="'+max+'" value="'+value+'" aria-label="'+esc(m.label||"Equalizer band")+'"><small>'+esc(m.label||"Band")+'</small></label>';}
+function renderMediaTransport(state){const playing=state==="playing";return '<div class="media-transport" data-widget-family="media-transport" data-state="'+(playing?"playing":"paused")+'"><button type="button" class="transport-button" data-icon="play" aria-label="'+(playing?"Pause":"Play")+'"></button><span>'+ (playing?"Playing":"Paused") +'</span></div>';}
+return Object.freeze({escapeHTML:esc,renderAppListRow:renderAppListRow,renderValueRow:renderValueRow,renderSeatControl:renderSeatControl,renderEqualizerBand:renderEqualizerBand,renderMediaTransport:renderMediaTransport});
+});
