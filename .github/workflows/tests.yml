@@ -96,4 +96,4 @@ jobs:
           node --check web-preview/mgu22-ui-theme.js
           node --check web-preview/mgu22-ui-assets.js
           node --check web-preview/mgu22-ui-graphics.js\n          node --check web-preview/mgu22-ui-widgets.js
-          node -e "require('./web-preview/mgu22-ui-components.js'); require('./web-preview/mgu22-ui-assets.js'); require('./web-preview/mgu22-ui-theme.js'); require('./web-preview/mgu22-ui-graphics.js'); require('./web-preview/mgu22-ui-widgets.js'); console.log('Shared UI modules syntax passed')"
+          node -e "require('./web-preview/mgu22-ui-components.js'); require('./web-preview/mgu22-ui-assets.js'); require('./web-preview/mgu22-ui-theme.js'); require('./web-preview/mgu22-ui-graphics.js'); require('./web-preview/mgu22-ui-widgets.js'); require('./web-preview/mgu22-ui-oem-primitives.js'); console.log('Shared UI modules syntax passed')"
