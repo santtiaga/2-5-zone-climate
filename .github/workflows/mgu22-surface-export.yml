@@ -15,9 +15,6 @@ permissions:
 
 jobs:
   export-native-surfaces:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout without bulk LFS smudge
@@ -143,6 +140,16 @@ jobs:
         with:
           path: web-preview
 
+  deploy-native-preview:
+    needs: export-native-surfaces
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    steps:
       - name: Deploy updated browser preview
         id: deployment
         uses: actions/deploy-pages@v4
