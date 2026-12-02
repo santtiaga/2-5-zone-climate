@@ -1,0 +1,96 @@
+name: Temporary MGU22 minimal application UI extraction
+
+on:
+  push:
+    branches:
+      - research/mgu22-resource-id-joins
+    paths:
+      - .github/workflows/temporary-mgu22-minimal-application-ui-extract.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without automatic bulk LFS download
+        uses: actions/checkout@v4
+        with:
+          ref: research/mgu22-resource-id-joins
+          lfs: false
+
+      - name: Pull targeted ID8 application resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          W="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget"
+          A="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet"
+          ID8="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8"
+          git lfs install
+          git lfs pull --include="$W/BasicFullscreen.pbw,$W/BasicOverlay.pbw,$W/BasicPopup.pbw,$W/PanelBackground.pbw,$W/StageBackground.pbw,$W/TitlebarSharedProxy.pbw,$W/StatusbarAreaSharedProxy.pbw,$W/BasicButtonRound.pbw,$W/OnOffSwitch.pbw,$W/TouchFeedback.pbw,$W/GraphicFrame.pbw,$W/ShadowGraphic.pbw,$W/system_colorregistry.pbc,$W/system_constants.pbconst,$W/variantregistry_ext.pbvar,$W/variantregistry_ext_car.pbvar,$A/audioapplet/equalizer.pba,$A/car_seat/seathaxn.pba,$A/car_seat/seatlistmainhaxn.pba,$A/car_mymodes2/st_car_mymodes2_settings_efficient_haxn.pba,$A/car_livecar/st_car_livecar_livecarplayer_haxn.pba,$A/entmainapplet/entsuperstackmedia.pba,$ID8/widgetasset/deliveries/directtouch/id8_direct_touch_button/**,$ID8/widgetasset/deliveries/checkicon/id8_checkicon/**,$ID8/widgetasset/deliveries/radiobutton/id8_radiobutton/**,$ID8/widgetasset/deliveries/OnOffSwitch/id8_onoffswitch/**,$ID8/widgetasset/deliveries/cursor/id8_Touch_Feedback/**,$ID8/widgetasset/deliveries/panel/id8_panel_selectionbar/**,$ID8/widgetasset/deliveries/panel/id8_panel_basic/**,$ID8/widgetasset/deliveries/panel/id8_panel_popup/**,$ID8/widgetasset/deliveries/panel/id8_panel_banner/**,$ID8/widgetasset/deliveries/background/Stage/**,$ID8/widgetasset/deliveries/background/ColorBackground/**,$ID8/widgetasset/deliveries/background/SuperStackGradientBackground/**"
+          python3 -m pip install --user lz4 pillow
+
+      - name: Package verified resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/mgu22-minimal-application-ui"
+          W="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget"
+          A="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet"
+          ID8="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8"
+          mkdir -p "$OUT/common-widget" "$OUT/applet" "$OUT/widgetasset"
+          copy_file() {
+            local src="$1" dst="$2"
+            if [[ -f "$src" ]]; then
+              mkdir -p "$(dirname "$OUT/$dst")"
+              cp "$src" "$OUT/$dst"
+              echo "FOUND $src"
+            else
+              echo "MISSING $src"
+            fi
+          }
+          copy_dir() {
+            local src="$1" dst="$2"
+            if [[ -d "$src" ]]; then
+              mkdir -p "$OUT/$dst"
+              cp -a "$src/." "$OUT/$dst/"
+              echo "FOUND_DIR $src"
+            else
+              echo "MISSING_DIR $src"
+            fi
+          }
+          for f in BasicFullscreen.pbw BasicOverlay.pbw BasicPopup.pbw PanelBackground.pbw StageBackground.pbw TitlebarSharedProxy.pbw StatusbarAreaSharedProxy.pbw BasicButtonRound.pbw OnOffSwitch.pbw TouchFeedback.pbw GraphicFrame.pbw ShadowGraphic.pbw system_colorregistry.pbc system_constants.pbconst variantregistry_ext.pbvar variantregistry_ext_car.pbvar; do
+            copy_file "$W/$f" "common-widget/$f"
+          done
+          copy_file "$A/audioapplet/equalizer.pba" applet/audioapplet/equalizer.pba
+          copy_file "$A/car_seat/seathaxn.pba" applet/car_seat/seathaxn.pba
+          copy_file "$A/car_seat/seatlistmainhaxn.pba" applet/car_seat/seatlistmainhaxn.pba
+          copy_file "$A/car_mymodes2/st_car_mymodes2_settings_efficient_haxn.pba" applet/car_mymodes2/st_car_mymodes2_settings_efficient_haxn.pba
+          copy_file "$A/car_livecar/st_car_livecar_livecarplayer_haxn.pba" applet/car_livecar/st_car_livecar_livecarplayer_haxn.pba
+          copy_file "$A/entmainapplet/entsuperstackmedia.pba" applet/entmainapplet/entsuperstackmedia.pba
+          copy_dir "$ID8/widgetasset/deliveries/directtouch/id8_direct_touch_button" widgetasset/deliveries/directtouch/id8_direct_touch_button
+          copy_dir "$ID8/widgetasset/deliveries/checkicon/id8_checkicon" widgetasset/deliveries/checkicon/id8_checkicon
+          copy_dir "$ID8/widgetasset/deliveries/radiobutton/id8_radiobutton" widgetasset/deliveries/radiobutton/id8_radiobutton
+          copy_dir "$ID8/widgetasset/deliveries/OnOffSwitch/id8_onoffswitch" widgetasset/deliveries/OnOffSwitch/id8_onoffswitch
+          copy_dir "$ID8/widgetasset/deliveries/cursor/id8_Touch_Feedback" widgetasset/deliveries/cursor/id8_Touch_Feedback
+          copy_dir "$ID8/widgetasset/deliveries/panel/id8_panel_selectionbar" widgetasset/deliveries/panel/id8_panel_selectionbar
+          copy_dir "$ID8/widgetasset/deliveries/panel/id8_panel_basic" widgetasset/deliveries/panel/id8_panel_basic
+          copy_dir "$ID8/widgetasset/deliveries/panel/id8_panel_popup" widgetasset/deliveries/panel/id8_panel_popup
+          copy_dir "$ID8/widgetasset/deliveries/panel/id8_panel_banner" widgetasset/deliveries/panel/id8_panel_banner
+          copy_dir "$ID8/widgetasset/deliveries/background/Stage" widgetasset/deliveries/background/Stage
+          copy_dir "$ID8/widgetasset/deliveries/background/ColorBackground" widgetasset/deliveries/background/ColorBackground
+          copy_dir "$ID8/widgetasset/deliveries/background/SuperStackGradientBackground" widgetasset/deliveries/background/SuperStackGradientBackground
+          find "$OUT" -type f -print0 | sort -z | xargs -0 sha256sum > "$OUT/SHA256SUMS.txt"
+          find "$OUT" -type f | sort > "$OUT/FILE-MANIFEST.txt"
+          du -sh "$OUT" > "$OUT/SIZE.txt"
+          cd "$RUNNER_TEMP"
+          zip -qr mgu22-minimal-application-ui.zip mgu22-minimal-application-ui
+
+      - name: Upload extracted UI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-minimal-application-ui
+          path: ${{ runner.temp }}/mgu22-minimal-application-ui.zip
+          retention-days: 7
