@@ -79,3 +79,4 @@ These notes distinguish confirmed string-level observations from interpretations
 
 - [Fan icon default/filled resource pair](research/id8-fan-icon-resource-join-2026-12-02.md) — decoded 84×84 outline/filled/small fan variants, exact RES/IDS IDs and LFS hashes, common Icon/IconClass contracts, and the applet-consumer scan.
 - [ID8 menu-large icon family](research/id8-menu-large-icon-family-2026-12-02.md) — separate 92-package `class_menu_large` collection, dedicated Fan/Navigation/Settings/DriveSettings/seat/media icons, and guidance not to confuse menu-large assets with compact sidebar icons.
+- [ID8 climate applet and shared navigation trace](research/id8-climate-applet-navigation-resource-trace-2026-12-02.md) — exact PBA targets for climate sidebar/main player and shared HMI function-bar/menu, with LFS hashes and the structural parser path for the next resource-ID join.
