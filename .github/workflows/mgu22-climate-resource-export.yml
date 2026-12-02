@@ -43,6 +43,9 @@ jobs:
             fi
           done
 
+      - name: Install bitmap decoder dependencies
+        run: python3 -m pip install --disable-pip-version-check pillow lz4
+
       - name: Assemble focused export
         shell: bash
         run: |
@@ -80,6 +83,18 @@ jobs:
           cp -R MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/00_Baukasten/Illustrations/Static/CID_CP_Climate_TemperatureAdjustmentUpperBody_* /tmp/mgu22-climate-export/swfk/id8/assetDB/00_Baukasten/Illustrations/Static/ 2>/dev/null || true
           cp MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/file-inventory.json /tmp/mgu22-climate-export/
           cp MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/extraction.json /tmp/mgu22-climate-export/
+          mkdir -p /tmp/mgu22-climate-export/decoded-icons
+          for icon in \
+            icon_Fan icon_Fan_filled icon_Fan_Small icon_Climate_AC icon_Climate_Airdistribution \
+            icon_ClimateControlSync icon_ClimateControl_AirRecirculation \
+            icon_ClimateControl_AutomaticAirRecirculation icon_ClimateControl_FreshAir \
+            icon_IndividualClimatePreferences icon_SeatHeating_LeftSeat icon_SeatHeating_RightSeat \
+            icon_SeatVentilation_LeftSeat icon_SeatVentilation_RightSeat icon_WindScreen; do
+            python3 tools/decode_ramses_27_bitmaps.py \
+              "$ICON_ROOT/$icon/wbitmaps.res" \
+              --ids "$ICON_ROOT/$icon/wbitmaps.res.ids" \
+              --out "/tmp/mgu22-climate-export/decoded-icons/$icon"
+          done
           mkdir -p /tmp/mgu22-climate-export/hmi-config /tmp/mgu22-climate-export/id8-registry
           cp MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8.pbr /tmp/mgu22-climate-export/hmi-config/
           cp MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8_display10_7_1920x960.pbr /tmp/mgu22-climate-export/hmi-config/
