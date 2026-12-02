@@ -24,7 +24,37 @@ def varint(data: bytes, pos: int) -> tuple[int, int]:
         shift += 7
 
 
+def _read_group(data: bytes, pos: int, group_number: int) -> tuple[bytes, int]:
+    """Read a protobuf group and return its inner wire bytes and end position."""
+    start = pos
+    while pos < len(data):
+        tag_start = pos
+        tag, pos = varint(data, pos)
+        number, wire = tag >> 3, tag & 7
+        if wire == 4:
+            if number != group_number:
+                raise ValueError("Mismatched protobuf end-group")
+            return data[start:tag_start], pos
+        if wire == 0:
+            _, pos = varint(data, pos)
+        elif wire == 1:
+            pos += 8
+        elif wire == 2:
+            size, pos = varint(data, pos)
+            pos += size
+        elif wire == 3:
+            _, pos = _read_group(data, pos, number)
+        elif wire == 5:
+            pos += 4
+        else:
+            raise ValueError(f"Unsupported protobuf wire type {wire}")
+        if pos > len(data):
+            raise ValueError("Truncated protobuf group")
+    raise ValueError("Unterminated protobuf group")
+
+
 def fields(data: bytes):
+    """Yield protobuf fields; expose legacy groups as nested wire-2 payloads."""
     pos = 0
     while pos < len(data):
         start = pos
@@ -45,13 +75,16 @@ def fields(data: bytes):
             if len(value) != size:
                 raise ValueError("Truncated length-delimited field")
             pos += size
+        elif wire == 3:
+            value, pos = _read_group(data, pos, number)
+            wire = 2
         elif wire == 5:
             value = data[pos:pos + 4]
             if len(value) != 4:
                 raise ValueError("Truncated fixed32")
             pos += 4
         else:
-            raise ValueError(f"Unsupported wire type {wire}")
+            raise ValueError(f"Unsupported protobuf wire type {wire}")
         yield number, wire, value, start, pos
 
 
@@ -220,43 +253,56 @@ def parse_child(record: bytes) -> dict[str, Any]:
 
 
 def parse_pba(path: Path) -> dict[str, Any]:
-    outer = next((v for n, w, v, *_ in fields(path.read_bytes())
-                  if n == 1 and w == 2), None)
-    if outer is None:
-        raise ValueError("No top-level PBA field 1")
-    pba_name = None
-    root_inputs, components = [], []
-    for number, wire, value, *_ in fields(outer):
-        if number == 1 and wire == 2 and pba_name is None:
-            pba_name = wrapped_string(value)
-        elif number == 7 and wire == 2:
-            for input_number, input_wire, input_value, *_ in fields(value):
-                if input_number != 1 or input_wire != 2:
-                    continue
-                names = []
-                for item_number, item_wire, item_value, *_ in fields(input_value):
-                    if item_wire == 2:
-                        candidate = wrapped_string(item_value)
-                        if candidate:
-                            names.append(candidate)
-                if names:
-                    root_inputs.append(names)
-        elif number == 9 and wire == 2:
-            component_name = None
-            children = []
-            for item_number, item_wire, item_value, *_ in fields(value):
-                if item_number == 1 and item_wire == 2:
-                    component_name = wrapped_string(item_value)
-                elif item_number == 6 and item_wire == 2:
-                    children.append(parse_child(item_value))
-            components.append({
-                "instance_name": component_name,
-                "children": children,
-            })
+    """Parse every top-level PBA record; files may concatenate many field-1 records."""
+    root_inputs: list[Any] = []
+    components: list[dict[str, Any]] = []
+    records: list[dict[str, Any]] = []
+    for top_number, top_wire, outer, *_ in fields(path.read_bytes()):
+        if top_number != 1 or top_wire != 2:
+            continue
+        pba_name = None
+        record_inputs: list[Any] = []
+        record_components: list[dict[str, Any]] = []
+        for number, wire, value, *_ in fields(outer):
+            if number == 1 and wire == 2 and pba_name is None:
+                pba_name = wrapped_string(value)
+            elif number == 7 and wire == 2:
+                for input_number, input_wire, input_value, *_ in fields(value):
+                    if input_number != 1 or input_wire != 2:
+                        continue
+                    names = []
+                    for item_number, item_wire, item_value, *_ in fields(input_value):
+                        if item_wire == 2:
+                            candidate = wrapped_string(item_value)
+                            if candidate:
+                                names.append(candidate)
+                    if names:
+                        record_inputs.append(names)
+            elif number == 9 and wire == 2:
+                component_name = None
+                children = []
+                for item_number, item_wire, item_value, *_ in fields(value):
+                    if item_number == 1 and item_wire == 2:
+                        component_name = wrapped_string(item_value)
+                    elif item_number == 6 and item_wire == 2:
+                        children.append(parse_child(item_value))
+                record_components.append({
+                    "instance_name": component_name,
+                    "children": children,
+                })
+        root_inputs.extend(record_inputs)
+        components.extend(record_components)
+        records.append({
+            "pba_name": pba_name,
+            "root_inputs": record_inputs,
+            "components": record_components,
+        })
     return {
         "source": path.name,
         "bytes": path.stat().st_size,
-        "pba_name": pba_name,
+        "pba_name": records[0]["pba_name"] if records else None,
+        "record_count": len(records),
+        "records": records,
         "root_inputs": root_inputs,
         "components": components,
     }
