@@ -190,3 +190,12 @@ This is a reversible visual experiment. The previous palette is preserved at bra
 
 - Primary interaction accent refined to `#FB5326`; lighter accent is `#FF8766`.
 - Browser preview navigation tabs use solid neutral graphite surfaces (`#303030` active, `#242424` hover) with no blue-tinted gradient.
+
+
+## SelectionBar findings applied to the browser shell (2026-12-02)
+
+- The corrected full-corpus PBA audit found 72 regular `LT_Button_SelectionBar` instances in 31 applets. Their authored overrides contain no `SelectedIcon`, `ActiveIcon`, or equivalent alternate-icon parameter.
+- The binary `LT_Button_SelectionBar.pbw` contract exposes one Standard icon input and does not map a selected parameter to the icon's checked state. The separate `LT_Button_SelectionBar_OnOffSwitch` does map its switch's checked state from `eParam_Selected`; that special case is not generalized to regular icon buttons.
+- The browser shell therefore keeps the same Standard fan outline in inactive and selected states. Selection is expressed by the parent navigation item: active graphite surface, foreground tint, and narrow accent cursor. The browser buttons expose the same parent state through `aria-selected` and `aria-current`.
+- The primary navigation contains five destinations, matching the recovered SelectionBar count-specific layout family (1–5 elements). The experimental round-slider study is now a secondary entry under System and has an explicit return action; it no longer occupies a primary navigation slot.
+- This is an evidence-led browser implementation of the recovered state boundary, not a claim that every runtime tint/focus detail has been fully reconstructed. The external SelectionBar text/icon color provider remains under investigation.
