@@ -27,6 +27,10 @@ assert.equal((html.match(/data-page="/g)||[]).length,5,"primary navigation follo
 assert.match(html,/data-open-lab/);
 assert.match(html,/data-return-system/);
 assert.doesNotMatch(html,/data-page="5"/);
+assert.match(html,/<nav class="nav" role="tablist"/);
+assert.equal((html.match(/role="tab"/g)||[]).length,5);
+assert.match(html,/aria-selected="true"/);
+assert.match(html,/setAttribute\('aria-selected',String\(selected\)\)/);
 assert.match(html,/aria-current="page"/);
 assert.match(html,/setAttribute\('aria-current','page'\)/);
 assert.doesNotMatch(html,/.nav button.active .nav-icon.nav-fan/);
