@@ -193,3 +193,10 @@ The selective LFS extraction and RAMSES 27 decoder now confirm the following ori
 | `icon_Fan_Small_V01.png` | `0x740c04ced5e50a226df6bbc50c3fd464` | 84×84, format 5, RGBA8 | Smaller outline glyph |
 
 Format 2 is retained as raw two-channel data; LA is used only for the preview reconstruction pending formal enum confirmation. PBW strings show the outline uses `eWidgetType_Icon` / `Icon_Default`, while filled and small use `eWidgetType_Image` / `eParam_ImageId`. See the dedicated report for source hashes and evidence boundaries.
+
+
+### Common icon framework and fan consumer scan — pass 09 follow-up
+
+The same selective LFS audit decoded the shared `Icon.pbw`, `LT_IconClasses.pbw` and `widgetasset/icon/icon.pbw` definitions. The class family includes Standard, Slider, Status, Checkbox, OnOffSwitch, Radiobutton, Inline, Large, App_Matrix, Nav_AdditionalInfo, Nav_ChargingType, ID8_2_Large and Dynamic. This is a high-value shared UI contract for matching OEM icon dimensions and widget behavior.
+
+A semantic-string scan across recovered applet PBAs found no direct `icon_Fan*` references. This remains a negative string-level result only; indirect ID/class/resource joins are still required. See the [fan icon report](id8-fan-icon-resource-join-2026-12-02.md) for the common-widget observations and audit artifact.
