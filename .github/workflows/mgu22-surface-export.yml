@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   export-native-surfaces:
@@ -71,6 +71,24 @@ jobs:
           find "$OUT" -type f -printf '%P\t%s bytes\n' | sort > "$OUT/FILE_MANIFEST.txt"
           cd /tmp
           zip -qr mgu22-native-surfaces.zip mgu22-native-surfaces
+
+
+      - name: Publish original StageBackground textures to browser preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC=/tmp/mgu22-native-surfaces/decoded-bitmaps/tmp/mgu22-native-surfaces/source/widgetasset/deliveries/background/Stage/id8_Background_Stage
+          mkdir -p web-preview/assets/id8-stage
+          cp "$SRC/tex_floorspot_bitmap.png" web-preview/assets/id8-stage/
+          cp "$SRC/tex_floorspot1_bitmap.png" web-preview/assets/id8-stage/
+          cp "$SRC/tex_floorspot2_bitmap.png" web-preview/assets/id8-stage/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web-preview/assets/id8-stage
+          if ! git diff --cached --quiet; then
+            git commit -m "Add original MGU22 StageBackground light textures"
+            git push
+          fi
 
       - name: Upload source and decoded surface assets
         uses: actions/upload-artifact@v4
