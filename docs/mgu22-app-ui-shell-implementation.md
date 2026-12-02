@@ -8,7 +8,7 @@
 
 The climate PBA is a source of OEM graphics, meshes and shader examples, but it is not the global template for all ID8 applications. The workbench therefore treats climate as one asset family and uses the cross-application PBW census to define the component catalogue.
 
-The new browser workbench is isolated at `web-preview/mgu22-app-ui-shell.html`. It does not replace the existing climate preview or change the MGU app entry point. Shared project-side primitives live in `web-preview/mgu22-ui-components.js`; theme tokens and asset provenance are isolated in `web-preview/mgu22-ui-theme.js`. Neither module is claimed to be BMW runtime code.
+The new browser workbench is isolated at `web-preview/mgu22-app-ui-shell.html`. It does not replace the existing climate preview or change the MGU app entry point. Shared project-side primitives live in `web-preview/mgu22-ui-components.js`; theme tokens and asset provenance are isolated in `web-preview/mgu22-ui-theme.js`; reusable pictograms and visual states live in `web-preview/mgu22-ui-graphics.js`. These modules are project-side helpers, not BMW runtime code.
 
 ## Recovered application component families
 
@@ -60,6 +60,14 @@ The primitives bind to semantic data attributes/classes in the preview and do no
 
 The preview loads the theme registry before the shared interaction module. This makes future OEM resource joins replaceable without rewriting application screens.
 
+## Graphics primitives and preview publishing
+
+`web-preview/mgu22-ui-graphics.js` supplies generic line pictograms for the workbench, a renderer, and provenance metadata. Every SVG is tagged `project-placeholder` / `not-oem`; no icon is represented as recovered BMW artwork. The screen uses the registry for list categories, seats, media, playback and driving modes.
+
+The visual layer now exposes semantic tokens and reusable states for hover, selected, disabled and keyboard focus, stronger separators, inset surfaces and panel elevation. These are styling primitives for the project preview; their numeric values remain provisional.
+
+The canonical published preview path is `web-preview/mgu22-native-shell.html`. It now mirrors the application UI workbench, so the existing GitHub Pages URL `/mgu22-native-shell.html` points to the app-screen study rather than the earlier climate-only mock. The separate `mgu22-app-ui-shell.html` remains available for development.
+
 ## Visual evidence and limits
 
 - The current charcoal/graphite palette and orange focus accent are project-authored provisional tokens. They are **not** established OEM UITheme/Hmicolor values.
@@ -72,13 +80,13 @@ The preview loads the theme registry before the shared interaction module. This 
 
 ## Next safe implementation steps
 
-1. Replace the provisional token set with source-backed theme values only after UITheme/Hmicolor contracts are decoded; keep evidence metadata attached to each token set.
-2. Continue consolidating component behavior and accessibility states in the shared project-side layer, keeping it distinct from recovered OEM classes.
-3. Join the common application PBW imports to RES/IDS/PBX/attributes/PBVAR/PBC/PBCONST resources. Prioritize text classes and list animation imports when data-analysis access returns.
-4. Resolve the generic icon widget families against exact bitmap IDs and state variants; do not draw replacement icons from semantic names.
-5. Decode titlebar, list/table, dropdown, slider and focus/selection resource graphs from unrelated application families.
-6. Recover theme/font service contracts and actual app text classes before treating the project palette or typography as OEM.
-7. Replace the workbench placeholders with source-backed assets only after exact resource joins and state bindings are confirmed.
+1. Replace generic icon placeholders with resource-backed OEM assets only after resolving resource IDs and source packages.\n2. Replace the provisional token set with source-backed theme values only after UITheme/Hmicolor contracts are decoded; keep evidence metadata attached to each token set.
+3. Continue consolidating component behavior and accessibility states in the shared project-side layer, keeping it distinct from recovered OEM classes.
+4. Join the common application PBW imports to RES/IDS/PBX/attributes/PBVAR/PBC/PBCONST resources. Prioritize text classes and list animation imports when data-analysis access returns.
+5. Resolve the generic icon widget families against exact bitmap IDs and state variants; do not draw replacement icons from semantic names.
+6. Decode titlebar, list/table, dropdown, slider and focus/selection resource graphs from unrelated application families.
+7. Recover theme/font service contracts and actual app text classes before treating the project palette or typography as OEM.
+8. Replace the workbench placeholders with source-backed assets only after exact resource joins and state bindings are confirmed.
 
 ## Safety boundary
 
