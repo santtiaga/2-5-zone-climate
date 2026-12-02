@@ -50,22 +50,22 @@ The spread is too broad to infer a single semantic role from the numeric value a
 
 Source: `mgu22-global-id8/ivi/common/id8/widget/system_colorregistry.pbc` (253 bytes).
 
-The registry contains ten generic tokens and these RGBA values:
+The registry contains ten generic tokens and these serialized four-byte values (raw byte order; not normalized to CSS):
 
 | Token | RGBA hex |
 |---|---|
-| `COLOR_BLACK` | `#00000000` |
-| `COLOR_BLACK_TRANSLUCENT` | `#00000000` |
-| `COLOR_BLUE` | `#FFFF0000` |
-| `COLOR_GREEN` | `#FF00FF00` |
-| `COLOR_RED` | `#FF0000FF` |
-| `COLOR_WHITE` | `#FFFFFFFF` |
-| `COLOR_YELLOW` | `#FF00FFFF` |
-| `COLOR_GRAY25` | `#FF3F3F3F` |
-| `COLOR_GRAY50` | `#FF7F7F7F` |
-| `COLOR_GRAY75` | `#FFBEBEBE` |
+| `COLOR_BLACK` | `FF000000` |
+| `COLOR_BLACK_TRANSLUCENT` | `00000000` |
+| `COLOR_BLUE` | `FFFF0000` |
+| `COLOR_GREEN` | `FF00FF00` |
+| `COLOR_RED` | `FF0000FF` |
+| `COLOR_WHITE` | `FFFFFFFF` |
+| `COLOR_YELLOW` | `FF00FFFF` |
+| `COLOR_GRAY25` | `FF3F3F3F` |
+| `COLOR_GRAY50` | `FF7F7F7F` |
+| `COLOR_GRAY75` | `FFBEBEBE` |
 
-**Byte-order caution:** the table preserves the four-byte values as serialized in the PBC. The apparent channel order is not normalized to CSS/RGB here. In particular, do not read `COLOR_BLUE` or `COLOR_RED` as conventional CSS hex until the runtime's channel interpretation is established. The black and translucent-black entries also serialize identically in this small registry, so their semantic distinction may be supplied by another layer or may be a registry quirk.
+**Byte-order caution:** values are shown as the four bytes stored in the PBC, not as CSS colors. The first byte is `FF` for the opaque entries and `00` for translucent black. The exact runtime channel interpretation still needs confirmation; do not directly paste these strings into CSS.
 
 This confirms that `system_colorregistry.pbc` is a generic palette, not a dedicated Selectionbar state palette. It does not reveal the missing `ImportTextClass_ColorAsExternal_Selectionbar_Primary` provider.
 
