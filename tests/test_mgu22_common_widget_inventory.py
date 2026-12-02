@@ -3,7 +3,10 @@
 import importlib.util
 import tempfile
 import unittest
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parents[1] / "scripts/research"))
 
 SCRIPT = Path(__file__).parents[1] / "scripts/research/mgu22_common_widget_inventory.py"
 SPEC = importlib.util.spec_from_file_location("mgu22_common_widget_inventory", SCRIPT)
