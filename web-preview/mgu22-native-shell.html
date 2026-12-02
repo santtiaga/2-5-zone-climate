@@ -145,7 +145,7 @@ document.getElementById("oem-dtb-samples").innerHTML=[
   OEM.renderDirectTouchButton({title:"Seat ventilation",subtitle:"Available function",icon:"AIR"}),
   OEM.renderDirectTouchButton({title:"Unavailable function",subtitle:"Disabled state",icon:"—",disabled:true})
 ].join("");
-document.getElementById("oem-dtb-samples").insertAdjacentHTML("beforeend",window.MGU22OEMIcons.renderFanStateSamples());
+document.getElementById("oem-dtb-samples").insertAdjacentHTML("beforeend",window.MGU22OEMIcons.renderFanStateSamples()+window.MGU22OEMIcons.renderFanButton("Fan","Original icon_Fan · default bitmap",false,false)+window.MGU22OEMIcons.renderFanButton("Fan · active","Original icon_Fan_filled · filled bitmap",true,true));
 document.getElementById("oem-choice-samples").innerHTML=OEM.renderCheckbox("Automatic climate",true)+OEM.renderCheckbox("Reduced intensity",false)+OEM.renderRadio("Driver side",true,"oem-side")+OEM.renderRadio("Passenger side",false,"oem-side")+OEM.renderSwitch("Ambient lighting",true)+OEM.renderSwitch("Reading lights",false);
 document.getElementById("oem-color-samples").innerHTML=OEM.renderColorCard("ColorSet01 · sample",["#43555e","#8c9b95","#c0a58c"],true)+OEM.renderColorCard("ColorSetMTrack · sample",["#1b4e83","#6c2529","#d0d5d8"],false)+OEM.renderAmbientPreview(["#344b58","#7d9a8b","#d1a37c","#465a64"]);
 document.getElementById("oem-tile-samples").innerHTML=OEM.renderTile3("Three-slot tile · LT_Tile_3DTB",[{title:"Auto",icon:"A",selected:true},{title:"Manual",icon:"M"},{title:"Off",icon:"0"}])+OEM.renderTextflat("Widget header","Secondary description uses a separate TextClass_Widget_Subhead style.");
