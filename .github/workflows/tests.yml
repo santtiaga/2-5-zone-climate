@@ -58,6 +58,8 @@ jobs:
         run: python tests/test_decode_ramses_compact_resource_ids.py
       - name: Run RAMSES bitmap resource identity tests
         run: python tests/test_decode_ramses_bitmap_resource_ids.py
+      - name: Run RAMSES ARGB1555 bitmap decoder tests
+        run: python tests/test_decode_ramses_27_bitmaps.py
       - name: Run RAMSES .res.ids sidecar inspector tests
         run: python tests/test_inspect_ramses_res_ids.py
       - name: Run focused payload extractor tests
