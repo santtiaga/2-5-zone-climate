@@ -18,7 +18,7 @@ The DIDUI BMW registry set contains:
 - `colorregistry.ptc`: 948 color definitions, no per-record `colorMode` field;
 - eight mode-specific files — `Adaptive`, `Artmode_01`, `Efficiency`, `Joy`, `MPA`, `Relax`, `Silent`, `Sport` — each containing 610 color definitions, and every parsed definition carries the matching `colorMode` string.
 
-The generic base file does **not** define `Content_Panel_P1/P2/P3` or `Content_Background_B1..B6`. Those required keys are defined by the mode-specific files. The base file does contain:
+The generic base file does **not** define `Content_Panel_P1/P2/P3` or `Content_Background_B1..B6`. Those required keys are defined by the mode-specific files. All 610 records in each mode-specific file carry a `colorMode` string matching the file's suffix. This establishes tagged palette variants, but it does not establish which colorMode a particular head unit has selected at runtime. The Color Registry Inspector client transports `colorMode` with edited records, but its source does not contain the vehicle's active-mode selection logic. Treat `Adaptive` as one fully resolved reference palette, not as a proven universal default. The base file does contain:
 - `Content_Primary_Grey = 0x3E454CFF` (`#3E454C`);
 - `Content_Global_Shadow = 0x000000FF` (`#000000`).
 
