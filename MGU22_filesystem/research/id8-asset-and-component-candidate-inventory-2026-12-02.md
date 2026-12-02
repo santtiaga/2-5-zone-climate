@@ -320,3 +320,12 @@ The committed `ivi_fs` tree contains 12,682 entries, including 905 PBWs, 403 PBA
 The visible `common/id8/assetDB` subtree has 121 entries and is a limited package slice: EEW contains ten named icon packages (BatteryStatus, Colored, ContactReplacementInitials, Favorite, NetworkStatus, NorthindicatorDirection/Perspective, QQAddFav, TrafficInfo, twoIconStack) plus other widget packages; a separate `icon_dummy` package is present. The generic `icon_Fan`, `icon_Fan_filled` and `icon_Fan_Small` packages are absent from this particular `ivi_fs` AssetDB subtree and remain sourced to the separately recovered package archive/source root. Do not merge these source slices or treat their counts as one corpus.
 
 **Join consequence:** the current committed `ivi_fs` LFS pointers cannot close the 32-bit PBA FID → package-local 128-bit bitmap ID mapping. The SelectionBar state conclusion remains unchanged: no authored alternate/selected icon parameter was found across 72 regular SelectionBar instances.
+
+
+## Color-registry subsystem inventory and SelectionBar provider boundary — pass 19 (2026-12-02)
+
+See [color-registry subsystems and SelectionBar provider boundary](id8-color-registry-subsystems-and-selectionbar-provider-boundary-2026-12-02.md).
+
+The committed `ivi_fs` tree separates HMI widget registries (`system_colorregistry.pbc`, `VEHICLE_CARPAINT_colorregistry.pbc`) from DIDUI theme/mode registries (`colorregistry.ptc`, `colorregistry_Adaptive.ptc`, `colorregistry_Artmode_01.ptc`, `colorregistry_Efficiency.ptc`, `colorregistry_Joy.ptc`, `colorregistry_MPA.ptc`, `colorregistry_Relax.ptc`, `colorregistry_Silent.ptc`, `colorregistry_Sport.ptc`). Similar PTC registry roots exist under `bmwm`, `rr` and `guidingui`. Do not assume the DIDUI PTC family provides the HMI SelectionBar color import.
+
+Additional leads: HMI/DIDUI/GuidingUI `common/webserver/colorRegistry` resource trees and package metadata for `libde.bmw.infotainment.colorregistryupdateservice.stub.someip3`. These paths establish the presence of a color-registry web resource and update-service stub, not their API or relationship to HMI text classes. Native SelectionBar/MenuBar PBWs and ImportTextClass are independently present under `hmi/data/ro/common/id8/widget`; the concrete Selectionbar-primary provider remains unresolved.
