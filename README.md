@@ -470,3 +470,10 @@ The common widget library exposes different internal app page shells rather than
 PanelBackground is a parameterized asset surface with independent dimensions, corners, edge-only mode, background opacity, navigation/second-level states and five independent shadow regions. ImportPanels couples visibility/opacity to content and container state and puts the panel in its own dynamic render pass. StageBackground is a separate shared environment asset (id8_Background_Stage) with StageType/Visible/SpotBrightness controls. The report details these layers, source hashes and unresolved panel-type-to-asset joins.
 
 See [internal application page shells, panel, stage and popup architecture](docs/oem-id8-internal-app-page-shells-panel-stage-and-popup-architecture-2026-12-02.md).
+
+
+## MGU22 application panel and StageBackground shader assets
+
+The new asset-level pass decoded the actual `WIDGET_PANEL_BASIC`, `WIDGET_PANEL_POPUP` and `WIDGET_BACKGROUND` packages. The basic app panel is a three-channel RGB material mask composed with three external color inputs, a 32×32 single-channel noise resource and separate geometry passes for corners, edges, shadows and navigation-selection shadow. The popup uses a different panel face material and a four-texture edge composition shader. The StageBackground is a separate full-screen quad with independent gradient, glow, home-spot and player-list-spot branches; it is not the page panel.
+
+Mesh geometry counts, bitmap dimensions, shader equations, source hashes and unresolved Content/theme joins are documented in [application panel and StageBackground geometry and shaders](docs/oem-id8-app-panel-assets-stage-background-geometry-and-shaders-2026-12-02.md). A channel-separated visual reference sheet is included with the research artifacts.
