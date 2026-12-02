@@ -71,3 +71,5 @@ These notes distinguish confirmed string-level observations from interpretations
 - [Embedded apps: vehicle settings, My Modes and lighting](research/id8-embedded-apps-settings-mymodes-lighting-2026-12-02.md) — surveyed 70 applet PBAs and mapped shared settings, tile, mode-artwork and spatial-light screen patterns.
 - [Tile, ambient-light and spatial widgets](research/id8-tile-ambientlight-spatial-widgets-2026-12-02.md) — decoded eight common PBW definitions, including 3D tiles, My Modes tiles, color cards, ambient/Flexlight previews, spotlight controls and tile sliders.
 - [Lighting icon resource joins](research/id8-lighting-icon-resource-joins-2026-12-02.md) — exact RES/IDS IDs for AmbientLight, InteriorLighting and FlexLight icon variants; records missing ColorCard/preview delivery coverage without overclaiming.
+
+- [Ambient-colour, tile and spatial-control contracts](research/id8-ambient-color-tile-and-spatial-control-contracts-2026-12-02.md) — detailed palette/channel bindings, missing delivery coverage, 3-slot tile and compound slider contracts, and row/seat/tier spotlight coordinate families.
