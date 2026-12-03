@@ -46,3 +46,17 @@ This keeps the registries separate and preserves provenance. No registry has bee
 ## Evidence boundary
 
 The additional registry filenames are confirmed by the filesystem tree. Their payload contents, token membership, and runtime precedence remain unverified until the export workflow completes and the artifact is inspected.
+
+## Cross-check against the decoded HMI system registry and the hydrated DIDUI PTC export
+
+A separate full-archive audit decoded the HMI `system_colorregistry.pbc` (253-byte payload). It contains only ten generic system colors: BLACK, BLACK_TRANSLUCENT, BLUE, GREEN, RED, WHITE, YELLOW and GRAY25/50/75. Its serialized values are recorded in `id8-cross-applet-resource-fid-distribution-and-system-palette-audit-2026-12-02.md`; the byte order is not normalized to CSS. This registry is therefore not the missing semantic Panel/Functionbar palette.
+
+The hydrated DIDUI BMW `colorregistry.ptc` is a different registry family (948 entries, source SHA-256 `6f6988c65373cf1520a80231f2c15c088d6f315815478a6a6a2b71df5a5bca90`). The extracted token export and the artifact's `COLORREGISTRY_STRINGS.txt` did not contain the exact Functionbar keys `Content_Panel_P1_V4`, `Content_Panel_P2_V4`, `Content_Panel_P3_V4`, `Content_Panel_Edge_E1_V4`, `Content_Panel_Edge_E3_V4`, `Content_Panel_Triangle_T1_V4`, `Content_Panel_Triangle_T2_V4`, or `Content_Global_Shadow_V4`. Similar semantic names are not valid replacements.
+
+### Registry conclusion
+
+- **Confirmed:** the HMI system PBC is a small generic palette; the inspected DIDUI PTC export is a separate 948-entry registry; the Functionbar PBW binds its shader uniforms to the exact V4 keys listed above.
+- **Not resolved:** which runtime registry/provider supplies those V4 keys and their RGBA values. The HMI SelectionBar external-color provider is also still missing.
+- **Do not implement:** do not map the V4 tokens to `Content_Primary_Grey`, `Content_Global_Shadow`, `ID8_2_*` entries, or the generic PBC colors by name similarity.
+
+This narrows the next search to the actual V4 provider/version, generated runtime resource definition, or the ColorRegistry web/update-service data path. The current evidence does not justify a guessed color palette.
