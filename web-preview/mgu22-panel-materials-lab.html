@@ -33,7 +33,7 @@
 <body>
   <header>
     <h1>MGU22 · ID8 panel material lab</h1>
-    <p>Research-only WebGL preview of the three independent OEM panel material families. The canvases use decoded MGU22 masks, original vertex/fragment shaders and source mesh attributes.</p>
+    <p>Research-only WebGL preview of the three independent OEM panel material families. The canvases use decoded MGU22 RGB masks, original vertex/fragment shaders and the source main-surface mesh vertex arrays. Auxiliary corner, edge, menubar and shadow meshes are not yet composited.</p>
     <div class="note">
       This is a material test, not the Native Shell. PanelBasic and SelectionBar dimensions below are preview inputs, not verified runtime defaults. Functionbar dimensions are the decoded PBW defaults. Runtime global geometry values still need a read from ConstRegistry.
     </div>
@@ -82,11 +82,11 @@
     </article>
     <article>
       <h2>Functionbar</h2>
-      <div class="subtitle">Two RGB mask layers + shader-generated noise · fx_panels</div>
+      <div class="subtitle">Two panel layers in OEM shader · fx_panels</div>
       <canvas id="functionbar" width="900" height="120"></canvas>
       <div class="swatches" id="function-swatches"></div>
-      <div class="meta">Decoded PBW defaults: OffsetX 132, SizeX 605, SizeZ 60, ContainerActive 1. Two adjacent panel quads and two mask inputs are retained.</div>
-      <div class="tokens">tex_panel_bitmap · WI_Texture2d1_bitmap · separate corner, edge, triangle and shadow-ear materials</div>
+      <div class="meta">Decoded PBW defaults: OffsetX 132, SizeX 605, SizeZ 60, ContainerActive 1. The source two-quad mesh is loaded; this isolated pass shows the first level only. Both sampler slots currently use the base mask pending a confirmed scene texture join.</div>
+      <div class="tokens">tex_panel_bitmap · second-level mask binding pending · separate corner, edge, triangle and shadow-ear materials</div>
     </article>
   </main>
   <div id="status">Loading OEM panel resources…</div>
