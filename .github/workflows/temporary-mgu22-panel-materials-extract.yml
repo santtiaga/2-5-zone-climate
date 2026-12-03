@@ -199,6 +199,104 @@ jobs:
             python3 tools/inspect_mgu_pbw_logic_graph.py "$f" --summary | head -n 260
           done
 
+      - name: Parse exact panel color values and PBW parameter records
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="MGU22_filesystem/extracted"
+          python3 - <<'PY'
+          import pathlib,re
+          roots=[
+            pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui"),
+            pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui"),
+          ]
+          wanted=re.compile(r"Content_Panel|Content_Global_Shadow|Selectionbar|SelectionBar|Content_.*Shadow",re.I)
+          start=re.compile(r"colorDefinition\s*\{")
+          for root in roots:
+              if not root.exists(): continue
+              files=sorted(root.rglob("colorregistry*.ptc"))
+              print("\nROOT",root,"REGISTRY_FILES",len(files))
+              for p in files:
+                  raw=p.read_text(errors="replace")
+                  chunks=start.split(raw)
+                  matches=[]
+                  for chunk in chunks[1:]:
+                      km=re.search(r'valueString:\s*"([^"]+)"',chunk)
+                      tm=re.search(r"type:\s*([^\r\n]+)",chunk)
+                      cm=re.search(r"Color:\s*(\d+)",chunk)
+                      if not km or not cm: continue
+                      name=km.group(1)
+                      if not wanted.search(name): continue
+                      value=int(cm.group(1))
+                      matches.append((name,tm.group(1).strip() if tm else "?",value,
+                          "0x%08X"%value,tuple((value>>shift)&255 for shift in (24,16,8,0))))
+                  if matches:
+                      print("\nREGISTRY",p,"matched",len(matches))
+                      for row in matches: print(*row,sep=" | ")
+          PY
+          echo "===== GENERIC PBW PARAMETER RECORDS ====="
+          python3 - <<'PY'
+          import pathlib,struct
+          targets=("SizeX","SizeZ","CornerSizeZ","OffsetX","Opacity","CornerLeft","CornerRight",
+                   "ShadowWidth","NavigationTransparency","ContainerActive","SecondLevel",
+                   "ShadowLeft","ShadowRight","Composition","Width","Height")
+          def varint(b,p):
+              v=s=0
+              while p<len(b) and s<=70:
+                  x=b[p];p+=1;v|=(x&127)<<s
+                  if x<128:return v,p
+                  s+=7
+              raise ValueError()
+          def fields(b):
+              p=0;out=[]
+              while p<len(b):
+                  tag,p=varint(b,p);n,w=tag>>3,tag&7
+                  if not n: raise ValueError()
+                  if w==0:v,p=varint(b,p)
+                  elif w==1:v=b[p:p+8];p+=8
+                  elif w==2:
+                      z,p=varint(b,p);v=b[p:p+z];p+=z
+                  elif w==5:v=b[p:p+4];p+=4
+                  else: raise ValueError()
+                  out.append((n,w,v))
+              return out
+          def walk(b,path,depth=0):
+              if depth>9:return
+              try: fs=fields(b)
+              except Exception:return
+              direct=[];scalars=[];children=[]
+              for n,w,v in fs:
+                  if w==2:
+                      try:
+                          s=v.decode("ascii")
+                          if s and all(c.isprintable() or c in "\r\n\t" for c in s): direct.append(s)
+                          else: children.append((n,v))
+                      except UnicodeDecodeError: children.append((n,v))
+                  elif w==5: scalars.append((n,"f32",struct.unpack("<f",v)[0]))
+                  elif w==1: scalars.append((n,"f64",struct.unpack("<d",v)[0]))
+                  elif w==0: scalars.append((n,"u",v))
+              alltext=list(direct)
+              childdata=[]
+              for n,v in children:
+                  sub=walk(v,path+f".{n}",depth+1)
+                  alltext.extend(sub[0]);childdata.append((n,sub))
+              if any(any(t in s for t in targets) for s in alltext):
+                  if direct or scalars:
+                      print("NODE",path,"TEXT",repr(direct),"SCALARS",scalars)
+              return alltext,childdata
+          base=pathlib.Path("MGU22_filesystem/extracted")
+          files=[
+            base/"swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_basic/widget.pbw",
+            base/"swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_selectionbar/widget.pbw",
+            base/"swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_functionbar/widget.pbw",
+            base/"ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/PanelBackground.pbw",
+          ]
+          for p in files:
+              if p.exists():
+                  print("\nPBW",p)
+                  walk(p.read_bytes(),"root")
+          PY
+
       - name: Package source files and decode mesh and bitmap resources
         shell: bash
         run: |
