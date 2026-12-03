@@ -1,0 +1,49 @@
+name: Copy research OEM panel assets to browser material lab
+
+on:
+  push:
+    branches:
+      - work/mgu22-native-climate-shell
+    paths:
+      - .github/workflows/copy-panel-materials-assets.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  copy-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Native Shell work branch
+        uses: actions/checkout@v4
+        with:
+          ref: work/mgu22-native-climate-shell
+          persist-credentials: true
+
+      - name: Checkout verified research assets
+        uses: actions/checkout@v4
+        with:
+          repository: santtiaga/2-5-zone-climate
+          ref: research/mgu22-resource-id-joins
+          path: research-assets
+          lfs: false
+
+      - name: Copy decoded OEM textures, shaders and geometry
+        run: |
+          set -euo pipefail
+          mkdir -p web-preview/assets
+          cp -a research-assets/research/assets/id8-panel-materials web-preview/assets/
+
+      - name: Commit browser-lab assets
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web-preview/assets/id8-panel-materials
+          if git diff --cached --quiet; then
+            echo "Assets already current"
+          else
+            git commit -m "Add OEM ID8 panel material lab assets"
+            git push origin HEAD:work/mgu22-native-climate-shell
+          fi
