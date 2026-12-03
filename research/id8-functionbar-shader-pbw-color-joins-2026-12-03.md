@@ -88,3 +88,10 @@ Keep Functionbar distinct from Toolbelt and Toolbelt 8.2. The real app chrome us
 ## Next research step
 
 Find the matching Color Registry delivery/version or alternate registry resource that defines the exact V4 keys and values. Then reconstruct the panel shader using those values and the decoded mask channels. In parallel, map mesh vertex data and widget PBW layout parameters to normalized browser geometry. Until the color values are recovered, treat any visual color approximation as provisional.
+
+
+## Decoded mesh geometry cross-check
+
+The Functionbar mesh manifest and decoded `a_Position` arrays were checked independently. The main panel shape is a unit-height strip with two adjacent unit-width quads (local X 0–2, Z 0–1); runtime `SizeX`/offset uniforms and the PBW scene transform determine its actual width. The edge mesh is split into repeated narrow strips spanning local X approximately 0–7 and Z 0–1. Navigation triangles are separate top and bottom shapes with local extents 0–2 on X and Z. The left shadow-ear mesh has explicit local extents X -311–0 and Z 0–542, which confirms it is a distinct geometry element rather than a CSS border-radius shadow. Second-level and left-shadow body meshes are normalized 0–1 quads and are scaled by their runtime transforms.
+
+These are local mesh-space bounds, not screen pixel dimensions. They support a renderer built from independently positioned layers and rule out a single CSS card with a generic box-shadow.
