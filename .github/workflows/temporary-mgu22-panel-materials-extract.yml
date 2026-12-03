@@ -1,4 +1,5 @@
 name: Temporary MGU22 panel materials and ColorRegistry extraction
+# Triggered for verified geometry decode from the hydrated OEM panel LFS payloads.
 
 on:
   push:
