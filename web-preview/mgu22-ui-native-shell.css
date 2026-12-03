@@ -138,3 +138,13 @@ button,input,select{font:inherit}
   position:absolute;inset:0;z-index:0;display:block;
   width:100%;height:100%;pointer-events:none;
 }
+
+
+/* SelectionBar uses its own tile mask/noise/shader material, independent from
+   PanelBasic. Existing button states remain driven by the PBW-derived controls. */
+.appnav{isolation:isolate;background:transparent}
+.appnav button{z-index:1}
+.appnav>.mgu22-selectionbar-material{
+  position:absolute;inset:0;z-index:0;display:block;
+  width:100%;height:100%;pointer-events:none;
+}
