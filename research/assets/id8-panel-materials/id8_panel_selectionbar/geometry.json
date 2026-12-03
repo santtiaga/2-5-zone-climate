@@ -1,0 +1,787 @@
+{
+  "delivery": "id8_panel_selectionbar",
+  "attributes": [
+    {
+      "mesh": "meshes/ECB98BD6DD83855AshadowShape.ctm",
+      "name": "a_Color",
+      "type": "Vector4fArray",
+      "count": "4",
+      "data": [
+        [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/ECB98BD6DD83855AshadowShape.ctm",
+      "name": "a_Position",
+      "type": "Vector3fArray",
+      "count": "4",
+      "data": [
+        [
+          -0.000518798828125,
+          -1.1102230246251565e-16,
+          1.0001220703125
+        ],
+        [
+          0.999481201171875,
+          -1.1102230246251565e-16,
+          1.0001220703125
+        ],
+        [
+          0.999481201171875,
+          1.1102230246251565e-16,
+          0.0001220703125
+        ],
+        [
+          -0.000518798828125,
+          1.1102230246251565e-16,
+          0.0001220703125
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/ECB98BD6DD83855AshadowShape.ctm",
+      "name": "a_TextureCoordinate",
+      "type": "Vector2fArray",
+      "count": "4",
+      "data": [
+        [
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/ECB98BD6DD83855AshadowShape.ctm",
+      "name": "indexArray",
+      "type": "UInt16Array",
+      "count": "2",
+      "data": [
+        0,
+        1,
+        3,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "mesh": "meshes/985826E89AEAF35BselectionbarShape.ctm",
+      "name": "a_Color",
+      "type": "Vector4fArray",
+      "count": "4",
+      "data": [
+        [
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/985826E89AEAF35BselectionbarShape.ctm",
+      "name": "a_Position",
+      "type": "Vector3fArray",
+      "count": "4",
+      "data": [
+        [
+          1.0,
+          -3.8743019104003906e-07,
+          0.9999997615814209
+        ],
+        [
+          0.0,
+          -3.8743019104003906e-07,
+          0.9999997615814209
+        ],
+        [
+          0.0,
+          3.8743019104003906e-07,
+          3.5762786865234375e-07
+        ],
+        [
+          1.0,
+          3.8743019104003906e-07,
+          3.5762786865234375e-07
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/985826E89AEAF35BselectionbarShape.ctm",
+      "name": "a_TextureCoordinate",
+      "type": "Vector2fArray",
+      "count": "4",
+      "data": [
+        [
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/985826E89AEAF35BselectionbarShape.ctm",
+      "name": "indexArray",
+      "type": "UInt16Array",
+      "count": "2",
+      "data": [
+        0,
+        1,
+        3,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "mesh": "meshes/DEC53CA8EDA71C6DselectionbarMenubarShape.ctm",
+      "name": "a_Color",
+      "type": "Vector4fArray",
+      "count": "4",
+      "data": [
+        [
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/DEC53CA8EDA71C6DselectionbarMenubarShape.ctm",
+      "name": "a_Position",
+      "type": "Vector3fArray",
+      "count": "4",
+      "data": [
+        [
+          1.0,
+          -3.8743019104003906e-07,
+          0.9999997615814209
+        ],
+        [
+          0.0,
+          -3.8743019104003906e-07,
+          0.9999997615814209
+        ],
+        [
+          0.0,
+          3.8743019104003906e-07,
+          3.5762786865234375e-07
+        ],
+        [
+          1.0,
+          3.8743019104003906e-07,
+          3.5762786865234375e-07
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/DEC53CA8EDA71C6DselectionbarMenubarShape.ctm",
+      "name": "a_TextureCoordinate",
+      "type": "Vector2fArray",
+      "count": "4",
+      "data": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/DEC53CA8EDA71C6DselectionbarMenubarShape.ctm",
+      "name": "indexArray",
+      "type": "UInt16Array",
+      "count": "2",
+      "data": [
+        0,
+        1,
+        3,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "mesh": "meshes/F3EAEE1C1E0E75CCtriangleShape.ctm",
+      "name": "a_Color",
+      "type": "Vector4fArray",
+      "count": "7",
+      "data": [
+        [
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/F3EAEE1C1E0E75CCtriangleShape.ctm",
+      "name": "a_Position",
+      "type": "Vector3fArray",
+      "count": "7",
+      "data": [
+        [
+          -1.0,
+          -1.1102230246251565e-16,
+          1.0
+        ],
+        [
+          1.0,
+          -1.1102230246251565e-16,
+          -1.0
+        ],
+        [
+          0.0,
+          6.666578767065381e-17,
+          -0.9999237060546875
+        ],
+        [
+          -1.0,
+          2.230927287879197e-17,
+          0.0
+        ],
+        [
+          -1.0,
+          2.230927287879197e-17,
+          0.0
+        ],
+        [
+          0.0,
+          6.666578767065381e-17,
+          -0.9999237060546875
+        ],
+        [
+          -1.0,
+          1.1102230246251565e-16,
+          -1.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/F3EAEE1C1E0E75CCtriangleShape.ctm",
+      "name": "a_TextureCoordinate",
+      "type": "Vector2fArray",
+      "count": "7",
+      "data": [
+        [
+          1.005043387413025,
+          -0.14480945467948914
+        ],
+        [
+          0.6177623271942139,
+          1.0
+        ],
+        [
+          0.5116810202598572,
+          1.0
+        ],
+        [
+          0.0,
+          0.5826054811477661
+        ],
+        [
+          0.0,
+          0.5826054811477661
+        ],
+        [
+          0.5116810202598572,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/F3EAEE1C1E0E75CCtriangleShape.ctm",
+      "name": "indexArray",
+      "type": "UInt16Array",
+      "count": "3",
+      "data": [
+        0,
+        1,
+        3,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "mesh": "meshes/8E0004D42E8A70C0triangleMenubarShape.ctm",
+      "name": "a_Color",
+      "type": "Vector4fArray",
+      "count": "7",
+      "data": [
+        [
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/8E0004D42E8A70C0triangleMenubarShape.ctm",
+      "name": "a_Position",
+      "type": "Vector3fArray",
+      "count": "7",
+      "data": [
+        [
+          -1.0,
+          -1.1102230246251565e-16,
+          1.0
+        ],
+        [
+          1.0,
+          -1.1102230246251565e-16,
+          -1.0
+        ],
+        [
+          0.0,
+          6.666578767065381e-17,
+          -0.9999237060546875
+        ],
+        [
+          -1.0,
+          2.230927287879197e-17,
+          0.0
+        ],
+        [
+          -1.0,
+          2.230927287879197e-17,
+          0.0
+        ],
+        [
+          0.0,
+          6.666578767065381e-17,
+          -0.9999237060546875
+        ],
+        [
+          -1.0,
+          1.1102230246251565e-16,
+          -1.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/8E0004D42E8A70C0triangleMenubarShape.ctm",
+      "name": "a_TextureCoordinate",
+      "type": "Vector2fArray",
+      "count": "7",
+      "data": [
+        [
+          1.005043387413025,
+          -0.14480945467948914
+        ],
+        [
+          0.6177623271942139,
+          1.0
+        ],
+        [
+          0.5116810202598572,
+          1.0
+        ],
+        [
+          0.0,
+          0.5826054811477661
+        ],
+        [
+          0.0,
+          0.5826054811477661
+        ],
+        [
+          0.5116810202598572,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/8E0004D42E8A70C0triangleMenubarShape.ctm",
+      "name": "indexArray",
+      "type": "UInt16Array",
+      "count": "3",
+      "data": [
+        0,
+        1,
+        3,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "mesh": "meshes/A459D9243965C5E2edge_rightShape.ctm",
+      "name": "a_Color",
+      "type": "Vector4fArray",
+      "count": "4",
+      "data": [
+        [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/A459D9243965C5E2edge_rightShape.ctm",
+      "name": "a_Position",
+      "type": "Vector3fArray",
+      "count": "4",
+      "data": [
+        [
+          4.76837158203125e-07,
+          -1.1102230246251565e-16,
+          1.0
+        ],
+        [
+          3.000000476837158,
+          -1.1102230246251565e-16,
+          1.0
+        ],
+        [
+          3.000000476837158,
+          1.1102230246251565e-16,
+          0.0
+        ],
+        [
+          4.76837158203125e-07,
+          1.1102230246251565e-16,
+          0.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/A459D9243965C5E2edge_rightShape.ctm",
+      "name": "a_TextureCoordinate",
+      "type": "Vector2fArray",
+      "count": "4",
+      "data": [
+        [
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/A459D9243965C5E2edge_rightShape.ctm",
+      "name": "indexArray",
+      "type": "UInt16Array",
+      "count": "2",
+      "data": [
+        0,
+        1,
+        3,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "mesh": "meshes/EFAA17714B03EA73shadow_edgeShape.ctm",
+      "name": "a_Color",
+      "type": "Vector4fArray",
+      "count": "4",
+      "data": [
+        [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/EFAA17714B03EA73shadow_edgeShape.ctm",
+      "name": "a_Position",
+      "type": "Vector3fArray",
+      "count": "4",
+      "data": [
+        [
+          0.0,
+          -1.1102230246251565e-16,
+          1.0
+        ],
+        [
+          50.0,
+          -1.1102230246251565e-16,
+          1.0
+        ],
+        [
+          50.0,
+          1.1102230246251565e-16,
+          0.0
+        ],
+        [
+          0.0,
+          1.1102230246251565e-16,
+          0.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/EFAA17714B03EA73shadow_edgeShape.ctm",
+      "name": "a_TextureCoordinate",
+      "type": "Vector2fArray",
+      "count": "4",
+      "data": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "mesh": "meshes/EFAA17714B03EA73shadow_edgeShape.ctm",
+      "name": "indexArray",
+      "type": "UInt16Array",
+      "count": "2",
+      "data": [
+        0,
+        1,
+        3,
+        1,
+        2,
+        3
+      ]
+    }
+  ]
+}
