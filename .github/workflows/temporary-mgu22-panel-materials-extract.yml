@@ -107,7 +107,7 @@ jobs:
             pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui"),
             pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui"),
           ]
-          wanted=re.compile(r"Content_Panel|Content_Global_Shadow|Selectionbar|SelectionBar|Content_.*Shadow",re.I)
+          wanted=re.compile(r"Content_Panel|Content_Triangle|Content_Global_Shadow|Selectionbar|SelectionBar|Content_.*Shadow",re.I)
           for root in roots:
               if not root.exists(): continue
               for p in sorted(root.rglob("colorregistry*.ptc")):
@@ -175,7 +175,7 @@ jobs:
             pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui"),
             pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui"),
           ]
-          wanted=re.compile(r"Content_Panel|Content_Global_Shadow|Selectionbar|SelectionBar|Content_.*Shadow",re.I)
+          wanted=re.compile(r"Content_Panel|Content_Triangle|Content_Global_Shadow|Selectionbar|SelectionBar|Content_.*Shadow",re.I)
           record_re=re.compile(r'colorDefinition\s*\{\s*key\s*\{\s*valueString:\s*"([^"]+)"\s*\}\s*type:\s*([^\r\n]+)\s*Color:\s*(\d+)',re.S)
           for root in roots:
               if not root.exists(): continue
@@ -210,7 +210,7 @@ jobs:
             pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui"),
             pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui"),
           ]
-          wanted=re.compile(r"Content_Panel|Content_Global_Shadow|Selectionbar|SelectionBar|Content_.*Shadow",re.I)
+          wanted=re.compile(r"Content_Panel|Content_Triangle|Content_Global_Shadow|Selectionbar|SelectionBar|Content_.*Shadow",re.I)
           start=re.compile(r"colorDefinition\s*\{")
           for root in roots:
               if not root.exists(): continue
@@ -261,7 +261,7 @@ jobs:
                   out.append((n,w,v))
               return out
           def walk(b,path,depth=0):
-              if depth>9:return
+              if depth>9:return [],[]
               try: fs=fields(b)
               except Exception:return
               direct=[];scalars=[];children=[]
