@@ -29,7 +29,7 @@ button,input,select{font:inherit}
 .brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.13em;text-transform:uppercase}
 .brand strong{display:block;margin-top:3px;color:var(--text);font-size:17px;font-weight:400;letter-spacing:0}
 .topmeta{margin-left:auto;color:var(--muted);font-size:9px;letter-spacing:.12em;text-transform:uppercase}
-.appnav{position:relative;z-index:2;display:flex;align-items:stretch;gap:0;min-height:64px;padding:0 clamp(12px,4.2vw,72px);overflow-x:auto;scrollbar-width:none;background:#111315;border-bottom:1px solid var(--line)}
+.appnav{position:relative;z-index:2;display:flex;align-items:stretch;gap:0;min-height:64px;padding:0 clamp(12px,4.2vw,72px);overflow-x:auto;scrollbar-width:none;background:#111315;border-top:1px solid var(--line)}
 .appnav::-webkit-scrollbar{display:none}
 .appnav button{position:relative;flex:0 0 auto;min-width:88px;padding:0 18px;border:0;background:transparent;color:var(--dim);font-size:12px;white-space:nowrap;cursor:pointer}
 .appnav button:hover{background:var(--state-hover);color:var(--text)}
