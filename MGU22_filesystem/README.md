@@ -102,3 +102,5 @@ These notes distinguish confirmed string-level observations from interpretations
 - [Git LFS artifact retrieval validation](../research/id8-lfs-artifact-retrieval-validation-2026-12-02.md) — confirms a successful selective LFS pull from GitHub Actions, records the retrievable icon-audit artifact and diagnoses the later packaging-only `DB` shell failure.
 
 - [Color-registry subsystems and SelectionBar provider boundary](research/id8-color-registry-subsystems-and-selectionbar-provider-boundary-2026-12-02.md) — separates HMI `.pbc` registries from DIDUI theme/mode `.ptc` registries, records ColorRegistry webapp/update-service path leads, and keeps the HMI SelectionBar external-color provider unresolved.
+
+- [ID8 running-application visual implementation specification](research/id8-running-app-visual-implementation-spec-2026-12-03.md) — turns the recovered StageBackground, PanelBackground, Titlebar, SelectionBar, Functionbar, icon, control and typography evidence into a layered Native Shell implementation contract, with confirmed/partial/hypothesis boundaries and a prioritized build order.
