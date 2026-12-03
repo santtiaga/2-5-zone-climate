@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           git lfs install
-          git lfs pull --include="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry*.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/shader/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/**/lib*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/lib*colorregistry*,MGU22_filesystem/extracted/ivi_fs/rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_basic/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_selectionbar/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_functionbar/**"
+          git lfs pull --include="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry*.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry*.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/shader/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/**/lib*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/lib*colorregistry*,MGU22_filesystem/extracted/ivi_fs/rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_basic/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_selectionbar/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_functionbar/**"
 
       - name: Inspect ColorRegistry runtime source and V4 token occurrences
         shell: bash
@@ -162,6 +162,41 @@ jobs:
             [[ -f "$f" ]] || continue
             echo "--- $f"
             cat "$f"
+          done
+
+      - name: Parse exact panel color values and PBW geometry logic
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="MGU22_filesystem/extracted"
+          python3 - <<'PY'
+          import pathlib,re
+          roots=[
+            pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui"),
+            pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui"),
+          ]
+          wanted=re.compile(r"Content_Panel|Content_Global_Shadow|Selectionbar|SelectionBar|Content_.*Shadow",re.I)
+          record_re=re.compile(r'colorDefinition\s*\{\s*key\s*\{\s*valueString:\s*"([^"]+)"\s*\}\s*type:\s*([^\r\n]+)\s*Color:\s*(\d+)',re.S)
+          for root in roots:
+              if not root.exists(): continue
+              for p in sorted(root.rglob("colorregistry*.ptc")):
+                  raw=p.read_text(errors="replace")
+                  matches=[]
+                  for m in record_re.finditer(raw):
+                      name,typ,dec=m.groups()
+                      if wanted.search(name):
+                          value=int(dec)
+                          matches.append((name,typ.strip(),value,"0x%08X"%value,
+                              tuple((value>>shift)&255 for shift in (24,16,8,0))))
+                  if matches:
+                      print("\nREGISTRY",p,"matched",len(matches))
+                      for row in matches: print(*row,sep=" | ")
+          PY
+          echo "===== PBW LOGIC GRAPH SUMMARY ====="
+          for name in id8_panel_basic id8_panel_selectionbar id8_panel_functionbar; do
+            f="$ROOT/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/$name/widget.pbw"
+            echo "--- $name"
+            python3 tools/inspect_mgu_pbw_logic_graph.py "$f" --summary | head -n 260
           done
 
       - name: Package source files and decode mesh and bitmap resources
