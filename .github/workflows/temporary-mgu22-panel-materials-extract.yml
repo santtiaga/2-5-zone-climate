@@ -303,24 +303,24 @@ jobs:
           terms=("Content_Panel","Content_Triangle","Global_Shadow","CornerSizeZ","SizeX","SizeZ",
                  "OffsetX","ShadowWidth","CornerLeft","CornerRight","u_Color","u_Size","Functionbar",
                  "SelectionBar","List_Panel")
-          def short(x):
-              if not isinstance(x,dict):return repr(x)
-              return {k:x.get(k) for k in ("kind","input_index","source_name","source_index",
-                                           "source_field_number","scalar_fields","strings") if k in x}
+          def show(inp):
+              k=inp.get("kind")
+              if k=="reference": return {"kind":k,"source":inp.get("source"),"link_flags":inp.get("link_flags")}
+              if k=="constant_or_literal": return {"kind":k,"strings":inp.get("strings"),"scalars":inp.get("scalar_fields")}
+              if k=="inline_node":
+                  n=inp.get("node",{})
+                  return {"kind":k,"node_type_id":n.get("node_type_id"),"ports":n.get("port_type_ids"),
+                          "inputs":[show(x) for x in n.get("inputs",[])]}
+              return inp
           for p in sorted(root.glob("*.json")):
               d=json.loads(p.read_text())
+              print("\n===== PBW GRAPH",p.name,"NODES",d.get("node_count"),"=====")
               for n in d.get("nodes",[]):
-                  inputs=n.get("inputs",[])
                   blob=json.dumps(n,ensure_ascii=False)
                   if not any(t in blob for t in terms):continue
-                  print("\nPBW",p.name,"NODE",n.get("index"),"OUT",n.get("output_name"),"TYPE",n.get("node_type_id"))
-                  for x in inputs:
-                      item=short(x)
-                      if x.get("kind")=="inline_node":
-                          sub=x.get("node",{})
-                          item["inline"]={"output_name":sub.get("output_name"),"node_type_id":sub.get("node_type_id"),
-                                          "inputs":[short(y) for y in sub.get("inputs",[])]}
-                      print(" ",item)
+                  print("NODE",n.get("index"),"OUT",n.get("output_name"),"TYPE",n.get("node_type_id"),"PORTS",n.get("port_type_ids"))
+                  for i,x in enumerate(n.get("inputs",[])):
+                      print(" ",i,show(x))
           PY
 
       - name: Parse exact panel color values and PBW parameter records
