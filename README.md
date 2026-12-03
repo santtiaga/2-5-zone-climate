@@ -214,3 +214,8 @@ New binary-analysis references:
 - `docs/oem-climate-applet-elf-scan-zero-hit.md` — records the limitations of the earlier filename-filtered scan; its zero-hit result did not establish that the applet was absent.
 - `docs/oem-climate-applet-hmi8-signatures.md` — raw ELF-magic scan of 3,087 files found all eight applet/bundle registration strings in `ivi_fs/rootfs/usr/bin/Hmi8`; implementation versus loader/registration role remains unresolved.
 
+
+
+## Panel mesh composition audit (2026-12-03)
+
+A source-geometry audit now records all seven decoded mesh resources for PanelBasic, SelectionBar and Functionbar, including exact mesh names, attributes and vertex/index counts. It confirms that the current Native Shell material passes cover only the base mesh (1/7) for PanelBasic and SelectionBar. Auxiliary effects must remain hidden until each mesh-to-effect-to-sampler join and composition order are confirmed. See [ID8 panel mesh composition audit](https://github.com/santtiaga/2-5-zone-climate/blob/research/mgu22-resource-id-joins/research/id8-panel-mesh-composition-audit-2026-12-03.md).
