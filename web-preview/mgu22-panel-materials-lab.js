@@ -12,6 +12,11 @@
     if (!r.ok) throw new Error(r.status + " " + path);
     return r.text();
   }
+  async function jsonFile(path) {
+    const r = await fetch(path);
+    if (!r.ok) throw new Error(r.status + " " + path);
+    return r.json();
+  }
   async function imageFile(path) {
     return new Promise((resolve, reject) => {
       const im = new Image();
@@ -67,38 +72,35 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
     return t;
   }
-  function buffers(gl, p, kind) {
-    const result = {};
-    const uv = [0,0, 1,0, 0,1, 1,1];
-    const pos = [0,0,0, 0,0,0, 0,0,0, 0,0,0];
-    const color = [0,0,0,1, 0,0,1,1, 0,1,0,1, 0,1,1,1];
-    const zero = [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0];
-    const oneU = [1,0, 1,0, 1,0, 1,0];
-    function attr(name, values, size) {
-      const loc = gl.getAttribLocation(p, name);
+  function meshBuffers(gl, p, geometry, meshHint) {
+    const mesh = geometry.attributes.find(a => a.mesh.includes(meshHint)).mesh;
+    const entries = geometry.attributes.filter(a => a.mesh === mesh);
+    const attrs = {};
+    let indices = [];
+    entries.forEach(a => {
+      if (a.name === "indexArray") { indices = a.data; return; }
+      const match = a.type.match(/Vector([234])fArray/);
+      if (!match) return;
+      const size = Number(match[1]);
+      const loc = gl.getAttribLocation(p, a.name);
       if (loc < 0) return;
       const b = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, b);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(values), gl.STATIC_DRAW);
-      result[name] = { b, loc, size };
-    }
-    attr("a_Position", pos, 3);
-    attr("a_TextureCoordinate", uv, 2);
-    attr("a_Color", color, 4);
-    if (kind === "functionbar") {
-      attr("a_TextureCoordinate1", uv, 2);
-      attr("a_TextureCoordinate2", oneU, 2);
-      attr("a_TextureCoordinate3", oneU, 2);
-      attr("a_Color_1", zero, 4);
-    }
-    return result;
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a.data.flat()), gl.STATIC_DRAW);
+      attrs[a.name] = { b, loc, size };
+    });
+    const indexBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+    return { attrs, indexBuffer, indexCount: indices.length };
   }
   function bindBuffers(gl, data) {
-    Object.values(data).forEach((a) => {
+    Object.values(data.attrs).forEach(a => {
       gl.bindBuffer(gl.ARRAY_BUFFER, a.b);
       gl.enableVertexAttribArray(a.loc);
       gl.vertexAttribPointer(a.loc, a.size, gl.FLOAT, false, 0, 0);
     });
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, data.indexBuffer);
   }
   function mat(width, height) {
     const sx = 1.6 / width, sy = 1.2 / height;
@@ -152,7 +154,7 @@
       set(gl,p,"u_opacity",gl.uniform1f,1); set(gl,p,"u_NavigationsTransparency",gl.uniform1f,0);
       set(gl,p,"u_ColorA",gl.uniform4fv,c.a); set(gl,p,"u_ColorB",gl.uniform4fv,c.b); set(gl,p,"u_ColorC",gl.uniform4fv,c.c);
     }
-    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    gl.drawElements(gl.TRIANGLES,resources[kind].buffers.indexCount,gl.UNSIGNED_SHORT,0);
   }
   function swatches() {
     const c = colors();
@@ -170,19 +172,19 @@
       .forEach(([out,input]) => { $(out).textContent=$(input).value; });
     swatches();
   }
-  async function init(kind, vertName, fragName, maskName, noise) {
+  async function init(kind, vertName, fragName, maskName, noise, meshHint) {
     const canvas=canvases[kind], gl=canvas.getContext("webgl",{alpha:true,antialias:true,premultipliedAlpha:false});
     if(!gl) throw new Error(kind+": WebGL unavailable");
     const dir=kind==="basic"?"id8_panel_basic":kind==="selection"?"id8_panel_selectionbar":"id8_panel_functionbar";
     const base=ROOT+"/"+dir;
-    const loaded=await Promise.all([textFile(base+"/shaders/"+vertName),textFile(base+"/shaders/"+fragName),imageFile(base+"/bitmaps/"+maskName)]);
+    const loaded=await Promise.all([textFile(base+"/shaders/"+vertName),textFile(base+"/shaders/"+fragName),imageFile(base+"/bitmaps/"+maskName),jsonFile(base+"/geometry.json")]);
     const p=program(gl,loaded[0],loaded[1],kind);
     let noiseTexture;
     if(noise.raw) noiseTexture=rawTexture(gl,await bytesFile(base+"/bitmaps/"+noise.path),noise.width,noise.height);
     else noiseTexture=texture(gl,await imageFile(base+"/bitmaps/"+noise.path),true);
     const mask=texture(gl,loaded[2],kind!=="functionbar");
     programs[kind]=p;
-    resources[kind]={gl,mask,noise:noiseTexture,buffers:buffers(gl,p,kind),mask0:mask,mask1:mask};
+    resources[kind]={gl,mask,noise:noiseTexture,buffers:meshBuffers(gl,p,loaded[3],meshHint),mask0:mask,mask1:mask};
   }
   async function start() {
     try {
@@ -190,9 +192,9 @@
       const r=await fetch(ROOT+"/palette.json"); if(!r.ok) throw new Error("Palette "+r.status);
       palette=await r.json();
       await Promise.all([
-        init("basic","fx_panel.vert","fx_panel.frag","tex_panel_bitmap.png",{raw:true,path:"tex_panelNoise_bitmap.raw",width:32,height:32}),
-        init("selection","fx_tile.vert","fx_tile.frag","tex_tile_bitmap.png",{raw:false,path:"tex_noise_tile_bitmap.png"}),
-        init("functionbar","fx_panels.vert","fx_panels.frag","tex_panel_bitmap.png",{raw:false,path:"tex_panel_bitmap.png"})
+        init("basic","fx_panel.vert","fx_panel.frag","tex_panel_bitmap.png",{raw:true,path:"tex_panelNoise_bitmap.raw",width:32,height:32},"panelShape"),
+        init("selection","fx_tile.vert","fx_tile.frag","tex_tile_bitmap.png",{raw:false,path:"tex_noise_tile_bitmap.png"},"selectionbarShape"),
+        init("functionbar","fx_panels.vert","fx_panels.frag","tex_panel_bitmap.png",{raw:false,path:"tex_panel_bitmap.png"},"panelsShape")
       ]);
       ["panel-x","panel-z","selection-x","selection-z","color-mode"].forEach(id=>{
         $(id).addEventListener("input",drawAll); $(id).addEventListener("change",drawAll);
