@@ -128,3 +128,13 @@ button,input,select{font:inherit}
  .footer{align-items:flex-start;flex-direction:column;justify-content:center;gap:5px;padding-top:9px;padding-bottom:9px}
  .equalizer{gap:5px}
 }
+
+
+/* Source-backed PanelBasic material canvas. Its mask/noise/shader and base
+   panel mesh come from the decoded ID8 delivery; HTML content stays above it. */
+.workspace{isolation:isolate}
+.workspace>.pane{position:relative;z-index:1}
+.workspace>.mgu22-panelbasic-material{
+  position:absolute;inset:0;z-index:0;display:block;
+  width:100%;height:100%;pointer-events:none;
+}
