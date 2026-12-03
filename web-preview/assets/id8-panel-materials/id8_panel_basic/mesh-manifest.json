@@ -1,0 +1,269 @@
+{
+  "source": "meshes.res",
+  "version": "[RamsesVersion:27.0.140]",
+  "resource_type": 57,
+  "descriptor_index_offset": 5157,
+  "main_toc_count": 32,
+  "descriptor_count": 32,
+  "unique_decoded_attributes": [
+    {
+      "descriptor_index": 17,
+      "data_hash": "cc60c2603901e056beea0864c5bc0b1d",
+      "kind": 1,
+      "raw_size": 96,
+      "sha256": "23ba5c602b17b1cca32207a8b02d42573e87ebb672947cfc03e09f0767ae82e7",
+      "raw_file": "arrays/descriptor_17_a_Position.raw"
+    },
+    {
+      "descriptor_index": 4,
+      "data_hash": "ec6d8615f66a2a2c2b1f1d3432c00515",
+      "kind": 1,
+      "raw_size": 64,
+      "sha256": "690b19fa6ef1d8de906eddda469c0aaf03d52a8ca1507e7dfa44bc5db158c584",
+      "raw_file": "arrays/descriptor_04_a_TextureCoordinate.raw"
+    },
+    {
+      "descriptor_index": 9,
+      "data_hash": "9bb7226d47f010e3071e6dabfdba9a18",
+      "kind": 1,
+      "raw_size": 64,
+      "sha256": "0a84a44a900d3699bdfac79d62a2e1b7da03546ece73c7874875ef60c6b5de96",
+      "raw_file": "arrays/descriptor_09_a_TextureCoordinate1.raw"
+    },
+    {
+      "descriptor_index": 23,
+      "data_hash": "1947526155bd5274885653c71165db29",
+      "kind": 2,
+      "raw_size": 24,
+      "sha256": "16f476f4bdce880f9bc73f3e583682fa2fe702862376338bb885abb4bd84325b",
+      "raw_file": "arrays/descriptor_23_indexArray.raw"
+    },
+    {
+      "descriptor_index": 7,
+      "data_hash": "2a813010303797f819398d8c57781717",
+      "kind": 1,
+      "raw_size": 128,
+      "sha256": "0d2c9fec83c07f57ef03f19a5dc2a71b88c7482054a4cb52c2933c069b334a7c",
+      "raw_file": "arrays/descriptor_07_a_Color.raw"
+    },
+    {
+      "descriptor_index": 8,
+      "data_hash": "1cef1cbe2e71329456d6d78053d61018",
+      "kind": 1,
+      "raw_size": 96,
+      "sha256": "a79df569212038ed5476f9659922fcb1d37e68f3409b8e16071e3b546768e9a6",
+      "raw_file": "arrays/descriptor_08_a_Position.raw"
+    },
+    {
+      "descriptor_index": 12,
+      "data_hash": "9818389fd7a6388c70e6e732f0bd901a",
+      "kind": 1,
+      "raw_size": 64,
+      "sha256": "68b3709eaea2b69a55ce54241e5a61d6baad2bd56541e0148092f2c8461ec19f",
+      "raw_file": "arrays/descriptor_12_a_TextureCoordinate.raw"
+    },
+    {
+      "descriptor_index": 5,
+      "data_hash": "c38a8b3d4bd3bce4f2e5722e37b3b215",
+      "kind": 1,
+      "raw_size": 64,
+      "sha256": "e79b2339ff197c32cd861ea32705d9e5c1d0ddf22bbcab9af9021915ede7769a",
+      "raw_file": "arrays/descriptor_05_a_TextureCoordinate1.raw"
+    },
+    {
+      "descriptor_index": 16,
+      "data_hash": "07a39a3c1125a1a6f05623055122991c",
+      "kind": 1,
+      "raw_size": 128,
+      "sha256": "a2a5af17c7d3987d90870f6820333aaccb40c0c1d39b365509950d9269888169",
+      "raw_file": "arrays/descriptor_16_a_Color.raw"
+    },
+    {
+      "descriptor_index": 1,
+      "data_hash": "7bbd323702d3da85f55e43cb687f7914",
+      "kind": 1,
+      "raw_size": 96,
+      "sha256": "30219c126438914ad199422ff3f8cd5eee406ec152e42c3dbacff58d2366bdcc",
+      "raw_file": "arrays/descriptor_01_a_Position.raw"
+    },
+    {
+      "descriptor_index": 11,
+      "data_hash": "23a38791c6ba2df28927c7da64de9f19",
+      "kind": 1,
+      "raw_size": 64,
+      "sha256": "0d9199a4229c3890d946044c2cf3930a5beffaa925b04fa9a5ed3ffa76b61199",
+      "raw_file": "arrays/descriptor_11_a_TextureCoordinate.raw"
+    },
+    {
+      "descriptor_index": 2,
+      "data_hash": "b5e53702d10ede4a1d266d2524a38814",
+      "kind": 1,
+      "raw_size": 64,
+      "sha256": "cf3453d4e9813582c9d7ec9c9f6b4a072f187cfc0c27790880c0bda559f7dbb5",
+      "raw_file": "arrays/descriptor_02_a_Color.raw"
+    },
+    {
+      "descriptor_index": 15,
+      "data_hash": "7d1dd6ad86d252b87cc4d266aaa4621b",
+      "kind": 1,
+      "raw_size": 48,
+      "sha256": "b37515b6f6ed69fc0528c6f95f49e23175cecb3db849c11f12deef88a5340766",
+      "raw_file": "arrays/descriptor_15_a_Position.raw"
+    },
+    {
+      "descriptor_index": 6,
+      "data_hash": "7c69f7d223a243ebe3929def597af415",
+      "kind": 1,
+      "raw_size": 32,
+      "sha256": "097af4d901f6e8ae8e60c2c49911924c93566877620ae41fe15c0639332a1b8d",
+      "raw_file": "arrays/descriptor_06_a_TextureCoordinate.raw"
+    },
+    {
+      "descriptor_index": 22,
+      "data_hash": "b669fe1b764e8eb066eb7f97b7364528",
+      "kind": 2,
+      "raw_size": 12,
+      "sha256": "ae26edf5b7e508054417825a08fc902b108bbdb0b12222426b53d55165b6ba81",
+      "raw_file": "arrays/descriptor_22_indexArray.raw"
+    },
+    {
+      "descriptor_index": 3,
+      "data_hash": "1a9d6dc88c91aaa196b5503875f6dc14",
+      "kind": 1,
+      "raw_size": 112,
+      "sha256": "3119ddd3593ba72b20fdc7832a941ecbdc332469a8f06043e7e82c327a26356f",
+      "raw_file": "arrays/descriptor_03_a_Color.raw"
+    },
+    {
+      "descriptor_index": 14,
+      "data_hash": "3f533043e8e33dab6c94362979fefe1a",
+      "kind": 1,
+      "raw_size": 84,
+      "sha256": "734fb1c663592d4e18f6517e7f374e33509387078b635f766d595b20c52507e3",
+      "raw_file": "arrays/descriptor_14_a_Position.raw"
+    },
+    {
+      "descriptor_index": 10,
+      "data_hash": "ada087eb7e969dfd67889865b37c2f19",
+      "kind": 1,
+      "raw_size": 56,
+      "sha256": "3bc67aed8f3ee0e7cb4de7b6ee080aa29b3c890c3e6429c663281a299bd31ddf",
+      "raw_file": "arrays/descriptor_10_a_TextureCoordinate.raw"
+    },
+    {
+      "descriptor_index": 21,
+      "data_hash": "055342648a8dfdde534186efeec6d320",
+      "kind": 2,
+      "raw_size": 18,
+      "sha256": "d348b8c95aed8926136a9ee8869a91c09f96370399ebcbfd9eb5bc1ee9af59b7",
+      "raw_file": "arrays/descriptor_21_indexArray.raw"
+    },
+    {
+      "descriptor_index": 18,
+      "data_hash": "7d7b2fc9a448ec8f4c6358712c49801e",
+      "kind": 1,
+      "raw_size": 112,
+      "sha256": "78deb97cd3761dad8cdbb7588af31dab50cf5d64ce2303c2864a6add6ae1f86c",
+      "raw_file": "arrays/descriptor_18_a_Color.raw"
+    },
+    {
+      "descriptor_index": 0,
+      "data_hash": "a9b7492d3a641090d855714e2bc6e213",
+      "kind": 1,
+      "raw_size": 56,
+      "sha256": "aac34bfd4ffcae6f0e7ffafcff1a5236d6e83246468ea2099c95df2cba5aa89a",
+      "raw_file": "arrays/descriptor_00_a_TextureCoordinate.raw"
+    },
+    {
+      "descriptor_index": 13,
+      "data_hash": "d014b7c03e0100fd2823febc7f46aa1a",
+      "kind": 1,
+      "raw_size": 256,
+      "sha256": "e75b0dab3ce870d616408eb48ffbed52c5ed865c8e18d77223f79960df1d41bc",
+      "raw_file": "arrays/descriptor_13_a_Color.raw"
+    },
+    {
+      "descriptor_index": 19,
+      "data_hash": "dcf8bc3d736e87fb901051b9df55a51e",
+      "kind": 1,
+      "raw_size": 192,
+      "sha256": "8390314021bc2538ef0b22db1cca1c6e5d482623d3b5d6ed1b2c5cd22d990512",
+      "raw_file": "arrays/descriptor_19_a_Position.raw"
+    },
+    {
+      "descriptor_index": 20,
+      "data_hash": "fb51772d879fbca0228ecf04de0ac31f",
+      "kind": 1,
+      "raw_size": 128,
+      "sha256": "4a2023fcc959dfbd5744302ab5ddb569066c5c03b268e1ff381b3075db9abd40",
+      "raw_file": "arrays/descriptor_20_a_TextureCoordinate.raw"
+    },
+    {
+      "descriptor_index": 24,
+      "data_hash": "f329d907b09fd82b8ac23a89aca4f72e",
+      "kind": 2,
+      "raw_size": 48,
+      "sha256": "13ecc22b0e6fb097364fa0578860fc1d5e36155800d6ecefc6d5043edc7c3a97",
+      "raw_file": "arrays/descriptor_24_indexArray.raw"
+    }
+  ],
+  "effects": [
+    {
+      "toc_index": 0,
+      "name": "fx_shadowselectionnavi",
+      "shader_resource_hash": "b8d559b5d8c7cbfdae0e84466052c26e",
+      "vertex_shader": "shaders/fx_shadowselectionnavi.vert",
+      "fragment_shader": "shaders/fx_shadowselectionnavi.frag",
+      "sha256": "11fa7164f78f91b47be0d4d8fb5abe880a3ff8863eecd8892804445dd9284ed8"
+    },
+    {
+      "toc_index": 1,
+      "name": "fx_panel_corner_bottom",
+      "shader_resource_hash": "82de0e9043b308d04cf051821a016461",
+      "vertex_shader": "shaders/fx_panel_corner_bottom.vert",
+      "fragment_shader": "shaders/fx_panel_corner_bottom.frag",
+      "sha256": "b35769748a065d900d108d711a6398748a86299d8e28cb2d0c12583359445af7"
+    },
+    {
+      "toc_index": 2,
+      "name": "fx_shadowmainmenu",
+      "shader_resource_hash": "c152bac40d6b9f4af02e62b3df17cb6c",
+      "vertex_shader": "shaders/fx_shadowmainmenu.vert",
+      "fragment_shader": "shaders/fx_shadowmainmenu.frag",
+      "sha256": "a0eae6752909500cf98a5ae90efdae6aa227dc84f17a422a4dadb9c312cf97ae"
+    },
+    {
+      "toc_index": 3,
+      "name": "fx_panel",
+      "shader_resource_hash": "6eeddca1c30270318bc37a56f6ea8464",
+      "vertex_shader": "shaders/fx_panel.vert",
+      "fragment_shader": "shaders/fx_panel.frag",
+      "sha256": "779842a2eb1b9fffc460c158f8796fb3d6fe91f82242bc1242b50698147fc2d4"
+    },
+    {
+      "toc_index": 4,
+      "name": "fx_edge",
+      "shader_resource_hash": "0464a47661dfa25b223726031b788b67",
+      "vertex_shader": "shaders/fx_edge.vert",
+      "fragment_shader": "shaders/fx_edge.frag",
+      "sha256": "dced60faafc66a922de31fd6935309f8028dd1844bb509fcc9df6ef8365863fe"
+    },
+    {
+      "toc_index": 5,
+      "name": "fx_Shadow",
+      "shader_resource_hash": "0cbc3d47a5cb58c53160714b3184c469",
+      "vertex_shader": "shaders/fx_Shadow.vert",
+      "fragment_shader": "shaders/fx_Shadow.frag",
+      "sha256": "b5f900d98d26993e762f509e51b35f50d0323bb601cb1401d674136a7ab85731"
+    },
+    {
+      "toc_index": 6,
+      "name": "fx_panel_corner_top",
+      "shader_resource_hash": "faaf82f543eff7efbbf93eab1b0b9b6d",
+      "vertex_shader": "shaders/fx_panel_corner_top.vert",
+      "fragment_shader": "shaders/fx_panel_corner_top.frag",
+      "sha256": "f5c17b2670125905a9a7b68e98a225ba52f8e2a4f0781b689efa8e59def289c5"
+    }
+  ],
+  "attribute_count": 29
+}

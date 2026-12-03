@@ -1,0 +1,189 @@
+{
+  "source": "meshes.res",
+  "version": "[RamsesVersion:27.0.140]",
+  "resource_type": 57,
+  "descriptor_index_offset": 4311,
+  "main_toc_count": 22,
+  "descriptor_count": 22,
+  "unique_decoded_attributes": [
+    {
+      "descriptor_index": 8,
+      "data_hash": "c11181404ac44d52a38ab6cee8bcfd1b",
+      "kind": 1,
+      "raw_size": 64,
+      "sha256": "5668c107dfa2a636ef664f6ff90c30f3e710ce76293dfb7ab12e4e37b9dc03d2",
+      "raw_file": "arrays/descriptor_08_a_Color.raw"
+    },
+    {
+      "descriptor_index": 3,
+      "data_hash": "3cf02db19274edf033bfc81ddd03da12",
+      "kind": 1,
+      "raw_size": 48,
+      "sha256": "12e2f9b57f56131f914ae2f97fd17bccfa113b093d16595cfe2017ca2c30dfb1",
+      "raw_file": "arrays/descriptor_03_a_Position.raw"
+    },
+    {
+      "descriptor_index": 0,
+      "data_hash": "6063e1a2faa09493fa029c4aa8c1a710",
+      "kind": 1,
+      "raw_size": 32,
+      "sha256": "b8fc5bdd8797cc5adc1f6bbfb148cb733803ff70bc9c23184551cbde5bf93c39",
+      "raw_file": "arrays/descriptor_00_a_TextureCoordinate.raw"
+    },
+    {
+      "descriptor_index": 14,
+      "data_hash": "b669fe1b764e8eb066eb7f97b7364528",
+      "kind": 2,
+      "raw_size": 12,
+      "sha256": "ae26edf5b7e508054417825a08fc902b108bbdb0b12222426b53d55165b6ba81",
+      "raw_file": "arrays/descriptor_14_indexArray.raw"
+    },
+    {
+      "descriptor_index": 7,
+      "data_hash": "d7c4b437d9125da5ed60a32fe9c9711b",
+      "kind": 1,
+      "raw_size": 64,
+      "sha256": "c50e1c2305224e6fb98dec9277d21241aa51a5d26619f5f7ecf676a09a4d7dcf",
+      "raw_file": "arrays/descriptor_07_a_Color.raw"
+    },
+    {
+      "descriptor_index": 5,
+      "data_hash": "95d700007ba66038ee92ea11e29dda14",
+      "kind": 1,
+      "raw_size": 48,
+      "sha256": "2984c3532cb5136d480508c4f58d5aa0d4dc51eba38398557e696fa50fdbfbec",
+      "raw_file": "arrays/descriptor_05_a_Position.raw"
+    },
+    {
+      "descriptor_index": 1,
+      "data_hash": "89a340a3ba25c4ca72124fb9cc42cd11",
+      "kind": 1,
+      "raw_size": 32,
+      "sha256": "854534a8dbc2aa431a189d2543383318e75ecbc71895e1bba07e62dcef498d09",
+      "raw_file": "arrays/descriptor_01_a_TextureCoordinate.raw"
+    },
+    {
+      "descriptor_index": 9,
+      "data_hash": "dc0653d500bc19f7a90b1ad4b984a51c",
+      "kind": 1,
+      "raw_size": 112,
+      "sha256": "b6652c0d7a744028956d0b624b5ec26c3cc5288c8019387ceac47258a2ce3171",
+      "raw_file": "arrays/descriptor_09_a_Color.raw"
+    },
+    {
+      "descriptor_index": 12,
+      "data_hash": "6036c0eb5041d2233bb025010e7b7b1f",
+      "kind": 1,
+      "raw_size": 84,
+      "sha256": "6a0db01439f9477d8ba059aab910c7607faa9da277e9ac5034b8058c70e12d94",
+      "raw_file": "arrays/descriptor_12_a_Position.raw"
+    },
+    {
+      "descriptor_index": 6,
+      "data_hash": "4abba3a31c46ba693c035e6752213818",
+      "kind": 1,
+      "raw_size": 56,
+      "sha256": "1f9355121aee59f7d03069ce3fb2910bc1e8db4ef5bf462672d62c0ca6b6fead",
+      "raw_file": "arrays/descriptor_06_a_TextureCoordinate.raw"
+    },
+    {
+      "descriptor_index": 13,
+      "data_hash": "e9f14181ad0d9950c3c4fdc4d4744a24",
+      "kind": 2,
+      "raw_size": 18,
+      "sha256": "f12543cafa40c739c2b203976e075ad09e5aad11cea8388ec084f6f1005a2c59",
+      "raw_file": "arrays/descriptor_13_indexArray.raw"
+    },
+    {
+      "descriptor_index": 10,
+      "data_hash": "5bc3a54bf684c7f9f315b7ee3cae361e",
+      "kind": 1,
+      "raw_size": 64,
+      "sha256": "d8a3dfa933c93513ee405bddf6168fd9fd05b0e9e84578b953f4bc84f4657d01",
+      "raw_file": "arrays/descriptor_10_a_Color.raw"
+    },
+    {
+      "descriptor_index": 11,
+      "data_hash": "9f1b2ac34c5357b9d87cb9542aa6d01e",
+      "kind": 1,
+      "raw_size": 48,
+      "sha256": "9d9217d1df16afd8db65952d44bc1431b2675e339ed22b81bcfde93976db8593",
+      "raw_file": "arrays/descriptor_11_a_Position.raw"
+    },
+    {
+      "descriptor_index": 4,
+      "data_hash": "522475329e2c06be8198828e8ecad013",
+      "kind": 1,
+      "raw_size": 48,
+      "sha256": "6a4fc29a40b43827c49fffdcd4ffc05364009602e81aff61c801a1d2b429bca8",
+      "raw_file": "arrays/descriptor_04_a_Position.raw"
+    },
+    {
+      "descriptor_index": 2,
+      "data_hash": "512d3ca3832ecdbfd3ab16d99a4ecf12",
+      "kind": 1,
+      "raw_size": 32,
+      "sha256": "eeb394f1726eac2bb9656979b5b3190f0fc2bfc9a3df8e179d13da2ebc8c513a",
+      "raw_file": "arrays/descriptor_02_a_TextureCoordinate.raw"
+    }
+  ],
+  "effects": [
+    {
+      "toc_index": 0,
+      "name": "fx_triangle",
+      "shader_resource_hash": "45a3ba96e5e7353704e8406047e7d764",
+      "vertex_shader": "shaders/fx_triangle.vert",
+      "fragment_shader": "shaders/fx_triangle.frag",
+      "sha256": "62b6a70434fcbd956a516c08c28f3b1f207edf41dda9db5c36d853fa0b01e4b7"
+    },
+    {
+      "toc_index": 1,
+      "name": "fx_shadow_outer",
+      "shader_resource_hash": "2d4ea3aea7361a52c8b398182d6f286c",
+      "vertex_shader": "shaders/fx_shadow_outer.vert",
+      "fragment_shader": "shaders/fx_shadow_outer.frag",
+      "sha256": "a687ba17a3f8a8159d9318060b97cb245d9e0c07f9e7026369029d9bbf264d5a"
+    },
+    {
+      "toc_index": 2,
+      "name": "fx_edge",
+      "shader_resource_hash": "4805d398571fd864ac93198a16b28c67",
+      "vertex_shader": "shaders/fx_edge.vert",
+      "fragment_shader": "shaders/fx_edge.frag",
+      "sha256": "bea2f29042a24258e391997046fc3763d92f2cf1a1513ea801f4cccfa7c4ac20"
+    },
+    {
+      "toc_index": 3,
+      "name": "fx_triangleMenubar",
+      "shader_resource_hash": "9aece11e0810396d788f5a50a9241869",
+      "vertex_shader": "shaders/fx_triangleMenubar.vert",
+      "fragment_shader": "shaders/fx_triangleMenubar.frag",
+      "sha256": "e493dfc0968e4dc576d0196b8c398b5981a751707c6ac7a7f753615788678777"
+    },
+    {
+      "toc_index": 4,
+      "name": "fx_tileMenubar",
+      "shader_resource_hash": "3d9f99b8e9b56a5bfa28dbddb96fe96b",
+      "vertex_shader": "shaders/fx_tileMenubar.vert",
+      "fragment_shader": "shaders/fx_tileMenubar.frag",
+      "sha256": "b6b72dda826aa66031139b2f56a07d6fd8af77287c65b6cb58e3c079719c3dcc"
+    },
+    {
+      "toc_index": 5,
+      "name": "fx_tile",
+      "shader_resource_hash": "d7ecdd9ce3c0249474f38c0b08d3706d",
+      "vertex_shader": "shaders/fx_tile.vert",
+      "fragment_shader": "shaders/fx_tile.frag",
+      "sha256": "4a8293fedb4f1b95911af1f134f6a9d6562ad4c104193c6fa89ed10de5c8a657"
+    },
+    {
+      "toc_index": 6,
+      "name": "WI_HwShader2",
+      "shader_resource_hash": "6bdb466870a042c9c99f4788b65a5f6e",
+      "vertex_shader": "shaders/WI_HwShader2.vert",
+      "fragment_shader": "shaders/WI_HwShader2.frag",
+      "sha256": "63ef1b8172242342f745557e0edd793ee00c14ec19f8a46724fb766288f5bd34"
+    }
+  ],
+  "attribute_count": 28
+}
