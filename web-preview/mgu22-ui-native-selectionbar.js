@@ -22,7 +22,7 @@
       getJSON(ROOT+"/geometry.json"),getJSON("assets/id8-panel-materials/palette.json"),
       getImage(ROOT+"/bitmaps/tex_tile_bitmap.png"),getImage(ROOT+"/bitmaps/tex_noise_tile_bitmap.png")
     ]);
-    const canvas=document.createElement("canvas");canvas.className="mgu22-selectionbar-material";canvas.setAttribute("aria-hidden","true");
+    const canvas=document.createElement("canvas");canvas.className="mgu22-selectionbar-material";canvas.dataset.materialStatus="verified-base-pass-only";canvas.dataset.meshCoverage="1-of-7";canvas.setAttribute("aria-hidden","true");
     const gl=canvas.getContext("webgl",{alpha:true,antialias:true,premultipliedAlpha:false});if(!gl)throw new Error("WebGL unavailable");
     const program=link(gl,v,f);
     state={canvas,gl,program,mesh:mesh(gl,program,g),mask:imageTexture(gl,mask,true),noise:imageTexture(gl,noise,true),palette};
@@ -53,6 +53,6 @@
     host=next;if(!host||!state)return;
     host.prepend(state.canvas);if(resizeObserver)resizeObserver.observe(host);draw();
   }
-  async function start(){try{await init();resizeObserver=new ResizeObserver(draw);mutationObserver=new MutationObserver(attach);mutationObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:["class","hidden"]});attach();window.addEventListener("resize",draw,{passive:true});}catch(e){console.error("[MGU22 SelectionBar]",e);document.documentElement.dataset.selectionBarRenderer="unavailable";}}
+  async function start(){try{await init();document.documentElement.dataset.selectionBarRenderer="partial-base-pass-1-of-7";resizeObserver=new ResizeObserver(draw);mutationObserver=new MutationObserver(attach);mutationObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:["class","hidden"]});attach();window.addEventListener("resize",draw,{passive:true});}catch(e){console.error("[MGU22 SelectionBar]",e);document.documentElement.dataset.selectionBarRenderer="unavailable";}}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
