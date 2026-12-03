@@ -1,4 +1,4 @@
-name: Export OEM PanelBasic LFS payloads
+name: Export OEM PanelBasic, SelectionBar and Functionbar LFS payloads
 
 on:
   push:
@@ -12,10 +12,10 @@ permissions:
   contents: read
 
 jobs:
-  export-panelbasic:
+  export-panels:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source branch without downloading all LFS objects
+      - name: Checkout filesystem source without downloading all LFS objects
         uses: actions/checkout@v4
         with:
           repository: santtiaga/2-5-zone-climate
@@ -24,56 +24,51 @@ jobs:
           lfs: false
           fetch-depth: 1
 
-      - name: Install Git LFS and fetch PanelBasic source objects
+      - name: Fetch exact OEM panel LFS payloads
         working-directory: source
         shell: bash
         run: |
           set -euo pipefail
           git lfs install
-          PBW_DIR="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget"
-          ASSET_DIR="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widgetasset"
-          # Fetch the complete common ID8 widget PBW set: imported definitions
-          # can carry the actual property graph and constants used by PanelBackground.
-          PBW_INCLUDE="$(find "$PBW_DIR" -maxdepth 1 -type f -name '*.pbw' -printf '%p,' | sed 's/,$//')"
-          # Include only widget-asset folders whose directory name identifies panel
-          # resources; this keeps the transfer bounded while retaining their scenes,
-          # meshes, textures, shaders and widget descriptors.
-          PANEL_DIRS="$(find "$ASSET_DIR" -mindepth 1 -maxdepth 1 -type d -iname '*panel*' -printf '%p,' | sed 's/,$//')"
-          INCLUDE="$PBW_INCLUDE"
-          if [ -n "$PANEL_DIRS" ]; then
-            INCLUDE="$INCLUDE,$PANEL_DIRS"
-          fi
-          echo "LFS include patterns:"
+          ID8_ROOT="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8"
+          PBW_DIR="$ID8_ROOT/widget"
+          PANEL_ROOT="$ID8_ROOT/widgetasset/deliveries/panel"
+          INCLUDE="$PBW_DIR/*.pbw,$PANEL_ROOT/id8_panel_basic/**,$PANEL_ROOT/id8_panel_selectionbar/**,$PANEL_ROOT/id8_panel_functionbar/**"
+          echo "Fetching OEM panel source from MGU22 filesystem:"
           printf '%s\n' "$INCLUDE"
           git lfs pull --include="$INCLUDE" --exclude=""
-          # Fail loudly if the primary PBW is still a pointer.
-          if grep -q 'version https://git-lfs.github.com/spec/v1' "$PBW_DIR/PanelBackground.pbw"; then
-            echo "::error::PanelBackground.pbw is still an LFS pointer"
-            exit 1
-          fi
+          for f in \
+            "$PANEL_ROOT/id8_panel_basic/meshes.res" \
+            "$PANEL_ROOT/id8_panel_selectionbar/meshes.res" \
+            "$PANEL_ROOT/id8_panel_functionbar/meshes.res"; do
+            if grep -q 'version https://git-lfs.github.com/spec/v1' "$f"; then
+              echo "::error::LFS payload was not hydrated: $f"
+              exit 1
+            fi
+          done
 
-      - name: Package PBW graph and matching panel assets
+      - name: Package exact PBW and panel resource payloads
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p export
-          PBW_DIR="source/MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget"
-          ASSET_DIR="source/MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widgetasset"
-          mkdir -p export/pbw export/widgetasset
-          cp -a "$PBW_DIR/." export/pbw/
-          find "$ASSET_DIR" -mindepth 1 -maxdepth 1 -type d -iname '*panel*' -exec cp -a {} export/widgetasset/ \;
+          mkdir -p export/pbw export/panel
+          ID8_ROOT="source/MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8"
+          cp -a "$ID8_ROOT/widget/." export/pbw/
+          for name in id8_panel_basic id8_panel_selectionbar id8_panel_functionbar; do
+            cp -a "$ID8_ROOT/widgetasset/deliveries/panel/$name" "export/panel/$name"
+          done
           {
             echo "Source ref: work/mgu22-native-climate-shell"
-            echo "PBW payloads and panel-named didui widgetasset directories"
+            echo "Source root: MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8"
             echo
             find export -type f -print0 | sort -z | xargs -0 sha256sum
           } > export/SHA256SUMS.txt
-          zip -qr panelbasic-lfs-export.zip export
+          zip -qr mgu22-oem-panel-payloads.zip export
 
-      - name: Upload decoded OEM payload archive
+      - name: Upload hydrated OEM panel payloads
         uses: actions/upload-artifact@v4
         with:
-          name: panelbasic-lfs-export
-          path: panelbasic-lfs-export.zip
+          name: mgu22-oem-panel-payloads
+          path: mgu22-oem-panel-payloads.zip
           if-no-files-found: error
           retention-days: 7
