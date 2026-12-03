@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           git lfs install
-          git lfs pull --include="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8_display12_3_1920x720_Rueko.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry*.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry*.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/shader/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/**/lib*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/lib*colorregistry*,MGU22_filesystem/extracted/ivi_fs/rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_basic/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_selectionbar/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_functionbar/**"
+          git lfs pull --include="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8_display12_3_1920x720_Rueko.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/variantRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry*.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry*.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/shader/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/**/lib*colorregistry*,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/**/lib*constregistry*,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/lib*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/lib*constregistry*,MGU22_filesystem/extracted/ivi_fs/rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/ivi_fs/rootfs/var/lib/opkg/info/*constregistry*,MGU22_filesystem/extracted/ROOT_rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/var/lib/opkg/info/*constregistry*,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_basic/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_selectionbar/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_functionbar/**"
 
       - name: Inspect display-specific PBR parameter registry
         shell: bash
@@ -52,6 +52,14 @@ jobs:
             "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/app.js" \
             "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/app.js.map" \
             "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/manifest.js" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/index.html" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/app.js" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/app.js.map" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/manifest.js" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/variantRegistry/index.html" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/variantRegistry/static/js/app.js" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/variantRegistry/static/js/app.js.map" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/variantRegistry/static/js/manifest.js" \
             "$ROOT/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/index.html" \
             "$ROOT/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/static/js/app.js" \
             "$ROOT/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/static/js/manifest.js" \
@@ -154,6 +162,35 @@ jobs:
           done
           echo "===== UPDATE SERVICE PACKAGE METADATA (IVI ROOT) ====="
           for f in "$ROOT/ivi_fs/rootfs/var/lib/opkg/info/"*colorregistry*; do
+            [[ -f "$f" ]] || continue
+            echo "--- $f"
+            cat "$f"
+          done
+
+          echo "===== CONST / VARIANT REGISTRY SOURCE MAPS ====="
+          python3 - <<'PY'
+          import json,pathlib,re
+          base=pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver")
+          for app in ("constRegistry","variantRegistry"):
+              p=base/app/"static/js/app.js.map"
+              if not p.exists(): continue
+              d=json.loads(p.read_text(errors="replace"))
+              print("\nAPP",app,"sources",d.get("sources",[]))
+              for name,src in zip(d.get("sources",[]),d.get("sourcesContent",[])):
+                  if not src: continue
+                  if any(k in name.lower() for k in ("communication","const","registry","app.vue")):
+                      print("\n--- SOURCE",name,"---")
+                      for i,line in enumerate(src.splitlines(),1):
+                          if re.search(r"websocket|serviceLocation|port|RegistryWS|sendMessage|request|method|group|constant|const|update|change|setValue|getValue|subscribe|alive",line,re.I):
+                              print(f"{i}: {line[:500]}")
+          PY
+          echo "===== CONSTREGISTRY SERVICE SYMBOLS AND PACKAGE FILES ====="
+          find "$ROOT/ROOT_rootfs/usr/lib" "$ROOT/ivi_fs/rootfs/usr/lib" -type f -iname '*constregistry*' -print 2>/dev/null | while read -r f; do
+            echo "--- $f"
+            file "$f" || true
+            strings -a "$f" | grep -Ei 'ConstRegistry|constant|constname|value|version|method|event|someip|stub|proxy' | head -n 120 || true
+          done
+          for f in "$ROOT/ROOT_rootfs/var/lib/opkg/info/"*constregistry* "$ROOT/ivi_fs/rootfs/var/lib/opkg/info/"*constregistry*; do
             [[ -f "$f" ]] || continue
             echo "--- $f"
             cat "$f"
@@ -374,11 +411,15 @@ jobs:
           copy_matches "*/usr/share/hmi/data/ro/config.bmw_id8*.pbr"
           copy_matches "*/usr/share/hmi/data/ro/common/id8/widget/*"
           copy_matches "*/usr/share/hmi/data/ro/common/webserver/colorRegistry/*"
+          copy_matches "*/usr/share/hmi/data/ro/common/webserver/constRegistry/*"
+          copy_matches "*/usr/share/hmi/data/ro/common/webserver/variantRegistry/*"
           copy_matches "*/usr/share/didui/bmw/id8/widget/colorregistry*.ptc"
           copy_matches "*/usr/share/didui/common/webserver/colorRegistry/*"
           copy_matches "*/usr/share/didui/common/shader/*"
           copy_matches "*/usr/lib/*colorregistry*"
+          copy_matches "*/usr/lib/*constregistry*"
           copy_matches "*/var/lib/opkg/info/*colorregistry*"
+          copy_matches "*/var/lib/opkg/info/*constregistry*"
           for name in id8_panel_basic id8_panel_selectionbar id8_panel_functionbar; do
             src="$ROOT/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/$name"
             if [[ ! -d "$src" ]]; then echo "Missing delivery: $name"; exit 3; fi
