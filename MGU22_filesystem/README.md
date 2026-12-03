@@ -108,3 +108,6 @@ These notes distinguish confirmed string-level observations from interpretations
 - [PanelBasic, SelectionBar and Functionbar material reconstruction](../research/id8-panelbasic-selectionbar-functionbar-material-reconstruction-2026-12-03.md) — renderer-oriented specification of the three material families, decoded mask/shader behavior, scene-graph layers, PBW state contracts, confirmed Functionbar V4 token bindings and unresolved runtime color values.
 
 - [ID8 color-registry source expansion and V4 provenance cross-check](../research/id8-color-registry-source-expansion-2026-12-03.md) — confirms the HMI system PBC is only a generic ten-color palette and the inspected 948-entry DIDUI PTC export does not contain Functionbar's exact V4 keys; their runtime provider and RGBA values remain unresolved.
+
+- [ID8 PanelBasic / SelectionBar / Functionbar color provenance and geometry extraction](../research/id8-panel-materials-color-geometry-2026-12-03.md) — resolves mode-specific PTC panel colors and PBW V4-to-key bindings, records mesh bounds and vertex-shader transforms, and identifies the live ConstRegistry as the source for remaining global geometry constants.
+- [ID8 panel color tokens (RGBA8)](../research/id8-panel-color-tokens-2026-12-03.json) — structured mode palettes and shared Panel/SelectionBar/Functionbar tokens extracted from DIDUI PTC registries.
