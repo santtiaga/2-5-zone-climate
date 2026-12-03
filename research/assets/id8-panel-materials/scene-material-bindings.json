@@ -1,0 +1,45 @@
+{
+  "format": "mgu22-panel-scene-material-join/1",
+  "source": {
+    "scene": "scene.pbx",
+    "mesh_attributes": "meshes.res.attributes",
+    "shader_effects": "effects.res + effects.res.ids",
+    "ramses_version": "27.0.140"
+  },
+  "coordinate_units": "OEM mesh units; transforms and scaling come from the original vertex shaders and PBW runtime inputs, not CSS pixels.",
+  "deliveries": {
+    "id8_panel_basic": [
+      {"mesh":"E736F956CF09D047shadowselectionnaviShape.ctm","scene_slot":"mat_shadowselectionnavi","effect":"fx_shadowselectionnavi"},
+      {"mesh":"E9A9420C440C0A07shadowSidesShape.ctm","scene_slot":"mat_Shadow","effect":"fx_Shadow"},
+      {"mesh":"28BABCE063C85E09shadowEarsShape.ctm","scene_slot":"mat_shadowmainmenu","effect":"fx_shadowmainmenu"},
+      {"mesh":"373927E2274CB0CApanelShape.ctm","scene_slot":"mat_panel","effect":"fx_panel"},
+      {"mesh":"0E123DCDD68580C6trianglebotShape.ctm","scene_slot":"mat_panel_corner","effect":"fx_panel_corner_top"},
+      {"mesh":"B7EE90FC677EB946triangletopShape.ctm","scene_slot":"fx_panel_corner_bottom1SG","effect":"fx_panel_corner_bottom"},
+      {"mesh":"868875093B15A792edgeRightLeftShape.ctm","scene_slot":"mat_edge","effect":"fx_edge"}
+    ],
+    "id8_panel_selectionbar": [
+      {"mesh":"ECB98BD6DD83855AshadowShape.ctm","scene_slot":"WI_HwShader2SG","effect":"WI_HwShader2"},
+      {"mesh":"985826E89AEAF35BselectionbarShape.ctm","scene_slot":"mat_tile","effect":"fx_tile"},
+      {"mesh":"DEC53CA8EDA71C6DselectionbarMenubarShape.ctm","scene_slot":"fx_tileMenubarSG","effect":"fx_tileMenubar"},
+      {"mesh":"F3EAEE1C1E0E75CCtriangleShape.ctm","scene_slot":"mat_triangle","effect":"fx_triangle"},
+      {"mesh":"8E0004D42E8A70C0triangleMenubarShape.ctm","scene_slot":"fx_triangleMenubarSG","effect":"fx_triangleMenubar"},
+      {"mesh":"A459D9243965C5E2edge_rightShape.ctm","scene_slot":"mat_edge_right1","effect":"fx_edge"},
+      {"mesh":"EFAA17714B03EA73shadow_edgeShape.ctm","scene_slot":"mat_shadow_outer","effect":"fx_shadow_outer"}
+    ],
+    "id8_panel_functionbar": [
+      {"mesh":"D92A49D7DEE34F9EpanelsShape.ctm","scene_slot":"WI_HwShader6SG","effect":"fx_panels"},
+      {"mesh":"E87E0DB05ABD49C5shadowearleftShape.ctm","scene_slot":"mat_shadowmainmenu","effect":"fx_shadowmainmenu"},
+      {"mesh":"6F14EF3A82C975D1shadowsecondlevelShape.ctm","scene_slot":"fx_ShadowLeft1SG","effect":"fx_ShadowLeftSeconLevel"},
+      {"mesh":"F6736A6514AA7E63shadowLeftShape.ctm","scene_slot":"WI_HwShader1SG","effect":"fx_ShadowLeftFirstLevel"},
+      {"mesh":"D74F7B278034B3B1triangletopShape.ctm","scene_slot":"fx_panel_corner_bottom1SG","effect":"fx_panel_corner_bottom"},
+      {"mesh":"B2269C957690A279trianglebotShape.ctm","scene_slot":"mat_panel_corner","effect":"fx_panel_corner_top"},
+      {"mesh":"C405353642072D6CedgesShape.ctm","scene_slot":"WI_HwShader5SG","effect":"WI_HwShader5"}
+    ]
+  },
+  "notes": [
+    "Mesh-to-scene-slot names are read from the exact mesh resource binding tokens in scene.pbx.",
+    "Effect names are resolved through effects.res.ids and the RAMSES effect table.",
+    "Top and bottom corner shader variants are kept separate; do not merge them based only on mesh labels.",
+    "All decoded attribute arrays, per-effect vertex/fragment GLSL, and decoded bitmap resources are stored beside this file under the corresponding delivery directories."
+  ]
+}
