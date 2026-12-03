@@ -11,3 +11,38 @@
 .mgu-surface-raised{background:var(--surface2);border:1px solid var(--line)}
 .mgu-separator{height:1px;width:100%;background:var(--line2)}
 .mgu-separator-strong{height:1px;width:100%;background:var(--line-strong)}
+
+
+/* PanelBasic evidence pass (2026-12-03).
+   Source-confirmed: the OEM panel is a multi-mesh material assembly with a
+   three-channel RGB mask, separate noise input, independent corner/edge and
+   shadow branches. PBW-to-scene material values and numeric corner thresholds
+   are not yet fully joined, so this shell deliberately avoids fabricated
+   CSS bevels, diagonal corner cuts, fixed radii and synthetic shadow ears.
+   The RGB mask is not used as a CSS alpha mask: its channels have shader
+   semantics (base / active-mid / active-highlight), not a single alpha role. */
+.workspace{
+  border:1px solid rgba(210,220,226,.12);
+  background:#17191a;
+  box-shadow:none;
+}
+.workspace:before,.workspace:after{display:none}
+.workspace>.pane:first-child,
+.workspace>.pane.detail{
+  background:transparent;
+}
+.pane-head{
+  background:transparent;
+}
+.rows{
+  background:transparent;
+}
+.item{
+  border-bottom-color:rgba(210,220,226,.075);
+}
+.detail-row{
+  border-top-color:rgba(210,220,226,.075);
+}
+@media(max-width:900px){
+  .workspace{border-left:0;border-right:0}
+}
