@@ -52,6 +52,8 @@ Related provider and resource analysis:
 
 These path records establish that the resources and LFS objects are represented in the repository. They do not prove that every LFS payload has been independently downloaded and re-hashed after the push.
 
+- [Application visual-system source reconciliation](research/id8-application-visual-system-source-reconciliation-2026-12-03.md) — reconciles StageBackground, PanelBackground and ColorBackground as separate systems; consolidates running-app chrome, icon classes/FID boundaries, control primitives and next source joins.
+
 ## ID8 application-interface research (2026-12-02)
 
 The current research target is the reusable interface system inside ID8 applications, not Start Menu/launcher tiles. New corpus findings are recorded here:
