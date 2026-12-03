@@ -31,6 +31,9 @@ This is the canonical index for source-derived MGU22 / ID8 research used by the 
 ### Investigation log
 - [BMW ID8 climate slider — OEM resource research](reports/id8-climate-slider-oem-research.md) — chronological extraction log, bitmap/resource decoding, RAMSES serialization findings, and explicit next binary-decoding tasks.
 
+### Filesystem and package catalog
+- [MGU22 filesystem layout and ID8 asset catalog](filesystem/mgu22-id8-filesystem-layout-and-asset-catalog.md) — SWFK/IVI resource-store separation, package counts, climate widget families, loader configuration and the 1920×720 profile's 3:1 asset workaround.
+
 ## Repository asset inventory
 
 The following checked-in assets are concrete implementation artifacts referenced by the reports. Their presence in Git is verified; this inventory does not imply that every shader uniform, texture value or visual output has been validated against a live MGU22 display.
