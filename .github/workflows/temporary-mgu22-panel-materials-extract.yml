@@ -82,6 +82,43 @@ jobs:
               print("source map missing")
           PY
 
+      - name: Trace ColorRegistry WebSocket, SOME-IP interface and PTC format
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="MGU22_filesystem/extracted"
+          MAP="$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/app.js.map"
+          python3 - <<'PY'
+          import json, pathlib
+          p=pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/app.js.map")
+          d=json.loads(p.read_text(errors="replace"))
+          wanted=("ColorRegistryWIApp.vue","ColorGroup.vue","Communication.vue","App.vue","WebInspectorLinks.vue")
+          for name,src in zip(d.get("sources",[]),d.get("sourcesContent",[])):
+              if src and any(name.endswith(w) for w in wanted) and not "?" in name:
+                  print("\n===== FULL SOURCE",name,"=====")
+                  for i,line in enumerate(src.splitlines(),1):
+                      print(f"{i}: {line[:1000]}")
+          PY
+          PTC="$ROOT/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc"
+          echo "===== PTC HEADER ====="
+          head -c 1200 "$PTC" | cat -v
+          echo
+          echo "===== PTC STRINGS / TOKENS ACROSS ALL MODE VARIANTS ====="
+          find "$ROOT/ivi_fs/rootfs/usr/share/didui" -type f -name 'colorregistry*.ptc' -print0 | while IFS= read -r -d '' f; do
+            echo "--- $f bytes=$(stat -c '%s' "$f")"
+            grep -aobE 'Content_Panel_[A-Za-z0-9_]+|Content_Global_Shadow|Selectionbar_Primary' "$f" | head -n 100 || true
+            strings -a "$f" | head -n 15 || true
+          done
+          echo "===== COLORREGISTRY UPDATE SERVICE DYNAMIC SYMBOLS ====="
+          SO="$ROOT/ROOT_rootfs/usr/lib/libde.bmw.infotainment.colorregistryupdateservice.stub.someip.so.3.2.3-54.1.1"
+          readelf -Ws "$SO" | c++filt | grep -Ei 'ColorRegistry|colorSet|colorname|attribute|version|method|event|Stub|Deployment' | head -n 180 || true
+          echo "===== UPDATE SERVICE PACKAGE METADATA ====="
+          for f in "$ROOT/ROOT_rootfs/var/lib/opkg/info/"*colorregistry*; do
+            [[ -f "$f" ]] || continue
+            echo "--- $f"
+            cat "$f"
+          done
+
       - name: Package source files and decode mesh and bitmap resources
         shell: bash
         run: |
