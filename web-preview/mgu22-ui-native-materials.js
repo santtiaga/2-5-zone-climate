@@ -192,10 +192,12 @@
   function attachToActiveApplet() {
     const next = $(".screen.active .workspace");
     if (next === activeHost) { render(); return; }
+    if (activeHost && resizeObserver) resizeObserver.unobserve(activeHost);
     if (activeHost && state) state.canvas.remove();
     activeHost = next;
     if (!activeHost || !state) return;
     activeHost.prepend(state.canvas);
+    if (resizeObserver) resizeObserver.observe(activeHost);
     render();
   }
   async function start() {
