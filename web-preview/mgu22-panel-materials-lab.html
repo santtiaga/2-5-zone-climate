@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MGU22 · ID8 panel material lab</title>
+  <style>
+    :root { color-scheme: dark; font-family: Arial, Helvetica, sans-serif; background:#080d13; color:#e7edf4; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:28px; background:#080d13; }
+    header { max-width:1440px; margin:0 auto 24px; }
+    h1 { margin:0 0 8px; font-size:24px; font-weight:600; letter-spacing:.02em; }
+    p { margin:6px 0; color:#9eacba; line-height:1.45; }
+    .note { border-left:2px solid #71869b; padding:8px 12px; margin:14px 0 18px; background:#101923; color:#c7d2de; font-size:13px; }
+    .controls { display:flex; flex-wrap:wrap; gap:14px 22px; align-items:end; margin:18px 0 22px; padding:14px; background:#101720; border:1px solid #263441; }
+    label { display:flex; flex-direction:column; gap:6px; color:#aebdca; font-size:12px; min-width:150px; }
+    select,input { color:#eaf0f6; background:#172330; border:1px solid #405263; border-radius:3px; padding:7px 9px; font:inherit; }
+    input[type=range] { padding:0; width:180px; }
+    output { color:#e7edf4; font-variant-numeric:tabular-nums; }
+    .grid { max-width:1440px; margin:0 auto; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+    article { min-width:0; background:#0e151d; border:1px solid #263441; padding:14px; }
+    h2 { margin:0 0 6px; font-size:16px; font-weight:600; }
+    .subtitle { color:#8fa0af; font-size:12px; min-height:32px; }
+    canvas { display:block; width:100%; height:auto; margin:14px 0 10px; background:#080d13; border:1px solid #293847; }
+    .meta { color:#9eacba; font-size:12px; line-height:1.5; }
+    .swatches { display:flex; gap:5px; margin:10px 0; }
+    .swatch { flex:1; height:18px; border:1px solid #536170; }
+    .tokens { color:#8293a2; font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
+    #status { max-width:1440px; margin:18px auto 0; color:#aebdca; font:12px/1.5 monospace; white-space:pre-wrap; }
+    @media (max-width:980px) { .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MGU22 · ID8 panel material lab</h1>
+    <p>Research-only WebGL preview of the three independent OEM panel material families. The canvases use decoded MGU22 masks, original vertex/fragment shaders and source mesh attributes.</p>
+    <div class="note">
+      This is a material test, not the Native Shell. PanelBasic and SelectionBar dimensions below are preview inputs, not verified runtime defaults. Functionbar dimensions are the decoded PBW defaults. Runtime global geometry values still need a read from ConstRegistry.
+    </div>
+    <div class="controls">
+      <label>Color mode
+        <select id="color-mode">
+          <option>Adaptive</option><option>Sport</option><option>Efficiency</option><option>MPA</option>
+          <option>Joy</option><option>Relax</option><option>Silent</option><option>Artmode_01</option>
+        </select>
+      </label>
+      <label>PanelBasic SizeX (preview)
+        <input id="panel-x" type="range" min="240" max="760" value="600" step="10">
+        <output id="panel-x-value">600</output>
+      </label>
+      <label>PanelBasic SizeZ (preview)
+        <input id="panel-z" type="range" min="24" max="100" value="60" step="2">
+        <output id="panel-z-value">60</output>
+      </label>
+      <label>SelectionBar SizeX (preview)
+        <input id="selection-x" type="range" min="240" max="760" value="600" step="10">
+        <output id="selection-x-value">600</output>
+      </label>
+      <label>SelectionBar SizeZ (preview)
+        <input id="selection-z" type="range" min="24" max="100" value="60" step="2">
+        <output id="selection-z-value">60</output>
+      </label>
+    </div>
+  </header>
+
+  <main class="grid">
+    <article>
+      <h2>PanelBasic</h2>
+      <div class="subtitle">RGB mask + 32×32 single-channel noise · fx_panel</div>
+      <canvas id="panel-basic" width="900" height="120"></canvas>
+      <div class="swatches" id="panel-swatches"></div>
+      <div class="meta">PBW inputs: P1 / P2 / P3, triangle T1 / T2, edge E1 / E3. Main panel geometry expands from UV by SizeX and SizeZ.</div>
+      <div class="tokens">tex_panel_bitmap · tex_panelNoise_bitmap · separate corner, edge and shadow meshes</div>
+    </article>
+    <article>
+      <h2>SelectionBar</h2>
+      <div class="subtitle">Tile RGB mask + 64×64 noise · fx_tile</div>
+      <canvas id="selectionbar" width="900" height="120"></canvas>
+      <div class="swatches" id="selection-swatches"></div>
+      <div class="meta">PBW routes tile colors through ColorFader_Player and WI_ColorFader5/6. This first material pass shows the source PTC palette with the fader stage bypassed.</div>
+      <div class="tokens">tex_tile_bitmap · tex_noise_tile_bitmap · separate menubar, triangle, edge and outer-shadow materials</div>
+    </article>
+    <article>
+      <h2>Functionbar</h2>
+      <div class="subtitle">Two RGB mask layers + shader-generated noise · fx_panels</div>
+      <canvas id="functionbar" width="900" height="120"></canvas>
+      <div class="swatches" id="function-swatches"></div>
+      <div class="meta">Decoded PBW defaults: OffsetX 132, SizeX 605, SizeZ 60, ContainerActive 1. Two adjacent panel quads and two mask inputs are retained.</div>
+      <div class="tokens">tex_panel_bitmap · WI_Texture2d1_bitmap · separate corner, edge, triangle and shadow-ear materials</div>
+    </article>
+  </main>
+  <div id="status">Loading OEM panel resources…</div>
+  <script src="mgu22-panel-materials-lab.js"></script>
+</body>
+</html>
