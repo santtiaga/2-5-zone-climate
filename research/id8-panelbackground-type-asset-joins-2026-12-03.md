@@ -91,3 +91,22 @@ The widget overlay element has independent top/bottom navigation triangles, edge
 3. Join the selectionbar and toolbelt shader uniforms to Color Registry tokens and applet parameter values.
 4. Publish original panel masks/noise textures to the preview asset folder.
 5. Build each panel as a separate CSS/SVG/WebGL layer stack; retain the distinct selectionbar, statusbar, toolbelt and popup contracts.
+
+
+## Follow-up correction: Functionbar package confirmed in the hydrated delivery
+
+A review of the complete `mgu22-native-surfaces` workflow artifact from run `46986767319` (artifact `15663806854`) resolves the earlier missing-package ambiguity. The hydrated source export does contain:
+
+`source/widgetasset/deliveries/panel/id8_panel_functionbar/`
+
+Its Ramses 27 manifest identifies the package as an eight-entry bitmap collection. Decoded inputs include `tex_panel_bitmap` (128×128 RGB888), `tex_panel_corner_bitmap` (8×128 RGB888), `tex_edge_bitmap` (8×256 RGB888), `tex_TriangleNavigation_bitmap` (502×548 RGB888), `tex_shadowmainmenu_bitmap` (327×494 RGB888), and two WI textures. This confirms the PBW route to `id8_panel_functionbar` is valid for this delivery; the earlier absence was a limitation of the inspected package-directory listing, not a missing resource.
+
+The export workflow previously decoded meshes for the common panel families but omitted `panel/id8_panel_functionbar` from the mesh/shader decode list and omitted `functionbar` from the browser PNG publish loop. The work branch workflow has now been corrected to decode its mesh/shader resources and publish its original PNG inputs under `web-preview/assets/id8-panels/functionbar/`.
+
+This does **not** make the Functionbar panel equivalent to the standard Toolbelt. Keep it as its own PanelBackground type/material. The app-chrome evidence still distinguishes Controlbar/functionbar from Toolbelt and from the separate Toolbelt 8.2 shader family.
+
+### Next
+
+1. Run the surface-export workflow and verify that Functionbar PNGs and decoded mesh/effect files are present.
+2. Inspect the Functionbar shader uniforms and corner/edge mesh topology alongside the existing Controlbar PBW parameters.
+3. Only then compose its browser surface; do not use the shadow-main-menu bitmap as the panel fill or introduce Start Menu styling.
