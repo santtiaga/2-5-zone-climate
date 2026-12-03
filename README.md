@@ -74,6 +74,8 @@ Original decoded panel/direct-touch bitmap inputs are published under `web-previ
 - Shared titlebar/selectionbar/controlbar contracts: [research report](https://github.com/santtiaga/2-5-zone-climate/blob/research/mgu22-resource-id-joins/research/id8-shared-app-chrome-widget-contracts-2026-12-03.md)
 - PBW logic graph joins: [research report](https://github.com/santtiaga/2-5-zone-climate/blob/research/mgu22-resource-id-joins/research/id8-shared-widget-pbw-logic-joins-2026-12-03.md)
 - Application PBA cross-check: [research report](https://github.com/santtiaga/2-5-zone-climate/blob/research/mgu22-resource-id-joins/research/id8-application-pba-cross-check-2026-12-03.md)
+- Functionbar shader, PBW color-key joins and decoded mesh geometry: [research report](https://github.com/santtiaga/2-5-zone-climate/blob/research/mgu22-resource-id-joins/research/id8-functionbar-shader-pbw-color-joins-2026-12-03.md)
+- Functionbar source textures are published under `web-preview/assets/id8-panels/functionbar/`; they are RGB channel masks and must be rendered through the recovered shader, not displayed as finished panel artwork.
 
 The original working climate app and `main` remain untouched. Implementation is isolated to `work/mgu22-native-climate-shell`; research notes and extracted conclusions are committed to `research/mgu22-resource-id-joins`.
 
