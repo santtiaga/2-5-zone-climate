@@ -110,3 +110,18 @@ The new UI is a research-driven browser preview, not a claim that the MGU native
 ### OEM fidelity boundaries
 
 Confirmed from PBW/PBA evidence: component families, child structure, parameter names, palette binding keys, channel counts, and semantic color token names. Not yet confirmed: resolved font metrics, RGB palette values, numerical layout tokens, missing ColorCard/AmbientPreview delivery binaries, and exact animation timing/easing. The ColorBackground shader/material delivery was found in the global ID8 archive, but has not been silently substituted for the separate missing ColorCard/AmbientPreview deliveries.
+
+
+## Clean application-shell refactor (2026-12-03)
+
+The browser Native Shell no longer uses the first dashboard mock's embedded CSS as its visual foundation.
+
+- Removed the embedded legacy stylesheet (including the old framed workspace, card/pane backgrounds, ornamental brand mark, and duplicate refinement overrides).
+- Moved the application navigation into a distinct SelectionBar region below the Titlebar, matching the recovered shared-app topology.
+- Kept the applet content, list/table, media, equalizer, efficiency and shared-control examples functional; the existing navigation and local interaction modules remain in place.
+- Replaced the old full-width framed Workspace with a content grid whose primary and secondary regions are separated without pretending the entire applet is one PanelBasic rectangle.
+- Kept original StageBackground alpha-mask integration and verified resource links; did not invent unresolved shader uniforms, V4 palette values, geometry thresholds or OEM font metrics.
+- Added a dedicated `mgu22-ui-native-shell.css` as the sole shell-level composition stylesheet. Existing primitive CSS files continue to describe project-side component renderings.
+- The CSS class names retained for applet widgets are compatibility hooks, not evidence that the underlying HTML components are native BMW runtime components.
+
+This is an architectural cleanup and a more faithful application-shell scaffold, not a pixel-exact OEM renderer. PanelBasic, SelectionBar, StatusBar and Functionbar still require their source shader/material and mesh ports before the browser preview can claim native material fidelity. The Functionbar region is kept deliberately minimal until its actual applet instance content and geometry are resolved.
