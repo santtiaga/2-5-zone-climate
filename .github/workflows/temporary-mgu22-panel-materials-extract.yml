@@ -28,6 +28,60 @@ jobs:
           git lfs install
           git lfs pull --include="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry*.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/shader/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/**/lib*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/lib*colorregistry*,MGU22_filesystem/extracted/ivi_fs/rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_basic/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_selectionbar/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_functionbar/**"
 
+      - name: Inspect ColorRegistry runtime source and V4 token occurrences
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="MGU22_filesystem/extracted"
+          for f in \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/index.html" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/app.js" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/app.js.map" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/manifest.js" \
+            "$ROOT/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/index.html" \
+            "$ROOT/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/static/js/app.js" \
+            "$ROOT/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/static/js/manifest.js" \
+            "$ROOT/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_colorregistry.pbc" \
+            "$ROOT/ROOT_rootfs/usr/lib/libde.bmw.infotainment.colorregistryupdateservice.stub.someip.so.3.2.3-54.1.1"; do
+            if [[ -f "$f" ]]; then
+              echo "===== FILE $f bytes=$(stat -c '%s' "$f") ====="
+              file "$f" || true
+              strings -a "$f" | grep -Ei 'color|registry|api|endpoint|route|update|service|version|token|theme|Content_Panel|Global_Shadow|someip|instance|method|event' | head -n 160 || true
+            fi
+          done
+          echo "===== V4 KEY BYTE OFFSETS IN PTC ====="
+          PTC="$ROOT/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc"
+          for key in Content_Panel_P1_V4 Content_Panel_P2_V4 Content_Panel_P3_V4 Content_Panel_Edge_E1_V4 Content_Panel_Edge_E3_V4 Content_Panel_Triangle_T1_V4 Content_Panel_Triangle_T2_V4 Content_Global_Shadow_V4; do
+            grep -aob "$key" "$PTC" || true
+          done
+          echo "===== HMI IMPORT PROVIDER OCCURRENCES ====="
+          grep -aRnoE 'Selectionbar_Primary|Content_Panel_[A-Za-z0-9_]+_V4|Content_Global_Shadow_V4' "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget" | head -n 200 || true
+          echo "===== SOURCE MAP SOURCES AND MATCHING CONTENT ====="
+          python3 - <<'PY'
+          import json, pathlib, re
+          p=pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/app.js.map")
+          if p.exists():
+              d=json.loads(p.read_text(errors="replace"))
+              print("sources:", d.get("sources", []))
+              for name,src in zip(d.get("sources",[]),d.get("sourcesContent",[])):
+                  if not src: continue
+                  lines=src.splitlines()
+                  hits=[i for i,line in enumerate(lines) if re.search(r"color|registry|api|endpoint|route|update|version|token|theme",line,re.I)]
+                  if hits:
+                      print("--- SOURCE",name,"---")
+                      shown=set()
+                      for i in hits:
+                          for j in range(max(0,i-1),min(len(lines),i+2)):
+                              if j not in shown:
+                                  print(f"{j+1}: {lines[j][:500]}")
+                                  shown.add(j)
+                              if len(shown)>=180: break
+                          if len(shown)>=180: break
+          else:
+              print("source map missing")
+          PY
+
       - name: Package source files and decode mesh and bitmap resources
         shell: bash
         run: |
