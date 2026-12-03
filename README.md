@@ -52,7 +52,7 @@ This is an app-level design system inspired by the visual language of BMW iDrive
 
 #
 
-The Native Shell background/surface refinement adds layered charcoal illumination, a continuous graphite workspace plane, restrained edge glints/faceting and source-scoped `Content_Button_Background` (`#060D13`) for OEM-control examples. Global window materials remain reconstructed project CSS; no shared OEM background texture or universal surface shader has yet been confirmed. Details and evidence boundaries: [Native Shell visual refinement](docs/mgu22-native-shell-visual-refinement-2026-12-03.md).
+The Native Shell background/surface refinement adds layered charcoal illumination, a continuous graphite workspace plane, restrained edge glints/faceting and source-scoped `Content_Button_Background` (`#060D13`) for OEM-control examples. Global window materials remain reconstructed project CSS; no shared OEM background texture or universal surface shader has yet been confirmed. Details and evidence boundaries: [Native Shell visual refinement](docs/mgu22-native-shell-visual-refinement-2026-12-03.md). The consolidated StageBackground, PanelBackground, shared app-chrome and icon findings are documented in [MGU22 visual composition and icon architecture](docs/mgu22-visual-composition-and-icon-architecture-2026-12-03.md).
 
 ## Verified OEM resource extraction (2026-12-03)
 
