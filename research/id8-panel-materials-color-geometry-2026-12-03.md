@@ -216,3 +216,22 @@ PanelBasic's triangle graph has a different alias boundary from SelectionBar:
 - PanelBasic's package input list declares the `Content_Panel_Triangle_T1/T2` family, but the complete parent import/alias edge from those package inputs to the local `Content_Triangle_T1/T2` graph references is not yet demonstrated. Keep the PTC values available but do not hardcode the PanelBasic alias until that import edge is proven.
 
 The browser material lab is now present on `work/mgu22-native-climate-shell` as a separate research page. Its first pass compiles the original main-surface vertex/fragment shaders against decoded masks and the exported main-surface mesh vertex arrays. It does **not** yet composite the auxiliary corner/edge/shadow/menubar meshes, SelectionBar fader outputs, or Functionbar's distinct second-level texture binding. It is not a final OEM comparison and does not change the Native Shell screen.
+
+## 6. Read-only ConstRegistry WebSocket protocol recovered from the WebInspector bundle
+
+The source map confirms the inspector's actual client protocol, not just the endpoint name:
+
+- WebSocket URL is constructed as `ws://` + `window.location.host` + `/ConstRegistryWS`.
+- On socket open, the client emits `getConstRegistryEntries` with an empty object.
+- The outbound JSON envelope is `{"command":"getConstRegistryEntries","data":{}}`.
+- The client listens for `sendConstRegistry`; its `data` payload is assigned to the table's entries.
+- It sends `alive` with an empty object every five seconds.
+- The inspector also contains an edit path: `changeConstEntry` with `{name, value}`. **Do not invoke this path** for our extraction.
+
+Equivalent ColorRegistry client structure:
+- WebSocket path `/ColorRegistryWS`;
+- `getColorGroups` to enumerate groups, followed by color retrieval;
+- the client displays normalized RGBA and uses `toHex8String()`;
+- `changeColor` is an edit operation and is not required for extraction.
+
+This gives a precise read-only capture route for the missing global geometry constants. It still requires a browser session that can reach the head unit's own WebInspector host; GitHub Pages cannot access the vehicle-local `ws://` endpoint. No live values were read in this pass.
