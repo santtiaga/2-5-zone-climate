@@ -1,0 +1,76 @@
+name: Temporary MGU22 panel materials and ColorRegistry extraction
+
+on:
+  push:
+    branches:
+      - research/mgu22-resource-id-joins
+    paths:
+      - .github/workflows/temporary-mgu22-panel-materials-extract.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without automatic LFS download
+        uses: actions/checkout@v4
+        with:
+          ref: research/mgu22-resource-id-joins
+          lfs: false
+
+      - name: Pull exact registry, PBW and panel-delivery sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          git lfs pull --include="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry*.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/shader/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/**/lib*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/lib*colorregistry*,MGU22_filesystem/extracted/ivi_fs/rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_basic/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_selectionbar/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_functionbar/**"
+
+      - name: Package source files and decode mesh and bitmap resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/mgu22-panel-materials"
+          mkdir -p "$OUT/source" "$OUT/decoded"
+          ROOT="MGU22_filesystem/extracted"
+          copy_matches() {
+            local pattern="$1"
+            while IFS= read -r -d '' f; do
+              rel="${f#$ROOT/}"
+              mkdir -p "$OUT/source/$(dirname "$rel")"
+              cp "$f" "$OUT/source/$rel"
+            done < <(find "$ROOT" -path "$pattern" -type f -print0)
+          }
+          # Exact subsystem sources, preserving original filesystem paths.
+          copy_matches "*/usr/share/hmi/data/ro/common/id8/widget/*"
+          copy_matches "*/usr/share/hmi/data/ro/common/webserver/colorRegistry/*"
+          copy_matches "*/usr/share/didui/bmw/id8/widget/colorregistry*.ptc"
+          copy_matches "*/usr/share/didui/common/webserver/colorRegistry/*"
+          copy_matches "*/usr/share/didui/common/shader/*"
+          copy_matches "*/usr/lib/*colorregistry*"
+          copy_matches "*/var/lib/opkg/info/*colorregistry*"
+          for name in id8_panel_basic id8_panel_selectionbar id8_panel_functionbar; do
+            src="$ROOT/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/$name"
+            if [[ ! -d "$src" ]]; then echo "Missing delivery: $name"; exit 3; fi
+            dst="$OUT/source/id8/widgetasset/deliveries/panel/$name"
+            mkdir -p "$dst"
+            cp -a "$src/." "$dst/"
+            pkg="$dst"
+            safe="$name"
+            mkdir -p "$OUT/decoded/$safe"
+            python3 tools/decode_ramses_27_compact_meshes.py "$pkg/meshes.res" --attributes "$pkg/meshes.res.attributes" --out "$OUT/decoded/$safe/mesh" --effects-res "$pkg/effects.res" --effects-ids "$pkg/effects.res.ids"
+            python3 tools/decode_ramses_27_bitmaps.py "$pkg/bitmaps.res" --ids "$pkg/bitmaps.res.ids" --out "$OUT/decoded/$safe/bitmaps"
+          done
+          find "$OUT" -type f -print0 | sort -z | xargs -0 sha256sum > "$OUT/SHA256SUMS.txt"
+          find "$OUT" -type f | sort > "$OUT/FILE-MANIFEST.txt"
+          cd "$RUNNER_TEMP"
+          zip -qr mgu22-panel-materials.zip mgu22-panel-materials
+
+      - name: Upload source and decoded resources
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-panel-materials
+          path: ${{ runner.temp }}/mgu22-panel-materials.zip
+          retention-days: 7
