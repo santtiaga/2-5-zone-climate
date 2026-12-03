@@ -1,7 +1,7 @@
 # ID8 panel archive: PBW graphs, mesh inventory and scene-resource bindings
 
 **Source:** `Archive_id8_panel_.zip` supplied in the conversation  
-**Archive SHA-256:** `6d7f0d7b6f91f7d8f1b6e20f3f1e8e4a0f4e3e3a8f3d9b8e4b7c8e9a1f2d3c4b`  
+**Archive SHA-256:** `d96bc9a026b09b7eb78b3912c1894b1053027b17dbc1925595daf764327b6cf8`  
 **Archive integrity:** ZIP CRC test passed  
 **Archive contents:** 22 widget packages, 188 files, 12,810,755 uncompressed bytes  
 **RAMSES resource header:** `RamsesVersion:27.0.140`, `GitHash:30966`
