@@ -62,6 +62,17 @@ The original `icon_Fan` and `icon_Fan_filled` bitmaps have been decoded from RAM
 
 See [MGU22 UI design system](docs/mgu22-ui-design-system.md) for tokens, component rules and implementation boundaries. The native MGU22 rear-zone proxy findings are recorded in [the rear proxy contract](docs/oem-climate-proxy-rear-contract.md), and the combined IHKA/MGU22 research checkpoint is in [the IHKA research consolidation](docs/ihka-research-consolidation-2026-12-01.md).
 
+## OEM panel material lab (2026-12-03)
+
+A standalone research-only WebGL page now exercises the three independent ID8 panel material families using decoded PTC colors, source RGB masks, original vertex/fragment shader sources, and the exported main-surface mesh vertex arrays.
+
+- [Open the OEM panel material lab](https://santtiaga.github.io/2-5-zone-climate/mgu22-panel-materials-lab.html)
+- Source page: `web-preview/mgu22-panel-materials-lab.html`
+- Renderer: `web-preview/mgu22-panel-materials-lab.js`
+- Source assets: `web-preview/assets/id8-panel-materials/`
+
+The lab is deliberately separate from the Native Shell. It is an isolated first material pass: PanelBasic/SelectionBar geometry sliders are preview inputs, SelectionBar fader outputs are bypassed, auxiliary corner/edge/shadow/menubar meshes are not yet composited, and Functionbar's second-level sampler currently reuses the base mask until its exact scene binding is confirmed. Runtime ConstRegistry dimensions remain unresolved. Do not treat this page as a final OEM match.
+
 ## MGU22 shared application surfaces (2026-12-03)
 
 The Native App Shell now reuses original ID8 StageBackground and panel texture inputs from the hydrated MGU22 LFS deliveries. The StageBackground fragment shader and compact mesh were decoded; the browser preview currently uses only the always-sampled `tex0` alpha mask as a restrained glow layer. The Home and Player/List spot maps remain available as source assets until their StageType and runtime uniform values are joined.
