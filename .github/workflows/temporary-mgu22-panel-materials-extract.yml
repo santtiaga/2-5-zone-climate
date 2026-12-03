@@ -100,6 +100,51 @@ jobs:
                       print(f"{i}: {line[:1000]}")
           PY
           PTC="$ROOT/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc"
+          echo "===== PTC COLOR-DEFINITION RECORDS FOR PANEL / SELECTIONBAR / SHADOW TOKENS ====="
+          python3 - <<'PY'
+          import pathlib,re
+          roots=[
+            pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui"),
+            pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui"),
+          ]
+          wanted=re.compile(r"Content_Panel|Content_Global_Shadow|Selectionbar|SelectionBar|Content_.*Shadow",re.I)
+          for root in roots:
+              if not root.exists(): continue
+              for p in sorted(root.rglob("colorregistry*.ptc")):
+                  raw=p.read_text(errors="replace")
+                  records=re.findall(r"colorDefinition\\s*\\{(.*?)\\}",raw,re.S)
+                  matches=[]
+                  for rec in records:
+                      km=re.search(r'valueString:\\s*"([^"]+)"',rec)
+                      if not km or not wanted.search(km.group(1)): continue
+                      tm=re.search(r"type:\\s*([^\\r\\n]+)",rec)
+                      cm=re.search(r"Color:\\s*(\\d+)",rec)
+                      value=int(cm.group(1)) if cm else None
+                      matches.append((km.group(1),tm.group(1).strip() if tm else None,value,("0x%08X"%value) if value is not None else None))
+                  if matches:
+                      print("\\nREGISTRY",p,"records",len(records),"matched",len(matches))
+                      for row in matches: print(*row,sep=" | ")
+          PY
+          echo "===== PANEL PACKAGE PBW COLOR TOKEN / TRANSFORM STRINGS ====="
+          for name in id8_panel_basic id8_panel_selectionbar id8_panel_functionbar; do
+            f="$ROOT/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/$name/widget.pbw"
+            echo "--- $name"
+            strings -a "$f" | grep -Ei 'Content_Panel|Global_Shadow|Color|Size|Corner|Offset|Opacity|Position|Scale|Transform|Matrix|Width|Height|Minimum|Threshold' | head -n 240 || true
+          done
+          echo "===== HMI COLOR-IMPORT AND CONTROLBAR PBW CONTRACTS ====="
+          for name in ImportTextClass.pbw ImportCustomTextclass.pbw LT_TextClasses.pbw LT_Button_SelectionBar.pbw LT_Button_MenuBar.pbw LT_State_SelectionBar.pbw LT_Button_Controlbar.pbw LT_List_Controlbar.pbw LT_State_Controlbar.pbw PanelBackground.pbw ImportPanels.pbw ImportPanelsPopup.pbw; do
+            f="$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/$name"
+            [[ -f "$f" ]] || continue
+            echo "--- $name"
+            strings -a "$f" | grep -Ei 'Selectionbar_Primary|ExternalColor|ColorAsExternal|Content_Panel|Global_Shadow|PanelBackground|Functionbar|Controlbar|Color|Size|Corner|Offset|Opacity|Position|Scale|Transform|Width|Height|Minimum|Threshold' | head -n 160 || true
+          done
+          echo "===== UPDATE SERVICE PACKAGE METADATA (IVI ROOT) ====="
+          for f in "$ROOT/ivi_fs/rootfs/var/lib/opkg/info/"*colorregistry*; do
+            [[ -f "$f" ]] || continue
+            echo "--- $f"
+            cat "$f"
+          done
+
           echo "===== PTC HEADER ====="
           head -c 1200 "$PTC" | cat -v
           echo
