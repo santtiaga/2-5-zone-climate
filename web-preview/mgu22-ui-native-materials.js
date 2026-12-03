@@ -133,6 +133,8 @@
     ]);
     const canvas = document.createElement("canvas");
     canvas.className = "mgu22-panelbasic-material";
+    canvas.dataset.materialStatus = "verified-base-pass-only";
+    canvas.dataset.meshCoverage = "1-of-7";
     canvas.setAttribute("aria-hidden", "true");
     const gl = canvas.getContext("webgl", {
       alpha: true, antialias: true, premultipliedAlpha: false
@@ -203,6 +205,7 @@
   async function start() {
     try {
       await initialize();
+      document.documentElement.dataset.panelBasicRenderer = "partial-base-pass-1-of-7";
       resizeObserver = new ResizeObserver(render);
       mutationObserver = new MutationObserver(attachToActiveApplet);
       mutationObserver.observe(document.body, {
