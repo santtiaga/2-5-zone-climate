@@ -292,6 +292,37 @@ jobs:
                       inline(n)
           PY
 
+      - name: Trace panel color aliases and geometry parameter edges
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/pbw-logic-json"
+          python3 - "$ROOT" <<'PY'
+          import json,pathlib,sys
+          root=pathlib.Path(sys.argv[1])
+          terms=("Content_Panel","Content_Triangle","Global_Shadow","CornerSizeZ","SizeX","SizeZ",
+                 "OffsetX","ShadowWidth","CornerLeft","CornerRight","u_Color","u_Size","Functionbar",
+                 "SelectionBar","List_Panel")
+          def short(x):
+              if not isinstance(x,dict):return repr(x)
+              return {k:x.get(k) for k in ("kind","input_index","source_name","source_index",
+                                           "source_field_number","scalar_fields","strings") if k in x}
+          for p in sorted(root.glob("*.json")):
+              d=json.loads(p.read_text())
+              for n in d.get("nodes",[]):
+                  inputs=n.get("inputs",[])
+                  blob=json.dumps(n,ensure_ascii=False)
+                  if not any(t in blob for t in terms):continue
+                  print("\nPBW",p.name,"NODE",n.get("index"),"OUT",n.get("output_name"),"TYPE",n.get("node_type_id"))
+                  for x in inputs:
+                      item=short(x)
+                      if x.get("kind")=="inline_node":
+                          sub=x.get("node",{})
+                          item["inline"]={"output_name":sub.get("output_name"),"node_type_id":sub.get("node_type_id"),
+                                          "inputs":[short(y) for y in sub.get("inputs",[])]}
+                      print(" ",item)
+          PY
+
       - name: Parse exact panel color values and PBW parameter records
         shell: bash
         run: |
