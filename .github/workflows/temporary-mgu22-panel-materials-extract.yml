@@ -26,7 +26,21 @@ jobs:
         run: |
           set -euo pipefail
           git lfs install
-          git lfs pull --include="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry*.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry*.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/shader/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/**/lib*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/lib*colorregistry*,MGU22_filesystem/extracted/ivi_fs/rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_basic/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_selectionbar/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_functionbar/**"
+          git lfs pull --include="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8_display12_3_1920x720_Rueko.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry*.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry*.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/shader/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/**/lib*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/lib*colorregistry*,MGU22_filesystem/extracted/ivi_fs/rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_basic/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_selectionbar/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_functionbar/**"
+
+      - name: Inspect display-specific PBR parameter registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro"
+          for f in "$ROOT/config.bmw_id8.pbr" "$ROOT/config.bmw_id8_display12_3_1920x720_Rueko.pbr"; do
+            echo "===== PBR $f ====="
+            file "$f"
+            stat -c 'bytes=%s' "$f"
+            xxd -l 128 "$f"
+            echo "===== GEOMETRY PARAMETER TOKENS ====="
+            strings -a "$f" | grep -Ein -C 3 'Global_Panel_ShadowWidth|List_Panel_CornerSizeZ|List_Panel_(Left|Right)CornerVisible|minSize|Functionbar_SecondLevelBar_Width|SelectionBar_(TopMargin|Spacing|Element_Height)|PanelWidthAdjustment|PanelHeightAdjustment|Global_BackAreaWidth|Global_StatusbarHeight|Global_ClimateAreaHeight|Functionbar|SelectionBar|PanelBackground' | head -n 900 || true
+          done
 
       - name: Inspect ColorRegistry runtime source and V4 token occurrences
         shell: bash
@@ -357,6 +371,7 @@ jobs:
             done < <(find "$ROOT" -path "$pattern" -type f -print0)
           }
           # Exact subsystem sources, preserving original filesystem paths.
+          copy_matches "*/usr/share/hmi/data/ro/config.bmw_id8*.pbr"
           copy_matches "*/usr/share/hmi/data/ro/common/id8/widget/*"
           copy_matches "*/usr/share/hmi/data/ro/common/webserver/colorRegistry/*"
           copy_matches "*/usr/share/didui/bmw/id8/widget/colorregistry*.ptc"
