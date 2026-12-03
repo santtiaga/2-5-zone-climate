@@ -32,6 +32,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 -m pip install --user lz4 pillow
+          export PYTHONPATH="$HOME/.local/lib/python3.12/site-packages:$HOME/.local/lib/python3.11/site-packages:${PYTHONPATH:-}"
           OUT="$RUNNER_TEMP/mgu22-panel-materials"
           mkdir -p "$OUT/source" "$OUT/decoded"
           ROOT="MGU22_filesystem/extracted"
