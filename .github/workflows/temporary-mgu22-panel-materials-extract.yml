@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   extract:
@@ -587,6 +587,70 @@ jobs:
                       print("---",p.name,"---")
                       print("\n".join(lines))
           PY
+
+      - name: Commit decoded OEM panel masks, shaders and vertex data to research branch
+        shell: bash
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/mgu22-panel-materials"
+          DEST="research/assets/id8-panel-materials"
+          mkdir -p "$DEST"
+          python3 - "$OUT" "$DEST" <<'PY'
+          import json,pathlib,struct,sys,re
+          src=pathlib.Path(sys.argv[1]); dest=pathlib.Path(sys.argv[2])
+          for name in ("id8_panel_basic","id8_panel_selectionbar","id8_panel_functionbar"):
+              md=src/"decoded"/name/"mesh"
+              manifest=json.loads((md/"manifest.json").read_text())
+              target=dest/name
+              (target/"shaders").mkdir(parents=True,exist_ok=True)
+              (target/"bitmaps").mkdir(parents=True,exist_ok=True)
+              import shutil
+              shutil.copytree(src/"decoded"/name/"bitmaps",target/"bitmaps",dirs_exist_ok=True)
+              shutil.copytree(md/"shaders",target/"shaders",dirs_exist_ok=True)
+              attrs=[]
+              for a in manifest.get("attributes",[]):
+                  raw=(md/a["decoded"]["raw_file"]).read_bytes()
+                  typ=a.get("type","")
+                  m=re.match(r"Vector([234])fArray",typ)
+                  if m:
+                      n=int(m.group(1)); vals=struct.unpack("<"+"f"*(len(raw)//4),raw)
+                      data=[list(vals[i:i+n]) for i in range(0,len(vals),n)]
+                  elif typ=="FloatArray":
+                      vals=struct.unpack("<"+"f"*(len(raw)//4),raw); data=list(vals)
+                  elif typ=="UInt16Array":
+                      vals=struct.unpack("<"+"H"*(len(raw)//2),raw); data=list(vals)
+                  elif typ=="UInt32Array":
+                      vals=struct.unpack("<"+"I"*(len(raw)//4),raw); data=list(vals)
+                  else:
+                      data={"raw_hex":raw.hex()}
+                  attrs.append({"mesh":a.get("mesh"),"name":a.get("name"),"type":typ,
+                                "count":a.get("count"),"data":data})
+              (target/"geometry.json").write_text(json.dumps({"delivery":name,"attributes":attrs},indent=2)+"\n")
+              clean={k:v for k,v in manifest.items() if k not in ("attributes",)}
+              clean["attribute_count"]=len(attrs)
+              (target/"mesh-manifest.json").write_text(json.dumps(clean,indent=2)+"\n")
+          PY
+          cat > "$DEST/README.md" <<'EOF'
+          # Decoded OEM ID8 panel material assets
+
+          Decoded from the MGU22 filesystem panel deliveries:
+          - id8_panel_basic
+          - id8_panel_selectionbar
+          - id8_panel_functionbar
+
+          Each delivery contains the original decoded bitmap textures, GLSL shader sources, and vertex attribute arrays in geometry.json. Coordinates and shader uniforms remain in OEM source units; do not treat them as CSS pixels.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST"
+          if git diff --cached --quiet; then
+            echo "No decoded panel asset changes"
+          else
+            git commit -m "Add decoded OEM ID8 panel material assets"
+            git push origin HEAD:research/mgu22-resource-id-joins
+          fi
 
       - name: Upload source and decoded resources
         uses: actions/upload-artifact@v4
