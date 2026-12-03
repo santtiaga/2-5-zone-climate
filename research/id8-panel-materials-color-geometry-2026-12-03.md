@@ -205,3 +205,14 @@ The material source is now sufficiently resolved to implement three independent 
 The renderer must preserve mode-specific PTC colors and PBW fader paths. The unresolved runtime constants should remain explicit inputs until the live ConstRegistry values are available.
 
 Do not transfer this into `work/mgu22-native-climate-shell` until the three research renderers are complete and validated against the source masks/shaders. The production Native Shell was not changed in this pass.
+
+### Token and alias verification correction
+
+A direct line-by-line cross-check of the decoded PTC mode files corrected the earlier SelectionBar edge-E2 transcription: `Content_Panel_Edge_E2` is `#8093A6FF` (RGBA 128,147,166,255), not `#CFE7FFFF`. The JSON palette was corrected accordingly. The token is mode-file stable in the inspected BMW ID8 variants.
+
+PanelBasic's triangle graph has a different alias boundary from SelectionBar:
+- PanelBasic output names are `Content_Triangle_T1_V4` / `Content_Triangle_T2_V4`, with graph inputs `Content_Triangle_T1` / `Content_Triangle_T2`.
+- SelectionBar outputs are `Content_Panel_Triangle_T1_V4` / `Content_Panel_Triangle_T2_V4`, resolving directly to the PTC `Content_Panel_Triangle_T1` / `T2` entries.
+- PanelBasic's package input list declares the `Content_Panel_Triangle_T1/T2` family, but the complete parent import/alias edge from those package inputs to the local `Content_Triangle_T1/T2` graph references is not yet demonstrated. Keep the PTC values available but do not hardcode the PanelBasic alias until that import edge is proven.
+
+The browser material lab is now present on `work/mgu22-native-climate-shell` as a separate research page. Its first pass compiles the original main-surface vertex/fragment shaders against decoded masks and the exported main-surface mesh vertex arrays. It does **not** yet composite the auxiliary corner/edge/shadow/menubar meshes, SelectionBar fader outputs, or Functionbar's distinct second-level texture binding. It is not a final OEM comparison and does not change the Native Shell screen.
