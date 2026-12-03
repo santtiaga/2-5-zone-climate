@@ -111,6 +111,7 @@ jobs:
             background/graphicframe/id8_background_graphicframe \
             background/graphicframe/id8_background_graphicframe_shadow \
             panel/id8_panel_basic \
+            panel/id8_panel_functionbar \
             panel/id8_panel_popup \
             panel/id8_panel_selectionbar \
             panel/id8_panel_statusbar \
@@ -145,7 +146,7 @@ jobs:
           cp "$ROOT/background/Stage/id8_Background_Stage/tex_floorspot_bitmap.png" web-preview/assets/id8-stage/
           cp "$ROOT/background/Stage/id8_Background_Stage/tex_floorspot1_bitmap.png" web-preview/assets/id8-stage/
           cp "$ROOT/background/Stage/id8_Background_Stage/tex_floorspot2_bitmap.png" web-preview/assets/id8-stage/
-          for item in basic popup selectionbar statusbar toolbelt toolbelt_8_2 widget_overlay_element; do
+          for item in basic functionbar popup selectionbar statusbar toolbelt toolbelt_8_2 widget_overlay_element; do
             src="$ROOT/panel/id8_panel_$item"
             dest="web-preview/assets/id8-panels/$item"
             mkdir -p "$dest"
