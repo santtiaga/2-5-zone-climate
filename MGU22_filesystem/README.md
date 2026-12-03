@@ -52,7 +52,8 @@ Related provider and resource analysis:
 
 These path records establish that the resources and LFS objects are represented in the repository. They do not prove that every LFS payload has been independently downloaded and re-hashed after the push.
 
-- [Application visual-system source reconciliation](research/id8-application-visual-system-source-reconciliation-2026-12-03.md) — reconciles StageBackground, PanelBackground and ColorBackground as separate systems; consolidates running-app chrome, icon classes/FID boundaries, control primitives and next source joins.
+- [Application visual-system source reconciliation](research/id8-application-visual-system-source-reconciliation-2026-12-03.md)
+- [StageBackground runtime-interface follow-up](research/id8-stagebackground-runtime-interface-followup-2026-12-03.md) — hydrated-source verification of StageType selectors, shader uniforms, stage modes and remaining runtime-provider joins. — reconciles StageBackground, PanelBackground and ColorBackground as separate systems; consolidates running-app chrome, icon classes/FID boundaries, control primitives and next source joins.
 
 ## ID8 application-interface research (2026-12-02)
 
