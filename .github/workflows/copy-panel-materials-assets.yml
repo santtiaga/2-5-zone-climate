@@ -34,6 +34,7 @@ jobs:
           set -euo pipefail
           mkdir -p web-preview/assets
           cp -a research-assets/research/assets/id8-panel-materials web-preview/assets/
+          cp research-assets/research/id8-panel-color-tokens-2026-12-03.json web-preview/assets/id8-panel-materials/palette.json
 
       - name: Commit browser-lab assets
         run: |
