@@ -199,6 +199,48 @@ jobs:
             python3 tools/inspect_mgu_pbw_logic_graph.py "$f" --summary | head -n 260
           done
 
+      - name: Dump PBW logic literals and common panel parameter joins
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="MGU22_filesystem/extracted"
+          OUT="$RUNNER_TEMP/pbw-logic-json"
+          mkdir -p "$OUT"
+          declare -a FILES=(
+            "$ROOT/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_basic/widget.pbw"
+            "$ROOT/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_selectionbar/widget.pbw"
+            "$ROOT/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_functionbar/widget.pbw"
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/PanelBackground.pbw"
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_State_Controlbar.pbw"
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_List_Controlbar.pbw"
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_State_SelectionBar.pbw"
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_List_SelectionBar.pbw"
+          )
+          for f in "\${FILES[@]}"; do
+            [[ -f "$f" ]] || continue
+            name="$(basename "$(dirname "$f")")_$(basename "$f" .pbw)"
+            python3 tools/inspect_mgu_pbw_logic_graph.py "$f" --json "$OUT/$name.json"
+          done
+          python3 - "$OUT" <<'PY'
+          import json,pathlib,sys
+          root=pathlib.Path(sys.argv[1])
+          def inline(node,depth=0):
+              for i,x in enumerate(node.get("inputs",[])):
+                  if x.get("kind")=="constant_or_literal":
+                      print("  "*depth,"LITERAL",i,x.get("scalar_fields"),x.get("strings"))
+                  elif x.get("kind")=="inline_node":
+                      sub=x.get("node",{})
+                      print("  "*depth,"INLINE",i,"type",sub.get("node_type_id"),"ports",sub.get("port_type_ids"))
+                      inline(sub,depth+1)
+          for p in sorted(root.glob("*.json")):
+              d=json.loads(p.read_text())
+              print("\n===== PBW LITERALS",p.name,"nodes",d.get("node_count"),"=====")
+              for n in d.get("nodes",[]):
+                  if any(x.get("kind") in ("constant_or_literal","inline_node") for x in n.get("inputs",[])):
+                      print("NODE",n.get("index"),n.get("output_name"),"type",n.get("node_type_id"),"ports",n.get("port_type_ids"))
+                      inline(n)
+          PY
+
       - name: Parse exact panel color values and PBW parameter records
         shell: bash
         run: |
