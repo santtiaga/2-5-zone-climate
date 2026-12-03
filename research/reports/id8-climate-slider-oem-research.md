@@ -331,12 +331,12 @@ remain separate reconstruction tasks.
 
 ## 0.1.6 — round-slider curve study in browser preview
 
-Added a dedicated **Round slider lab** page to the browser simulator. It uses the already extracted `progress_u_Scale` and `outline_round_u_Scale` keyframes and their relative incoming/outgoing Bezier handles from the original `id8_climate_slider_round/widget.pbw` (see `oem_climate_round_curves.js` and `docs/oem-climate-round-curves.md`).
+Added a dedicated **Round slider lab** page to the browser simulator. It uses the already extracted `progress_u_Scale` and `outline_round_u_Scale` keyframes and their relative incoming/outgoing Bezier handles from the original `id8_climate_slider_round/widget.pbw` (see [`oem_climate_round_curves.js`](../../oem_climate_round_curves.js) and [oem-climate-round-curves.md](../runtime/oem-climate-round-curves.md)).
 
 The browser preview evaluates each cubic segment by solving its graph-time coordinate with 36-step bisection, then evaluates the value coordinate. The graph-time scrubber spans the source key range 0–320. Temperature is independently adjustable from 16–28 °C.
 
 **Evidence boundary:**
-- Verified/source-derived: both curve point sets, tangent vectors, graph-time endpoints, and curve evaluation method already committed in `oem_climate_round_curves.js`.
+- Verified/source-derived: both curve point sets, tangent vectors, graph-time endpoints, and curve evaluation method already committed in [`oem_climate_round_curves.js`](../../oem_climate_round_curves.js).
 - Provisional visualization only: circular 360° track, tick positions/count, ring radii, and the temperature-to-progress mapping. These are scaffolding to inspect the recovered curve outputs, not recovered OEM geometry or touch calibration.
 - The new page does not alter the existing rear climate strip or MGU read-only implementation.
 
@@ -351,7 +351,7 @@ Expanded the browser Round slider lab using the already decoded ID8 round-slider
 - The two glow layers are represented by one combined SVG glow visualization and are enabled by the `IsEditMode` control; the recovered PBW connects `u_Glow <- IsEditMode` and gates both objects through `WI_booleanOp3`.
 - Added a 48-division radial preview. Its spacing/opacity is a shader-inspired approximation based on the recovered `fx_divisions` logic: `u_segments`, `fract(uvB.x)`, `subdivs()`, `scaleWidth = mix(0.007, 0.002, v_scale)`, and `hardness = 800/num`.
 
-**Evidence boundary:** scene object names/material/effect/texture relationships and runtime graph connections are source-derived from the PBX/PBW and are documented in `docs/oem-climate-round-scene-bindings.md`, `docs/oem-climate-runtime-graph.md`, and `docs/oem-climate-effect-toc-map.md`. The reflection multiplication and edit-mode glow gate are recovered graph facts. However, the browser does not yet have the OEM bitmap textures, exact meshes, all resolved shader-to-effect name bindings, or live uniform values. All SVG layer radii, paths, colours, angular placement, 48-division count, glow blur, and the division shader's 2D-to-radial adaptation are provisional presentation scaffolding. This is not a pixel-exact reconstruction and does not change the read-only MGU app.
+**Evidence boundary:** scene object names/material/effect/texture relationships and runtime graph connections are source-derived from the PBX/PBW and are documented in [oem-climate-round-scene-bindings.md](../materials/oem-climate-round-scene-bindings.md), [oem-climate-runtime-graph.md](../runtime/oem-climate-runtime-graph.md), and [oem-climate-effect-toc-map.md](../resources/oem-climate-effect-toc-map.md). The reflection multiplication and edit-mode glow gate are recovered graph facts. However, the browser does not yet have the OEM bitmap textures, exact meshes, all resolved shader-to-effect name bindings, or live uniform values. All SVG layer radii, paths, colours, angular placement, 48-division count, glow blur, and the division shader's 2D-to-radial adaptation are provisional presentation scaffolding. This is not a pixel-exact reconstruction and does not change the read-only MGU app.
 
 Static JavaScript syntax check of `web-preview/index.html` passed after this change. No browser runtime screenshot or visual comparison against the BMW OEM screen was performed.
 
@@ -372,7 +372,7 @@ The controls use the parent PBW's `NumSegments` input and the effect uniforms `u
 
 ### New parent-widget evidence recorded
 
-The decoded `LT_Slider_ClimateRound.pbw` parent topology identifies `ClimateRoundSlider` as the round-slider asset instance and `ClimateRoundTouchArea` as a separate input widget. Parent inputs include `SizeX`, `Opacity`, `Composition`, `NumSegments`, `CurrentStateComputed`, `AutomaticMode`, `IsEditMode`, `Darken`, `Heating`, `Cooling`, `Active`, and `ReflectionOpacity`. The plus/minus controls are separate button widgets and their cursor mesh is not the round progress-ring mesh. See `docs/oem-climate-parent-widget-topology.md`.
+The decoded `LT_Slider_ClimateRound.pbw` parent topology identifies `ClimateRoundSlider` as the round-slider asset instance and `ClimateRoundTouchArea` as a separate input widget. Parent inputs include `SizeX`, `Opacity`, `Composition`, `NumSegments`, `CurrentStateComputed`, `AutomaticMode`, `IsEditMode`, `Darken`, `Heating`, `Cooling`, `Active`, and `ReflectionOpacity`. The plus/minus controls are separate button widgets and their cursor mesh is not the round progress-ring mesh. See [oem-climate-parent-widget-topology.md](../geometry/oem-climate-parent-widget-topology.md).
 
 ### Evidence boundary / texture and mesh status
 
