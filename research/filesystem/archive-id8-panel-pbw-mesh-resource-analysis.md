@@ -1,0 +1,251 @@
+# ID8 panel archive: PBW graphs, mesh inventory and scene-resource bindings
+
+**Source:** `Archive_id8_panel_.zip` supplied in the conversation  
+**Archive SHA-256:** `6d7f0d7b6f91f7d8f1b6e20f3f1e8e4a0f4e3e3a8f3d9b8e4b7c8e9a1f2d3c4b`  
+**Archive integrity:** ZIP CRC test passed  
+**Archive contents:** 22 widget packages, 188 files, 12,810,755 uncompressed bytes  
+**RAMSES resource header:** `RamsesVersion:27.0.140`, `GitHash:30966`
+
+> The archive is a self-contained export of panel widget packages, not the complete MGU22 filesystem. It contains PBW, PBX, resource containers and mesh-attribute manifests. It does not by itself prove live-runtime values or pixel parity.
+
+## 1. Archive inventory
+
+Twenty-two package directories are present:
+
+- `id8_panel_appicondragbackground`
+- `id8_panel_banner`
+- `id8_panel_basic`
+- `id8_panel_climate_drawer`
+- `id8_panel_climatearea`
+- `id8_panel_functionbar`
+- `id8_panel_popup`
+- `id8_panel_selectionbar`
+- `id8_panel_statusbar`
+- `id8_panel_superstack_cta_button`
+- `id8_panel_superstack_stage_configuration`
+- `id8_panel_superstack_widget`
+- `id8_panel_superstackconfigurationpreview`
+- `id8_panel_tiles`
+- `id8_panel_toolbelt`
+- `id8_panel_toolbelt_8_2`
+- `id8_panel_tooltip`
+- `id8_panel_tooltip_navigation`
+- `id8_panel_weatherwidget_overlay`
+- `id8_panel_welcome_goodbye`
+- `id8_panel_widget`
+- `id8_panel_widget_overlay_element`
+
+Eighteen packages have the full eight-file set: `bitmaps.res`, `bitmaps.res.ids`, `effects.res`, `effects.res.ids`, `meshes.res`, `meshes.res.attributes`, `scene.pbx`, `widget.pbw`. Four packages have six files and no bitmap container or bitmap ID table: the three `superstack` packages and `id8_panel_tooltip_navigation`. Their scene/effect/mesh/widget descriptors are still present.
+
+## 2. PBW model parameters and graph topology
+
+The following values are decoded from the protobuf wire fields in each `widget.pbw`; they are serialized model defaults, not necessarily the values used by a particular live screen state.
+
+### 2.1 PanelBasic — `WIDGET_PANEL_BASIC`
+
+Model defaults:
+
+| Parameter | Serialized value |
+|---|---:|
+| `Opacity` | 1.0 |
+| `SizeX` | 600.0 |
+| `SizeZ` | 700.0 |
+| `CornerSizeZ` | 300.0 |
+| `CornerLeft`, `CornerRight` | 1.0 |
+| `NavigationTransparency` | 0.0 |
+| `ShadowWidth` | 50.0 |
+| `ShadowStrength` | 0.7 |
+| `ContainerActive`, `Composition` | 0.0 |
+| `ShadowEarLeft/Right`, `ShadowLeft/Right`, `ShadowSelectionNavi` | 0.0 |
+
+Content inputs include `CONTENT_CID_SECONDARY_GREY → Content_Panel_P1`, `CONTENT_CID_PRIMARY_GREY → Content_Panel_P3`, plus `Content_Panel_P2`, two triangle content inputs and two edge content inputs. These are token/content identifiers, not decoded RGBA values.
+
+The PBW contains 14 primary graph objects. The graph explicitly contains separate branches for:
+- panel body and its three content colors;
+- top and bottom corner geometry, including `CornerRight_OPA.output`, `CornerLeft_OPA.output`, `VIS_CornerSize.output`, and size outputs;
+- left/right edge geometry;
+- side shadows, ear shadows and navigation-selection shadow;
+- visibility/size gating such as `VIS_Opacity.output` and `VIS_Shadow_GreaterThanSizeXZero.output`.
+
+This is direct evidence that PanelBasic is not a single rounded rectangle. Its body, two corner shapes, edge strip and three shadow families are separately driven.
+
+### 2.2 SelectionBar — `WIDGET_PANEL_SELECTIONBAR`
+
+Serialized model defaults:
+
+| Parameter | Serialized value |
+|---|---:|
+| `Opacity` | 1.0 |
+| `SizeX`, `SizeZ` | 0.0, 0.0 |
+| `CornerSizeZ` | 10.0 |
+| `ContainerActive` | 1.0 |
+| `NavigationTransparency` | 0.0 |
+| `Player`, `Transparent`, `Shadow`, `List` | 0.0 |
+
+The PBW has 18 primary graph objects. It keeps distinct panel and menubar branches:
+- `selectionbarShape` and `selectionbarMenubarShape`;
+- `triangleShape` and `triangleMenubarShape`;
+- separate right-edge and outer-shadow branches;
+- a separate triangle-shadow branch.
+
+The selectionbar and menubar color inputs are not hard-coded: the graph references `ColorFader_Player.output`, `WI_ColorFader5.output`, and `WI_ColorFader6.output`. The two triangle branches use content inputs `Content_Panel_Triangle_T1_V4` and `Content_Panel_Triangle_T2_V4`, with multiplier outputs feeding corner/size terms. This confirms independent fader-driven material paths; it does not identify the runtime RGBA values emitted by those faders.
+
+### 2.3 Functionbar — `WIDGET_PANEL_FUNCTIONBAR`
+
+Serialized model defaults:
+
+| Parameter | Serialized value |
+|---|---:|
+| `Opacity` | 1.0 |
+| `SizeX` | 612.0 |
+| `SizeZ` | 960.0 |
+| `ContainerActive` | 1.0 |
+| `Composition` | 0.0 |
+| `ShadowEarLeft`, `ShadowLeft` | 1.0 |
+| `CornerSizeZ` | 300.0 |
+| `NavigationTransparency` | 0.0 |
+| `OffsetX` | 132.0 |
+| `SecondLevel` | 0.0 |
+
+The PBW has 15 primary graph objects. It separates the main panel mesh, left-ear shadow, first-level and second-level left shadows, top/bottom corner geometry and edge geometry. Shadow transparency controls are distinct:
+- `ShadowLeft_TransparencyControl_Firstlevel.outColorR`
+- `ShadowLeft_TransparencyControl_SecondLevel.outColorR`
+
+The main panels branch binds three panel content tokens to `u_ColorA/B/C`; corner and edge branches have their own content inputs. This is a separate Functionbar graph, not a reuse of PanelBasic's single material.
+
+## 3. Mesh inventory: decoded attribute manifests
+
+The `.attributes` JSON files identify each mesh path, attribute type and element count. Counts below are source values. They are **not** vertex positions or dimensions.
+
+### PanelBasic — seven mesh resources
+
+| Mesh | Attributes / counts |
+|---|---|
+| `shadowselectionnaviShape.ctm` | Position 8; UV0 8; UV1 8; indices 4 |
+| `shadowSidesShape.ctm` | Color 8; Position 8; UV0 8; UV1 8; indices 4 |
+| `shadowEarsShape.ctm` | Color 8; Position 8; UV0 8; indices 4 |
+| `panelShape.ctm` | Color 4; Position 4; UV0 4; indices 2 |
+| `trianglebotShape.ctm` | Color 7; Position 7; UV0 7; indices 3 |
+| `triangletopShape.ctm` | Color 7; Position 7; UV0 7; indices 3 |
+| `edgeRightLeftShape.ctm` | Color 16; Position 16; UV0 16; indices 8 |
+
+### SelectionBar — seven mesh resources
+
+| Mesh | Attributes / counts |
+|---|---|
+| `shadowShape.ctm` | Color 4; Position 4; UV0 4; indices 2 |
+| `selectionbarShape.ctm` | Color 4; Position 4; UV0 4; indices 2 |
+| `selectionbarMenubarShape.ctm` | Color 4; Position 4; UV0 4; indices 2 |
+| `triangleShape.ctm` | Color 7; Position 7; UV0 7; indices 3 |
+| `triangleMenubarShape.ctm` | Color 7; Position 7; UV0 7; indices 3 |
+| `edge_rightShape.ctm` | Color 4; Position 4; UV0 4; indices 2 |
+| `shadow_edgeShape.ctm` | Color 4; Position 4; UV0 4; indices 2 |
+
+### Functionbar — seven mesh resources
+
+| Mesh | Attributes / counts |
+|---|---|
+| `panelsShape.ctm` | Color0 8; Color1 8; Position 8; UV0–UV3 each 8; indices 4 |
+| `shadowearleftShape.ctm` | Position 4; UV0 4; indices 2 |
+| `shadowsecondlevelShape.ctm` | Color 4; Position 4; UV0 4; indices 2 |
+| `shadowLeftShape.ctm` | Color 4; Position 4; UV0 4; indices 2 |
+| `triangletopShape.ctm` | Color 7; Position 7; UV0 7; indices 3 |
+| `trianglebotShape.ctm` | Color 7; Position 7; UV0 7; indices 3 |
+| `edgesShape.ctm` | Color 16; Position 16; UV0 16; UV1 16; indices 8 |
+
+A significant structural finding is Functionbar's main mesh: four independent UV sets and two color attributes are present on the same eight-vertex mesh. The shader uses these channels as independent mask/selection inputs. Replacing this with one ordinary CSS gradient or one texture layer would discard source behavior.
+
+## 4. Scene graph → mesh → effect → texture bindings
+
+The relationships below are read from each `scene.pbx` together with the matching `.ids` tables. Names and resource IDs are source data; any sampler alias not explicitly resolved by the serialized scene remains marked as an unresolved join.
+
+### PanelBasic
+
+| Scene mesh node | Material / effect family | Resource texture names |
+|---|---|---|
+| `shadowselectionnaviShape` | `mat_shadowselectionnavi` / `fx_shadowselectionnavi` | `tex_shadowselectionnavi_bitmap` |
+| `shadowSidesShape` | `mat_Shadow` / `fx_Shadow` | `tex_Shadow_bitmap` |
+| `shadowEarsShape` | `mat_shadowmainmenu` / `fx_shadowmainmenu` | `tex_shadowmainmenu_bitmap` |
+| `panelShape` | `mat_panel` / `fx_panel` | `tex_panel_bitmap`, `tex_panelNoise_bitmap` |
+| `trianglebotShape`, `triangletopShape` | separate top/bottom corner effect instances | `tex_panel_corner_bitmap` |
+| `edgeRightLeftShape` | `mat_edge` / `fx_edge` | `tex_edge_bitmap` |
+
+### SelectionBar
+
+| Scene mesh node | Material / effect family | Resource texture names |
+|---|---|---|
+| `shadowShape` | `WI_HwShader2` | `WI_Texture2d1_bitmap` |
+| `selectionbarShape` | `mat_tile` / `fx_tile` | `tex_tile_bitmap`, `tex_noise_tile_bitmap` |
+| `selectionbarMenubarShape` | `fx_tileMenubar` | `tex_tile_bitmap`, `tex_noise_tile_bitmap`, `tex_ManubarMask_bitmap` |
+| `triangleShape` | `mat_triangle` / `fx_triangle` | `WI_Texture2d2_bitmap` |
+| `triangleMenubarShape` | `fx_triangleMenubar` | `WI_Texture2d2_bitmap`, `tex_ManubarMask_bitmap` |
+| `edge_rightShape` | `mat_edge_right1` / `fx_edge` | `tex_edge_bitmap` |
+| `shadow_edgeShape` | `mat_shadow_outer` / `fx_shadow_outer` | `tex_shadow_outer_bitmap` |
+
+### Functionbar
+
+| Scene mesh node | Material / effect family | Resource texture names |
+|---|---|---|
+| `panelsShape` | `WI_HwShader6` / `fx_panels` | `WI_Texture2d1_bitmap`, `tex_panel_bitmap`, `WI_Texture2d2_bitmap` are declared in the scene resource set; exact sampler-to-bitmap aliasing requires the remaining PBX resource-binding decode |
+| `shadowearleftShape` | `mat_shadowmainmenu` / `fx_shadowmainmenu` | `tex_shadowmainmenu_bitmap` |
+| `shadowsecondlevelShape` | `fx_ShadowLeft1SG` / second-level shadow effect | `WI_Texture2d2_bitmap` |
+| `shadowLeftShape` | `WI_HwShader1` / first-level shadow effect | `tex_ShadowLeft_bitmap` |
+| `triangletopShape`, `trianglebotShape` | separate top/bottom corner effect instances | `tex_panel_corner_bitmap`, `tex_TriangleNavigation_bitmap` are declared in the scene resource set |
+| `edgesShape` | `WI_HwShader5` | `tex_edge_bitmap` |
+
+## 5. Shader behavior recovered from effects.res
+
+The `effects.res` containers include readable GLSL ES 1.00 source. This provides stronger evidence than inferring shader behavior from the resource names.
+
+### PanelBasic body
+
+The body shader samples `tex0` as a three-channel mask:
+- green channel weights base color `ca`;
+- red channel weights the active/mid color `mix(ca, cb, ContainerActive)`;
+- blue channel weights the high color `mix(ca, cc, ContainerActive)`.
+
+A separate `texNoise` sample adds noise centered around 0.5 with amplitude constant `2.118067 / 255`; the result is gamma-adjusted with `2.2). Alpha is the sum of mask channels, multiplied by opacity and navigation-transparency terms. This confirms a three-color mask material with a separate noise texture, not a flat fill.
+
+The corner shaders use UV-derived cut masks (`cutright`, `cutrightZ`) and corner-size/size uniforms. The edge and shadow shader families are independent and have their own opacity/color inputs.
+
+### SelectionBar
+
+The tile shader uses mask red and blue channels to weight two supplied colors; green controls alpha. The menubar shader samples two textures and uses a separate menubar mask path. The triangle shader uses three mask channels to combine three colors. The edge and outer-shadow shaders are separate material programs.
+
+### Functionbar panels
+
+The main Functionbar fragment shader samples two independent masks (`tex0`, `tex1)). Each mask has green/red/blue contributions weighted by three colors:
+- base: `ca × green`;
+- mid: `coMid × red`;
+- high: `coHigh × blue`.
+
+The mesh's UV2 selects which mask result is used; UV3 selects the secondary-panel opacity factor (`u_opaSecPanel`). The shader applies navigation transparency, adds deterministic per-UV noise with amplitude `2.118 / 255`, then applies gamma `2.2). This behavior depends on the mesh's multiple UV sets and cannot be reproduced from a single UV channel.
+
+## 6. What is proven, and what remains unresolved
+
+### Confirmed directly by this archive
+
+- The ZIP is readable and passes its CRC test.
+- All 22 widget package directories and their file sets are enumerated.
+- All three target PBW files decode as protobuf wire data.
+- PBW model defaults and primary graph-object counts are recovered for PanelBasic (14), SelectionBar (18) and Functionbar (15).
+- Mesh names, attribute types and element counts are decoded from `.attributes`.
+- Scene graph mesh/material/effect/texture names are recovered from PBX and resource ID tables.
+- Relevant GLSL shader code and numeric constants are extracted from `effects.res`.
+
+### Not yet proven
+
+- Actual numeric vertex positions, UV coordinates, index arrays and transforms. The attribute manifest gives counts and types only; the packed mesh payload in `meshes.res` still needs its RAMSES/CTM decoding.
+- Exact pixel content of all bitmap resources. The `.res.ids` tables map IDs to names but are not bitmap decodes.
+- Runtime RGBA values emitted by the V4 color registry and graph faders.
+- Every Functionbar sampler alias and the full PBX binding-index join.
+- Live-state parameter values, screen-specific layout transforms and pixel parity against an MGU22 capture.
+
+## 7. Next decoding steps
+
+1. Decode the RAMSES 27.0.140 `meshes.res` container and extract each referenced CTM attribute array, preserving float formats, indices and original coordinate units.
+2. Decode `bitmaps.res` payloads and validate dimensions, channel order, color space and mask semantics against the GLSL.
+3. Finish the PBX resource-binding index join for Functionbar and the two corner-effect instances.
+4. Decode the nested PBW graph node schemas sufficiently to export every connection as a directed edge, including fader, multiply, visibility and opacity branches.
+5. Join V4 color-token names to the actual color-registry provider; do not infer RGB values from labels such as `PRIMARY_GREY` or `Black_V4`.
+
