@@ -1,28 +1,11 @@
-/* Original MGU22 StageBackground texture layer.
-   Source package: widgetasset/deliveries/background/Stage/id8_Background_Stage.
-   The OEM fragment shader always uses tex0 alpha as the background-glow mask.
-   tex1/tex2 are separate Home and Player/List spot inputs and are deliberately
-   not drawn until the app's actual StageType/uniform values are established.
-   The white tint/opacity below is a restrained browser approximation of
-   u_ColorGlow; the source bitmap itself is used unchanged as the alpha mask. */
-.app:after{
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:-1;
-  pointer-events:none;
-  background-color:rgba(255,255,255,.16);
-  -webkit-mask-image:url("assets/id8-stage/tex_floorspot_bitmap.png");
-  mask-image:url("assets/id8-stage/tex_floorspot_bitmap.png");
-  -webkit-mask-size:100% auto;
-  mask-size:100% auto;
-  -webkit-mask-position:center top;
-  mask-position:center top;
-  -webkit-mask-repeat:no-repeat;
-  mask-repeat:no-repeat;
-  opacity:.28;
-  mix-blend-mode:screen;
-}
-@media(max-width:980px){
-  .app:after{opacity:.2;background-size:100% auto;}
-}
+/* StageBackground OEM rendering is intentionally disabled.
+ *
+ * The three decoded floor-spot bitmaps are source assets, not a complete
+ * StageBackground material. The original StageBackground GLSL, PBW sampler
+ * bindings, StageType selection and runtime uniform values have not yet been
+ * joined to this browser scene. Rendering a CSS mask/tint here falsely
+ * presents an approximation as an OEM material, so this stylesheet is
+ * intentionally inert until the source shader contract is reconstructed.
+ *
+ * Keep the original textures in assets/id8-stage/ for the WebGL port.
+ */
