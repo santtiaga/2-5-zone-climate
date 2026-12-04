@@ -47,6 +47,9 @@ jobs:
             cp "$WIDGET/$f.pbw" "$OUT/source/widgets/"
             python3 tools/inspect_mgu_pbw_logic_graph.py "$WIDGET/$f.pbw" --json "$OUT/decoded-pba/$f.json" --summary >> "$OUT/PBA_INSTANCE_SUMMARY.txt" || echo "PBW parse failed: $f" >> "$OUT/PBA_INSTANCE_SUMMARY.txt"
           done
+          for f in ImportDefinitionsBasic ImportDefinitionsScene ImportDefinitionsNavigation ImportPanels ImportPanelsPopup ImportMenuBarPanel ImportBackArrowPanel; do
+            python3 tools/inspect_mgu_pbw_import_graph.py "$OUT/source/widgets/$f.pbw" --json "$OUT/decoded-import-pbw/$f.json"
+          done
           cp -R "$ROOT/applet/hmicommonapplet" "$OUT/source/applet/"
           cp -R "$ROOT/applet/car_settings" "$OUT/source/applet/"
           cp -R "$ROOT/applet/car_climate" "$OUT/source/applet/"
@@ -56,7 +59,7 @@ jobs:
               exit 1
             fi
           done < <(find "$OUT/source" -type f -print0)
-          mkdir -p "$OUT/decoded-pba"
+          mkdir -p "$OUT/decoded-pba" "$OUT/decoded-import-pbw"
           : > "$OUT/PBA_INSTANCE_SUMMARY.txt"
           for f in "$OUT/source/applet"/*/*.pba; do
             [ -f "$f" ] || continue
