@@ -25,6 +25,9 @@
     scale.dataset.flapMode=state.sync?"sync":"temperature";
     scale.classList.toggle("is-synced",state.sync);
     mode.textContent=state.sync?"SYNC · 100%":temperatureToFlapPosition(state.temp)+"%";
+    const setpoint=$("climateStatus_rearSetpoint"),flap=$("climateStatus_rearFlap");
+    if(setpoint)setpoint.textContent=fmt(state.temp)+" °C";
+    if(flap)flap.textContent=(state.sync?100:temperatureToFlapPosition(state.temp))+"%";
     sync.setAttribute("aria-pressed",String(state.sync));
     sync.classList.toggle("active",state.sync);
   }
