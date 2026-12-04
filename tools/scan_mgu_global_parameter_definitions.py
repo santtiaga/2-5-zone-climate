@@ -23,6 +23,7 @@ DEFAULT_KEYS = [
     "eParam_SceneWidth", "eParam_SceneHeight", "eParam_MainWidth",
     "eParam_MainHeight", "eParam_ClimateAreaWidth",
     "eParam_ClimateAreaHeight",
+    "SYSTEM_GRAPHIC_SCREEN_WIDTH", "SYSTEM_GRAPHIC_SCREEN_HEIGHT",
 ]
 
 def main() -> int:
