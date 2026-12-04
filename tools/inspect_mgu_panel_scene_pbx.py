@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import struct
+import math
 from pathlib import Path
 
 
@@ -242,11 +243,30 @@ def parse_scene(path: Path):
     mesh_by_ref = {item.get("mesh_ref"): item for item in meshes}
     draw_list = []
 
-    def walk(node):
+    def multiply(a, b):
+        return [[sum(a[r][k] * b[k][c] for k in range(4)) for c in range(4)] for r in range(4)]
+
+    def local_matrix(node):
+        sx, sy, sz = node.get("scale", [1, 1, 1])
+        rx, ry, rz = [math.radians(x) for x in node.get("rotation", [0, 0, 0])]
+        tx, ty, tz = node.get("position", [0, 0, 0])
+        cx, sxv = math.cos(rx), math.sin(rx)
+        cy, syv = math.cos(ry), math.sin(ry)
+        cz, szv = math.cos(rz), math.sin(rz)
+        scale = [[sx, 0, 0, 0], [0, sy, 0, 0], [0, 0, sz, 0], [0, 0, 0, 1]]
+        rxm = [[1, 0, 0, 0], [0, cx, -sxv, 0], [0, sxv, cx, 0], [0, 0, 0, 1]]
+        rym = [[cy, 0, syv, 0], [0, 1, 0, 0], [-syv, 0, cy, 0], [0, 0, 0, 1]]
+        rzm = [[cz, -szv, 0, 0], [szv, cz, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+        trans = [[1, 0, 0, tx], [0, 1, 0, ty], [0, 0, 1, tz], [0, 0, 0, 1]]
+        return multiply(trans, multiply(rzm, multiply(rym, multiply(rxm, scale))))
+
+    def walk(node, parent_matrix):
+        world_matrix = multiply(parent_matrix, local_matrix(node))
         binding = node.get("mesh_binding")
         if binding:
             slot = binding.get("scene_slot")
             mesh_ref = binding.get("mesh_ref")
+            world_column_major = [world_matrix[r][col] for col in range(4) for r in range(4)]
             draw_list.append({
                 "draw_order": len(draw_list),
                 "node_path": node["path"],
@@ -255,6 +275,8 @@ def parse_scene(path: Path):
                     "rotation_degrees": node.get("rotation", [0, 0, 0]),
                     "position": node.get("position", [0, 0, 0]),
                 },
+                "world_matrix_column_major": world_column_major,
+                "world_position": [world_matrix[0][3], world_matrix[1][3], world_matrix[2][3]],
                 "scene_slot": slot,
                 "effect": material_by_slot.get(slot, {}).get("effect"),
                 "mesh_ref": mesh_ref,
@@ -265,9 +287,9 @@ def parse_scene(path: Path):
                 "vertex_attributes": binding.get("attributes", []),
             })
         for child in node["children"]:
-            walk(child)
+            walk(child, world_matrix)
 
-    walk(root)
+    walk(root, [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]])
     return {
         "source": str(path),
         "scene_name": path.parent.name,
