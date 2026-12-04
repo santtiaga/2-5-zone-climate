@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           git lfs install
-          git lfs pull --include="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_constants.pbconst,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_colorregistry.pbc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/VEHICLE_CARPAINT_colorregistry.pbc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/variantregistry_ext.pbvar,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/variantregistry_ext_car.pbvar,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8_display12_3_1920x720_Rueko.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/hmicommonapplet/*.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_settings/*.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_climate/*.pba"
+          git lfs pull --include="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_constants.pbconst,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/ic_hud/widget/system_constants.pbconst,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_colorregistry.pbc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/VEHICLE_CARPAINT_colorregistry.pbc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/variantregistry_ext.pbvar,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/variantregistry_ext_car.pbvar,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8_display12_3_1920x720_Rueko.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/hmicommonapplet/*.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_settings/*.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_climate/*.pba"
 
       - name: Verify LFS payloads and assemble a focused runtime archive
         shell: bash
@@ -33,8 +33,9 @@ jobs:
           set -euo pipefail
           ROOT=MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro
           OUT=/tmp/mgu22-panel-runtime
-          mkdir -p "$OUT/source/constants" "$OUT/source/registries" "$OUT/source/applet"
-          cp "$ROOT/common/id8/widget/system_constants.pbconst" "$OUT/source/constants/"
+          mkdir -p "$OUT/source/constants/id8-widget" "$OUT/source/constants/ic-hud" "$OUT/source/registries" "$OUT/source/applet"
+          cp "$ROOT/common/id8/widget/system_constants.pbconst" "$OUT/source/constants/id8-widget/"
+          cp "$ROOT/common/id8/ic_hud/widget/system_constants.pbconst" "$OUT/source/constants/ic-hud/"
           cp "$ROOT/common/id8/widget/system_colorregistry.pbc" "$OUT/source/registries/"
           cp "$ROOT/common/id8/widget/VEHICLE_CARPAINT_colorregistry.pbc" "$OUT/source/registries/"
           cp "$ROOT/common/id8/widget/variantregistry_ext.pbvar" "$OUT/source/registries/"
@@ -58,7 +59,7 @@ jobs:
             python3 tools/inspect_mgu_pba_instances.py "$f" --json "$OUT/decoded-pba/$name.json" --summary >> "$OUT/PBA_INSTANCE_SUMMARY.txt" || echo "PBA parse failed: $name" >> "$OUT/PBA_INSTANCE_SUMMARY.txt"
           done
           : > "$OUT/REGISTRY_STRINGS.txt"
-          for f in "$OUT/source/constants"/* "$OUT/source/registries"/*; do
+          for f in "$OUT/source/constants"/*/* "$OUT/source/registries"/*; do
             echo "===== $(basename "$f") =====" >> "$OUT/REGISTRY_STRINGS.txt"
             strings "$f" >> "$OUT/REGISTRY_STRINGS.txt" || true
             echo >> "$OUT/REGISTRY_STRINGS.txt"
