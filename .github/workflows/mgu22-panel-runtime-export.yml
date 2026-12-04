@@ -40,7 +40,7 @@ jobs:
           set -euo pipefail
           ROOT=MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro
           OUT=/tmp/mgu22-panel-runtime
-          mkdir -p "$OUT/source/display-widgets" "$OUT/source/runtime-binaries" "$OUT/source/display-configs" "$OUT/source/constants/id8-widget" "$OUT/source/constants/ic-hud" "$OUT/source/registries" "$OUT/source/applet" "$OUT/source/widgets" "$OUT/source/scene-widgets" "$OUT/source/runtime" "$OUT/source/platform" "$OUT/decoded-pbw" "$OUT/decoded-import-pbw" "$OUT/decoded-pba" "$OUT/global-scan"
+          mkdir -p "$OUT/source/display-widgets" "$OUT/source/runtime-binaries" "$OUT/source/display-configs" "$OUT/source/constants/id8-widget" "$OUT/source/constants/ic-hud" "$OUT/source/registries" "$OUT/source/applet" "$OUT/source/widgets" "$OUT/source/scene-widgets" "$OUT/source/runtime" "$OUT/source/platform" "$OUT/source/platform-libs" "$OUT/decoded-pbw" "$OUT/decoded-import-pbw" "$OUT/decoded-pba" "$OUT/global-scan"
           cp "$ROOT/common/id8/widget/system_constants.pbconst" "$OUT/source/constants/id8-widget/"
           cp "$ROOT/common/id8/ic_hud/widget/system_constants.pbconst" "$OUT/source/constants/ic-hud/"
           cp "$ROOT/common/id8/widget/system_colorregistry.pbc" "$OUT/source/registries/"
@@ -103,6 +103,7 @@ jobs:
           ROOTPART=MGU22_filesystem/extracted/ROOT_rootfs
           for f in displaymanager displaymgr display-variant-check earlyhmi; do cp "$ROOTPART/usr/bin/$f" "$OUT/source/platform/$f"; done
           for f in displaymanager.service display-variant-check.service earlyhmi.service; do cp "$ROOTPART/etc/systemd/system/$f" "$OUT/source/platform/$f"; done
+          for f in libde.bmw.infotainment.display.displaymanager.stub.someip.so.3.2.3-1.2 libde.bmw.infotainment.display.displaymanager.proxy.someip.so.3.2.3-1.2 libde.bmw.infotainment.display.displaycontrol.proxy.someip.so.3.2.3-1.2 libde.bmw.infotainment.display.backlightcontrol.proxy.someip.so.3.2.3-1.2 liblocal__de_bmw_infotainment_systemfunctions_extdiag_sysman_Displaymgr-v1_0__Sysman.so.1.0.0 libcod.so.0 libde.bmw.infotainment.video.earlyhmihandover.stub.someip.so.3.2.3-0.0; do cp "$ROOTPART/usr/lib/$f" "$OUT/source/platform-libs/$f"; done
           python3 research-tools/tools/scan_mgu_global_parameter_definitions.py --root "$ROOTPART" --extra-file "$ROOTPART/usr/bin/displaymanager" "$ROOTPART/usr/bin/displaymgr" "$ROOTPART/usr/bin/display-variant-check" "$ROOTPART/usr/bin/earlyhmi" --output "$OUT/global-scan/platform-system-property-occurrences.json" > "$OUT/global-scan/platform-system-property-occurrences.txt"
           python3 research-tools/tools/scan_mgu_global_parameter_definitions.py --root "$ROOTFS" --extra-file "$ROOTFS/usr/bin/Hmi8" "$ROOTFS/usr/lib/libramses-logic.so.1" "$ROOTFS/usr/lib/libNme.so" "$ROOTFS/usr/lib/libNmeBaseClasses.so" "$ROOTFS/usr/lib/libNmeImage.so" "$ROOTFS/usr/lib/libNmeSDK.so" "$ROOTFS/usr/lib/libgraphwx.so" --output "$OUT/global-scan/global-parameter-occurrences.json" > "$OUT/global-scan/global-parameter-occurrences.txt"
           python3 research-tools/tools/scan_mgu_pba_parameter_sources.py --root "$ROOT/applet" --output "$OUT/global-scan/pba-parameter-sources.json" > "$OUT/global-scan/pba-parameter-sources.txt"
