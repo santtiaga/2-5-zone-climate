@@ -4,189 +4,44 @@ Date: 2026-12-04
 Branch: `research/mgu22-resource-id-joins`  
 Scope: read-only recovery and structural inspection of the original panel payload artifact. No Native Shell, legacy app, or OEM source assets changed.
 
-## Source recovery
 
-Recovered and inspected the existing GitHub Actions artifact `mgu22-native-surfaces` (workflow run `47052080446`, artifact `15693605316`, 32,116,321 bytes). The archive contains the original common-widget `PanelBackground.pbw`, decoded PBW graph JSON, the three panel-delivery source payloads, decoded meshes, shaders, and bitmaps.
 
-The common widget source is the actual 4,183-byte PBW payload, not the Git LFS pointer. SHA-256 from the earlier pointer is `8956fdd3fd67b97047401baa1c889773eba9c9f0366b10f2167f37ce82315dd3`.
+## Successful Import PBW parser export and graph-level follow-up (2026-12-04)
 
-The artifact also contains:
-- `source/ivi-widget/PanelBackground.pbw`
-- `decoded-pbw/PanelBackground.json`
-- `source/widgetasset/deliveries/panel/id8_panel_basic/{widget.pbw,scene.pbx,...}`
-- `source/widgetasset/deliveries/panel/id8_panel_selectionbar/{widget.pbw,scene.pbx,...}`
-- `source/widgetasset/deliveries/panel/id8_panel_functionbar/{widget.pbw,scene.pbx,...}`
-- decoded mesh/effect/bitmap payloads under `decoded-meshes/panel/` and `decoded-bitmaps/`
+The corrected dual-checkout workflow completed successfully:
 
-## Common PanelBackground PBW findings
+- Run: [47411698890](https://github.com/santtiaga/2-5-zone-climate/actions/runs/47411698890)
+- Artifact: `mgu22-panel-runtime` (ID `15880399643`, 1,171,953 bytes)
+- Research parser was checked out separately from the OEM source branch; all export steps passed.
+- The artifact contains seven decoded Import PBW files under `decoded-import-pbw/`, including `ImportPanels.json`, `ImportMenuBarPanel.json`, `ImportBackArrowPanel.json`, and the three shared ImportDefinitions files.
 
-The common `PanelBackground.pbw` declares the following runtime parameter contract (names preserved as authored):
+### Additional PanelBackground graph detail
 
-- `Opacity`, `Composition`, `ContainerActive`
-- `SizeX` / `eParam_WidgetWidth`, `SizeZ` / `eParam_WidgetHeight`
-- `PanelWidthAdjustment`, `PanelHeightAdjustment`
-- `SelectionPanel`, `PanelEdgesOnly`, `PanelBackgroundOpacity`
-- `ShadowVisible`, `ShadowRight`, `ShadowLeft`, `ShadowEarRight`, `ShadowEarLeft`, `ShadowSelectionNavi`
-- `ShadowWidth`, `ShadowStrength`, `CornerRight`, `CornerLeft`, `CornerRightVisible`, `CornerLeftVisible`, `CornerSizeZ`
-- `NavigationTransparency`, `SecondLevel`, `OffsetX`
+The decoded common `PanelBackground.pbw` has exactly two logic outputs:
 
-The two named PBW logic nodes are confirmed:
-- `CornerRight`: right-corner visibility is gated by both widget width and widget height against the named minimum-size constants, then by `eParam_CornerRightVisible`.
-- `CornerLeft`: equivalent independent left-corner gate using its own named minimum-size constants and `eParam_CornerLeftVisible`.
+- `CornerRight` (node 28): `eParam_WidgetWidth` is compared against `List_Panel_RightCornerVisible_minSizeX`, and `eParam_WidgetHeight` against `List_Panel_RightCornerVisible_minSizeZ`; the result is gated by `eParam_CornerRightVisible`.
+- `CornerLeft` (node 29): same structure, independently referencing `List_Panel_LeftCornerVisible_minSizeX/Z` and `eParam_CornerLeftVisible`.
 
-The actual numeric values for `List_Panel_RightCornerVisible_minSizeX/Z` and `List_Panel_LeftCornerVisible_minSizeX/Z` are not present in this artifact. They must not be guessed.
+The PBW graph confirms the dependency shape but still does not provide numeric values for the four minimum-size constants.
 
-## Delivery widget PBW graph findings
+### Additional SelectionBar graph detail
 
-The original asset-delivery `widget.pbw` files were structurally parsed from the artifact:
+The decoded `LT_State_SelectionBar.pbw` exposes the following named outputs:
 
-| Delivery | Named logic nodes | Confirmed graph details |
-|---|---:|---|
-| PanelBasic | 17 | Visibility comparisons use zero; corner opacity is gated by `Opacity` and side visibility; corner-size multiplier is exactly `1.8333333730697632` |
-| SelectionBar | 26 | Independent Player and List color-fader branches; MenubarLeft/MenubarRight routing; embedded gamma values `2.2`; corner-size multiplier `0.903333306312561`; named translation input `selectionbar_translateX` |
-| Functionbar | 24 | Independent first/second-level shadow transparency branches; OffsetX sign inversion; NavigationTransparency gates; corner-size multiplier is exactly `1.8300000429153442` |
+- `ArrowLeftBorderOffset` (18): selects between zero and `MenuNavigationArrow_DefaultLeftBorderOffset` based on `BackAreaMode`.
+- `ArrowLeftWidth` (19): in the BackAreaMode branch, takes `Global_BackAreaWidth`; otherwise zero.
+- `ArrowLeftVisible` (22): combines the no-stack-consumer-focus state, distance-to-focus logic and `xParam_FocusInMenuDock`.
+- `StatusbarBackArrowLeftVisible` (23): requires `BackAreaMode`, `Global_Selectionbar_StatusbarBackAreaEnabled`, and `eParam_LeftShiftPossible`.
+- `StatusbarBackArrowLeftPosition` (24): combines `ArrowLeftOffset` with `Global_Selectionbar_StatusbarBackAreaPosZ`.
+- `StatusbarBackArrowLeftSize` (25): uses `Global_BackAreaWidth`.
+- `eParam_WidgetSize` (31), `eParam_MenuHeight` (32), `BGPanelMode` (35) are also explicit graph outputs.
 
-These are graph-level facts, not permission to invent missing runtime inputs. In particular, SelectionBar's Player/List faders must remain separate branches.
+This confirms the wiring and conditional branches, not the numeric global values. The independent fader branches and the separate Menubar/SelectionBar mesh materials remain mandatory in the eventual renderer.
 
-## Scene material joins
+### Import PBW parser status
 
-The source `scene.pbx` files independently confirm the seven authored scene mesh/material branches in each delivery. The research manifest `scene-material-bindings.json` retains the exact mesh → scene material slot → effect joins.
+The new `tools/inspect_mgu_pbw_import_graph.py` successfully emitted structured JSON for the alternate top-level field-2 Import PBW containers. It preserves raw protobuf fields and nested messages rather than guessing unknown schema fields. The import data confirms widget declarations and defaults, but does not resolve the remaining external globals. No source file on `main` or `work/mgu22-native-climate-shell` was modified.
 
-Important source sampler/resource families found in the scene payloads:
+### Updated next gate
 
-- PanelBasic: panel mask/noise, corner, edge, side-shadow, main-menu-shadow, and navigation-selection-shadow resources.
-- SelectionBar: tile/noise, menubar mask and WI texture resources, triangle/menubar-triangle, edge, and outer-shadow resources.
-- Functionbar: panel mask, edge, navigation-triangle, main-menu-ear shadow, and separate first-/second-level left-shadow resources.
-
-Do not collapse the two corner variants, the menubar variants, or the Functionbar shadow levels into one generic pass.
-
-## Correction to the existing WebGL lab
-
-The current `web-preview/mgu22-panel-materials-lab.js` and native partial renderers are not full scene reconstructions. They draw only the primary mesh in each delivery (1 of 7) and bypass auxiliary material branches.
-
-The current lab's numeric slider defaults (`SizeX=600`, `SizeZ=60)), Functionbar dimensions, and SelectionBar `correctionSteps=2.118067` are not proven by the recovered PanelBackground PBW or the available PBA instances. They must not be presented as OEM runtime defaults. The gamma value 2.2 in the SelectionBar fader graph and the corner multipliers listed above are supported by the PBW graph.
-
-## Current evidence boundary
-
-Confirmed:
-1. Original PanelBackground PBW bytes and graph are recovered.
-2. All three original delivery widget PBWs and scene PBXs are present in the artifact.
-3. Three seven-branch mesh/effect joins are recorded in `scene-material-bindings.json`.
-4. Decoded geometry, original shader sources and bitmap resources are present in the artifact.
-
-Still unresolved:
-1. The numeric values behind the four named minimum-corner-size constants.
-2. The actual applet/PBA instance values for the three panel widgets (width, height, opacity, composition, colors, shadows, menubar state, second-level state, and offsets).
-3. Complete per-material sampler/texture bindings and node transforms/render order for a faithful composite.
-4. A browser-rendered validation image of each complete composition.
-
-The downloaded artifact's `decoded-pba/` set contains applet instances for other widgets, but no PanelBackground instance supplying these three panel runtime values. The `PanelBackground.pbw` declaration alone does not provide those values.
-
-## Next implementation gate
-
-Before producing a claimed OEM-accurate full WebGL composition:
-1. Join the four minimum-size constants from their actual registry source.
-2. Recover the real PanelBackground instance/PBA inputs for each target composition.
-3. Complete scene material sampler, transform, blend/depth and draw-order joins from the PBX/effect data.
-4. Build a test harness that draws all seven original meshes per composition, with separate fader/menubar/second-level branches.
-5. Compile all original GLSL programs and visually inspect browser renders. Any still-unbound input must be explicitly surfaced as unbound, never replaced with a guessed constant.
-
-No files on `main` or `work/mgu22-native-climate-shell` were changed.
-
-
-## Runtime-source export follow-up (2026-12-04)
-
-A separate read-only workflow was added to this research branch and completed successfully:
-
-- Workflow run: `47409698680`
-- Artifact: `mgu22-panel-runtime` (`15880432948`, 1,123,398 bytes)
-- Workflow file: `.github/workflows/mgu22-panel-runtime-export.yml`
-- The export hydrated `system_constants.pbconst`, system/vehicle color registries, variant registries, the 1920×720 Rueko PBR configuration, and PBA files from HMI Core, car settings and climate applets.
-- All selected LFS files passed the payload check; the PBA parser completed and emitted decoded JSON plus summaries.
-
-### Confirmed parent-state routing
-
-The previously decoded common PBWs provide additional structural joins:
-
-- `LT_State_Controlbar` computes `eParam_PanelWidth` by selecting `Functionbar_Width_SecondLevel` when `eParam_SecondLevelActive` is true, otherwise `Functionbar_Width`.
-- Its `eParam_PanelType` selects `functionbarNoShadowEars` for the second-level branch and `functionbar` for the normal branch.
-- `LT_State_SelectionBar` derives widget size from `eParam_WidgetWidth`, `eParam_WidgetDepth` and `eParam_WidgetHeight`; its back-area arrow geometry references `Global_BackAreaWidth`, `Global_StatusbarHeight` and named SelectionBar globals.
-- `SelectionbarBackgroundSharedProxy` resolves `UsedBGPanel` from `OverrideBGPanel`, `OverridingBGPanel` and `BGPanelMode`.
-
-### PBA evidence
-
-- `hmicorefunctionbar.pba` is an instance of `LT_State_Controlbar`, with root inputs `Mode` and `SecondLevelActive`, and separate `List` / `ListSecondLevel` button collections.
-- `st_car_climate_2023_sb_haxn.pba` is an instance of `LT_State_SelectionBar`, with four `LT_Button_SelectionBar` children and authored text/icon FID overrides.
-- The available settings/climate PBA set does **not** contain a direct `PanelBackground` child instance or its complete runtime parameter overrides.
-- The recovered `system_constants.pbconst` does not expose the named panel-size globals found in the PBW graphs. Their numeric source remains unresolved; do not infer them from similarly named geometry or CSS dimensions.
-
-This narrows the remaining blocker: the parent widget logic and relevant PBA states are now available, but the numeric global parameter source and actual per-instance PanelBackground inputs still need to be joined. No browser composition was claimed or rendered in this follow-up.
-
-
-## Direct payload inspection: PBA instances, seven-mesh scene manifests and shader interface
-
-The downloaded `mgu22-panel-runtime.zip` and `mgu22-native-surfaces.zip` were inspected directly, along with the extracted OEM delivery payloads.
-
-### PBA instance facts
-
-- `hmicorefunctionbar.pba` root inputs are exactly `Mode` and `SecondLevelActive`. It has separate `List` (`LT_Button_Controlbar`) and `ListSecondLevel` (`LT_Button_1Row`) component collections. It contains no authored numeric panel width.
-- `st_car_climate_2023_sb_haxn.pba` contains four `LT_Button_SelectionBar` children under `List`, with authored Text/Icon resource overrides. It has no root inputs and no authored SelectionBar dimensions.
-- Across the exported HMI Core, settings and climate PBA set, no PBA instance of `PanelBackground` was found. Therefore these PBAs do not supply the missing PanelBackground dimensions or corner thresholds.
-
-### Seven original mesh names per delivery
-
-| PanelBasic | SelectionBar | Functionbar |
-|---|---|---|
-| `shadowselectionnaviShape` | `shadowShape` | `panelsShape` |
-| `shadowSidesShape` | `selectionbarShape` | `shadowearleftShape` |
-| `shadowEarsShape` | `selectionbarMenubarShape` | `shadowsecondlevelShape` |
-| `panelShape` | `triangleShape` | `shadowLeftShape` |
-| `trianglebotShape` | `triangleMenubarShape` | `triangletopShape` |
-| `triangletopShape` | `edge_rightShape` | `trianglebotShape` |
-| `edgeRightLeftShape` | `shadow_edgeShape` | `edgesShape` |
-
-The exact mesh → scene material slot → shader effect mapping remains in `research/assets/id8-panel-materials/scene-material-bindings.json`. Each delivery manifest has seven distinct effect entries and the corresponding original vertex/fragment shader pairs.
-
-### Shader uniform inventory
-
-Uniform identifiers below are extracted verbatim from the original decoded GLSL. They are an interface inventory, not a claim that every uniform has a resolved runtime source.
-
-- PanelBasic: panel vertex uses `u_MVPMatrix`, `u_resolution`, `u_SizeX/Z`, `u_ColorA/B/C`; panel fragment samples `tex0` and `texNoise` and uses opacity/container/navigation-transparency inputs. Separate effects cover both corners, edges, side shadows, main-menu shadows and navigation-selection shadows.
-- SelectionBar: tile vertex uses `u_SizeX/Z`, `noiseSize`, `u_ColorA/B/C`, `u_resolution`, `gamma`; tile fragment uses `tex0`, `texNoise`, `u_Opacity`, `u_NavigationTransparency`, `correctionSteps`. Menubar tile and triangle remain separate effects; edge, triangle, outer shadow and `WI_HwShader2` are separate passes.
-- Functionbar: panels vertex uses `u_sizeX1`, `u_sizeX2`, `u_sizeZ`, `u_ContainerActive`, `u_ColorA/B/C`; panels fragment uses `tex0/tex1`, `u_opaSecPanel`, `u_opacity`, `u_NavigationsTransparency`. Separate first-/second-level shadow effects and both corner variants remain distinct.
-
-The PBX payloads expose the sampler/resource pairs in their scene slots (for example PanelBasic `tex_panel`, `tex_panel_corner`, `tex_Shadow`, `tex_edge`; SelectionBar `tex_tile`, `tex_noise_tile`, `WI_Texture2d1`, `WI_Texture2d2`, `tex_ManubarMask`; Functionbar `tex_panel`, `WI_Texture2d1`, `WI_Texture2d2`, `tex_ShadowLeft`, `tex_edge`). Final sampler-to-bitmap resource-ID resolution and per-slot transform/blend/depth/order still need a structured PBX join before WebGL implementation.
-
-### Confirmed unresolved parameter names
-
-- PanelBackground corner gates require `List_Panel_RightCornerVisible_minSizeX/Z` and `List_Panel_LeftCornerVisible_minSizeX/Z`.
-- SelectionBar state references `Global_BackAreaWidth`, `Global_StatusbarHeight`, `Global_ClimateAreaHeight`, `Global_Selectionbar_StatusbarBackAreaEnabled`, `Global_Selectionbar_StatusbarBackAreaPosZ`, and named arrow offsets.
-- Functionbar state references `Functionbar_Width`, `Functionbar_Width_SecondLevel`, `Functionbar_SecondLevelBar_Width`, `Global_StatusbarHeight`, and `Global_ClimateAreaHeight`.
-
-The exported ID8 `system_constants.pbconst` has only the global shadow entries among relevant names and does not define the above panel/selectionbar/functionbar values. A follow-up export is checking the separate ID8 HUD constants registry; it is not assumed to be the source until the bytes are inspected.
-
-### Implementation gate
-
-No full WebGL composition is being claimed yet. The remaining hard blockers are: (1) numeric source records for the named globals and four corner thresholds, (2) complete sampler → bitmap ID resolution, (3) exact PBX scene transforms/render states/order, and (4) confirmed runtime values for each target panel instance. Do not substitute guessed values for these missing joins.
-
-
-### Follow-up: separate HUD constants registry checked
-
-The second successful runtime-export run (`47411021628`, artifact `15881694052`) also hydrated `common/id8/ic_hud/widget/system_constants.pbconst`. It contains only `IC_MaxWidgetCreationPerUpdate`; it does not define the panel corner thresholds or SelectionBar/Functionbar globals. The ID8 widget constants file likewise contains no definitions for the unresolved names listed above. Thus neither of the two available `system_constants.pbconst` files is the numeric source for these panel parameters.
-
-
-## Import PBW follow-up: panel defaults and global-variable boundary
-
-A further source export completed successfully (run `47411327048`, artifact `15882177186`). It includes the raw `ImportPanels`, `ImportMenuBarPanel`, `ImportBackArrowPanel`, `ImportDefinitionsBasic`, `ImportDefinitionsScene`, `ImportDefinitionsNavigation`, `LT_State_Controlbar`, `LT_State_SelectionBar`, and `PanelBackground` PBWs.
-
-The normal PBW logic-graph reader expects top-level field 1. These Import PBWs use top-level field 2, so the reader does not decode them yet. The raw files were preserved and their protobuf fields were inspected separately; do not treat the parser's failed decode as missing source data.
-
-Confirmed from the Import PBW field records:
-
-- `ImportPanels` registers `eWidgetType_PanelBackground` and declares defaults: `PanelBackgroundOpacity = 1.0`, `eParam_PanelWidthAdjustment = 0.0`, `eParam_PanelHeightAdjustment = 0.0`, `SelectionPanel = 0.0`; left/right corner visibility and panel visibility defaults are enabled. It references `List_Panel_CornerSizeZ` for `eParam_PanelCornerSizeZ`. Its navigation transparency logic references `Global_PanelNavigationTransparency`.
-- The same ImportPanels definition contains an `eParam_PanelSize` literal vector with components 20, 0, 20. This is a widget-definition default and must not be mistaken for the actual display-space panel dimensions.
-- `ImportMenuBarPanel` derives `MenuBarPanelSizeX` from `Global_BackAreaWidth` and `MenuBarPanelSizeZ` from `MainScene_Height`; it does not define their numeric values. Its menu bar opacity default is 0.0 and position/rotation defaults are zero.
-- `ImportBackArrowPanel` references `Global_SelectionBarPanelNavigationTransparency` and `Global_ClimateAreaHeight`; again, these are external global inputs, not local numeric definitions.
-- The available `ImportDefinitionsBasic/Scene/Navigation` files define shared interfaces and parameter names. They do not provide the missing panel globals or corner min-size values.
-
-The export workflow now keeps these raw PBWs even when the current graph decoder cannot parse their top-level import structure. The next parser improvement is a separate Import-PBW reader for field-20 widget declarations, field-21 defaults, field-22 logic, field-24 render passes and field-26 entrypoints. The numerical source for the unresolved global parameters is still not located, so a faithful scene render remains gated.
+The current blocker is no longer decoding the Import PBW containers. It is locating the *definition site* (not merely the references) for the external global variables and the four corner thresholds, then resolving per-scene PBX resource IDs, transforms and render state. Until those joins are available, a complete WebGL image would still require invented values and is therefore not being represented as finished.
