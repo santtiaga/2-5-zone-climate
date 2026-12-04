@@ -111,16 +111,6 @@ document.getElementById("oem-color-samples").innerHTML=OEM.renderColorCard("Colo
 document.getElementById("oem-tile-samples").innerHTML=OEM.renderTile3("Three-slot tile · LT_Tile_3DTB",[{title:"Auto",icon:"A",selected:true},{title:"Manual",icon:"M"},{title:"Off",icon:"0"}])+OEM.renderTextflat("Widget header","Secondary description uses a separate TextClass_Widget_Subhead style.");
 OEM.mount(document);
 </script>
-<script src="mgu22-hmi-adapter.js?v=20261205-hmi1"></script>
-<script>
-(function(){
-  const appRoot=document.querySelector(".app");
-  const hmi=window.MGU22HMI.create(appRoot);
-  window.MGU22HMIController=hmi;
-  window.MGU22HMIInput=function(message){return hmi.input(message);};
-  appRoot.dataset.hmiAdapter="project-side";
-})();
-</script>
 <script src="mgu22-ui-native-materials.js?v=20261203-panelbasic-partial1"></script>
 <script src="mgu22-ui-native-selectionbar.js?v=20261203-selectionbar-partial1"></script>
 </body>
