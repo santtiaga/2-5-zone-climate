@@ -125,6 +125,17 @@
       const report = {
         source: "scene.pbx + meshes.res + effects.res",
         coordinateUnits: joins.coordinate_units,
+        pbwLogicEvidence: {
+          panelBasicCornerSizeMultiplier: 1.8333333730697632,
+          selectionBarCornerSizeMultiplier: 0.903333306312561,
+          selectionBarGamma: 2.2,
+          functionBarCornerSizeMultiplier: 1.8300000429153442,
+          selectionBarFaders: ["Player", "List"],
+          selectionBarMenubarBranches: ["MenubarLeft", "MenubarRight"],
+          functionBarShadowBranches: ["first-level", "second-level"],
+          functionBarSecondLevelRouting: ["Functionbar_Width", "Functionbar_Width_SecondLevel"],
+          functionBarSecondLevelPanelTypes: ["functionbar", "functionbarNoShadowEars"]
+        },
         sourceJoinCount: joinTotal,
         sourceJoinExpected: 21,
         shaderProgramsCompiled: shaderTotal,
