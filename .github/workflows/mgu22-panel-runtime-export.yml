@@ -40,7 +40,7 @@ jobs:
           set -euo pipefail
           ROOT=MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro
           OUT=/tmp/mgu22-panel-runtime
-          mkdir -p "$OUT/source/display-configs" "$OUT/source/constants/id8-widget" "$OUT/source/constants/ic-hud" "$OUT/source/registries" "$OUT/source/applet" "$OUT/source/widgets" "$OUT/source/scene-widgets" "$OUT/decoded-pbw" "$OUT/decoded-import-pbw" "$OUT/decoded-pba" "$OUT/global-scan"
+          mkdir -p "$OUT/source/display-configs" "$OUT/source/constants/id8-widget" "$OUT/source/constants/ic-hud" "$OUT/source/registries" "$OUT/source/applet" "$OUT/source/widgets" "$OUT/source/scene-widgets" "$OUT/source/runtime" "$OUT/decoded-pbw" "$OUT/decoded-import-pbw" "$OUT/decoded-pba" "$OUT/global-scan"
           cp "$ROOT/common/id8/widget/system_constants.pbconst" "$OUT/source/constants/id8-widget/"
           cp "$ROOT/common/id8/ic_hud/widget/system_constants.pbconst" "$OUT/source/constants/ic-hud/"
           cp "$ROOT/common/id8/widget/system_colorregistry.pbc" "$OUT/source/registries/"
@@ -75,7 +75,7 @@ jobs:
             cp "$SCENE/$f/scene.pbx" "$OUT/source/scene-widgets/$f-scene.pbx"
             python3 tools/inspect_mgu_pbw_logic_graph.py "$SCENE/$f/widget.pbw" --json "$OUT/decoded-pbw/$f-widget.json" --summary >> "$OUT/PBW_SCENE_SUMMARY.txt" || echo "PBW parse failed: $f" >> "$OUT/PBW_SCENE_SUMMARY.txt"
           done
-          for f in SelectionbarBackAreaSharedProxy SelectionbarBackgroundSharedProxy StatusbarAreaSharedProxy ClimateBarBackgroundSharedProxy LT_State_Statusbar ImportWidgetScreenPosition ImportMainMenuWidgetVisible ImportWidgetInfoCommand ImportStageBackground ImportTabletRenderpasses BasicWideTablet BasicWideTablet_NoPanel BasicPositionWidget LT_State_Wide LT_State_Wide_Static scene scene_test scene_vehicle; do
+          for f in SelectionbarBackAreaSharedProxy SelectionbarBackgroundSharedProxy StatusbarAreaSharedProxy ClimateBarBackgroundSharedProxy LT_State_Statusbar BasicWideTablet BasicWideTablet_NoPanel BasicPositionWidget LT_State_Wide LT_State_Wide_Static scene scene_test scene_vehicle; do
             python3 tools/inspect_mgu_pbw_logic_graph.py "$OUT/source/widgets/$f.pbw" --json "$OUT/decoded-pbw/$f.json" --summary >> "$OUT/PBW_SCENE_SUMMARY.txt" || echo "PBW parse failed: $f" >> "$OUT/PBW_SCENE_SUMMARY.txt"
           done
           cp -R "$ROOT/applet/hmicommonapplet" "$OUT/source/applet/"
