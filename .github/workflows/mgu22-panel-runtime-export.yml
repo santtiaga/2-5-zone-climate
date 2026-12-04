@@ -1,0 +1,75 @@
+name: Export MGU22 panel runtime inputs
+
+on:
+  push:
+    branches:
+      - research/mgu22-resource-id-joins
+    paths:
+      - .github/workflows/mgu22-panel-runtime-export.yml
+
+permissions:
+  contents: read
+
+jobs:
+  export-panel-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout OEM source branch without bulk LFS smudge
+        uses: actions/checkout@v4
+        with:
+          ref: work/mgu22-native-climate-shell
+          lfs: false
+
+      - name: Hydrate panel constants, registries, applet PBAs and display configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          git lfs pull --include="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_constants.pbconst,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_colorregistry.pbc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/VEHICLE_CARPAINT_colorregistry.pbc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/variantregistry_ext.pbvar,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/variantregistry_ext_car.pbvar,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8_display12_3_1920x720_Rueko.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/hmicommonapplet/*.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_settings/*.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_climate/*.pba"
+
+      - name: Verify LFS payloads and assemble a focused runtime archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT=MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro
+          OUT=/tmp/mgu22-panel-runtime
+          mkdir -p "$OUT/source/constants" "$OUT/source/registries" "$OUT/source/applet"
+          cp "$ROOT/common/id8/widget/system_constants.pbconst" "$OUT/source/constants/"
+          cp "$ROOT/common/id8/widget/system_colorregistry.pbc" "$OUT/source/registries/"
+          cp "$ROOT/common/id8/widget/VEHICLE_CARPAINT_colorregistry.pbc" "$OUT/source/registries/"
+          cp "$ROOT/common/id8/widget/variantregistry_ext.pbvar" "$OUT/source/registries/"
+          cp "$ROOT/common/id8/widget/variantregistry_ext_car.pbvar" "$OUT/source/registries/"
+          cp "MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc" "$OUT/source/registries/"
+          cp "$ROOT/config.bmw_id8_display12_3_1920x720_Rueko.pbr" "$OUT/source/"
+          cp -R "$ROOT/applet/hmicommonapplet" "$OUT/source/applet/"
+          cp -R "$ROOT/applet/car_settings" "$OUT/source/applet/"
+          cp -R "$ROOT/applet/car_climate" "$OUT/source/applet/"
+          while IFS= read -r -d '' f; do
+            if head -n 1 "$f" | grep -q 'git-lfs.github.com/spec'; then
+              echo "LFS pointer was not hydrated: $f" >&2
+              exit 1
+            fi
+          done < <(find "$OUT/source" -type f -print0)
+          mkdir -p "$OUT/decoded-pba"
+          : > "$OUT/PBA_INSTANCE_SUMMARY.txt"
+          for f in "$OUT/source/applet"/*/*.pba; do
+            [ -f "$f" ] || continue
+            name="$(basename "$f" .pba)"
+            python3 tools/inspect_mgu_pba_instances.py "$f" --json "$OUT/decoded-pba/$name.json" --summary >> "$OUT/PBA_INSTANCE_SUMMARY.txt" || echo "PBA parse failed: $name" >> "$OUT/PBA_INSTANCE_SUMMARY.txt"
+          done
+          : > "$OUT/REGISTRY_STRINGS.txt"
+          for f in "$OUT/source/constants"/* "$OUT/source/registries"/*; do
+            echo "===== $(basename "$f") =====" >> "$OUT/REGISTRY_STRINGS.txt"
+            strings "$f" >> "$OUT/REGISTRY_STRINGS.txt" || true
+            echo >> "$OUT/REGISTRY_STRINGS.txt"
+          done
+          find "$OUT" -type f -printf '%P\t%s bytes\n' | sort > "$OUT/FILE_MANIFEST.txt"
+          cd /tmp
+          zip -qr mgu22-panel-runtime.zip mgu22-panel-runtime
+
+      - name: Upload focused runtime payloads
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-panel-runtime
+          path: /tmp/mgu22-panel-runtime.zip
+          retention-days: 7
