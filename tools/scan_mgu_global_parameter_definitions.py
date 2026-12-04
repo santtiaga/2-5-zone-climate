@@ -30,13 +30,16 @@ def main() -> int:
     ap.add_argument("--root", required=True, help="hydrated HMI data/ro directory")
     ap.add_argument("--output", required=True)
     ap.add_argument("--keys", nargs="*", default=DEFAULT_KEYS)
+    ap.add_argument("--extra-file", nargs="*", default=[], help="additional files outside the scan root")
     args = ap.parse_args()
     root = Path(args.root)
-    exts = {".pbw", ".pba", ".pbconst", ".pbr", ".pbvar", ".pbx", ".pbc", ".ptc"}
+    exts = {".pbw", ".pba", ".pbconst", ".pbr", ".pbvar", ".pbx", ".pbc", ".ptc", ".so", ".1", ".2", ".3", ".xml", ".json", ".txt", ".ini", ".conf", ".cfg", ".qml"}
+    candidates = set(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in exts)
+    candidates.update(Path(p) for p in args.extra_file if Path(p).is_file())
     hits = []
     totals = {"files_scanned": 0, "files_with_hits": 0}
-    for path in sorted(root.rglob("*")):
-        if not path.is_file() or path.suffix.lower() not in exts:
+    for path in sorted(candidates):
+        if not path.is_file():
             continue
         try:
             data = path.read_bytes()
@@ -63,7 +66,7 @@ def main() -> int:
                 start = pos + len(needle)
         if file_hits:
             totals["files_with_hits"] += 1
-            hits.append({"path": str(path.relative_to(root)), "size": len(data), "hits": file_hits})
+            hits.append({"path": str(path.relative_to(root)) if path.is_relative_to(root) else str(path), "size": len(data), "hits": file_hits})
     out = {
         "note": "Occurrence inventory only; a hit can be a reference, declaration, or literal. Inspect protobuf structure before classifying.",
         "totals": totals, "keys": args.keys, "files": hits,
