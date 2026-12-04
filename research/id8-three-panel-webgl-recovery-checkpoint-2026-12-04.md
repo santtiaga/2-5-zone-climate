@@ -121,3 +121,50 @@ The previously decoded common PBWs provide additional structural joins:
 - The recovered `system_constants.pbconst` does not expose the named panel-size globals found in the PBW graphs. Their numeric source remains unresolved; do not infer them from similarly named geometry or CSS dimensions.
 
 This narrows the remaining blocker: the parent widget logic and relevant PBA states are now available, but the numeric global parameter source and actual per-instance PanelBackground inputs still need to be joined. No browser composition was claimed or rendered in this follow-up.
+
+
+## Direct payload inspection: PBA instances, seven-mesh scene manifests and shader interface
+
+The downloaded `mgu22-panel-runtime.zip` and `mgu22-native-surfaces.zip` were inspected directly, along with the extracted OEM delivery payloads.
+
+### PBA instance facts
+
+- `hmicorefunctionbar.pba` root inputs are exactly `Mode` and `SecondLevelActive`. It has separate `List` (`LT_Button_Controlbar`) and `ListSecondLevel` (`LT_Button_1Row`) component collections. It contains no authored numeric panel width.
+- `st_car_climate_2023_sb_haxn.pba` contains four `LT_Button_SelectionBar` children under `List`, with authored Text/Icon resource overrides. It has no root inputs and no authored SelectionBar dimensions.
+- Across the exported HMI Core, settings and climate PBA set, no PBA instance of `PanelBackground` was found. Therefore these PBAs do not supply the missing PanelBackground dimensions or corner thresholds.
+
+### Seven original mesh names per delivery
+
+| PanelBasic | SelectionBar | Functionbar |
+|---|---|---|
+| `shadowselectionnaviShape` | `shadowShape` | `panelsShape` |
+| `shadowSidesShape` | `selectionbarShape` | `shadowearleftShape` |
+| `shadowEarsShape` | `selectionbarMenubarShape` | `shadowsecondlevelShape` |
+| `panelShape` | `triangleShape` | `shadowLeftShape` |
+| `trianglebotShape` | `triangleMenubarShape` | `triangletopShape` |
+| `triangletopShape` | `edge_rightShape` | `trianglebotShape` |
+| `edgeRightLeftShape` | `shadow_edgeShape` | `edgesShape` |
+
+The exact mesh → scene material slot → shader effect mapping remains in `research/assets/id8-panel-materials/scene-material-bindings.json`. Each delivery manifest has seven distinct effect entries and the corresponding original vertex/fragment shader pairs.
+
+### Shader uniform inventory
+
+Uniform identifiers below are extracted verbatim from the original decoded GLSL. They are an interface inventory, not a claim that every uniform has a resolved runtime source.
+
+- PanelBasic: panel vertex uses `u_MVPMatrix`, `u_resolution`, `u_SizeX/Z`, `u_ColorA/B/C`; panel fragment samples `tex0` and `texNoise` and uses opacity/container/navigation-transparency inputs. Separate effects cover both corners, edges, side shadows, main-menu shadows and navigation-selection shadows.
+- SelectionBar: tile vertex uses `u_SizeX/Z`, `noiseSize`, `u_ColorA/B/C`, `u_resolution`, `gamma`; tile fragment uses `tex0`, `texNoise`, `u_Opacity`, `u_NavigationTransparency`, `correctionSteps`. Menubar tile and triangle remain separate effects; edge, triangle, outer shadow and `WI_HwShader2` are separate passes.
+- Functionbar: panels vertex uses `u_sizeX1`, `u_sizeX2`, `u_sizeZ`, `u_ContainerActive`, `u_ColorA/B/C`; panels fragment uses `tex0/tex1`, `u_opaSecPanel`, `u_opacity`, `u_NavigationsTransparency`. Separate first-/second-level shadow effects and both corner variants remain distinct.
+
+The PBX payloads expose the sampler/resource pairs in their scene slots (for example PanelBasic `tex_panel`, `tex_panel_corner`, `tex_Shadow`, `tex_edge`; SelectionBar `tex_tile`, `tex_noise_tile`, `WI_Texture2d1`, `WI_Texture2d2`, `tex_ManubarMask`; Functionbar `tex_panel`, `WI_Texture2d1`, `WI_Texture2d2`, `tex_ShadowLeft`, `tex_edge`). Final sampler-to-bitmap resource-ID resolution and per-slot transform/blend/depth/order still need a structured PBX join before WebGL implementation.
+
+### Confirmed unresolved parameter names
+
+- PanelBackground corner gates require `List_Panel_RightCornerVisible_minSizeX/Z` and `List_Panel_LeftCornerVisible_minSizeX/Z`.
+- SelectionBar state references `Global_BackAreaWidth`, `Global_StatusbarHeight`, `Global_ClimateAreaHeight`, `Global_Selectionbar_StatusbarBackAreaEnabled`, `Global_Selectionbar_StatusbarBackAreaPosZ`, and named arrow offsets.
+- Functionbar state references `Functionbar_Width`, `Functionbar_Width_SecondLevel`, `Functionbar_SecondLevelBar_Width`, `Global_StatusbarHeight`, and `Global_ClimateAreaHeight`.
+
+The exported ID8 `system_constants.pbconst` has only the global shadow entries among relevant names and does not define the above panel/selectionbar/functionbar values. A follow-up export is checking the separate ID8 HUD constants registry; it is not assumed to be the source until the bytes are inspected.
+
+### Implementation gate
+
+No full WebGL composition is being claimed yet. The remaining hard blockers are: (1) numeric source records for the named globals and four corner thresholds, (2) complete sampler → bitmap ID resolution, (3) exact PBX scene transforms/render states/order, and (4) confirmed runtime values for each target panel instance. Do not substitute guessed values for these missing joins.
