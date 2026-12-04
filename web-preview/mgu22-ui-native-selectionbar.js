@@ -37,9 +37,12 @@
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,state.mesh.ib);
     const c=state.palette.modes.Adaptive;
     u(gl,p,"u_MVPMatrix","uniformMatrix4fv",false,matrix(r.width,r.height));
-    u(gl,p,"u_SizeX","uniform1f",r.width);u(gl,p,"u_SizeZ","uniform1f",r.height);u(gl,p,"noiseSize","uniform1f",64);
+    u(gl,p,"u_SizeX","uniform1f",r.width);u(gl,p,"u_SizeZ","uniform1f",r.height);
     u(gl,p,"u_Opacity","uniform1f",1);u(gl,p,"u_NavigationTransparency","uniform1f",0);
-    u(gl,p,"correctionSteps","uniform1f",2.118067);u(gl,p,"gamma","uniform1f",2.2);
+    // PBW graph confirms gamma=2.2. The current recovered evidence does not
+    // resolve noiseSize or correctionSteps, so leave both explicitly unbound.
+    u(gl,p,"gamma","uniform1f",2.2);
+    state.canvas.dataset.unboundUniforms="noiseSize,correctionSteps";
     u(gl,p,"u_ColorA","uniform4fv",rgba(c.Content_Panel_P1));u(gl,p,"u_ColorB","uniform4fv",rgba(c.Content_Panel_P2));u(gl,p,"u_ColorC","uniform4fv",rgba(c.Content_Panel_P3));
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,state.mask);u(gl,p,"tex0","uniform1i",0);
     gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,state.noise);u(gl,p,"texNoise","uniform1i",1);
