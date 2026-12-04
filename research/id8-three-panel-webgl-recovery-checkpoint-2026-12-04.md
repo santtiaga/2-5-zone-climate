@@ -92,3 +92,32 @@ Before producing a claimed OEM-accurate full WebGL composition:
 5. Compile all original GLSL programs and visually inspect browser renders. Any still-unbound input must be explicitly surfaced as unbound, never replaced with a guessed constant.
 
 No files on `main` or `work/mgu22-native-climate-shell` were changed.
+
+
+## Runtime-source export follow-up (2026-12-04)
+
+A separate read-only workflow was added to this research branch and completed successfully:
+
+- Workflow run: `47409698680`
+- Artifact: `mgu22-panel-runtime` (`15880432948`, 1,123,398 bytes)
+- Workflow file: `.github/workflows/mgu22-panel-runtime-export.yml`
+- The export hydrated `system_constants.pbconst`, system/vehicle color registries, variant registries, the 1920×720 Rueko PBR configuration, and PBA files from HMI Core, car settings and climate applets.
+- All selected LFS files passed the payload check; the PBA parser completed and emitted decoded JSON plus summaries.
+
+### Confirmed parent-state routing
+
+The previously decoded common PBWs provide additional structural joins:
+
+- `LT_State_Controlbar` computes `eParam_PanelWidth` by selecting `Functionbar_Width_SecondLevel` when `eParam_SecondLevelActive` is true, otherwise `Functionbar_Width`.
+- Its `eParam_PanelType` selects `functionbarNoShadowEars` for the second-level branch and `functionbar` for the normal branch.
+- `LT_State_SelectionBar` derives widget size from `eParam_WidgetWidth`, `eParam_WidgetDepth` and `eParam_WidgetHeight`; its back-area arrow geometry references `Global_BackAreaWidth`, `Global_StatusbarHeight` and named SelectionBar globals.
+- `SelectionbarBackgroundSharedProxy` resolves `UsedBGPanel` from `OverrideBGPanel`, `OverridingBGPanel` and `BGPanelMode`.
+
+### PBA evidence
+
+- `hmicorefunctionbar.pba` is an instance of `LT_State_Controlbar`, with root inputs `Mode` and `SecondLevelActive`, and separate `List` / `ListSecondLevel` button collections.
+- `st_car_climate_2023_sb_haxn.pba` is an instance of `LT_State_SelectionBar`, with four `LT_Button_SelectionBar` children and authored text/icon FID overrides.
+- The available settings/climate PBA set does **not** contain a direct `PanelBackground` child instance or its complete runtime parameter overrides.
+- The recovered `system_constants.pbconst` does not expose the named panel-size globals found in the PBW graphs. Their numeric source remains unresolved; do not infer them from similarly named geometry or CSS dimensions.
+
+This narrows the remaining blocker: the parent widget logic and relevant PBA states are now available, but the numeric global parameter source and actual per-instance PanelBackground inputs still need to be joined. No browser composition was claimed or rendered in this follow-up.
