@@ -268,3 +268,8 @@ The three display_3to1/widgetasset/scene_base*/widget.pbw files in this export a
 ### Updated next gate
 
 The camera and scene render-pass configuration are now grounded. The remaining numeric-layout blocker is upstream of the scene.pbw outputs: locate the active 3:1 scene parameter provider / display configuration that supplies eParam_SceneWidth/Height/Depth, eParam_MainWidth/Height, and the global panel dimensions. In parallel, continue the PBX mesh/material resource join for the three panel assets. Do not infer a complete panel layout from the camera transform alone.
+
+
+### Active 1920×720 display config cross-reference
+
+The exported config.bmw_id8_display12_3_1920x720_Rueko.pbr explicitly registers the three scene packages under common/id8/display_3to1/widgetasset: scene_base, scene_base_colorcorrection, and scene_base_superstack. Each package maps both widget.pbw and scene.pbx. This confirms that the three PBX variants are part of the 3:1 display resource configuration, rather than unrelated sample scenes. A byte-level search of the exported PBR, scene PBWs, shared proxies, Import PBWs, and available ID8 constants still finds no numeric definitions for the missing panel globals; the PBR is a resource/package map, not the panel geometry parameter provider.
