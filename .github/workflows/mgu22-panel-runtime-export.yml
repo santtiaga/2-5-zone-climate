@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           git lfs install
-          git lfs pull --include="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_constants.pbconst,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/ic_hud/widget/system_constants.pbconst,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_colorregistry.pbc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/VEHICLE_CARPAINT_colorregistry.pbc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/variantregistry_ext.pbvar,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/variantregistry_ext_car.pbvar,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8_display12_3_1920x720_Rueko.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/hmicommonapplet/*.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_settings/*.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_climate/*.pba"
+          git lfs pull --include="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_constants.pbconst,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/ic_hud/widget/system_constants.pbconst,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportDefinitionsBasic.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportDefinitionsScene.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportDefinitionsNavigation.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportPanels.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportPanelsPopup.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportMenuBarPanel.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportBackArrowPanel.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_State_Controlbar.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_State_SelectionBar.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/PanelBackground.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_colorregistry.pbc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/VEHICLE_CARPAINT_colorregistry.pbc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/variantregistry_ext.pbvar,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/variantregistry_ext_car.pbvar,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8_display12_3_1920x720_Rueko.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/hmicommonapplet/*.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_settings/*.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_climate/*.pba"
 
       - name: Verify LFS payloads and assemble a focused runtime archive
         shell: bash
@@ -33,7 +33,7 @@ jobs:
           set -euo pipefail
           ROOT=MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro
           OUT=/tmp/mgu22-panel-runtime
-          mkdir -p "$OUT/source/constants/id8-widget" "$OUT/source/constants/ic-hud" "$OUT/source/registries" "$OUT/source/applet"
+          mkdir -p "$OUT/source/constants/id8-widget" "$OUT/source/constants/ic-hud" "$OUT/source/registries" "$OUT/source/applet" "$OUT/source/widgets"
           cp "$ROOT/common/id8/widget/system_constants.pbconst" "$OUT/source/constants/id8-widget/"
           cp "$ROOT/common/id8/ic_hud/widget/system_constants.pbconst" "$OUT/source/constants/ic-hud/"
           cp "$ROOT/common/id8/widget/system_colorregistry.pbc" "$OUT/source/registries/"
@@ -42,6 +42,11 @@ jobs:
           cp "$ROOT/common/id8/widget/variantregistry_ext_car.pbvar" "$OUT/source/registries/"
           cp "MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc" "$OUT/source/registries/"
           cp "$ROOT/config.bmw_id8_display12_3_1920x720_Rueko.pbr" "$OUT/source/"
+          WIDGET=MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget
+          for f in ImportDefinitionsBasic ImportDefinitionsScene ImportDefinitionsNavigation ImportPanels ImportPanelsPopup ImportMenuBarPanel ImportBackArrowPanel LT_State_Controlbar LT_State_SelectionBar PanelBackground; do
+            cp "$WIDGET/$f.pbw" "$OUT/source/widgets/"
+            python3 tools/inspect_mgu_pbw_logic_graph.py "$WIDGET/$f.pbw" --json "$OUT/decoded-pba/$f.json" --summary >> "$OUT/PBA_INSTANCE_SUMMARY.txt"
+          done
           cp -R "$ROOT/applet/hmicommonapplet" "$OUT/source/applet/"
           cp -R "$ROOT/applet/car_settings" "$OUT/source/applet/"
           cp -R "$ROOT/applet/car_climate" "$OUT/source/applet/"
