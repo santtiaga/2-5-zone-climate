@@ -37,7 +37,7 @@ def main() -> int:
     ap.add_argument("--extra-file", nargs="*", default=[], help="additional files outside the scan root")
     args = ap.parse_args()
     root = Path(args.root)
-    exts = {".pbw", ".pba", ".pbconst", ".pbr", ".pbvar", ".pbx", ".pbc", ".ptc", ".so", ".1", ".2", ".3", ".xml", ".json", ".txt", ".ini", ".conf", ".cfg", ".qml", ".res", ".bin", ".dat", ".ids", ".yaml", ".yml", ".properties", ".service"}
+    exts = {".pbw", ".pba", ".pbconst", ".pbr", ".pbvar", ".pbx", ".pbc", ".ptc", ".so", ".0", ".1", ".2", ".3", ".xml", ".json", ".txt", ".ini", ".conf", ".cfg", ".qml", ".res", ".bin", ".dat", ".ids", ".yaml", ".yml", ".properties", ".service"}
     candidates = set(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in exts)
     candidates.update(Path(p) for p in args.extra_file if Path(p).is_file())
     hits = []
