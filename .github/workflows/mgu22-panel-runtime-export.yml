@@ -20,6 +20,13 @@ jobs:
           ref: work/mgu22-native-climate-shell
           lfs: false
 
+      - name: Checkout research parsers
+        uses: actions/checkout@v4
+        with:
+          ref: research/mgu22-resource-id-joins
+          path: research-tools
+          lfs: false
+
       - name: Hydrate panel constants, registries, applet PBAs and display configuration
         shell: bash
         run: |
@@ -48,7 +55,7 @@ jobs:
             python3 tools/inspect_mgu_pbw_logic_graph.py "$WIDGET/$f.pbw" --json "$OUT/decoded-pba/$f.json" --summary >> "$OUT/PBA_INSTANCE_SUMMARY.txt" || echo "PBW parse failed: $f" >> "$OUT/PBA_INSTANCE_SUMMARY.txt"
           done
           for f in ImportDefinitionsBasic ImportDefinitionsScene ImportDefinitionsNavigation ImportPanels ImportPanelsPopup ImportMenuBarPanel ImportBackArrowPanel; do
-            python3 tools/inspect_mgu_pbw_import_graph.py "$OUT/source/widgets/$f.pbw" --json "$OUT/decoded-import-pbw/$f.json"
+            python3 research-tools/tools/inspect_mgu_pbw_import_graph.py "$OUT/source/widgets/$f.pbw" --json "$OUT/decoded-import-pbw/$f.json"
           done
           cp -R "$ROOT/applet/hmicommonapplet" "$OUT/source/applet/"
           cp -R "$ROOT/applet/car_settings" "$OUT/source/applet/"
