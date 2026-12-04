@@ -173,3 +173,20 @@ No full WebGL composition is being claimed yet. The remaining hard blockers are:
 ### Follow-up: separate HUD constants registry checked
 
 The second successful runtime-export run (`47411021628`, artifact `15881694052`) also hydrated `common/id8/ic_hud/widget/system_constants.pbconst`. It contains only `IC_MaxWidgetCreationPerUpdate`; it does not define the panel corner thresholds or SelectionBar/Functionbar globals. The ID8 widget constants file likewise contains no definitions for the unresolved names listed above. Thus neither of the two available `system_constants.pbconst` files is the numeric source for these panel parameters.
+
+
+## Import PBW follow-up: panel defaults and global-variable boundary
+
+A further source export completed successfully (run `47411327048`, artifact `15882177186`). It includes the raw `ImportPanels`, `ImportMenuBarPanel`, `ImportBackArrowPanel`, `ImportDefinitionsBasic`, `ImportDefinitionsScene`, `ImportDefinitionsNavigation`, `LT_State_Controlbar`, `LT_State_SelectionBar`, and `PanelBackground` PBWs.
+
+The normal PBW logic-graph reader expects top-level field 1. These Import PBWs use top-level field 2, so the reader does not decode them yet. The raw files were preserved and their protobuf fields were inspected separately; do not treat the parser's failed decode as missing source data.
+
+Confirmed from the Import PBW field records:
+
+- `ImportPanels` registers `eWidgetType_PanelBackground` and declares defaults: `PanelBackgroundOpacity = 1.0`, `eParam_PanelWidthAdjustment = 0.0`, `eParam_PanelHeightAdjustment = 0.0`, `SelectionPanel = 0.0`; left/right corner visibility and panel visibility defaults are enabled. It references `List_Panel_CornerSizeZ` for `eParam_PanelCornerSizeZ`. Its navigation transparency logic references `Global_PanelNavigationTransparency`.
+- The same ImportPanels definition contains an `eParam_PanelSize` literal vector with components 20, 0, 20. This is a widget-definition default and must not be mistaken for the actual display-space panel dimensions.
+- `ImportMenuBarPanel` derives `MenuBarPanelSizeX` from `Global_BackAreaWidth` and `MenuBarPanelSizeZ` from `MainScene_Height`; it does not define their numeric values. Its menu bar opacity default is 0.0 and position/rotation defaults are zero.
+- `ImportBackArrowPanel` references `Global_SelectionBarPanelNavigationTransparency` and `Global_ClimateAreaHeight`; again, these are external global inputs, not local numeric definitions.
+- The available `ImportDefinitionsBasic/Scene/Navigation` files define shared interfaces and parameter names. They do not provide the missing panel globals or corner min-size values.
+
+The export workflow now keeps these raw PBWs even when the current graph decoder cannot parse their top-level import structure. The next parser improvement is a separate Import-PBW reader for field-20 widget declarations, field-21 defaults, field-22 logic, field-24 render passes and field-26 entrypoints. The numerical source for the unresolved global parameters is still not located, so a faithful scene render remains gated.
