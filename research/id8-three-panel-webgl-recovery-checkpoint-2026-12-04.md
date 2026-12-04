@@ -319,3 +319,18 @@ A follow-up export now includes the smaller HMI runtime components likely to car
 ### Current inference boundary
 
 The profile's 1920×640 setting is confirmed. It is plausible that MainScene dimensions derive from the active profile, but no direct binding from resolution_width/height to MainScene_Width/Height has yet been proven in the available PBW/PBX/PBR sources. Global bar widths/heights and corner thresholds remain unresolved. No WebGL panel geometry or render constants should be hardcoded on the basis of the profile alone.
+
+
+## Hmi8 runtime binary: MainScene dimensions resolve through system properties (2026-12-04)
+
+The expanded runtime export completed successfully (workflow run 47421108138; artifact 15887961266, approximately 89.5 MB compressed). The Hmi8 executable is a 276,330,896-byte AArch64 ELF. Exact binary inspection (dynamic symbols plus AArch64 disassembly) establishes the upstream source of the two main-scene dimensions:
+
+- `CHmiUIScene::initMainSceneSize(unsigned int&, unsigned int&)` obtains the `ISystemPropertyService` plugin, requests property IDs `0x01000002` and `0x01000003`, reads the returned 32-bit values, and writes them to its two output references.
+- `getSystemPropertyName(unsigned int)` maps `0x01000002` to `SYSTEM_GRAPHIC_SCREEN_WIDTH` and `0x01000003` to `SYSTEM_GRAPHIC_SCREEN_HEIGHT`.
+- `CHmiUISceneRemote::initMainSceneSize` is a separate remote-scene implementation that writes zero to both output references; it is not the local main-scene dimension path.
+
+This is the first confirmed provider chain for `MainScene_Width` and `MainScene_Height`: the PBW scene adapter receives values that Hmi8 obtains from the system property service, not from the panel resource files. The binary scan found the target-name occurrences in Hmi8; the selected RAMSES/NME libraries did not contain those exact names. The active resource profile filename identifies the 1920×720 display configuration, but no explicit system-property value assignment has yet been located, so those pixel values are not being substituted for the runtime properties or assumed to equal the scene's world-space dimensions.
+
+### Next gate
+
+Search for the system-property provider's actual value source / display configuration that supplies `SYSTEM_GRAPHIC_SCREEN_WIDTH` and `SYSTEM_GRAPHIC_SCREEN_HEIGHT`, then trace `Global_StatusbarHeight`, `Global_ClimateAreaHeight`, `Global_BackAreaWidth`, and Functionbar widths separately. The global PBW names are references; no numeric value provider has yet been confirmed for those layout globals.
