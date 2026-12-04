@@ -273,3 +273,20 @@ The camera and scene render-pass configuration are now grounded. The remaining n
 ### Active 1920×720 display config cross-reference
 
 The exported config.bmw_id8_display12_3_1920x720_Rueko.pbr explicitly registers the three scene packages under common/id8/display_3to1/widgetasset: scene_base, scene_base_colorcorrection, and scene_base_superstack. Each package maps both widget.pbw and scene.pbx. This confirms that the three PBX variants are part of the 3:1 display resource configuration, rather than unrelated sample scenes. A byte-level search of the exported PBR, scene PBWs, shared proxies, Import PBWs, and available ID8 constants still finds no numeric definitions for the missing panel globals; the PBR is a resource/package map, not the panel geometry parameter provider.
+
+
+## MainScene parameter chain and full asset occurrence inventory (2026-12-04)
+
+The `scene.pbw` binary contains an explicit input bridge:
+
+- `eParam_SceneWidth` ← `MainScene_Width`
+- `eParam_SceneHeight` ← `MainScene_Height`
+- `eParam_SceneDepth` ← `MainScene_Depth`
+- `eParam_ClimateAreaWidth/Height/Depth` also receive the corresponding `MainScene_*` inputs.
+- `eParam_MainWidth/Height` are then derived from the scene width/height outputs.
+
+`ImportWidgetScreenPosition.pbw` is an import declaration, not a value provider. Its graph constructs `eParam_WidgetWorldPosition` from `MainScene_Width` and `MainScene_Height` using a 0.5 factor for the two axes and zero for the middle component. This establishes the coordinate bridge but not the screen's actual world-space dimensions.
+
+A new locator, `tools/scan_mgu_global_parameter_definitions.py`, was added. It records exact byte offsets and nearby printable strings and explicitly does not classify a hit as a definition. The expanded export hydrated and scanned 1,397 `.pbw/.pba/.pbconst/.pbr/.pbvar/.pbx/.pbc/.ptc` files under the HMI resource tree. It found 95 files with target-key occurrences; **all 95 hits were in `.pbw` files**. No target-key occurrences were found in `.pba`, `.pbconst`, `.pbr`, `.pbvar`, `.pbx`, `.pbc`, or `.ptc` assets. Thus the asset tree provides many graph references but no direct numeric definition for the target global parameters in the scanned resource set.
+
+The next investigation has moved one layer below the resource assets: inspect the HMI runtime executable and RAMSES/NME libraries for the global parameter provider/registration path. The next export now includes `usr/bin/Hmi8`, `libramses-logic.so.1`, `libNme.so`, `libNmeBaseClasses.so`, `libNmeImage.so`, `libNmeSDK.so`, and `libgraphwx.so` for string and symbol inspection. This does not yet establish that these binaries own the values; they are the next evidence source to test.
