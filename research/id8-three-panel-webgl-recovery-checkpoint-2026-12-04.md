@@ -168,3 +168,8 @@ The exported ID8 `system_constants.pbconst` has only the global shadow entries a
 ### Implementation gate
 
 No full WebGL composition is being claimed yet. The remaining hard blockers are: (1) numeric source records for the named globals and four corner thresholds, (2) complete sampler → bitmap ID resolution, (3) exact PBX scene transforms/render states/order, and (4) confirmed runtime values for each target panel instance. Do not substitute guessed values for these missing joins.
+
+
+### Follow-up: separate HUD constants registry checked
+
+The second successful runtime-export run (`47411021628`, artifact `15881694052`) also hydrated `common/id8/ic_hud/widget/system_constants.pbconst`. It contains only `IC_MaxWidgetCreationPerUpdate`; it does not define the panel corner thresholds or SelectionBar/Functionbar globals. The ID8 widget constants file likewise contains no definitions for the unresolved names listed above. Thus neither of the two available `system_constants.pbconst` files is the numeric source for these panel parameters.
