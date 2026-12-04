@@ -107,6 +107,7 @@ jobs:
           python3 research-tools/tools/scan_mgu_global_parameter_definitions.py --root "$ROOTFS" --extra-file "$ROOTFS/usr/bin/Hmi8" "$ROOTFS/usr/lib/libramses-logic.so.1" "$ROOTFS/usr/lib/libNme.so" "$ROOTFS/usr/lib/libNmeBaseClasses.so" "$ROOTFS/usr/lib/libNmeImage.so" "$ROOTFS/usr/lib/libNmeSDK.so" "$ROOTFS/usr/lib/libgraphwx.so" --output "$OUT/global-scan/global-parameter-occurrences.json" > "$OUT/global-scan/global-parameter-occurrences.txt"
           # Include system graphic screen width/height names to locate any non-HMI value source.
           python3 research-tools/tools/scan_mgu_pbw_named_outputs.py --root "$ROOTFS" --output "$OUT/global-scan/pbw-named-output-index.json" > "$OUT/global-scan/pbw-named-output-index.txt"
+          python3 research-tools/tools/scan_mgu_import_pbw_defaults.py --root "$ROOTFS" --output "$OUT/global-scan/import-pbw-defaults-index.json" > "$OUT/global-scan/import-pbw-defaults-index.txt"
           while IFS= read -r -d '' f; do
             if head -n 1 "$f" | grep -q 'git-lfs.github.com/spec'; then
               echo "LFS pointer was not hydrated: $f" >&2
