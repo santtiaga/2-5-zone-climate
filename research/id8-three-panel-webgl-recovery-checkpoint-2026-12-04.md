@@ -525,3 +525,19 @@ The runtime export was updated to run the PBA parameter-source scanner against t
 ### Current interpretation and next gate
 
 The Hmi8 binary provides a grounded fallback for MainScene dimensions, while the active project profile independently declares a 640-pixel logical resource height. The package scan has exhausted the extracted PBA and PBW definition sites for the named global layout parameters: their definitions are not authored as PBA root inputs or named PBW output nodes in this filesystem snapshot. The next route is to inspect the runtime ConstRegistry / scene configuration provider (including the `CHmiConstRegistryWebInspector` interface exposed by Hmi8) or the component that injects these globals, then reconcile its runtime values with the profile's 1920×640 resource resolution. Do not use 1920×720 as the WebGL viewport merely because it is the hardware resolution, and do not use 1920×640 as scene dimensions merely because it is the profile resolution.
+
+
+## Runtime ConstRegistry Web Inspector protocol recovered (2026-12-05)
+
+The Hmi8 binary and hydrated frontend establish a direct runtime-value inspection route:
+
+- Hmi8 registers `CHmiConstRegistryWebInspector` and the WebSocket service `ConstRegistryWS`.
+- The frontend is served on port `8080`; its link target is `/files/ConstRegistry/index.html` (the binary also contains `/files/constRegistry/index.html`).
+- The WebSocket endpoint is `/ConstRegistryWS`.
+- On open, the frontend sends JSON `{command: "getConstRegistryEntries", data: {}}`.
+- The backend responds with command `sendConstRegistry` and the registry data. The UI displays `label`, `type`, and `value`, with a text filter.
+- The frontend also exposes `changeConstEntry` and writes an edited value on input change/Enter. Do not edit any row during this research; use the page only to read/filter values.
+
+This provides a path to resolve the remaining dynamic globals without guessing: retrieve the live registry and filter for `MainScene_*`, `Global_StatusbarHeight`, `Global_ClimateAreaHeight`, `Global_BackAreaWidth`, `Functionbar_*`, `Global_Selectionbar_*`, `List_Panel_*`, `ProjectedMode_StatusbarWidth`, and scene size inputs. The static repository snapshot cannot supply those runtime values because no PBA root input or PBW named-output provider was found.
+
+The exported frontend files are included in the successful runtime artifact from workflow run [47429330449](https://github.com/santtiaga/2-5-zone-climate/actions/runs/47429330449), artifact ID `15892231825`, under `source/platform/constRegistry/`. The frontend source confirms the host/port and message protocol; it does not contain the live registry values.
