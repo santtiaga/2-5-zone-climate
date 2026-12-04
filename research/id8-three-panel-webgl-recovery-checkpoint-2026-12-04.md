@@ -400,3 +400,8 @@ The new scan_mgu_pbw_named_outputs.py was run against the hydrated data/ro tree 
 - 77 parse errors, primarily Import PBWs using the alternate field-2 container format; those remain a separate schema path and are not counted as parsed ordinary graphs.
 
 None of the 13 active display_3to1/widget PBWs appears as a provider in the ordinary graph output index. The ordinary graph inventory therefore confirms use-sites but no direct output-node declarations for these globals. The Import PBWs and any runtime-side parameter injection still need separate classification.
+
+
+### Hmi8 constant-registry path cross-check
+
+The runtime also exposes `CHmiDataProviderService::loadConstDefinitions`, `loadConstRegistry`, and `CHmiConstRegistryLoader`; the Hmi8 binary contains the `system_constants` registry path and reports missing named constants through `Unable to find requested const value with name`. A complete subtree inventory of the ivi filesystem found exactly two `.pbconst` files: `common/id8/widget/system_constants.pbconst` and `common/id8/ic_hud/widget/system_constants.pbconst`. The ID8 widget file contains the known animation, child-sort, shadow, and other named constants; the HUD file contains only `IC_MaxWidgetCreationPerUpdate`. Neither file contains the target MainScene or panel-global names. The applet-wide PBA inventory is now being expanded because root-level PBA inputs/authored overrides remain a possible source not covered by the earlier three-file PBA sample.
