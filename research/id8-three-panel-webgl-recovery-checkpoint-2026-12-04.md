@@ -421,3 +421,52 @@ The ROOT partition binaries reveal a separate display-resolution source:
 - The active ID8 resource profile is named `config.bmw_id8_display12_3_1920x720_Rueko.pbr`, consistent with that fallback.
 
 This confirms an EarlyHMI fallback resolution of 1920×720 and the coding flags that can override it. It does not yet prove the actual vehicle coding values, nor the direct transfer of those two EarlyHMI settings into Hmi8's `SYSTEM_GRAPHIC_SCREEN_WIDTH/HEIGHT` properties. The displaymanager executable links the `displaymanager.stub` and `displaycontrol.proxy` CommonAPI libraries; displaymgr and earlyhmi link the corresponding displaymanager proxy. Those libraries plus `libcod.so.0` are now included in the next export to trace the handoff rather than assume it.
+
+
+## Original panel scene.pbx mesh/material/sampler join (2026-12-04)
+
+A new conservative parser, tools/inspect_mgu_panel_scene_pbx.py, was added to the research branch and run against the three OEM scene.pbx files from the supplied panel payload archive. It reads the scene graph, local transforms, mesh references, material slots, effects, material texture bindings, bitmap names, and uniform overrides. It deliberately does not interpret unknown numeric pipeline-state fields as blend/depth/cull modes.
+
+### Verified scene graph order
+
+The PBX depth-first child order contains exactly seven mesh nodes in each composition. This is the authored order, not a guessed sort:
+
+- PanelBasic: shadowselectionnavi → shadowSides → shadowEars → panel → trianglebot → triangletop → edgeRightLeft.
+- SelectionBar: shadow → selectionbar → selectionbarMenubar → triangle → triangleMenubar → edge_right → shadow_edge.
+- Functionbar: panels → shadowearleft → shadowsecondlevel → shadowLeft → triangletop → trianglebot → edges.
+
+### Exact material/effect/sampler joins
+
+| Composition | Scene slot | Effect | Sampler → bitmap |
+|---|---|---|---|
+| PanelBasic | mat_shadowselectionnavi | fx_shadowselectionnavi | tex_shadowselectionnavi → tex_shadowselectionnavi_bitmap |
+| PanelBasic | mat_Shadow | fx_Shadow | tex_Shadow → tex_Shadow_bitmap |
+| PanelBasic | mat_shadowmainmenu | fx_shadowmainmenu | tex_shadowmainmenu → tex_shadowmainmenu_bitmap |
+| PanelBasic | mat_panel | fx_panel | tex_panel → tex_panel_bitmap; tex_panelNoise → tex_panelNoise_bitmap |
+| PanelBasic | mat_panel_corner | fx_panel_corner_bottom | tex_panel_corner → tex_panel_corner_bitmap |
+| PanelBasic | fx_panel_corner_bottom1SG | fx_panel_corner_top | tex_panel_corner → tex_panel_corner_bitmap |
+| PanelBasic | mat_edge | fx_edge | tex_edge → tex_edge_bitmap |
+| SelectionBar | WI_HwShader2SG | WI_HwShader2 | WI_Texture2d1 → WI_Texture2d1_bitmap |
+| SelectionBar | mat_tile | fx_tile | tex_tile → tex_tile_bitmap; tex_noise_tile → tex_noise_tile_bitmap |
+| SelectionBar | fx_tileMenubarSG | fx_tileMenubar | tex_tile → tex_tile_bitmap; tex_noise_tile → tex_noise_tile_bitmap |
+| SelectionBar | mat_triangle | fx_triangle | WI_Texture2d2 → WI_Texture2d2_bitmap |
+| SelectionBar | fx_triangleMenubarSG | fx_triangleMenubar | WI_Texture2d2 → WI_Texture2d2_bitmap; tex_ManubarMask → tex_ManubarMask_bitmap |
+| SelectionBar | mat_edge_right1 | fx_edge | tex_edge → tex_edge_bitmap |
+| SelectionBar | mat_shadow_outer | fx_shadow_outer | tex_shadow_outer → tex_shadow_outer_bitmap |
+| Functionbar | WI_HwShader6SG | fx_panels | WI_Texture2d1 → WI_Texture2d1_bitmap; tex_panel → tex_panel_bitmap |
+| Functionbar | mat_shadowmainmenu | fx_shadowmainmenu | tex_shadowmainmenu → tex_shadowmainmenu_bitmap |
+| Functionbar | fx_ShadowLeft1SG | fx_ShadowLeftSeconLevel | WI_Texture2d2 → WI_Texture2d2_bitmap |
+| Functionbar | WI_HwShader1SG | fx_ShadowLeftFirstLevel | tex_ShadowLeft → tex_ShadowLeft_bitmap |
+| Functionbar | fx_panel_corner_bottom1SG | fx_panel_corner_top | tex_panel_corner → tex_panel_corner_bitmap |
+| Functionbar | mat_panel_corner | fx_panel_corner_bottom | tex_panel_corner → tex_panel_corner_bitmap; tex_TriangleNavigation → tex_TriangleNavigation_bitmap |
+| Functionbar | WI_HwShader5SG | WI_HwShader5 | tex_edge → tex_edge_bitmap |
+
+The mesh resource paths in the same PBX records join directly to the decoded meshes.res manifests and their raw vertex/index arrays. The bitmap names join to the decoded bitmaps.res manifests, which provide exact dimensions, formats, and decoded PNG/raw payloads. Thus the chain mesh node → CTM resource → vertex/index arrays and scene slot → effect → sampler → bitmap is now resolved for all 21 mesh nodes.
+
+### Transform findings (local PBX values)
+
+- PanelBasic triangletop has rotation (180, 0, −180) and position (587, 0, 700); trianglebot position is (3, 0, 0). Other mesh-node transforms are identity.
+- SelectionBar shadow_t, edge, and shadow_edge parent groups are translated to X=286; edge_right has a nested +3/−3 translation pair; triangle_t rotates 180° about Y and its triangle children carry local position (−282, 0, −959). Parent transforms must be composed; the mesh-node local transform alone is not the world transform.
+- Functionbar has a translation parent at X=204.255325; shadowearleft and shadowsecondlevel each carry local X=−204.255325, cancelling that parent translation; shadowLeft remains at world X=204.255325; triangletop is at local (600, 0, 600) with Y rotation 180°; trianglebot is at local X=3.
+
+The exact texture and geometry resources are original OEM assets, not CSS approximations. Remaining renderer work is to compose parent transforms, decode all uniform values (including the PBW-driven runtime overrides), establish the camera/MVP and pipeline-state semantics, then run the three WebGL scenes and inspect screenshots. No final WebGL composition is claimed yet.
