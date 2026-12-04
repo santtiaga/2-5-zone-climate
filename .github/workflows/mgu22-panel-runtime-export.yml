@@ -45,7 +45,7 @@ jobs:
           WIDGET=MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget
           for f in ImportDefinitionsBasic ImportDefinitionsScene ImportDefinitionsNavigation ImportPanels ImportPanelsPopup ImportMenuBarPanel ImportBackArrowPanel LT_State_Controlbar LT_State_SelectionBar PanelBackground; do
             cp "$WIDGET/$f.pbw" "$OUT/source/widgets/"
-            python3 tools/inspect_mgu_pbw_logic_graph.py "$WIDGET/$f.pbw" --json "$OUT/decoded-pba/$f.json" --summary >> "$OUT/PBA_INSTANCE_SUMMARY.txt"
+            python3 tools/inspect_mgu_pbw_logic_graph.py "$WIDGET/$f.pbw" --json "$OUT/decoded-pba/$f.json" --summary >> "$OUT/PBA_INSTANCE_SUMMARY.txt" || echo "PBW parse failed: $f" >> "$OUT/PBA_INSTANCE_SUMMARY.txt"
           done
           cp -R "$ROOT/applet/hmicommonapplet" "$OUT/source/applet/"
           cp -R "$ROOT/applet/car_settings" "$OUT/source/applet/"
