@@ -405,3 +405,19 @@ None of the 13 active display_3to1/widget PBWs appears as a provider in the ordi
 ### Hmi8 constant-registry path cross-check
 
 The runtime also exposes `CHmiDataProviderService::loadConstDefinitions`, `loadConstRegistry`, and `CHmiConstRegistryLoader`; the Hmi8 binary contains the `system_constants` registry path and reports missing named constants through `Unable to find requested const value with name`. A complete subtree inventory of the ivi filesystem found exactly two `.pbconst` files: `common/id8/widget/system_constants.pbconst` and `common/id8/ic_hud/widget/system_constants.pbconst`. The ID8 widget file contains the known animation, child-sort, shadow, and other named constants; the HUD file contains only `IC_MaxWidgetCreationPerUpdate`. Neither file contains the target MainScene or panel-global names. The applet-wide PBA inventory is now being expanded because root-level PBA inputs/authored overrides remain a possible source not covered by the earlier three-file PBA sample.
+
+
+## Applet-wide PBA scan and EarlyHMI display-resolution fallback (2026-12-04)
+
+The new PBA inventory parsed all 403 applet `.pba` files with zero parser failures and retained 235 candidates with root inputs or scene/layout-related widget names. No PBA contains `MainScene_Width/Height`, `Global_StatusbarHeight`, `Global_ClimateAreaHeight`, `Global_BackAreaWidth`, or the Functionbar width globals. The relevant `hmistartmenu/hmicorestatusbar.pba` instantiates `LT_State_Statusbar_Regular` with state inputs (`DrawerFlapVisible`, `UpdateDrawerFlapPosition`, `eParam_BGVisible`, `SedatedMode`, `StatusBarMode`, `HomeSeperatorVisible`), not numeric statusbar dimensions. The start-menu PBAs instantiate `LT_Button_MenuBar` and `LT_Button_SelectionBar`, but do not author the missing global panel dimensions. This closes the applet-PBA route as a source of the target numeric layout values.
+
+### EarlyHMI resolution path
+
+The ROOT partition binaries reveal a separate display-resolution source:
+
+- `earlyhmi.service` starts `/usr/bin/earlyhmi --ecu "$ECU"` in `early.target` and reads `/run/etc/variant.env`.
+- `displaymanager.service` also reads `/run/etc/variant.env`; it is conditioned on MGU_02_A / MGU_02_L variant markers.
+- In `CEarlyHMICoding::readDisplayResolution()`, the binary initializes fallback dimensions to **1920 × 720**, then calls `cod_get_flag` for `COD_HW_INFO_DISPLAY_RES_WIDTH` and `COD_HW_INFO_DISPLAY_RES_HEIGHT`. Successful reads replace the fallback values; failed reads log the corresponding coding failure and leave the fallback in place.
+- The active ID8 resource profile is named `config.bmw_id8_display12_3_1920x720_Rueko.pbr`, consistent with that fallback.
+
+This confirms an EarlyHMI fallback resolution of 1920×720 and the coding flags that can override it. It does not yet prove the actual vehicle coding values, nor the direct transfer of those two EarlyHMI settings into Hmi8's `SYSTEM_GRAPHIC_SCREEN_WIDTH/HEIGHT` properties. The displaymanager executable links the `displaymanager.stub` and `displaycontrol.proxy` CommonAPI libraries; displaymgr and earlyhmi link the corresponding displaymanager proxy. Those libraries plus `libcod.so.0` are now included in the next export to trace the handoff rather than assume it.
