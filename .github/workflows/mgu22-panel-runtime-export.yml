@@ -6,6 +6,8 @@ on:
       - research/mgu22-resource-id-joins
     paths:
       - .github/workflows/mgu22-panel-runtime-export.yml
+      - tools/scan_mgu_global_parameter_definitions.py
+      - tools/scan_mgu_pbw_named_outputs.py
 
 permissions:
   contents: read
