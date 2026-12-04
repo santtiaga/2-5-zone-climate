@@ -61,12 +61,13 @@
   </div>
 </section>
 </main>
-<nav class="appnav selectionbar" aria-label="Application sections" data-oem-family="LT_State_SelectionBar">
+<nav class="appnav selectionbar" aria-label="Application sections" data-oem-family="LT_State_SelectionBar" data-bg-provider="SelectionbarBackgroundSharedProxy" data-back-area-provider="SelectionbarBackAreaSharedProxy" data-layout-input="eParam_VisibleElementCount">
   <button class="active" data-screen="list">Settings</button><button data-screen="seats">Seats</button><button data-screen="media">Media</button><button data-screen="equalizer">Sound</button><button data-screen="efficiency">Efficiency</button><button data-screen="modes">My Modes</button><button data-screen="oem">Controls</button>
 </nav>
-<footer class="footer" data-oem-family="LT_State_Controlbar">
+<footer class="footer" data-oem-family="LT_State_Controlbar" data-panel-type-state="functionbar/functionbarNoShadowEars" data-second-level-input="eParam_SecondLevelActive">
   <span>APPLICATION FUNCTIONS</span>
   <span>LOCAL PREVIEW · NO VEHICLE COMMANDS</span>
+  <span data-scene-audit-label>OEM SOURCE MAP · CHECKING 3 PANEL DELIVERIES</span>
 </footer>
 </div>
 <script src="mgu22-ui-assets.js?v=20261202-assets2"></script>
@@ -113,5 +114,6 @@ OEM.mount(document);
 </script>
 <script src="mgu22-ui-native-materials.js?v=20261203-panelbasic-partial1"></script>
 <script src="mgu22-ui-native-selectionbar.js?v=20261203-selectionbar-partial1"></script>
+<script src="mgu22-ui-native-scene-audit.js?v=20261205-scene-audit1"></script>
 </body>
 </html>
