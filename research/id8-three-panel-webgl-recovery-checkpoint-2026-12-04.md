@@ -374,3 +374,29 @@ No `systemproperties` directory exists in the checked-in `/usr/share/hmi/data/ro
 The repository contains separate extracted `ROOT_rootfs`, `ext_fs`, `ivi_fs`, and `oap_fs` partitions. Their complete Git trees were checked for a path named `systemproperties`; none of those partition trees contains such a directory. The `ROOT_rootfs/var/data` subtree also contains no HMI property files. This reinforces that the directory used by `CLifecycleMainProcess::loadSystemProperties()` is injected/generated at runtime or supplied outside these extracted partition trees.
 
 The Hmi8 system-property name table contains these related graphic properties: `SYSTEM_GRAPHIC_SCREEN_WIDTH`, `SYSTEM_GRAPHIC_SCREEN_HEIGHT`, `SYSTEM_GRAPHIC_SCREEN_VIEWPORT`, `SYSTEM_GRAPHIC_VEHICLEBUFFER_WIDTH/HEIGHT`, and vehicle-buffer supersampling dimensions. The exact `getSystemPropertyName()` switch mapping for `0x01000004` is `SYSTEM_GRAPHIC_SCREEN_VIEWPORT`. Width and height remain the two properties read by `CHmiUIScene::initMainSceneSize()`.
+
+
+## HmiConstRegistry scene-size fallback and active 3to1 PBW output scan (2026-12-04)
+
+### Compiled MainScene fallback (Hmi8 disassembly)
+
+The AArch64 Hmi8 executable exports CHmiConstRegistry::getWidgetSceneSize(). Disassembly shows it initializes a three-component scene-size result before looking up the keys MainScene_Width, MainScene_Depth, and MainScene_Height in the ConstRegistry; each stored registry value overrides its corresponding fallback component. The compiled fallback bit patterns decode exactly to:
+
+- MainScene_Width = 1920.0
+- MainScene_Depth = 540.0
+- MainScene_Height = 720.0
+
+This is a confirmed engine fallback, not yet proof that the active runtime uses the fallback: a loaded ConstRegistry entry can override any component. The two available ID8/HUD system_constants.pbconst files contain no MainScene_Width, MainScene_Depth, or MainScene_Height keys. The active project.ini still independently sets resolution_width=1920 and resolution_height=640 for the 3to1 resource workaround. Do not conflate that 1920×640 resource profile with the HmiConstRegistry MainScene fallback tuple (1920, 540, 720); they are distinct sources/coordinate concepts until the runtime binding is confirmed.
+
+The Hmi8 binary also contains the HmiConstRegistry protobuf schema descriptor and the display-type enum values (including 1920x720, 1920x960, 2880x960, CID_12_3_Inch, CID_10_7_Inch, CID_14_9_Inch). It exposes CHmiConstRegistryLoader::loadConstRegistry and CHmiDataProviderService::loadConstDefinitions/loadConstRegistry. The only .pbconst files in the complete data/ro tree are common/id8/widget/system_constants.pbconst and common/id8/ic_hud/widget/system_constants.pbconst; neither includes the MainScene keys. This narrows the remaining question to whether another runtime provider supplies overrides or the compiled fallback is active.
+
+### Ordinary PBW output declaration scan
+
+The new scan_mgu_pbw_named_outputs.py was run against the hydrated data/ro tree after explicitly including the active common/id8/display_3to1/widget/*.pbw files. Result:
+
+- 730 PBW files scanned; 653 parsed by the regular field-1 graph reader.
+- 0 candidate node output names matching the target Global_*, MainScene_*, Functionbar_* or PanelBackground threshold keys.
+- 63 input references to the target keys.
+- 77 parse errors, primarily Import PBWs using the alternate field-2 container format; those remain a separate schema path and are not counted as parsed ordinary graphs.
+
+None of the 13 active display_3to1/widget PBWs appears as a provider in the ordinary graph output index. The ordinary graph inventory therefore confirms use-sites but no direct output-node declarations for these globals. The Import PBWs and any runtime-side parameter injection still need separate classification.
