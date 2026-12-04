@@ -367,3 +367,10 @@ Further disassembly of `CLifecycleMainProcess::loadSystemProperties()` reveals a
 - If present, it iterates regular files in that directory, obtains each filename, registers that name through `PropertyID::reg`, and routes the associated value through the system-property setter path.
 
 No `systemproperties` directory exists in the checked-in `/usr/share/hmi/data/ro` tree, and the recursive repository path search did not find a matching directory. Therefore this is an injected/runtime path, not a resource folder in the exported read-only HMI asset set. The exact base path and actual file contents remain unresolved. The Hmi8 binary also contains the property name `SYSTEM_GRAPHIC_SCREEN_VIEWPORT` (mapped as the next system-graphic property ID, `0x01000004`); this may be relevant to viewport geometry and is included in the next source scan.
+
+
+### Cross-partition check for the systemproperties directory
+
+The repository contains separate extracted `ROOT_rootfs`, `ext_fs`, `ivi_fs`, and `oap_fs` partitions. Their complete Git trees were checked for a path named `systemproperties`; none of those partition trees contains such a directory. The `ROOT_rootfs/var/data` subtree also contains no HMI property files. This reinforces that the directory used by `CLifecycleMainProcess::loadSystemProperties()` is injected/generated at runtime or supplied outside these extracted partition trees.
+
+The Hmi8 system-property name table contains these related graphic properties: `SYSTEM_GRAPHIC_SCREEN_WIDTH`, `SYSTEM_GRAPHIC_SCREEN_HEIGHT`, `SYSTEM_GRAPHIC_SCREEN_VIEWPORT`, `SYSTEM_GRAPHIC_VEHICLEBUFFER_WIDTH/HEIGHT`, and vehicle-buffer supersampling dimensions. The exact `getSystemPropertyName()` switch mapping for `0x01000004` is `SYSTEM_GRAPHIC_SCREEN_VIEWPORT`. Width and height remain the two properties read by `CHmiUIScene::initMainSceneSize()`.
