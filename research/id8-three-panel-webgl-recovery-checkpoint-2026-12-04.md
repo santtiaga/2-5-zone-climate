@@ -334,3 +334,24 @@ This is the first confirmed provider chain for `MainScene_Width` and `MainScene_
 ### Next gate
 
 Search for the system-property provider's actual value source / display configuration that supplies `SYSTEM_GRAPHIC_SCREEN_WIDTH` and `SYSTEM_GRAPHIC_SCREEN_HEIGHT`, then trace `Global_StatusbarHeight`, `Global_ClimateAreaHeight`, `Global_BackAreaWidth`, and Functionbar widths separately. The global PBW names are references; no numeric value provider has yet been confirmed for those layout globals.
+
+
+## Hmi8 runtime binary and PBW declaration-site investigation (2026-12-04)
+
+A focused runtime artifact now includes the hydrated Hmi8 executable (276,330,896 bytes) and selected HMI/Ramses libraries. The global-name scan covered 2,169 candidate files and found the following Hmi8 occurrences:
+
+- MainScene_Width / MainScene_Height occur in the C++ script path hmi_getChildWidgetInfo.cpp and in render-pass cursor parameters eParam_MainScene_Width / eParam_MainScene_Height.
+- MainScene_Depth occurs beside the engine diagnostic string “Unable to find requested const value with name”, under sdk/framework/lib/hmiwidget.
+- Functionbar_Width, Functionbar_Width_SecondLevel, and Functionbar_SecondLevelBar_Width occur beside the source path navigationbaseapplet/src/map/CNaviMapCenterboxBuilder.cpp.
+- Global_ClimateAreaHeight and Global_StatusbarHeight occur in CHmiActivityDummyMFLPongID8.cpp, i.e. a dummy/test applet reference, not a layout value declaration.
+- The exact Hmi8 scan does not find Global_BackAreaWidth or the four PanelBackground corner thresholds.
+
+These are runtime lookup/use sites and source-path hints, not numeric assignments. The selected smaller libraries (libramses-logic, libNme, libNmeBaseClasses, libNmeImage, libNmeSDK, libgraphwx) also have no exact global-name strings in the targeted binary string scan.
+
+### Newly discovered active-profile resources
+
+The active project.ini profile loads common/id8/display_3to1, which contains a separate widget directory with 13 display-specific PBW files. These are distinct from common/id8/widget and had not been hydrated by the earlier export. The export workflow now explicitly hydrates and copies common/id8/display_3to1/widget/*.pbw, parses each graph, and includes them in the PBW named-output index. This is necessary before concluding that no display-profile PBW declares the missing globals.
+
+### Next classification step
+
+The new scanner tools/scan_mgu_pbw_named_outputs.py inventories PBW node output names separately from input references. Its purpose is to identify candidate declaration/provider graphs instead of treating every occurrence as a value source. Await the export artifact and inspect candidate outputs and parse errors before deciding whether the values are provided by a PBW, a runtime constant registry, or HMI engine code.
