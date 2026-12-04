@@ -1,0 +1,94 @@
+# MGU22 three-panel WebGL reconstruction: PBW recovery checkpoint
+
+Date: 2026-12-04  
+Branch: `research/mgu22-resource-id-joins`  
+Scope: read-only recovery and structural inspection of the original panel payload artifact. No Native Shell, legacy app, or OEM source assets changed.
+
+## Source recovery
+
+Recovered and inspected the existing GitHub Actions artifact `mgu22-native-surfaces` (workflow run `47052080446`, artifact `15693605316`, 32,116,321 bytes). The archive contains the original common-widget `PanelBackground.pbw`, decoded PBW graph JSON, the three panel-delivery source payloads, decoded meshes, shaders, and bitmaps.
+
+The common widget source is the actual 4,183-byte PBW payload, not the Git LFS pointer. SHA-256 from the earlier pointer is `8956fdd3fd67b97047401baa1c889773eba9c9f0366b10f2167f37ce82315dd3`.
+
+The artifact also contains:
+- `source/ivi-widget/PanelBackground.pbw`
+- `decoded-pbw/PanelBackground.json`
+- `source/widgetasset/deliveries/panel/id8_panel_basic/{widget.pbw,scene.pbx,...}`
+- `source/widgetasset/deliveries/panel/id8_panel_selectionbar/{widget.pbw,scene.pbx,...}`
+- `source/widgetasset/deliveries/panel/id8_panel_functionbar/{widget.pbw,scene.pbx,...}`
+- decoded mesh/effect/bitmap payloads under `decoded-meshes/panel/` and `decoded-bitmaps/`
+
+## Common PanelBackground PBW findings
+
+The common `PanelBackground.pbw` declares the following runtime parameter contract (names preserved as authored):
+
+- `Opacity`, `Composition`, `ContainerActive`
+- `SizeX` / `eParam_WidgetWidth`, `SizeZ` / `eParam_WidgetHeight`
+- `PanelWidthAdjustment`, `PanelHeightAdjustment`
+- `SelectionPanel`, `PanelEdgesOnly`, `PanelBackgroundOpacity`
+- `ShadowVisible`, `ShadowRight`, `ShadowLeft`, `ShadowEarRight`, `ShadowEarLeft`, `ShadowSelectionNavi`
+- `ShadowWidth`, `ShadowStrength`, `CornerRight`, `CornerLeft`, `CornerRightVisible`, `CornerLeftVisible`, `CornerSizeZ`
+- `NavigationTransparency`, `SecondLevel`, `OffsetX`
+
+The two named PBW logic nodes are confirmed:
+- `CornerRight`: right-corner visibility is gated by both widget width and widget height against the named minimum-size constants, then by `eParam_CornerRightVisible`.
+- `CornerLeft`: equivalent independent left-corner gate using its own named minimum-size constants and `eParam_CornerLeftVisible`.
+
+The actual numeric values for `List_Panel_RightCornerVisible_minSizeX/Z` and `List_Panel_LeftCornerVisible_minSizeX/Z` are not present in this artifact. They must not be guessed.
+
+## Delivery widget PBW graph findings
+
+The original asset-delivery `widget.pbw` files were structurally parsed from the artifact:
+
+| Delivery | Named logic nodes | Confirmed graph details |
+|---|---:|---|
+| PanelBasic | 17 | Visibility comparisons use zero; corner opacity is gated by `Opacity` and side visibility; corner-size multiplier is exactly `1.8333333730697632` |
+| SelectionBar | 26 | Independent Player and List color-fader branches; MenubarLeft/MenubarRight routing; embedded gamma values `2.2`; corner-size multiplier `0.903333306312561`; named translation input `selectionbar_translateX` |
+| Functionbar | 24 | Independent first/second-level shadow transparency branches; OffsetX sign inversion; NavigationTransparency gates; corner-size multiplier is exactly `1.8300000429153442` |
+
+These are graph-level facts, not permission to invent missing runtime inputs. In particular, SelectionBar's Player/List faders must remain separate branches.
+
+## Scene material joins
+
+The source `scene.pbx` files independently confirm the seven authored scene mesh/material branches in each delivery. The research manifest `scene-material-bindings.json` retains the exact mesh → scene material slot → effect joins.
+
+Important source sampler/resource families found in the scene payloads:
+
+- PanelBasic: panel mask/noise, corner, edge, side-shadow, main-menu-shadow, and navigation-selection-shadow resources.
+- SelectionBar: tile/noise, menubar mask and WI texture resources, triangle/menubar-triangle, edge, and outer-shadow resources.
+- Functionbar: panel mask, edge, navigation-triangle, main-menu-ear shadow, and separate first-/second-level left-shadow resources.
+
+Do not collapse the two corner variants, the menubar variants, or the Functionbar shadow levels into one generic pass.
+
+## Correction to the existing WebGL lab
+
+The current `web-preview/mgu22-panel-materials-lab.js` and native partial renderers are not full scene reconstructions. They draw only the primary mesh in each delivery (1 of 7) and bypass auxiliary material branches.
+
+The current lab's numeric slider defaults (`SizeX=600`, `SizeZ=60)), Functionbar dimensions, and SelectionBar `correctionSteps=2.118067` are not proven by the recovered PanelBackground PBW or the available PBA instances. They must not be presented as OEM runtime defaults. The gamma value 2.2 in the SelectionBar fader graph and the corner multipliers listed above are supported by the PBW graph.
+
+## Current evidence boundary
+
+Confirmed:
+1. Original PanelBackground PBW bytes and graph are recovered.
+2. All three original delivery widget PBWs and scene PBXs are present in the artifact.
+3. Three seven-branch mesh/effect joins are recorded in `scene-material-bindings.json`.
+4. Decoded geometry, original shader sources and bitmap resources are present in the artifact.
+
+Still unresolved:
+1. The numeric values behind the four named minimum-corner-size constants.
+2. The actual applet/PBA instance values for the three panel widgets (width, height, opacity, composition, colors, shadows, menubar state, second-level state, and offsets).
+3. Complete per-material sampler/texture bindings and node transforms/render order for a faithful composite.
+4. A browser-rendered validation image of each complete composition.
+
+The downloaded artifact's `decoded-pba/` set contains applet instances for other widgets, but no PanelBackground instance supplying these three panel runtime values. The `PanelBackground.pbw` declaration alone does not provide those values.
+
+## Next implementation gate
+
+Before producing a claimed OEM-accurate full WebGL composition:
+1. Join the four minimum-size constants from their actual registry source.
+2. Recover the real PanelBackground instance/PBA inputs for each target composition.
+3. Complete scene material sampler, transform, blend/depth and draw-order joins from the PBX/effect data.
+4. Build a test harness that draws all seven original meshes per composition, with separate fader/menubar/second-level branches.
+5. Compile all original GLSL programs and visually inspect browser renders. Any still-unbound input must be explicitly surfaced as unbound, never replaced with a guessed constant.
+
+No files on `main` or `work/mgu22-native-climate-shell` were changed.
