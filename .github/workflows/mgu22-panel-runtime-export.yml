@@ -95,6 +95,7 @@ jobs:
           cp "$ROOTFS/usr/lib/libramses-logic.so.1" "$OUT/source/runtime/libramses-logic.so.1"
           for f in libNme.so libNmeBaseClasses.so libNmeImage.so libNmeSDK.so libgraphwx.so; do cp "$ROOTFS/usr/lib/$f" "$OUT/source/runtime/$f"; done
           python3 research-tools/tools/scan_mgu_global_parameter_definitions.py --root "$ROOTFS" --extra-file "$ROOTFS/usr/bin/Hmi8" "$ROOTFS/usr/lib/libramses-logic.so.1" "$ROOTFS/usr/lib/libNme.so" "$ROOTFS/usr/lib/libNmeBaseClasses.so" "$ROOTFS/usr/lib/libNmeImage.so" "$ROOTFS/usr/lib/libNmeSDK.so" "$ROOTFS/usr/lib/libgraphwx.so" --output "$OUT/global-scan/global-parameter-occurrences.json" > "$OUT/global-scan/global-parameter-occurrences.txt"
+          python3 research-tools/tools/scan_mgu_pbw_named_outputs.py --root "$ROOTFS" --output "$OUT/global-scan/pbw-named-output-index.json" > "$OUT/global-scan/pbw-named-output-index.txt"
           while IFS= read -r -d '' f; do
             if head -n 1 "$f" | grep -q 'git-lfs.github.com/spec'; then
               echo "LFS pointer was not hydrated: $f" >&2
