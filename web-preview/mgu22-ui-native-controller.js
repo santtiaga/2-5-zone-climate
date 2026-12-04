@@ -22,6 +22,7 @@
       if(!target)return false;
       const button=nav.find(b=>b.getAttribute("data-screen")===target);
       if(!button)return false;
+      previous=button;
       button.click();button.focus({preventScroll:true});return true;
     }
     function onKey(event){
