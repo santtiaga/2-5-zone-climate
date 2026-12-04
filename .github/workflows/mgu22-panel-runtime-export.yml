@@ -101,7 +101,7 @@ jobs:
           cp "$ROOTFS/usr/lib/libramses-logic.so.1" "$OUT/source/runtime/libramses-logic.so.1"
           for f in libNme.so libNmeBaseClasses.so libNmeImage.so libNmeSDK.so libgraphwx.so; do cp "$ROOTFS/usr/lib/$f" "$OUT/source/runtime/$f"; done
           ROOTPART=MGU22_filesystem/extracted/ROOT_rootfs
-          for f in displaymanager displaymgr display-variant-check earlyhmi ; do cp "$ROOTPART/usr/bin/$f" "$OUT/source/platform/$f"; done
+          for f in displaymanager displaymgr display-variant-check earlyhmi; do cp "$ROOTPART/usr/bin/$f" "$OUT/source/platform/$f"; done
           for f in displaymanager.service display-variant-check.service earlyhmi.service; do cp "$ROOTPART/etc/systemd/system/$f" "$OUT/source/platform/$f"; done
           python3 research-tools/tools/scan_mgu_global_parameter_definitions.py --root "$ROOTPART" --extra-file "$ROOTPART/usr/bin/displaymanager" "$ROOTPART/usr/bin/displaymgr" "$ROOTPART/usr/bin/display-variant-check" "$ROOTPART/usr/bin/earlyhmi" --output "$OUT/global-scan/platform-system-property-occurrences.json" > "$OUT/global-scan/platform-system-property-occurrences.txt"
           python3 research-tools/tools/scan_mgu_global_parameter_definitions.py --root "$ROOTFS" --extra-file "$ROOTFS/usr/bin/Hmi8" "$ROOTFS/usr/lib/libramses-logic.so.1" "$ROOTFS/usr/lib/libNme.so" "$ROOTFS/usr/lib/libNmeBaseClasses.so" "$ROOTFS/usr/lib/libNmeImage.so" "$ROOTFS/usr/lib/libNmeSDK.so" "$ROOTFS/usr/lib/libgraphwx.so" --output "$OUT/global-scan/global-parameter-occurrences.json" > "$OUT/global-scan/global-parameter-occurrences.txt"
