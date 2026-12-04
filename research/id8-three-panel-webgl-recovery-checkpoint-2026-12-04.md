@@ -470,3 +470,58 @@ The mesh resource paths in the same PBX records join directly to the decoded mes
 - Functionbar has a translation parent at X=204.255325; shadowearleft and shadowsecondlevel each carry local X=−204.255325, cancelling that parent translation; shadowLeft remains at world X=204.255325; triangletop is at local (600, 0, 600) with Y rotation 180°; trianglebot is at local X=3.
 
 The exact texture and geometry resources are original OEM assets, not CSS approximations. Remaining renderer work is to compose parent transforms, decode all uniform values (including the PBW-driven runtime overrides), establish the camera/MVP and pipeline-state semantics, then run the three WebGL scenes and inspect screenshots. No final WebGL composition is claimed yet.
+
+
+## Hmi8 ConstRegistry defaults, logical display height, and full-root parameter scan (2026-12-05)
+
+### Hmi8 binary disassembly: MainScene fallback vector
+
+The hydrated ARM64 Hmi8 binary was inspected with ELF symbol data and AArch64 disassembly. Relevant exported methods and addresses:
+
+- `CHmiConstRegistry::getWidgetSceneSize() const` at `0x53200d0`
+- `CHmiUIScene::initMainSceneSize(unsigned int&, unsigned int&)` at `0x527d040`
+- `CHmiConstRegistryLoader::loadConstRegistry(CHmiConstRegistry*, CHmiPath const&, bool)` at `0x58dd120`
+- `CHmiConstRegistryLoader::loadConstRegistry(CHmiConstRegistry*, std::list<CHmiPath> const&)` at `0x58dd62c`
+
+`getWidgetSceneSize()` initializes a 3-component fallback vector before checking registry keys. The immediate float encodings in the ARM64 instructions decode to:
+
+- `MainScene_Width` = 1920.0 (`0x44f00000`)
+- `MainScene_Depth` = 540.0 (`0x44070000`)
+- `MainScene_Height` = 720.0 (`0x44340000`)
+
+It then checks the three corresponding keys with `CGfxModelBase::hasKey()` and reads a registry value only when that key exists. Thus these are code-level fallback values, not values guessed from the PBR filename. The two extracted `system_constants.pbconst` files contain 129 and 1 entries respectively and neither contains `MainScene_Width`, `MainScene_Depth`, or `MainScene_Height`. This proves the packaged system-constants files do not override these defaults; a possible runtime/dynamic registry override is not ruled out.
+
+### Scene graph coordinate consequence
+
+In common `scene.pbw`:
+
+- `mainScenePosX` = `eParam_SceneWidth × -0.5`
+- `mainScenePosY` = `eParam_SceneHeight × -0.5`
+- `statusbarScenePosX/Y` use the same respective `-0.5` factors.
+
+If the scene input dimensions use the Hmi8 fallback width/height, these graph expressions evaluate to (-960, -360). This is a conditional evaluation of the graph using the verified fallback vector, not proof that a runtime override is absent. `eParam_MainWidth` and `eParam_MainHeight` remain separate external inputs; `eParam_MainSize` is assembled from those values plus `eParam_SceneDepth`.
+
+### Physical versus configured logical resolution
+
+The active profile in `source/display-configs/project.ini` is `config.bmw_id8_display12_3_1920x720_Rueko`:
+
+- coding flags include `eva_CID_DISPLAY_RES_1920_720` and `eva_CID_DISPLAY_SIZE_12_3`;
+- `resolution_width=1920`;
+- the `resolution_height=720` line is commented out;
+- active `resolution_height=640`;
+- the profile deliberately selects `common/id8/display_3to1` as a workaround for the missing 8:3 assets.
+
+This is a real 1920×720 hardware profile with a configured 1920×640 HMI resource resolution. It must not be silently collapsed into a single coordinate system. The relationship between this 640-pixel configured layout height, the 720-pixel Hmi8 MainScene fallback, and the scene PBW external dimensions remains unresolved pending the runtime scene/configuration path.
+
+### Full-root parameter inventory
+
+The runtime export was updated to run the PBA parameter-source scanner against the entire HMI data root rather than only the applet directory. Successful run: [47428823623](https://github.com/santtiaga/2-5-zone-climate/actions/runs/47428823623); artifact ID `15891862566`.
+
+- PBA scan: 403 files seen, 403 parsed, zero parse failures; the expanded root scan found no additional PBA files beyond the applet set and no root-input provider for the target layout globals.
+- PBW named-output scan: 175 references and five named outputs. None of the named outputs defines the target `Global_*`, `Functionbar_*`, corner-threshold, or scene-size values; the five outputs are unrelated `eParam_MenuLeft`, `eParam_MenuHeight`, and `eParam_WidgetWidth` cases.
+- Global-name occurrence scan: 2,575 files scanned, 222 files with one or more target-name hits. These are overwhelmingly PBW references. `Hmi8` contains the MainScene fallback implementation and only dummy-app references for `Global_StatusbarHeight` / `Global_ClimateAreaHeight`; the platform property scan finds only the earlyhmi hardware-resolution coding keys and `CIDDisplayResolution`.
+- Exact reference locations for the target values are now indexed in `global-scan/global-parameter-occurrences.json` in the artifact. Key counts include `Global_StatusbarHeight` in 31 files, `Global_ClimateAreaHeight` in 53, `Global_BackAreaWidth` in 20, `Functionbar_Width` in 8, and each of the four PanelBackground corner thresholds in the PanelBackground PBW only.
+
+### Current interpretation and next gate
+
+The Hmi8 binary provides a grounded fallback for MainScene dimensions, while the active project profile independently declares a 640-pixel logical resource height. The package scan has exhausted the extracted PBA and PBW definition sites for the named global layout parameters: their definitions are not authored as PBA root inputs or named PBW output nodes in this filesystem snapshot. The next route is to inspect the runtime ConstRegistry / scene configuration provider (including the `CHmiConstRegistryWebInspector` interface exposed by Hmi8) or the component that injects these globals, then reconcile its runtime values with the profile's 1920×640 resource resolution. Do not use 1920×720 as the WebGL viewport merely because it is the hardware resolution, and do not use 1920×640 as scene dimensions merely because it is the profile resolution.
