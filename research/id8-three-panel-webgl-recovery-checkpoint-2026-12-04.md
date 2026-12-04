@@ -231,3 +231,40 @@ The new `tools/inspect_mgu_pbw_import_graph.py` successfully emitted structured 
 ### Updated next gate
 
 The current blocker is no longer decoding the Import PBW containers. It is locating the *definition site* (not merely the references) for the external global variables and the four corner thresholds, then resolving per-scene PBX resource IDs, transforms and render state. Until those joins are available, a complete WebGL image would still require invented values and is therefore not being represented as finished.
+
+
+## 3:1 scene PBX export and verified scene graph values (2026-12-04)
+
+The export workflow was extended to include the three original scene PBX files in addition to their widget.pbw interfaces and shared panel proxies.
+
+- Workflow run: [47415597290](https://github.com/santtiaga/2-5-zone-climate/actions/runs/47415597290) (successful export steps)
+- Artifact: mgu22-panel-runtime, ID 15885280970
+- Files: scene_base/scene.pbx (362 bytes), scene_base_colorcorrection/scene.pbx (570 bytes), scene_base_superstack/scene.pbx (874 bytes)
+- Research changes remain isolated to research/mgu22-resource-id-joins; OEM source branch and main were not modified.
+
+### Scene PBX structure (decoded directly from the hydrated binary)
+
+All three PBX files share the same root hierarchy and camera transform:
+
+- scene → scene_root → scene_camera
+- Scene/root scale: (1, 1, 1); position and rotation are zero.
+- Camera scale: (1, 1, 1); rotation: (90°, 0°, 0°); position: (0, −3600, 0).
+- Camera payload also contains numeric fields 43.6028175, 3, 10, 16000, and 2.5. These are preserved as raw camera-property values; their exact semantic labels are not asserted without the PBX schema.
+
+The variants differ in render/offscreen composition, not in their base camera transform:
+
+- scene_base: default and fakelayer, with the scene-camera pass and Background layer.
+- scene_base_colorcorrection: adds default_offscreen_bitmap, default_offscreen, and a blit_pass; the offscreen target uses a 1.0 scale/opacity-like parameter.
+- scene_base_superstack: adds the same default offscreen path plus superstack_offscreen_bitmap_horizontal and superstack_offscreen_bitmap_vertical; their associated scalar parameter is 0.25 in each case.
+
+The PBX files establish camera and render-pass setup. They do not provide the missing panel layout dimensions or numeric values for Global_BackAreaWidth, Global_StatusbarHeight, Global_ClimateAreaHeight, the Functionbar widths, or the four PanelBackground corner thresholds.
+
+### Scene PBW interface cross-check
+
+The common scene.pbw exposes outputs eParam_SceneSize, eParam_MainSize, eParam_MainScreenPosition, eParam_ClimateSize, eParam_ClimatePosition, eParam_StatusbarSize, and eParam_StatusbarPosition. Its position logic uses the scene width/height with a literal −0.5 factor for the main and statusbar scene positions. These are graph-level relationships, not resolved pixel dimensions.
+
+The three display_3to1/widgetasset/scene_base*/widget.pbw files in this export are empty interface payloads (78 bytes each); the substantive camera/render setup is in their corresponding scene.pbx files.
+
+### Updated next gate
+
+The camera and scene render-pass configuration are now grounded. The remaining numeric-layout blocker is upstream of the scene.pbw outputs: locate the active 3:1 scene parameter provider / display configuration that supplies eParam_SceneWidth/Height/Depth, eParam_MainWidth/Height, and the global panel dimensions. In parallel, continue the PBX mesh/material resource join for the three panel assets. Do not infer a complete panel layout from the camera transform alone.
