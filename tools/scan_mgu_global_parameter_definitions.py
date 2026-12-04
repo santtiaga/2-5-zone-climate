@@ -23,7 +23,8 @@ DEFAULT_KEYS = [
     "eParam_SceneWidth", "eParam_SceneHeight", "eParam_MainWidth",
     "eParam_MainHeight", "eParam_ClimateAreaWidth",
     "eParam_ClimateAreaHeight",
-    "SYSTEM_GRAPHIC_SCREEN_WIDTH", "SYSTEM_GRAPHIC_SCREEN_HEIGHT",
+    "SYSTEM_GRAPHIC_SCREEN_WIDTH", "SYSTEM_GRAPHIC_SCREEN_HEIGHT", "SYSTEM_GRAPHIC_SCREEN_VIEWPORT",
+    "SYSTEM_GRAPHIC_VEHICLEBUFFER_WIDTH", "SYSTEM_GRAPHIC_VEHICLEBUFFER_HEIGHT",
 ]
 
 def main() -> int:
@@ -34,7 +35,7 @@ def main() -> int:
     ap.add_argument("--extra-file", nargs="*", default=[], help="additional files outside the scan root")
     args = ap.parse_args()
     root = Path(args.root)
-    exts = {".pbw", ".pba", ".pbconst", ".pbr", ".pbvar", ".pbx", ".pbc", ".ptc", ".so", ".1", ".2", ".3", ".xml", ".json", ".txt", ".ini", ".conf", ".cfg", ".qml", ".res", ".bin", ".dat", ".ids", ".yaml", ".yml", ".properties"}
+    exts = {".pbw", ".pba", ".pbconst", ".pbr", ".pbvar", ".pbx", ".pbc", ".ptc", ".so", ".1", ".2", ".3", ".xml", ".json", ".txt", ".ini", ".conf", ".cfg", ".qml", ".res", ".bin", ".dat", ".ids", ".yaml", ".yml", ".properties", ".service"}
     candidates = set(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in exts)
     candidates.update(Path(p) for p in args.extra_file if Path(p).is_file())
     hits = []
