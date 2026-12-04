@@ -355,3 +355,15 @@ The active project.ini profile loads common/id8/display_3to1, which contains a s
 ### Next classification step
 
 The new scanner tools/scan_mgu_pbw_named_outputs.py inventories PBW node output names separately from input references. Its purpose is to identify candidate declaration/provider graphs instead of treating every occurrence as a value source. Await the export artifact and inspect candidate outputs and parse errors before deciding whether the values are provided by a PBW, a runtime constant registry, or HMI engine code.
+
+
+### Hmi8 system-property file loader
+
+Further disassembly of `CLifecycleMainProcess::loadSystemProperties()` reveals a second part of the provider path:
+
+- It obtains `IEarlySystemPropertyExchangeService` and requests a `CHmiPath` base directory.
+- It appends the literal directory name `systemproperties` and checks whether the resulting path is a directory.
+- If the directory is missing, Hmi8 logs `does not exist. Not loading systemproperties` and skips this load path.
+- If present, it iterates regular files in that directory, obtains each filename, registers that name through `PropertyID::reg`, and routes the associated value through the system-property setter path.
+
+No `systemproperties` directory exists in the checked-in `/usr/share/hmi/data/ro` tree, and the recursive repository path search did not find a matching directory. Therefore this is an injected/runtime path, not a resource folder in the exported read-only HMI asset set. The exact base path and actual file contents remain unresolved. The Hmi8 binary also contains the property name `SYSTEM_GRAPHIC_SCREEN_VIEWPORT` (mapped as the next system-graphic property ID, `0x01000004`); this may be relevant to viewport geometry and is included in the next source scan.
