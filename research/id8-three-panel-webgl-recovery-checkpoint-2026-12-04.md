@@ -290,3 +290,32 @@ The `scene.pbw` binary contains an explicit input bridge:
 A new locator, `tools/scan_mgu_global_parameter_definitions.py`, was added. It records exact byte offsets and nearby printable strings and explicitly does not classify a hit as a definition. The expanded export hydrated and scanned 1,397 `.pbw/.pba/.pbconst/.pbr/.pbvar/.pbx/.pbc/.ptc` files under the HMI resource tree. It found 95 files with target-key occurrences; **all 95 hits were in `.pbw` files**. No target-key occurrences were found in `.pba`, `.pbconst`, `.pbr`, `.pbvar`, `.pbx`, `.pbc`, or `.ptc` assets. Thus the asset tree provides many graph references but no direct numeric definition for the target global parameters in the scanned resource set.
 
 The next investigation has moved one layer below the resource assets: inspect the HMI runtime executable and RAMSES/NME libraries for the global parameter provider/registration path. The next export now includes `usr/bin/Hmi8`, `libramses-logic.so.1`, `libNme.so`, `libNmeBaseClasses.so`, `libNmeImage.so`, `libNmeSDK.so`, and `libgraphwx.so` for string and symbol inspection. This does not yet establish that these binaries own the values; they are the next evidence source to test.
+
+
+## Top-level ID8 project profile and runtime-provider investigation (2026-12-04)
+
+The export now includes the root project profile and neighboring display profiles, not only the active display PBR:
+
+- config.bmw_id8.pbr
+- config.bmw_id8_display10_7_1920x960.pbr
+- config.bmw_id8_display12_3_1920x720_Rueko.pbr
+- config.bmw_id8_display12_3_2880x960_Rueko_BlurPrototype.pbr
+- config.bmw_id8_display14_9_2880x960.pbr
+- config.bmwm_id8_display14_9_2880x960.pbr
+- project.ini
+
+### Confirmed active profile values
+
+The [config.bmw_id8_display12_3_1920x720_Rueko] section in project.ini inherits bmw_id8, sets resolution_width=1920, and deliberately sets resolution_height=640 (the 720 line is commented out). The file explicitly documents this as a workaround to use 3to1 assets on 1920x720 displays until 8to3 assets are ready. The profile loads common/id8/display_3to1. Therefore, the resource-coordinate profile is 1920×640 for this build, not 1920×720. This is a configuration fact; it does not by itself prove the mapping of every PBW global to screen pixels.
+
+### PBR resource-map finding
+
+The active PBR is a protobuf-like resource/package index. It contains paths such as common/id8/display_3to1/widgetasset/scene_base and the associated assets, but no literal occurrences of MainScene_Width, MainScene_Height, Global_BackAreaWidth, Global_StatusbarHeight, Global_ClimateAreaHeight, or Functionbar width keys. The byte-level scan across the hydrated HMI data inventory (1,397 files in the preceding run) found references in PBWs, but did not identify a value-provider declaration for these keys. PBR is therefore not currently evidenced as the numeric global-parameter source.
+
+### Runtime-provider search extension
+
+A follow-up export now includes the smaller HMI runtime components likely to carry parameter registration or defaults: DidUi, libNme.so, libNmeBaseClasses.so, and libramses-logic.so.1. The next artifact will run a targeted strings scan for the exact unresolved global names. The main Hmi8 executable is 276 MB and is not included in this pass; do not imply it has been scanned.
+
+### Current inference boundary
+
+The profile's 1920×640 setting is confirmed. It is plausible that MainScene dimensions derive from the active profile, but no direct binding from resolution_width/height to MainScene_Width/Height has yet been proven in the available PBW/PBX/PBR sources. Global bar widths/heights and corner thresholds remain unresolved. No WebGL panel geometry or render constants should be hardcoded on the basis of the profile alone.
