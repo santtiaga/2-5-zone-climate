@@ -10,21 +10,75 @@
 <link rel="stylesheet" href="mgu22-ui-oem-colors.css?v=20261203-colors1">
 <link rel="stylesheet" href="mgu22-ui-oem-stage.css?v=20261203-stage-disabled1">
 <link rel="stylesheet" href="mgu22-ui-native-shell.css?v=20261203-materials2">
+<link rel="stylesheet" href="mgu22-ui-native-climate.css?v=20261205-climate1">
 </head>
 <body>
 <div class="app">
 <header class="topbar" data-oem-family="TitlebarSharedProxy">
   <div class="brand">
-    <div><small>VEHICLE</small><strong>Settings</strong></div>
+    <div><small>VEHICLE</small><strong>Climate</strong></div>
   </div>
   <div class="topmeta">APPLICATION</div>
 </header>
 <main class="content" data-oem-composition="Titlebar > AppletContent > SelectionBar > Controlbar">
-<section class="screen active" id="screen-list">
+<section class="screen active" id="screen-climate" data-applet="Climate">
+  <div class="heading"><div><div class="eyebrow">CLIMATE CONTROL · REAR ZONE</div><h1>Climate</h1></div><div class="climate-live">LOCAL SIMULATION</div></div>
+  <div class="workspace climate-workspace">
+    <section class="pane climate-primary">
+      <div class="climate-zone-head"><div class="climate-zone-title">Rear temperature</div><div class="climate-current"><strong id="climateTempReadout">22.0</strong><span>°C</span></div></div>
+      <div class="climate-control-label">Temperature scale · 16–28 °C</div>
+      <div class="climate-scale" id="climateScale" data-flap-position="35" data-flap-mode="temperature">
+        <div class="climate-scale-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="climate-scale-cold">16 °C</div><div class="climate-scale-hot">28 °C</div>
+        <div class="climate-scale-knob" id="climateScaleKnob"></div>
+        <input class="climate-range" id="climateTemp" type="range" min="16" max="28" step="0.5" value="22" aria-label="Rear temperature">
+      </div>
+      <div class="climate-sync-row">
+        <div class="climate-sync-copy"><strong>Synchronize with front zone</strong><small>SYNC reserves 100% flap position</small></div>
+        <button class="climate-sync" id="climateSync" type="button" aria-pressed="false">SYNC</button>
+      </div>
+    </section>
+    <aside class="pane detail">
+      <h2>Rear zone status</h2><p>Temperature is mapped to the recovered rear-flap range. These controls update local preview state only.</p>
+      <div class="detail-row"><label>Flap position</label><output id="climateFlapPosition">35%</output></div>
+      <div class="detail-row"><label>Temperature range</label><output>16–28 °C</output></div>
+      <div class="detail-row"><label>Step</label><output>0.5 °C</output></div>
+      <div class="climate-evidence">Mapping: 16–28 °C → 0–70%; SYNC → 100%. No vehicle commands are sent.</div>
+    </aside>
+  </div>
+</section>
+<section class="screen" id="screen-list">
   <div class="heading"><div><div class="eyebrow">SETTINGS</div><h1>Vehicle settings</h1></div><div class="hint">Functions</div></div>
   <div class="workspace">
     <section class="pane" data-content-family="ListTable"><div class="pane-head"><strong>Functions</strong><span>6 ITEMS</span></div><div class="list-tools"><input class="search" placeholder="Search functions" aria-label="Search functions"><button class="filter">Filter⌄</button></div><div class="rows" id="function-list" data-widget-family="list-table"></div></section>
     <aside class="pane detail"><h2>Vehicle settings</h2><p>Choose a vehicle function to view its current setting and available options.</p><div class="detail-row"><label>Selected function</label><output>Vehicle settings</output></div><div class="detail-row"><label>Section</label><output>Settings</output></div><div class="detail-row"><label>Input</label><output>Touch / Controller</output></div><div class="detail-row"><label>Availability</label><output>Preview</output></div><button class="action" style="margin-top:20px">Open selected item</button></aside>
+  </div>
+</section>
+<section class="screen" id="screen-ihka" data-applet="IHKAStatus">
+  <div class="heading"><div><div class="eyebrow">IHKA · STATUS MONITOR</div><h1>Climate system</h1></div><div class="climate-live">SIMULATED VALUES</div></div>
+  <div class="climate-status-grid">
+    <div class="climate-metric"><small>Climate system</small><output id="climateStatus_climateSystem">ON</output></div>
+    <div class="climate-metric"><small>Air conditioning</small><output id="climateStatus_acState">ACTIVE</output></div>
+    <div class="climate-metric"><small>MAX A/C</small><output id="climateStatus_maxAcState">INACTIVE</output></div>
+    <div class="climate-metric"><small>Cabin temperature</small><output id="climateStatus_cabinTemperature">21.4 °C</output></div>
+  </div>
+  <div class="workspace climate-workspace">
+    <section class="pane">
+      <div class="pane-head"><strong>Simulation controls</strong><span>LOCAL STATE</span></div>
+      <div class="climate-toggle-list">
+        <label class="climate-toggle"><span><strong>Climate system</strong><small>Main IHKA state</small></span><input id="climate_systemOn" type="checkbox" checked></label>
+        <label class="climate-toggle"><span><strong>Air conditioning</strong><small>A/C request state</small></span><input id="climate_ac" type="checkbox" checked></label>
+        <label class="climate-toggle"><span><strong>Maximum cooling</strong><small>MAX A/C request state</small></span><input id="climate_maxAc" type="checkbox"></label>
+      </div>
+      <div class="climate-inside"><label for="climateInside"><span>Cabin temperature</span><output id="climateInsideValue">21.4 °C</output></label><input class="range" id="climateInside" type="range" min="10" max="40" step="0.1" value="21.4"></div>
+    </section>
+    <aside class="pane detail">
+      <h2>Reported values</h2><p>Derived from the local simulator state; these are not live IHKA readings.</p>
+      <div class="detail-row"><label>Compressor estimate</label><output id="climateStatus_compressor">35%</output></div>
+      <div class="detail-row"><label>Rear setpoint</label><output id="climateStatus_rearSetpoint">22.0 °C</output></div>
+      <div class="detail-row"><label>Rear flap</label><output id="climateStatus_rearFlap">35%</output></div>
+      <div class="climate-evidence">No SOME/IP or UDS values are read or written by this page. The compressor percentage is a demo indicator, not a measured physical value.</div>
+    </aside>
   </div>
 </section>
 <section class="screen" id="screen-seats">
@@ -62,7 +116,7 @@
 </section>
 </main>
 <nav class="appnav selectionbar" aria-label="Application sections" data-oem-family="LT_State_SelectionBar" data-bg-provider="SelectionbarBackgroundSharedProxy" data-back-area-provider="SelectionbarBackAreaSharedProxy" data-layout-input="eParam_VisibleElementCount">
-  <button class="active" data-screen="list">Settings</button><button data-screen="seats">Seats</button><button data-screen="media">Media</button><button data-screen="equalizer">Sound</button><button data-screen="efficiency">Efficiency</button><button data-screen="modes">My Modes</button><button data-screen="oem">Controls</button>
+  <button class="active" data-screen="climate">Climate</button><button data-screen="ihka">IHKA</button><button data-screen="list">Settings</button><button data-screen="seats">Seats</button><button data-screen="media">Media</button><button data-screen="equalizer">Sound</button><button data-screen="efficiency">Efficiency</button><button data-screen="modes">My Modes</button><button data-screen="oem">Controls</button>
 </nav>
 <footer class="footer" data-oem-family="LT_State_Controlbar" data-panel-type-state="functionbar/functionbarNoShadowEars" data-second-level-input="eParam_SecondLevelActive">
   <span>APPLICATION FUNCTIONS</span>
@@ -115,5 +169,6 @@ OEM.mount(document);
 <script src="mgu22-ui-native-materials.js?v=20261203-panelbasic-partial1"></script>
 <script src="mgu22-ui-native-selectionbar.js?v=20261203-selectionbar-partial1"></script>
 <script src="mgu22-ui-native-scene-audit.js?v=20261205-scene-audit1"></script>
+<script src="mgu22-ui-native-climate.js?v=20261205-climate1"></script>
 </body>
 </html>
