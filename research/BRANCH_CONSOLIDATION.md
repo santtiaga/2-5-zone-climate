@@ -24,7 +24,8 @@ research/mgu22-research-consolidation is the only active branch for MGU22 / ID8 
 - Retained legacy research documents and their data under research/archive/legacy-docs/; current maintained reports and documents were not overwritten.
 - Retained the two nested branch notes under research/archive/branch-notes/.
 - Merged the two missing compressed round-widget curve payloads into assets/oem_id8/.
-- Added ten unique LFS/export/extraction workflows while retaining the newer canonical versions of shared workflows.
+- Added ten unique LFS/export/extraction workflows while retaining the newer canonical versions of shared workflows; retargeted all ten to trigger on and check out the canonical research branch.
+- The first RAMSES renderer workflow run hydrated all three requested LFS objects successfully but failed in the inspection step. The workflow now records non-ELF/malformed payloads without aborting the whole analysis.
 - Preserved root tools/ and scripts/ utilities and the consolidated research/tools/ decoders.
 - Created a merge commit with the canonical, resource and blur heads as parents, preserving their histories.
 
@@ -43,6 +44,10 @@ research/mgu22-research-consolidation is the only active branch for MGU22 / ID8 
 3. Keep the preserved functional app and the Native Shell implementation isolated from raw research commits.
 4. Commit new source evidence together with its report/index update and reproducible decoder where applicable.
 5. Keep serialized defaults, joined facts, strong interpretations and unresolved hypotheses clearly distinguished.
+
+## Superseded branch references
+
+The three old topic-branch refs remain visible in GitHub for now; they are no longer the target for new work, and their source commits are reachable through the canonical merge history. The connected GitHub toolset used for this consolidation does not expose branch-ref deletion, so I have not claimed or attempted to delete those refs. The old ID8 round-curves branch is an ancestor of the later history and contains no unique commits ahead of main.
 
 ## Next
 
