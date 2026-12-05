@@ -1,0 +1,92 @@
+name: Temporary MGU22 Hmi8 viewport and offscreen allocation path
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-hmi8-viewport-path.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trace-viewport-allocation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install targeted disassembly tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm binutils
+
+      - name: Hydrate Hmi8 and disassemble only viewport/allocation functions
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          git lfs pull --include="$FILE" --exclude=''
+          OUT="recovery/hmi8-viewport-path"
+          mkdir -p "$OUT"
+          sha256sum "$FILE" > "$OUT/Hmi8.sha256"
+          readelf -SW "$FILE" > "$OUT/sections.txt"
+          readelf -Ws "$FILE" > "$OUT/symbols.txt"
+          grep -E 'GalRenderPass.*(setViewportSize|setViewportOffset)|RamsesRenderPass.*setViewportSize|GalCameraNode.*(setViewport|getViewport)|GalScene.*(DefaultViewport|Viewport)|CGfxWidgetScene.*(updateDefaultViewport|needDefaultViewportUpdate)|RamsesResourceFactory.*createOffscreenBuffer|RamsesClientService.*createOffscreenBuffer' "$OUT/symbols.txt" > "$OUT/relevant-symbols.txt" || true
+          llvm-objdump -d --start-address=0x521ab0c --stop-address=0x521abb0 "$FILE" > "$OUT/GalScene-default-viewport.disasm.txt"
+          llvm-objdump -d --start-address=0x521bfac --stop-address=0x521c178 "$FILE" > "$OUT/GalCameraNode-viewport.disasm.txt"
+          llvm-objdump -d --start-address=0x5270448 --stop-address=0x5270690 "$FILE" > "$OUT/RamsesRenderPass-setViewportSize.disasm.txt"
+          llvm-objdump -d --start-address=0x5277a68 --stop-address=0x5277cf8 "$FILE" > "$OUT/GalRenderPass-viewport-bindings.disasm.txt"
+          llvm-objdump -d --start-address=0x522efc8 --stop-address=0x522f08c "$FILE" > "$OUT/RamsesResourceFactory-createOffscreenBuffer.disasm.txt"
+          llvm-objdump -d --start-address=0x5169000 --stop-address=0x516961c "$FILE" > "$OUT/RamsesClientService-createOffscreenBuffer.disasm.txt"
+          llvm-objdump -d --start-address=0x5368d4c --stop-address=0x5368d70 "$FILE" > "$OUT/CGfxWidgetScene-needDefaultViewportUpdate.disasm.txt"
+          llvm-objdump -d --start-address=0x536c768 --stop-address=0x536c8a8 "$FILE" > "$OUT/CGfxWidgetScene-updateDefaultViewport.disasm.txt"
+          python3 - "$FILE" "$OUT/direct-call-xrefs.json" <<'PY'
+          import json,re,struct,sys
+          from pathlib import Path
+          f=Path(sys.argv[1]); b=f.read_bytes()
+          sec=Path("recovery/hmi8-viewport-path/sections.txt").read_text()
+          m=re.search(r'\[\s*\d+\]\s+\.text\s+PROGBITS\s+([0-9a-fA-F]+)\s+([0-9a-fA-F]+)\s+([0-9a-fA-F]+)',sec)
+          if not m: raise SystemExit("could not locate .text section")
+          va,off,size=(int(x,16) for x in m.groups())
+          targets={
+            "GalRenderPass::setViewportSize(shared_ptr)":0x5277bb0,
+            "GalRenderPass::setViewportOffset(shared_ptr)":0x5277a68,
+            "RamsesRenderPass::setViewportSize(shared_ptr)":0x5270448,
+            "CGfxWidgetScene::updateDefaultViewport":0x536c768,
+            "RamsesResourceFactory::createOffscreenBuffer":0x522efc8,
+            "RamsesClientService::createOffscreenBuffer":0x5169000,
+            "GalScene::setDefaultViewportSize":0x521ab60,
+          }
+          found={k:[] for k in targets}
+          end=off+size
+          for p in range(off,end-3,4):
+            ins=struct.unpack_from("<I",b,p)[0]
+            if ins & 0xfc000000 != 0x94000000: continue
+            imm=ins & 0x03ffffff
+            if imm & 0x02000000: imm-=0x04000000
+            pc=va+(p-off); dst=pc+(imm<<2)
+            for name,t in targets.items():
+              if dst==t: found[name].append({"caller_va":hex(pc),"instruction":hex(ins)})
+          Path(sys.argv[2]).write_text(json.dumps({"text_vaddr":hex(va),"text_offset":hex(off),"text_size":hex(size),"direct_call_xrefs":found},indent=2)+"\n")
+          PY
+          {
+            echo "Only targeted Hmi8 viewport, render-pass and offscreen-factory functions were disassembled."
+            echo "Direct BL cross-references were scanned for the identified function addresses; indirect calls remain unresolved."
+            echo "No previous external-content manager functions were re-disassembled."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload Hmi8 viewport allocation trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-hmi8-viewport-allocation-path
+          path: recovery/hmi8-viewport-path/
+          if-no-files-found: error
+          retention-days: 7
