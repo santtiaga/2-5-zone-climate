@@ -46,6 +46,26 @@ def floats_in(raw, depth=0):
     return values
 
 
+
+def pbw_custom_parameters(root):
+    data=(root/'widget.pbw').read_bytes();body=chain.first(list(chain.pbfields(data)),1);items=[]
+    for n,w,raw in chain.pbfields(body):
+        if n!=19 or w!=2:continue
+        fs=list(chain.pbfields(raw));name_terms=ascii_names(chain.first(fs,1));name=name_terms[-1] if name_terms else None
+        expression_raw=chain.first(fs,2);curve_raw=chain.first(fs,3)
+        expression=parse_graph_input(expression_raw) if expression_raw else None
+        curve_type=None;points=[]
+        if curve_raw:
+            cf=list(chain.pbfields(curve_raw));curve_type=next((v for a,b,v in cf if a==1 and b==0),None)
+            for a,b,point in cf:
+                if a==2 and b==2:
+                    pf=list(chain.pbfields(point));components={}
+                    for fn,fw,component in pf:
+                        if fw==2:components[f'field{fn}_float32s']=floats_in(component)
+                    points.append(components)
+        items.append({'name':name,'expression':expression,'curve_type_code':curve_type,'curve_points':points})
+    return items
+
 def pbw_parameters(root):
     data=(root/'widget.pbw').read_bytes();body=chain.first(list(chain.pbfields(data)),1);params=[]
     for n,w,raw in chain.pbfields(body):
@@ -179,7 +199,7 @@ def effect_sources(root):
 
 
 def decode_delivery(root):
-    meshes,scene_sha=pbx_meshes(root);pbw,pbw_sha=pbw_meshes(root,{m['path'] for m in meshes});effects,effects_sha=effect_sources(root);graph_nodes=pbw_graph_nodes(root);parameters=pbw_parameters(root)
+    meshes,scene_sha=pbx_meshes(root);pbw,pbw_sha=pbw_meshes(root,{m['path'] for m in meshes});effects,effects_sha=effect_sources(root);graph_nodes=pbw_graph_nodes(root);parameters=pbw_parameters(root);custom_parameters=pbw_custom_parameters(root)
     graph_outputs={n['output'] for n in graph_nodes};rows=[];errors=[];missing_graph_refs=[]
     for m in meshes:
         if m['path'] not in pbw:errors.append(f"missing PBW mesh object: {m['mesh']}");continue
@@ -224,6 +244,7 @@ def decode_delivery(root):
         'pbw_uniform_binding_count':sum(len(x['pbw_bindings']) for x in rows),
         'source_hashes':{'scene.pbx':scene_sha,'widget.pbw':pbw_sha,'effects.res':effects_sha},
         'widget_parameter_count':len(parameters),'widget_parameters':parameters,
+        'custom_parameter_count':len(custom_parameters),'custom_parameters':custom_parameters,
         'pbw_graph_node_count':len(graph_nodes),'pbw_graph_nodes':graph_nodes,'meshes':rows,'errors':errors}
 
 
@@ -236,6 +257,7 @@ def main():
       'pbw_uniform_bindings':sum(d['pbw_uniform_binding_count'] for d in deliveries),
       'pbw_graph_node_records':sum(d['pbw_graph_node_count'] for d in deliveries),
       'widget_parameters':sum(d['widget_parameter_count'] for d in deliveries),
+      'custom_parameters':sum(d['custom_parameter_count'] for d in deliveries),
       'unresolved_graph_output_references':sum(d['unresolved_graph_output_reference_count'] for d in deliveries),
       'active_unresolved_uniforms':sum(len(x['uniforms']) for x in unresolved)},'active_unresolved':unresolved,'errors':errors}
     out=json.dumps(result,indent=2,ensure_ascii=False)+'\n'
