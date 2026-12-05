@@ -93,3 +93,19 @@ Browser preview 0.1.9 expands the round-slider lab with separate progress, outli
 
 
 The Round slider lab includes a division shader inspector exposing `NumSegments`, `u_Scale`, and `u_Opacity`. Its 1D alpha-mask plot follows the recovered `fx_divisions` equations; the SVG radial tick arrangement remains provisional because the OEM ring mesh and bitmap payloads are not yet present in the repository.
+
+
+## OEM MGU22 / ID8 research
+
+The canonical source-derived HMI research, evidence reports, decoders and extraction logs are maintained in the shared [research index](research/README.md) on branch research/mgu22-research-consolidation.
+
+Current StageBackground and blur investigation:
+- [StageBackground runtime values, PBA state evidence and offscreen blur findings](research/materials/oem-id8-stage-runtime-and-blur-export-followup-2026-12-05.md)
+- [StageBackground, SuperStack gradient and blur shader pipeline](research/materials/oem-id8-stage-background-and-superstack-blur-pipeline.md)
+- [Temporary Git LFS source export workflow](.github/workflows/export-mgu22-prototyping-blur.yml)
+
+Research workflow policy:
+- Commit every material finding, correction, decoder and investigation summary to research/mgu22-research-consolidation.
+- Use commit messages that state what was changed, what was learned and the next unresolved task.
+- Keep main, the working Native Shell branch and the preserved functional app separate from source-research commits.
+- Keep serialized defaults, resolved runtime values, strong interpretations and unresolved hypotheses explicitly distinguished.
