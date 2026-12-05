@@ -40,7 +40,7 @@ jobs:
             file "$FILE" > "$OUT/$BASE.file.txt"
             strings -a -n 4 "$FILE" > "$OUT/$BASE.strings.txt"
             strings -el -n 4 "$FILE" > "$OUT/$BASE.utf16le-strings.txt" || true
-            xxd -g 1 "$FILE" | head -n 200 > "$OUT/$BASE.header.hex.txt"
+            xxd -g 1 -l 8192 "$FILE" > "$OUT/$BASE.header.hex.txt"
           done
           python3 - <<'PY'
           from pathlib import Path
