@@ -119,6 +119,32 @@ PBA SHA-256:
 - MyModes Stage PBA: `5c25f2d7952fd1089c299d877e4de640ee373d188a9b0f047d4b0147b2b7b611`
 - HMI SuperStack PBA: `72c23cf601a536dbdbb4e4d1a40ab71f6eb247c9c049e70da77fdc4e8f7e4991`
 
+### 2.1 Actual HMI parent-state assignments to StageType
+
+A full scan of the hydrated global ID8 archive's common widget PBWs found explicit assignments for all four StageBackground selector families. These are serialized parent-widget values, not guesses from the background appearance:
+
+| HMI parent PBW | Observed StageType literal | StageBackground output |
+|---|---|---|
+| `LT_State_Startmenu.pbw` | `home` | Home |
+| `BasicPlayer.pbw` | `player` | Player |
+| `BasicWideTablet_NoPanel.pbw` | `player` | Player |
+| `LT_State_SeatSettings.pbw` | `player` | Player |
+| `LT_State_SeatSettings_Rueko.pbw` | `player` | Player |
+| `LT_State_Speller.pbw` | `player` | Player |
+| `LT_State_Fullscreen.pbw` | `player` | Player |
+| `LT_State_GPS_Permission_Notification.pbw` | `list` | List |
+| `LT_PreviewTable_ChargingSettings.pbw` | `dimmed` | Dimmed |
+
+The global `ImportStageBackground.pbw` default remains `default`, which the shared selector routes to List. The charging preview is a direct StageBackground proxy instance named `StageControl` and explicitly supplies `dimmed`.
+
+This completes the source-level selector-to-parent-state map for the four outputs. It does **not** prove that every PBA uses these parent PBWs or that the PBA's own internal state name determines StageType. The PBA inspection above shows applet content states and child SuperStack stage widgets; the global StageType is supplied by the common HMI parent/widget layer.
+
+Representative source hashes:
+- `LT_State_Startmenu.pbw`: 10,152 bytes, SHA-256 `668f2afddb7ecf560c8f1c2eee0e49cdce566aee703a7493586c3a6e5d42f1a2`
+- `BasicPlayer.pbw`: 3,189 bytes, SHA-256 `575a843bfa6055699cd54955bc8fa314b6fbcda377b0302dc7af4f0763a5d0a3`
+- `LT_State_GPS_Permission_Notification.pbw`: 1,596 bytes, SHA-256 `1bf0e5d880da108c8fd457b473895102588a77fc9facaedaead3d8019e7af077`
+- `LT_PreviewTable_ChargingSettings.pbw`: 2,061 bytes, SHA-256 `4898fcaceab7a98aa6bc6d4cfc2ffd9f1a9700d6471cce30b5a16502c8a5ecab`
+
 ## 3. Production SuperStack blur: pass flags and target naming
 
 The global archive contains the full production packages:
