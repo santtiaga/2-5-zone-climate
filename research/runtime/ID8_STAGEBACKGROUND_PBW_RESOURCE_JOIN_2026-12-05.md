@@ -508,3 +508,31 @@ The third boolean in the full setup signature controls whether `initializeOffscr
 ### Remaining join to production Superstack
 
 This establishes how any registered external-scene buffer obtains its actual pixel dimensions, but it does not yet prove that `superstack_offscreen_horizontal` or `superstack_offscreen_vertical` is registered through this manager. No matching Superstack content ID, scene ID, or buffer ID has yet been recovered. The production Superstack target sizes therefore remain unresolved until the call sites/registration records are joined to those PBX sampler/output names.
+
+## 21. Hmi8 setup-call scan and plugin-interface boundary
+
+The successful workflow #12 artifact (47570526933, head 0806bb5fcb4413ecd74226dbcc922d0727b441a5) adds the full CGfxWidgetExternalScene update/resource/lifecycle paths and the manager registration routine.
+
+### What the static call scan establishes
+
+A whole-Hmi8 disassembly scan for direct AArch64 bl instructions targeting either full typed setupOffscreenBuffer (0x58da230) or the short ContentID overload (0x58d8c60) returned an empty output file. This is a narrow negative result: there are no direct branch-with-link call sites matching those exact addresses in the emitted scan. It does not exclude indirect calls, function-pointer dispatch, calls from other loaded ELF objects, or runtime-generated registration.
+
+The function registerExternalSceneOffscreenBufferManager() at 0x58da044 is a plugin registration/lifetime path. It obtains a plugin registration handle and performs indirect virtual dispatch through the registered interface. Its body does not itself populate a named Superstack record or provide dimensions for the StageBlur targets.
+
+### Newly recovered API boundary
+
+The same artifact contains:
+- CGfxWidgetExternalScene::updateInternal() at 0x5a50e40, calling updateResources(), updateAppearance(), and updateBlendMode().
+- CGfxWidgetExternalScene::freeResource() at 0x5a4f050 and onRemovedFromScene() at 0x5a4fef0, showing the external-scene widget lifecycle.
+- RamsesExternalSceneLink::requestExternalScene() and assignToBuffer(), plus updateBufferLink(), which connect the widget's external scene to a buffer/consumer.
+- hmi_getExternalContentData output conversion helper at 0x4fc3120: the generated function calls it for result indices 0, 1, and 2, then separately converts indices 3 and 4 as 32-bit values. This supports the five-output contract (content ID, scene ID, buffer ID, width, height).
+
+The source-path strings embedded in Hmi8 name CHmiExternalSceneOffscreenBufferManager.cpp, CGfxWidgetExternalScene.cpp, and RamsesExternalSceneLink.cpp. They do not identify the external component that supplies setup descriptors.
+
+### Next binary target
+
+The next pass targets CGfxUtility::createOffscreenBuffer (0x535d260) and CGfxWidgetExternalScene::initExternalInterface (0x5a5426c) in Hmi8, and hydrates the small companion libsharkgfx.so object (239,736 bytes; LFS SHA-256 493ca0ae3c2ca855f322d87915ca629dea5f07c5d6c6840921a51af605370b5b). The purpose is to determine whether the graphics utility or companion library provides the indirect registration/descriptor producer and whether its symbols expose a bridge to the manager.
+
+### Superstack evidence boundary unchanged
+
+Nothing in workflow #12 ties a manager record's content/scene/buffer IDs to superstack_offscreen_horizontal or superstack_offscreen_vertical. The two production StageBlur targets remain two logical ping-pong resources, but their allocated pixel dimensions and scale coefficients remain unknown. The newly added companion-library analysis is pending; no dimensions are inferred from the external-scene vehicle widgets or from the separate prototype blur graph.
