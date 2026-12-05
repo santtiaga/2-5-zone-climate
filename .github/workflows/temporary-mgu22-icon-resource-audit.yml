@@ -3,7 +3,7 @@ name: Temporary MGU22 icon resource audit
 on:
   push:
     branches:
-      - research/mgu22-resource-id-joins
+      - research/mgu22-research-consolidation
     paths:
       - .github/workflows/temporary-mgu22-icon-resource-audit.yml
   workflow_dispatch:
@@ -18,7 +18,7 @@ jobs:
       - name: Checkout research branch without bulk LFS download
         uses: actions/checkout@v4
         with:
-          ref: research/mgu22-resource-id-joins
+          ref: research/mgu22-research-consolidation
           lfs: false
 
       - name: Pull only fan and climate icon packages
