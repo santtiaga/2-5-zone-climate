@@ -1,0 +1,107 @@
+name: Temporary MGU22 display window information call trace
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-window-info-callers.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trace-window-info-callers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install focused disassembly tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm binutils
+
+      - name: Hydrate Hmi8 and trace generateWindowInformation callers
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          HMI="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          git lfs pull --include="$HMI" --exclude=''
+          test -s "$HMI"
+          OUT="recovery/superstack-window-info-callers"
+          mkdir -p "$OUT"
+          sha256sum "$HMI" > "$OUT/Hmi8.sha256"
+          python3 - "$HMI" "$OUT" <<'PY'
+          import struct, sys, json, re, subprocess
+          from pathlib import Path
+          path,outdir=sys.argv[1],Path(sys.argv[2])
+          b=Path(path).read_bytes()
+          if b[:4]!=b'\x7fELF' or b[4]!=2 or b[5]!=1: raise SystemExit("Expected ELF64 LE")
+          shoff=struct.unpack_from('<Q',b,0x28)[0]; es=struct.unpack_from('<H',b,0x3a)[0]
+          n=struct.unpack_from('<H',b,0x3c)[0]; si=struct.unpack_from('<H',b,0x3e)[0]
+          sh=[struct.unpack_from('<IIQQQQIIQQ',b,shoff+i*es) for i in range(n)]
+          namesec=sh[si]; names=b[namesec[4]:namesec[4]+namesec[5]]
+          def cstr(buf,o):
+              e=buf.find(b'\0',o); return buf[o:e].decode('utf-8','replace')
+          sections={cstr(names,s[0]):s for s in sh}
+          sec=sections['.text']; addr,off,size=sec[3],sec[4],sec[5]; code=b[off:off+size]
+          target=0x4f8ef60
+          sites=[]
+          for pos in range(0,len(code)-4,4):
+              ins=struct.unpack_from('<I',code,pos)[0]
+              if (ins&0xfc000000)!=0x94000000: continue
+              imm=ins&0x03ffffff
+              if imm&(1<<25): imm-=1<<26
+              pc=addr+pos
+              dest=pc+(imm<<2)
+              if dest==target: sites.append(pc)
+          # Parse named functions from readelf output.
+          symout=subprocess.check_output(['readelf','-Ws',path],text=True,errors='replace')
+          syms=[]
+          pat=re.compile(r'^\s*\d+:\s+([0-9a-fA-F]{8,16})\s+(\d+)\s+FUNC\s+\S+\s+\S+\s+\S+\s+(\S+)')
+          for line in symout.splitlines():
+              m=pat.match(line)
+              if m:
+                  a=int(m.group(1),16); sz=int(m.group(2)); name=m.group(3)
+                  if a: syms.append((a,sz,name))
+          syms.sort()
+          def owner(pc):
+              prev=[s for s in syms if s[0]<=pc]
+              if not prev:return None
+              a,sz,name=prev[-1]
+              if sz and pc<a+sz: return {'start':hex(a),'size':sz,'name':name}
+              return {'start':hex(a),'size':sz,'name':name,'outside_symbol_size':True}
+          data=[]
+          for pc in sites:
+              data.append({'callsite':hex(pc),'owner':owner(pc)})
+          (outdir/'call-xrefs.json').write_text(json.dumps(data,indent=2)+'\n')
+          for i,item in enumerate(data):
+              own=item['owner']
+              if own and own['size'] and own['size']<0x20000:
+                  start=int(own['start'],16); end=start+own['size']
+              else:
+                  pc=int(item['callsite'],16); start=max(addr,pc-0x100); end=pc+0x180
+              cmd=['llvm-objdump','-d','--demangle',f'--start-address={start:#x}',f'--stop-address={end:#x}',path]
+              txt=subprocess.check_output(cmd,text=True,errors='replace')
+              (outdir/f'caller-{i}.disasm.txt').write_text(txt)
+          PY
+          {
+            echo "Only direct BL callsites to CHmiHeadunitMainApplication::generateWindowInformation at 0x4f8ef60 were located."
+            echo "Only containing caller functions were disassembled."
+            echo "No renderer ELF, PBX resources, or unrelated Hmi8 functions were reprocessed."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload display window caller trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-superstack-window-info-callers
+          path: recovery/superstack-window-info-callers/
+          if-no-files-found: error
+          retention-days: 7
