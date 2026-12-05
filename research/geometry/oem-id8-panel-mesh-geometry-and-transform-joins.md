@@ -1,6 +1,6 @@
 # OEM ID8 panel mesh payloads — exact attribute joins and local transforms
 
-**Status:** all 21 source meshes across PanelBasic, SelectionBar and Functionbar have decoded position, UV, color and index payloads. All 21 index buffers validate against their vertex counts.
+**Status:** all 21 source meshes across PanelBasic, SelectionBar and Functionbar have decoded position, UV, optional color and index payloads. All 21 index buffers validate against their vertex counts.
 
 **Source firmware:** RAMSES 27.0.140, GitHash 30966.
 **Original source archive:** Archive_id8_panel_.zip; SHA-256 d96bc9a026b09b7eb78b3912c1894b1053027b17dbc1925595daf764327b6cf8.
