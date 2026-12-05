@@ -5,7 +5,7 @@
 **Canonical branch:** `research/mgu22-research-consolidation`  
 **All-refs export:** workflow run [47540476518](https://github.com/santtiaga/2-5-zone-climate/actions/runs/47540476518), artifact `15942280190`.
 
-This report records the successful all-refs LFS export, the recovered prototype blur package, the StageBackground graph values that can be resolved without guessing, and a source-grounded WebGL rendering specification. It keeps renderer allocation details and proprietary PBW graph opcodes explicitly unresolved where the recovered files do not serialize enough information.
+This report records the successful all-refs LFS export, the recovered prototype blur package, the StageBackground graph values that can be resolved without guessing, and a source-grounded WebGL rendering specification. It keeps renderer allocation details and proprietary PBW graph operators explicitly unresolved where the recovered files do not serialize enough information.
 
 ## 1. All-refs LFS export: successful and verified
 
@@ -74,7 +74,7 @@ uvCoord = a_Position.xz;
 gl_Position = vec4(a_Position.xz * 2.0 - 1.0, 0.0, 1.0);
 ```
 
-The horizontal kernels use `delta_x = 2.0 / textureSize(tex0, 0).x`; the vertical kernels use `delta_y = 1.0 / textureSize(tex0, 0).y`. Each pass samples the center plus symmetric positive/negative offsets. For a strength value (s), the serialized shader equation is:
+The horizontal kernels use `delta_x = 2.0 / textureSize(tex0, 0).x`; the vertical kernels use `delta_y = 1.0 / textureSize(tex0, 0).y`. Each pass samples the center plus symmetric positive/negative offsets. For a strength value `s`, the serialized shader equation is:
 
 ```glsl
 color = vec3(0.0);
@@ -169,7 +169,7 @@ The delivery PBW maps:
 - `u_SizeZ` ← `SizeZ`;
 - `u_ListSpot` ← `list_opa`;
 - `u_uv_mul` ← `anim_standard_mul`;
-- `u_intensity` ← nested custom graph expression (raw node codes 8 and 19);
+- `u_intensity` ← nested custom graph expression (serialized node IDs 8 and 19);
 - color uniforms ← B1/B2/B3/B5/B6 V4 registry tokens.
 
 Delivery PBW serialized defaults:
@@ -197,9 +197,9 @@ The PBW serializes separate tangent/control records. The endpoints are exact; in
 
 ### 4.3 Remaining Stage graph blocker
 
-The PBW binds `u_intensity` through an outer raw graph node code 8 with `SpotBrightness` and an inline raw node code 19. The nested graph inputs are serialized, but the recovered artifacts do not contain a verified mapping from these proprietary node codes to arithmetic/selection operators. Therefore the final numeric `u_intensity` for Home/List/Player/Dimmed cannot yet be stated without guessing. The `clamp3.outputR` intermediate also needs its full operator/input semantics before the curve outputs can be evaluated for arbitrary runtime progress.
+The serialized `u_intensity` graph has outer node ID 8, with inputs `SpotBrightness` and nested node ID 19. The nested node's serialized input references include `MainMenu`, `Standard`, `Tablestack`, `Dimmed` and scalar constants 0.0 and 1.0. These input edges are now recovered, but the proprietary node operator/type enum is not yet mapped to a verified arithmetic/selection operation. Therefore the final numeric `u_intensity` for Home/List/Player/Dimmed cannot yet be stated without guessing. The `clamp3.outputR` intermediate also needs its full operator/input semantics before the curve outputs can be evaluated for arbitrary runtime progress.
 
-The next exact step is to identify the PBW graph-node enum/schema or find equivalent known-operation graphs in the same RAMSES toolchain. Until then, retain the exact raw graph bytes and endpoint values; do not substitute a guessed boolean formula.
+The next exact step is to identify the PBW graph-node schema/operator enum or find equivalent known-operation graphs in the same RAMSES toolchain. Until then, retain the exact raw graph bytes and endpoint values; do not substitute a guessed boolean formula.
 
 ## 5. WebGL implementation specification (source-grounded)
 
@@ -245,13 +245,13 @@ Fragment shader composition order:
 8. Overlay Dimmed using `vec4(u_ColorA.rgb, 0.45) × u_dim`.
 9. Multiply final alpha by `u_Opacity` and by `clamp(fade, 0, 1)`.
 
-The custom `over` helper is the shader's own equation: destination RGB is attenuated by `1-source.a), source RGB is added weighted by source alpha, and destination alpha is incremented by source alpha. Do not silently replace it with a different premultiplied-alpha blend equation.
+The custom `over` helper is the shader's own equation: destination RGB is attenuated by `(1.0 - source.a)`, source RGB is added weighted by source alpha, and destination alpha is incremented by source alpha. Do not silently replace it with a different premultiplied-alpha blend equation.
 
 The exact final values for `u_intensity`, `u_ListSpot`, `u_uv_mul`, V4 colors and final transform matrix still depend on the resolved graph progress, registry provider and runtime parent inputs. The spec therefore distinguishes source shader math from final live material state.
 
 ## 6. Next steps
 
-1. Resolve PBW graph node codes 8 and 19 and `clamp3.outputR`; then calculate per-state Stage uniform values and transition samples.
+1. Resolve PBW graph node IDs 8 and 19 and `clamp3.outputR`; then calculate per-state Stage uniform values and transition samples.
 2. Trace the RAMSES scene/render-target allocation path for the prototype scene to prove actual offscreen width/height, format, filtering and scale. The source viewport profile is 2880×960, but target allocation metadata is not serialized in the recovered PBX/PBW/RES.
 3. Extract the exact texture sampling/wrap/filter and framebuffer alpha behavior from runtime renderer metadata or a validated reference capture.
 4. Implement a WebGL harness with the exact source kernels and Stage shader equations, then compare against OEM captures.
@@ -261,4 +261,4 @@ The exact final values for `u_intensity`, `u_ListSpot`, `u_uv_mul`, V4 colors an
 
 **Confirmed:** all-refs workflow completion; 34-file prototype blur package and hashes; four-pass and motion-pass topology; embedded GLSL kernels and strength bindings; prototype display profile and scene viewport constants; Stage selector inputs, delivery PBW defaults, PBX defaults, shader source and curve endpoints.
 
-**Unresolved:** PBW graph opcode semantics and final Stage `u_intensity`; intermediate curve evaluation; actual offscreen allocation dimensions independently of the 2880×960 scene viewport; offscreen pixel format/filter/wrap/alpha semantics; final live registry colors and runtime matrix values. No source-unverified values are hardcoded as facts.
+**Unresolved:** PBW graph operator semantics and final Stage `u_intensity`; intermediate curve evaluation; actual offscreen allocation dimensions independently of the 2880×960 scene viewport; offscreen pixel format/filter/wrap/alpha semantics; final live registry colors and runtime matrix values. No source-unverified values are hardcoded as facts.
