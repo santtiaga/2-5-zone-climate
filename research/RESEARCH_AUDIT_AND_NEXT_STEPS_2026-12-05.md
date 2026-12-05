@@ -27,7 +27,7 @@ The archive remains a historical record for unique earlier investigations; it no
 Ten source/export workflows were retargeted to the canonical branch. In the first post-retarget run set, seven succeeded and three failed:
 
 - RAMSES ELF analysis failed after the three requested LFS payloads hydrated. The inspection script's checksum step passed a directory to `sha256sum`; it has been changed to hash files recursively. The corrected run **47556601544** completed successfully and uploaded artifact **15947514930** (8,567,968 bytes). This confirms the targeted binaries can be hydrated and the inspection job can complete; it does not itself establish the renderer's internal runtime semantics.
-- Icon resource audit failed during its initial LFS/database preparation. The workflow had no assignment for the `DB` directory later used by the copy step. It now discovers the directory containing `sqltext.db`, verifies the adjacent `sqlspeech.db`, and is being rerun as **47556706100**.
+- Icon resource audit failed during preparation because it assumed two SQLite files (`sqltext.db` and `sqlspeech.db`) existed under the extracted HMI data tree, although the targeted tree contains no such files. Those unrelated database requirements were removed; the focused icon/PBA audit is rerunning as **47556921697**. Its LFS hydration step was still running at the time of this audit.
 - Panel materials/ColorRegistry extraction completed its decode and geometry steps but failed at the final commit/push step. The connector exposes the failed step but not its detailed runner log, so the exact push failure is not asserted. Its decoded results were not uploaded because the upload step was after the failed commit step. Existing committed panel geometry/material reports remain the current evidence; this run is not counted as a new published dataset.
 
 The other seven workflows completed successfully. Individual runs are linked from the [Actions page](https://github.com/santtiaga/2-5-zone-climate/actions).
@@ -44,7 +44,7 @@ The other seven workflows completed successfully. Individual runs are linked fro
 ### Priority next steps
 
 1. Capture the successful RAMSES ELF analysis text outputs into a durable research report (the Actions artifact is temporary and expires).
-2. Rerun the corrected icon audit and retain its output artifact; verify the icon consumers and applet PBA references before changing any Native Shell assets.
+2. Complete corrected icon audit run [47556921697](https://github.com/santtiaga/2-5-zone-climate/actions/runs/47556921697) and retain its output artifact; verify the icon consumers and applet PBA references before changing any Native Shell assets.
 3. Repair the panel extraction workflow's publication path: upload its decoded output before attempting a branch push, then determine the exact push failure from the runner log. Do not overwrite the existing maintained reports with generated output.
 4. Continue Stage runtime analysis only with the hydrated `ivi_fs` renderer/plugin ELF evidence. Do not infer render-target allocation enums or graph operator meanings from PBW/PBX labels alone.
 5. After the ELF evidence is available, join runtime symbols/strings and call sites to the already-decoded Stage PBW/PBX/GLSL chain. Keep the live-device validation boundary explicit.
