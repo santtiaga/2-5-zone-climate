@@ -1,0 +1,56 @@
+name: Temporary MGU22 viewport API analysis
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-viewport-api-analysis.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-viewport-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Hydrate only libsharkcommonapi.so
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libsharkcommonapi.so"
+          git lfs pull --include="$FILE" --exclude=''
+          OUT="recovery/viewport-api"
+          mkdir -p "$OUT"
+          sha256sum "$FILE" > "$OUT/libsharkcommonapi.sha256"
+          stat -c '%n %s bytes' "$FILE" > "$OUT/libsharkcommonapi.size.txt"
+          readelf -h "$FILE" > "$OUT/elf-header.txt"
+          readelf -dW "$FILE" > "$OUT/dynamic.txt" || true
+          readelf -Ws "$FILE" > "$OUT/symbols.txt" || true
+          readelf -rW "$FILE" > "$OUT/relocations.txt" || true
+          strings -a "$FILE" > "$OUT/strings.txt"
+          grep -Ei 'IViewport|CameraParams|Viewport|DisplayInfo|RenderPipeline|RenderPipelineStage|Offscreen|createOffscreenBuffer|RenderSizeConfig' "$OUT/symbols.txt" > "$OUT/relevant-symbols.txt" || true
+          grep -Ei 'IViewport|CameraParams|Viewport|DisplayInfo|RenderPipeline|RenderPipelineStage|Offscreen|createOffscreenBuffer|RenderSizeConfig' "$OUT/relocations.txt" > "$OUT/relevant-relocations.txt" || true
+          grep -Ei 'IViewport|CameraParams|Viewport|DisplayInfo|RenderPipeline|RenderPipelineStage|Offscreen|createOffscreenBuffer|RenderSizeConfig|resolution|screenWidth|screenHeight' "$OUT/strings.txt" > "$OUT/relevant-strings.txt" || true
+          llvm-objdump -d --demangle "$FILE" > "$OUT/disassembly.txt" || true
+          grep -n -B 12 -A 30 -Ei 'IViewport|CameraParams|Viewport::|DisplayInfo::|RenderSizeConfig|toAbsolute' "$OUT/disassembly.txt" > "$OUT/disassembly-hits.txt" || true
+          {
+            echo "Only libsharkcommonapi.so was hydrated and analyzed."
+            echo "No Hmi8, renderer ELF, Superstack PBW/PBX or prototype blur resource was reprocessed."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload viewport API analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-viewport-api-analysis
+          path: recovery/viewport-api/
+          if-no-files-found: error
+          retention-days: 7
