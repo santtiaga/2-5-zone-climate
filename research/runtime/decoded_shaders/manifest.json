@@ -1,0 +1,60 @@
+{
+  "source_family": "BMW MGU22 ID8 RAMSES 27",
+  "extraction_run": {
+    "workflow": "Targeted StageBackground and prototyping_blur resource export",
+    "run_id": 47558403392,
+    "artifact_id": 15949315154,
+    "artifact_sha256": "839b52490f91133b8e18ed61191df9b102ea2c09f64333e49c0cbc5542edecef"
+  },
+  "shaders": [
+    {
+      "asset": "swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/background/Stage/id8_Background_Stage/effects.res",
+      "effect": "fx_background",
+      "binary_payload_sha256": "1ec59a21e2122f57fa979d692d2713373adf7f63a007e3b4d5dbefbe9d14470d",
+      "normalized_source": "stage_background/fx_background.frag"
+    },
+    {
+      "asset": "swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_background/effects.res",
+      "effect": "shd_blur_horizontal",
+      "binary_payload_sha256": "2102bc5ff5c1469f7c680642dc1ff903ccaaed75867bd547fac648f70e318e8d",
+      "normalized_source": "production_blur_superstack/shd_blur_horizontal.frag"
+    },
+    {
+      "asset": "swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_background/effects.res",
+      "effect": "shd_blur_vertical",
+      "binary_payload_sha256": "46225548546a4dec967d147b3abd5b4775f3c021df219f61fb7aadbd7b7168a8",
+      "normalized_source": "production_blur_superstack/shd_blur_vertical.frag"
+    },
+    {
+      "asset": "swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_background/effects.res",
+      "effect": "shd_copy",
+      "binary_payload_sha256": "2f1a5d4918c76ef389a9366337b5bb435d01862d868441723e291c046294d8f8",
+      "normalized_source": "production_blur_superstack/shd_copy.frag"
+    },
+    {
+      "asset": "MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/prototyping_blur/widgetasset/blur_buffer_4pass/effects.res",
+      "effect": "shd_blur_buffer_horiz_1",
+      "binary_payload_sha256": "161f491dfbb14efaf895aae5a048d8b623f2473172d8f4ee79e99ab7cc097ed2",
+      "normalized_source": "prototype_blur_buffer_4pass/shd_blur_buffer_horiz_1.frag"
+    },
+    {
+      "asset": "MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/prototyping_blur/widgetasset/blur_buffer_4pass/effects.res",
+      "effect": "shd_blur_buffer_vert_1",
+      "binary_payload_sha256": "67a21b0d3166cd435d17535072813790a90a67f9279dd15e52e99e082543966c",
+      "normalized_source": "prototype_blur_buffer_4pass/shd_blur_buffer_vert_1.frag"
+    },
+    {
+      "asset": "MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/prototyping_blur/widgetasset/blur_buffer_4pass/effects.res",
+      "effect": "shd_blur_buffer_horiz_2",
+      "binary_payload_sha256": "fd31d0b753ebbb893f1e7a49242cdce4b1eb691bd43503489cb9ff5dd445b04f",
+      "normalized_source": "prototype_blur_buffer_4pass/shd_blur_buffer_horiz_2.frag"
+    },
+    {
+      "asset": "MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/prototyping_blur/widgetasset/blur_buffer_4pass/effects.res",
+      "effect": "shd_blur_buffer_vert_2",
+      "binary_payload_sha256": "6f256ffd080aaa6595649eb04b22ffb9e6f59705c0bfd9e97eb7febef38bc7ab",
+      "normalized_source": "prototype_blur_buffer_4pass/shd_blur_buffer_vert_2.frag"
+    }
+  ],
+  "note": "The source files are normalized readable GLSL copies; hashes refer to the decoded original shader payloads before normalization."
+}
