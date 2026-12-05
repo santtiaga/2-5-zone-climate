@@ -1,0 +1,48 @@
+name: Temporary MGU22 coding display variant
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-coding-display-variant.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-display-coding:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Hydrate MGU22 coding table and extract display flags
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/MGU22_Coding.txt"
+          git lfs pull --include="$FILE" --exclude=''
+          OUT="recovery/mgu22-coding-display-variant"
+          mkdir -p "$OUT"
+          cp "$FILE" "$OUT/MGU22_Coding.txt"
+          sha256sum "$FILE" > "$OUT/sha256.txt"
+          grep -niE 'DISPLAY|CID_DISPLAY|1920|2880|960|720|640|14_9|12_3|10_7|Rueko|PROTOTYPING_BLUR' "$FILE" > "$OUT/display-hits.txt" || true
+          strings -a "$FILE" | grep -Ei 'DISPLAY|CID_DISPLAY|1920|2880|960|720|640|14_9|12_3|10_7|Rueko|PROTOTYPING_BLUR' > "$OUT/display-strings.txt" || true
+          {
+            echo "This is a coding-table inspection, not proof of the vehicle's live coding."
+            echo "Use only explicit active/default values from the file; do not infer from available config names."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload MGU22 display coding evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-coding-display-variant
+          path: recovery/mgu22-coding-display-variant/
+          if-no-files-found: error
+          retention-days: 7
