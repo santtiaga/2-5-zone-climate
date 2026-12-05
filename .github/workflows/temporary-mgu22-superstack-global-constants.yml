@@ -1,0 +1,100 @@
+name: Temporary MGU22 Superstack global constants lookup
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-superstack-global-constants.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-superstack-constants:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Hydrate only system_constants.pbconst
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_constants.pbconst"
+          git lfs pull --include="$FILE" --exclude=''
+          OUT="recovery/superstack-global-constants"
+          mkdir -p "$OUT"
+          sha256sum "$FILE" > "$OUT/system_constants.pbconst.sha256"
+          stat -c '%n %s bytes' "$FILE" > "$OUT/system_constants.pbconst.size.txt"
+          strings -a "$FILE" > "$OUT/system_constants.pbconst.strings.txt"
+          xxd -g 1 "$FILE" > "$OUT/system_constants.pbconst.hex.txt"
+          python3 - "$FILE" "$OUT/system_constants.pbconst.protobuf.json" <<'PY'
+          import json, struct, sys
+          from pathlib import Path
+          def vi(b,p):
+              v=s=0
+              while True:
+                  if p>=len(b) or s>70: raise ValueError("invalid varint")
+                  c=b[p];p+=1;v|=(c&127)<<s
+                  if c<128:return v,p
+                  s+=7
+          def walk(b,d=0):
+              if d>12:return {"raw_hex":b.hex()}
+              out=[];p=0
+              while p<len(b):
+                  t,p=vi(b,p);n,w=t>>3,t&7
+                  if not n:raise ValueError("zero tag")
+                  if w==0:v,p=vi(b,p);x={"field":n,"wire":w,"varint":v}
+                  elif w==1:
+                      v=b[p:p+8];p+=8;x={"field":n,"wire":w,"hex":v.hex(),"uint64":int.from_bytes(v,"little")}
+                  elif w==2:
+                      z,p=vi(b,p);v=b[p:p+z];p+=z
+                      if len(v)!=z:raise ValueError("truncated")
+                      x={"field":n,"wire":w,"length":z,"hex":v.hex()}
+                      try:
+                          s=v.decode()
+                          if s and all(c.isprintable() or c in "\\r\\n\\t" for c in s):x["text"]=s
+                          else:x["nested"]=walk(v,d+1)
+                      except UnicodeDecodeError:x["nested"]=walk(v,d+1)
+                  elif w==5:
+                      v=b[p:p+4];p+=4;x={"field":n,"wire":w,"hex":v.hex(),"float32":struct.unpack("<f",v)[0],"uint32":int.from_bytes(v,"little")}
+                  else:raise ValueError(f"wire {w}")
+                  out.append(x)
+              return out
+          src=Path(sys.argv[1]);dst=Path(sys.argv[2])
+          dst.write_text(json.dumps({"file":src.name,"size":src.stat().st_size,"protobuf":walk(src.read_bytes())},indent=2,ensure_ascii=False)+"\\n")
+          PY
+          python3 - "$FILE" "$OUT/global-key-hits.json" <<'PY'
+          import json,sys
+          from pathlib import Path
+          b=Path(sys.argv[1]).read_bytes()
+          keys=["SuperStack_Widget_Width","SuperStack_Widget_Height","SuperStack_Stage_ContentArea_Width","SuperStack_Stage_ContentArea_Height","SuperStack_Stage_ContentOffset_PositionZ","Superstack_ConfigList_Width","MainScene_Width","MainScene_Height","SYSTEM_GRAPHIC_SCREEN_WIDTH","SYSTEM_GRAPHIC_SCREEN_HEIGHT","SYSTEM_GRAPHIC_SCREEN_VIEWPORT","SYSTEM_GRAPHIC_VEHICLEBUFFER_WIDTH","SYSTEM_GRAPHIC_VEHICLEBUFFER_HEIGHT","COD_HW_INFO_DISPLAY_RES_WIDTH","COD_HW_INFO_DISPLAY_RES_HEIGHT"]
+          hits=[]
+          for k in keys:
+              n=k.encode();start=0
+              while True:
+                  p=b.find(n,start)
+                  if p<0:break
+                  hits.append({"key":k,"offset":p,"context_hex":b[max(0,p-64):min(len(b),p+len(n)+96)].hex()})
+                  start=p+len(n)
+          Path(sys.argv[2]).write_text(json.dumps({"keys":keys,"hits":hits},indent=2)+"\\n")
+          print("matches",len(hits))
+          PY
+          {
+            echo "Only the common ID8 system_constants.pbconst resource was hydrated."
+            echo "No renderer ELF, Hmi8 functions, Superstack PBWs or blur PBX assets were reprocessed."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload Superstack global constants evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-superstack-global-constants
+          path: recovery/superstack-global-constants/
+          if-no-files-found: error
+          retention-days: 7
