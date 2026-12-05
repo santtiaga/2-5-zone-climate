@@ -185,9 +185,9 @@ References: [Ramses Composer conventions](https://ramses-composer.readthedocs.io
 - The scene.pbx local transform vectors are decoded for the hierarchy nodes that place the 21 meshes.
 
 **Still open:**
-- Evaluate complete world matrices for every mesh using a verified rotation/matrix convention and all parent levels.
+- Convert the derived scene-space world transforms into the target display coordinate system, including verified camera/projection and viewport scaling.
 - Join every material sampler alias to the exact bitmap main TOC and decode/inspect the bitmap pixels for these panel deliveries.
-- Recover blend/depth/cull/draw order and runtime uniform/color-registry values.
+- Recover blend/depth/cull state, render-pass boundaries and runtime uniform/color-registry overrides. The depth-first mesh sequence is now documented separately.
 - Render all 21 real meshes with their source attributes and effects; compare against an OEM capture. Decoded geometry alone is not pixel-parity proof.
 
 No CSS replacement geometry or guessed runtime constants are used in this mapping.
