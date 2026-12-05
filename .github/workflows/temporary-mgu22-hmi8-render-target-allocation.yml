@@ -1,0 +1,95 @@
+name: Temporary MGU22 Hmi8 render-target allocation path
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-hmi8-render-target-allocation.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trace-render-target-size:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install targeted disassembly tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm binutils
+
+      - name: Hydrate Hmi8 and inspect render-target creation/setters
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          git lfs pull --include="$FILE" --exclude=''
+          OUT="recovery/hmi8-render-target-allocation"
+          mkdir -p "$OUT"
+          sha256sum "$FILE" > "$OUT/Hmi8.sha256"
+          readelf -SW "$FILE" > "$OUT/sections.txt"
+          readelf -Ws "$FILE" > "$OUT/symbols.txt"
+          grep -E 'RamsesRenderPass.*(setRenderTarget|updateViewport)|GalRenderPass.*setRenderTarget|GalRenderTarget.*(setWidth|setHeight|setSamples)|GalResourceLibrary.*addRenderTarget|CGfxWidgetScene.*(initEv|loadResource|setSceneId|updateInternal)' "$OUT/symbols.txt" > "$OUT/relevant-symbols.txt" || true
+          llvm-objdump -d --start-address=0x5270700 --stop-address=0x5270c74 "$FILE" > "$OUT/RamsesRenderPass-setRenderTarget.disasm.txt"
+          llvm-objdump -d --start-address=0x5277e48 --stop-address=0x5277fa8 "$FILE" > "$OUT/GalRenderPass-setRenderTarget.disasm.txt"
+          llvm-objdump -d --start-address=0x5278a40 --stop-address=0x5278bf0 "$FILE" > "$OUT/GalRenderTarget-construction-and-setters.disasm.txt"
+          llvm-objdump -d --start-address=0x5226640 --stop-address=0x5226a30 "$FILE" > "$OUT/GalResourceLibrary-addRenderTarget.disasm.txt"
+          llvm-objdump -d --start-address=0x536a450 --stop-address=0x536ac20 "$FILE" > "$OUT/CGfxWidgetScene-init.disasm.txt"
+          llvm-objdump -d --start-address=0x536c8a8 --stop-address=0x536cda4 "$FILE" > "$OUT/CGfxWidgetScene-loadResource.disasm.txt"
+          llvm-objdump -d --start-address=0x536cfa0 --stop-address=0x536d664 "$FILE" > "$OUT/CGfxWidgetScene-setSceneId.disasm.txt"
+          llvm-objdump -d --start-address=0x536cda4 --stop-address=0x536cfa0 "$FILE" > "$OUT/CGfxWidgetScene-updateInternal.disasm.txt"
+          python3 - "$FILE" "$OUT/direct-call-xrefs.json" <<'PY'
+          import json,re,struct,sys
+          from pathlib import Path
+          f=Path(sys.argv[1]); b=f.read_bytes()
+          sec=Path("recovery/hmi8-render-target-allocation/sections.txt").read_text()
+          m=re.search(r'\[\s*\d+\]\s+\.text\s+PROGBITS\s+([0-9a-fA-F]+)\s+([0-9a-fA-F]+)\s+([0-9a-fA-F]+)',sec)
+          if not m: raise SystemExit("could not locate .text")
+          va,off,size=(int(x,16) for x in m.groups())
+          targets={
+            "GalRenderTarget::setWidth":0x5278aec,
+            "GalRenderTarget::setHeight":0x5278b0c,
+            "GalRenderTarget::setSamples":0x5278b2c,
+            "GalRenderPass::setRenderTarget":0x5277e48,
+            "RamsesRenderPass::setRenderTarget":0x5270700,
+            "GalResourceLibrary::addRenderTarget":0x5226640,
+            "RamsesResourceFactory::createOffscreenBuffer":0x522efc8,
+            "CGfxWidgetScene::updateDefaultViewport":0x536c768,
+            "CGfxWidgetScene::updateInternal":0x536cda4,
+            "CGfxWidgetScene::loadResource":0x536c8a8,
+            "CGfxWidgetScene::setSceneId":0x536cfa0,
+          }
+          found={k:[] for k in targets}
+          for p in range(off,off+size-3,4):
+            ins=struct.unpack_from("<I",b,p)[0]
+            if ins & 0xfc000000 != 0x94000000: continue
+            imm=ins & 0x03ffffff
+            if imm & 0x02000000: imm-=0x04000000
+            pc=va+(p-off); dst=pc+(imm<<2)
+            for name,t in targets.items():
+              if dst==t: found[name].append({"caller_va":hex(pc),"instruction":hex(ins)})
+          Path(sys.argv[2]).write_text(json.dumps({"direct_call_xrefs":found},indent=2)+"\n")
+          PY
+          {
+            echo "Focused Hmi8 render-target and scene viewport functions only."
+            echo "Includes direct BL cross-references to GalRenderTarget setters, render-pass target setters, and offscreen factory."
+            echo "No previous Hmi8 external-content manager functions were re-disassembled."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload render-target allocation trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-hmi8-render-target-allocation
+          path: recovery/hmi8-render-target-allocation/
+          if-no-files-found: error
+          retention-days: 7
