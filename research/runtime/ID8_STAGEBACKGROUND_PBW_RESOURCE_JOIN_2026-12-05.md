@@ -465,3 +465,46 @@ A second pass over the Hmi8 dynamic symbol table distinguishes the manager's ove
 | `setupOffscreenBuffer(widget, ContentIdType, SceneIdType, width, height, ...)` | `0x58da230` | 1408 | Full typed setup implementation exists |
 
 These are symbol-table facts only. The exact mapping between the overloads, the `OffscreenBufferData` field offsets, and the IDs stored for any specific Superstack resource still requires instruction-level analysis. The targeted disassembly workflow now includes the manager's lookup and setup paths; its output has not yet been obtained, so no field offsets or dimension transformations are claimed here.
+
+
+## 20. OffscreenBufferData layout and exact dimension handoff recovered from Hmi8
+
+The successful focused disassembly artifact from workflow run #11 (head `8124c8910b497bea93e7294bbbab504c79d6cd4e`) permits a first instruction-level reconstruction of the external-scene buffer descriptor. This supersedes the earlier statement that only the field names were known.
+
+### Confirmed descriptor offsets
+
+The full `setupOffscreenBuffer(widgetId, contentId, sceneId, width, height, clearMode, depthBuffer, stencilBuffer, lazyInit)` implementation at `0x58da230` constructs an `OffscreenBufferData` record. Its copy into the manager's vector at `0x58da588`–`0x58da5cc` and subsequent reads in `initializeOffscreenBuffer` establish:
+
+| Offset | Width | Meaning | Evidence |
+|---|---:|---|---|
+| `+0x00` | 8 bytes | widget identifier component 1 | copied from setup's widget identifier pair |
+| `+0x08` | 8 bytes | widget identifier component 2 / lookup key component | content/widget lookup code reads this slot |
+| `+0x10` | 8 bytes | content identifier | copied from the typed ContentId argument |
+| `+0x18` | 4 bytes | offscreen width | setup stores width here; initializer loads it as first dimension |
+| `+0x1C` | 4 bytes | offscreen height | setup stores height here; initializer loads it as second dimension |
+| `+0x20` | 4 bytes | created offscreen buffer ID/result | initializer tests this slot and stores create result here |
+| `+0x50` | 1 byte | depth-buffer flag | copied from setup argument; used as allocator input |
+| `+0x51` | 1 byte | stencil-buffer flag | copied from setup argument |
+| `+0x52` | 1 byte | initialized-state flag | set after successful initialization; distinct from the `lazyInit` argument |
+
+The scene ID is passed as a typed setup argument and used in scene-keyed lookup/registration. The record's remaining fields at `+0x28`–`+0x4F` include internal callback/clear-mode/clear-colour data; their full semantic names are not yet established and are intentionally not guessed.
+
+### Dimensions are passed through unchanged
+
+The `setupOffscreenBuffer` body saves the incoming `uint32 width` and `uint32 height` arguments and stores them directly at record offsets `+0x18` and `+0x1C` (instructions `0x58da4fc` and `0x58da500` prepare the pair; `0x58da594` writes it to the record).
+
+`initializeOffscreenBuffer` then executes `ldp w1, w2, [x19, #0x18]` at `0x58d9550`, forwarding those two values to the buffer-creation callback. It stores the returned ID at `+0x20` (`0x58d9584`). There is no arithmetic scale operation on width or height in this path.
+
+The next layer, `RamsesResourceFactory::createOffscreenBuffer` at `0x522efc8`, passes the dimensions into `RamsesClientService::createOffscreenBuffer` at `0x5169000`. The client service loads the two uint32 dimensions from its GLM vector argument (`0x5169074`) and passes them as the width/height arguments to `ramses::RamsesRenderer::createOffscreenBuffer` (`0x5169078`–`0x5169080`). This is direct evidence of a width/height pass-through from the HMI descriptor to the RAMSES renderer API, not a 0.5/0.25 scale calculation.
+
+### Lazy initialization semantics
+
+The third boolean in the full setup signature controls whether `initializeOffscreenBuffer` is called immediately (`0x58da524`–`0x58da538`). The byte at record offset `+0x52` is instead set to 1 after successful creation (`0x58d95cc`–`0x58d95d0`) and is checked by later initialization attempts. It is therefore an initialized-state marker, not a stored copy of the `lazyInit` argument.
+
+### HMI function output shape
+
+`hmi_getExternalContentData::execute` (`0x4fc2d80`) obtains the manager interface and emits five result slots: three identifier-like values through the generic variant conversion helper (indices 0, 1, 2), followed by two uint32 values (indices 3, 4). This matches the five-field PBW consumer contract already observed in `livecar_parking`: external content ID, external scene ID, offscreen buffer ID, offscreen width, and offscreen height. The manager implementation now explains where the dimensions and created buffer ID originate.
+
+### Remaining join to production Superstack
+
+This establishes how any registered external-scene buffer obtains its actual pixel dimensions, but it does not yet prove that `superstack_offscreen_horizontal` or `superstack_offscreen_vertical` is registered through this manager. No matching Superstack content ID, scene ID, or buffer ID has yet been recovered. The production Superstack target sizes therefore remain unresolved until the call sites/registration records are joined to those PBX sampler/output names.
