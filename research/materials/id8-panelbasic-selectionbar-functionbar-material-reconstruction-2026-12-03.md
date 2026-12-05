@@ -12,7 +12,7 @@ Evidence sources:
 - `id8-shared-widget-pbw-logic-joins-2026-12-03.md`
 - `id8-functionbar-shader-pbw-color-joins-2026-12-03.md`
 
-The report distinguishes shader behavior that is decoded from material inputs whose exact runtime values are not yet joined. It does not claim pixel parity before those values and reference captures are available. The static mesh → material → effect → sampler → bitmap resource chain is now fully joined for the 21 target meshes; see [the exact TOC and sampler map](oem-id8-panel-mesh-material-sampler-bitmap-joins.md). Runtime PBW graph evaluation, V4 registry values and final render state remain separate unresolved stages.
+The report distinguishes shader behavior that is decoded from material inputs whose exact runtime values are not yet joined. It does not claim pixel parity before those values and reference captures are available. The static mesh → material → effect → sampler → bitmap resource chain is now fully joined for the 21 target meshes; see [the exact TOC and sampler map](oem-id8-panel-mesh-material-sampler-bitmap-joins.md). Runtime PBW graph evaluation, V4 registry values and final render state remain separate unresolved stages. The PBW uniform-source join is now complete for all 21 mesh objects (130 material bindings, 67 graph connections, zero active unresolved shader uniforms); see [the PBW uniform-source report](oem-id8-panel-pbw-uniform-source-joins.md). Graph outputs themselves are not yet numerically evaluated.
 
 ## 1. PanelBackground routing: choose the correct material first
 
