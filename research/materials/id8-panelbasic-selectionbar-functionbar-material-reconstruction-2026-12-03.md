@@ -303,7 +303,7 @@ Acceptance criteria:
 
 ## 8. Next research task
 
-Resolve the HMI registry provider/version that defines the Functionbar `Content_Panel_*_V4` and `Content_Global_Shadow_V4` keys, then identify the corresponding PanelBasic V4 keys and exact values. In parallel, extract exact PBW transform/default values for PanelBasic and SelectionBar. Once the source values are joined, port the three material families to WebGL (or a mathematically equivalent canvas/SVG stack) and add isolated debug modes for each mask channel.
+Resolve the actual LFS payloads and provider precedence for the V4 keys. The exact PBW token dependencies and currently missing registry objects are now documented in [ID8 Panel V4 color-token resolution](../resources/oem-id8-panel-v4-colorregistry-resolution.md). In parallel, extract exact PBW transform/default values for PanelBasic and SelectionBar. Once source RGBA values and graph defaults are joined, port the three material families to WebGL (or a mathematically equivalent canvas/SVG stack) and add isolated debug modes for each mask channel.
 
 
 ## 8. Geometry payload correction — 2026-12-05
