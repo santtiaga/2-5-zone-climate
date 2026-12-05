@@ -231,7 +231,7 @@ This is a confirmed shader-uniform-to-token-name join. The actual RGBA values fo
 
 ### 4.3 Geometry branches
 
-The mesh contains separate:
+The decoded mesh resources contain separate:
 - main panel body/layers;
 - left shadow ear;
 - second-level shadow;
@@ -239,7 +239,7 @@ The mesh contains separate:
 - top and bottom navigation triangles;
 - shadow layers.
 
-The left shadow-ear mesh has local extents X -311…0 and Z 0…542. These are mesh-space bounds, not display pixels. The main panel uses adjacent normalized quads; PBW SizeX/OffsetX and scene transforms determine final width.
+The left shadow-ear mesh has local extents X -311…0 and Z 0…542. These are mesh-space bounds, not display pixels. The main panel uses adjacent normalized quads; PBW SizeX/OffsetX and scene transforms determine final width. Exact position, UV, color and index payloads for all 21 panel meshes are now decoded; see [OEM ID8 panel mesh payloads and local transforms](../geometry/oem-id8-panel-mesh-geometry-and-transform-joins.md).
 
 ### 4.4 Functionbar / Controlbar state contract
 
@@ -304,3 +304,14 @@ Acceptance criteria:
 ## 8. Next research task
 
 Resolve the HMI registry provider/version that defines the Functionbar `Content_Panel_*_V4` and `Content_Global_Shadow_V4` keys, then identify the corresponding PanelBasic V4 keys and exact values. In parallel, extract exact PBW transform/default values for PanelBasic and SelectionBar. Once the source values are joined, port the three material families to WebGL (or a mathematically equivalent canvas/SVG stack) and add isolated debug modes for each mask channel.
+
+
+## 8. Geometry payload correction — 2026-12-05
+
+The earlier panel material notes relied on the .attributes manifests and had not yet decoded the packed meshes.res arrays. That gap is now closed for PanelBasic, SelectionBar and Functionbar: all 21 mesh objects have exact position, UV, color and UInt16 index arrays joined through the attribute-ID → main TOC hash → data-hash → payload-index chain. All index buffers validate against their vertex counts. Local scene-node transforms are also decoded; final world matrices and render-state ordering remain open.
+
+Functionbar panelsShape has four named UV slots, but a_TextureCoordinate and a_TextureCoordinate1 share the same 128-bit attribute ID and same payload (main TOC 13 / data index 11). Only three unique UV arrays back those four named slots; UV2 and UV3 are distinct. Preserve this alias rather than duplicating a second buffer. The shader's use of the named UV slots remains separate from the underlying buffer alias.
+
+The UInt16Array resource prefix is 53 bytes in this build because its metadata includes GFXIDENTIFIER_INVALID; ordinary float-vector arrays use a 32-byte prefix. The decoder now derives the prefix from the serialized total size and payload size rather than assuming a fixed 32 bytes.
+
+See the [mesh geometry and transform join report](../geometry/oem-id8-panel-mesh-geometry-and-transform-joins.md) for all 21 mesh mappings, local bounds, main TOC/data-index pairs and source hierarchy transforms.
