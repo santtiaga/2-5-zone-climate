@@ -29,13 +29,19 @@ jobs:
           set -euo pipefail
           git lfs install
           ROOT="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8"
-          INCLUDE="$ROOT/prototyping_blur/**,$ROOT/widget/StageBackground.pbw,$ROOT/widget/ImportStageBackground.pbw"
+          SWFK="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8"
+          INCLUDE="$ROOT/prototyping_blur/**,$ROOT/widget/StageBackground.pbw,$ROOT/widget/ImportStageBackground.pbw,$SWFK/widgetasset/deliveries/background/Stage/id8_Background_Stage/**,$SWFK/widgetasset/blur_superstack_background/**,$SWFK/widgetasset/blur_superstack_panel/**,$SWFK/widget/LT_State_Superstack.pbw,$SWFK/widget/BasicSuperStackWidget.pbw"
           git lfs fetch origin research/mgu22-research-consolidation --include="$INCLUDE" --exclude=""
           git lfs checkout
           mkdir -p export/resources
           cp -a "$ROOT/prototyping_blur" export/resources/
           mkdir -p export/resources/id8-widget
           cp -a "$ROOT/widget/StageBackground.pbw" "$ROOT/widget/ImportStageBackground.pbw" export/resources/id8-widget/
+          mkdir -p export/resources/production-stage
+          cp -a "$SWFK/widgetasset/deliveries/background/Stage/id8_Background_Stage" export/resources/production-stage/
+          cp -a "$SWFK/widgetasset/blur_superstack_background" "$SWFK/widgetasset/blur_superstack_panel" export/resources/production-stage/
+          mkdir -p export/resources/production-stage/widgets
+          cp -a "$SWFK/widget/LT_State_Superstack.pbw" "$SWFK/widget/BasicSuperStackWidget.pbw" export/resources/production-stage/widgets/
           {
             echo "branch=research/mgu22-research-consolidation"
             echo "commit=$GITHUB_SHA"
