@@ -110,8 +110,8 @@ The `id8_panel_toolbelt_8_2/fx_panel` material binds three 360×120 bitmaps:
 
 The shader composes several distinct layers:
 - a multi-stop background gradient controlled by `u_Color2`–`u_Color4`, `u_Rotate`, `u_BGGrad01` and `u_BGGrad02`;
-- a second rotated gradient controlled by `u_Color10)–`u_Color13` and the mask's red channel;
-- four glow contributions selected by RGB channels of the two auxiliary textures and colored by `u_Color5)–`u_Color8`;
+- a second rotated gradient controlled by `u_Color10`–`u_Color13` and the mask's red channel;
+- four glow contributions selected by RGB channels of the two auxiliary textures and colored by `u_Color5`–`u_Color8`;
 - a cutoff gradient using `u_CutoffPos`, `u_CutoffOffset` and `u_CutOffBias`;
 - moving line and background masks driven by `u_movement` and `u_movement_line`;
 - a generated edge shadow using `u_Color9` and `u_ShadowVis`;
