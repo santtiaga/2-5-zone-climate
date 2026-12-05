@@ -1,0 +1,70 @@
+{
+  "source": "swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/background/Stage/id8_Background_Stage/bitmaps.res",
+  "sidecar": "bitmaps.res.ids",
+  "version": "[RamsesVersion:27.0.140]",
+  "resource_type": 57,
+  "main_toc_count": 3,
+  "decoder": "tools/decode_ramses_27_bitmaps.py",
+  "entries": [
+    {
+      "toc_index": 0,
+      "data_index": 0,
+      "name": "tex_floorspot1_bitmap",
+      "width": 1439,
+      "height": 360,
+      "format_code": 5,
+      "swizzle": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "resource_kind": 3,
+      "raw_size": 2072160,
+      "compressed_size": 143673,
+      "mip_count": 1,
+      "decoded_mode": "RGBA",
+      "decoded_sha256": "e4c8aad2c97453739ed47806b438ec29342ef388602c41dd6988f4e5f1e30f3a"
+    },
+    {
+      "toc_index": 1,
+      "data_index": 1,
+      "name": "tex_floorspot2_bitmap",
+      "width": 1440,
+      "height": 480,
+      "format_code": 5,
+      "swizzle": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "resource_kind": 3,
+      "raw_size": 2764800,
+      "compressed_size": 72787,
+      "mip_count": 1,
+      "decoded_mode": "RGBA",
+      "decoded_sha256": "4e7c62e452271e69c0efb56f218bd31f06ae92186b8b05b9270093baac64658c"
+    },
+    {
+      "toc_index": 2,
+      "data_index": 2,
+      "name": "tex_floorspot_bitmap",
+      "width": 1438,
+      "height": 360,
+      "format_code": 5,
+      "swizzle": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "resource_kind": 3,
+      "raw_size": 2070720,
+      "compressed_size": 120721,
+      "mip_count": 1,
+      "decoded_mode": "RGBA",
+      "decoded_sha256": "e291ce65e0f789e5dc3b4360b41af8d0cd6bd5d1c1c383c3ca5a618d1d25007b"
+    }
+  ]
+}
