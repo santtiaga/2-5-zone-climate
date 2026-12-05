@@ -153,7 +153,7 @@ The `.attributes` JSON files identify each mesh path, attribute type and element
 | `trianglebotShape.ctm` | Color 7; Position 7; UV0 7; indices 3 |
 | `edgesShape.ctm` | Color 16; Position 16; UV0 16; UV1 16; indices 8 |
 
-A significant structural finding is Functionbar's main mesh: four independent UV sets and two color attributes are present on the same eight-vertex mesh. The shader uses these channels as independent mask/selection inputs. Replacing this with one ordinary CSS gradient or one texture layer would discard source behavior.
+A significant structural finding is Functionbar's main mesh: four named UV slots and two color attributes are present on the same eight-vertex mesh. The decoded .attributes IDs show that UV0 and UV1 share the same 128-bit ID and the same payload (main TOC 13 / data index 11); UV2 and UV3 are distinct. There are therefore four named UV slots but only three unique UV arrays. The shader still addresses the named slots; do not model them as four independent source buffers. Replacing this with one ordinary CSS gradient or one texture layer would discard source behavior.
 
 ## 4. Scene graph → mesh → effect → texture bindings
 
@@ -235,7 +235,7 @@ The mesh's UV2 selects which mask result is used; UV3 selects the secondary-pane
 
 ### Not yet proven
 
-- Actual numeric vertex positions, UV coordinates, index arrays and transforms. The attribute manifest gives counts and types only; the packed mesh payload in `meshes.res` still needs its RAMSES/CTM decoding.
+- Final world matrices after parent/child composition, exact draw order and blend/depth/cull state. Actual local vertex positions, UV coordinates, color arrays and index buffers have now been decoded for all 21 meshes; see [OEM ID8 panel mesh payloads and local transforms](../geometry/oem-id8-panel-mesh-geometry-and-transform-joins.md).
 - Exact pixel content of all bitmap resources. The `.res.ids` tables map IDs to names but are not bitmap decodes.
 - Runtime RGBA values emitted by the V4 color registry and graph faders.
 - Every Functionbar sampler alias and the full PBX binding-index join.
@@ -243,9 +243,25 @@ The mesh's UV2 selects which mask result is used; UV3 selects the secondary-pane
 
 ## 7. Next decoding steps
 
-1. Decode the RAMSES 27.0.140 `meshes.res` container and extract each referenced CTM attribute array, preserving float formats, indices and original coordinate units.
+1. Evaluate the decoded PBX parent/child transform hierarchy into validated world matrices, preserving the source Euler convention and original coordinate units.
 2. Decode `bitmaps.res` payloads and validate dimensions, channel order, color space and mask semantics against the GLSL.
 3. Finish the PBX resource-binding index join for Functionbar and the two corner-effect instances.
 4. Decode the nested PBW graph node schemas sufficiently to export every connection as a directed edge, including fader, multiply, visibility and opacity branches.
 5. Join V4 color-token names to the actual color-registry provider; do not infer RGB values from labels such as `PRIMARY_GREY` or `Black_V4`.
 
+
+
+## 8. Mesh payload and local-transform decoding — 2026-12-05
+
+The packed RAMSES 27.0.140 meshes.res payload has now been decoded for all three target panel deliveries. The exact attribute-ID → main TOC hash → metadata data-hash → payload-index join is documented in [OEM ID8 panel mesh payloads and local transforms](../geometry/oem-id8-panel-mesh-geometry-and-transform-joins.md).
+
+Validation summary:
+- PanelBasic: 7 meshes, 29 attribute rows, 25 unique attribute IDs.
+- SelectionBar: 7 meshes, 28 attribute rows, 15 unique attribute IDs.
+- Functionbar: 7 meshes, 32 attribute rows, 24 unique attribute IDs.
+- Total: 21 meshes, 89 attribute rows, 64 unique attribute payloads.
+- Every Vector2fArray, Vector3fArray and Vector4fArray decoded to its declared byte count. Every UInt16 index buffer decoded and its maximum index is within the associated vertex count.
+
+The index-array resource prefix is 53 bytes, not 32 bytes. The additional 21 bytes are the serialized GFXIDENTIFIER_INVALID field. Prefix length is now calculated from total_size minus the compressed or raw payload size, rather than hardcoded.
+
+The scene.pbx scale/rotation/translation vectors are also decoded for the mesh hierarchy. Parent/child local transforms are recorded; final world matrices, draw order, blend/depth/cull state and runtime uniform values still require validation. These geometry findings do not establish pixel parity.
