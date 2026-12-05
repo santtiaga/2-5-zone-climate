@@ -207,3 +207,29 @@ The PBX top-level resource container for this asset contains three materials, th
 ### Consequence for target-size recovery
 
 The exact production offscreen dimensions cannot be calculated from the currently exported StageBackground/blur asset files. A valid next source must be outside this local asset bundle: the runtime allocator or its global parameter/viewport inputs, a broader package containing the offscreen bitmap declarations, or an ELF call site that resolves these names into RenderBuffer allocation dimensions. Until one of those joins is established, no production scale factor should be reported.
+
+
+## 11. Cross-check against the display_3to1 base scene: prototype blur is a separate composition
+
+A wider filesystem lookup located the ID8 display_3to1 widget-asset tree at:
+
+`MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/`
+
+Its ordinary `scene_base` composition (PBW extracted in the earlier consolidated runtime export) explicitly declares two independent asset children:
+
+- `blur_bitmap` → asset ID `blur_buffer_4pass`;
+- `blur_window` → asset ID `blur_window`.
+
+That is a direct parent-scene join for the four-pass prototype graph documented in Section 5. It is not the production Superstack StageBlur asset `blur_superstack_background`. The latter is a separate asset referenced by `LT_State_Superstack.pbw` and has its own seven-pass PBX graph described in Sections 8–10.
+
+The same display_3to1 asset directory also contains `scene_base_superstack`, but its `widget.pbw` and `scene.pbx` entries in the checked-in filesystem are Git LFS pointers, not hydrated protobuf payloads in the current GitHub contents response. The PBW pointer identifies object SHA-256 `79dd3c0cc6e55d68a405d83f28ae7b7621fcda03733565b1195d17e4986a6408` (pointer file size 85 bytes). I therefore do not infer render-target sizes or additional pass settings from those pointer files.
+
+### What this cross-check resolves
+
+- The four-pass `blur_buffer_4pass` graph is demonstrably wired into the regular `display_3to1/scene_base` composition.
+- The seven-pass `blur_superstack_background` graph remains the separate Superstack StageBlur implementation.
+- Prototype 0.5/0.25 bitmap scale coefficients cannot be transferred to the production Superstack graph based on shared terminology or proximity in the filesystem.
+
+### What remains unresolved
+
+This filesystem join still does not expose the production Superstack offscreen allocation dimensions. The next valid evidence must come from hydrated `scene_base_superstack` LFS objects (if available from the source export), the Superstack runtime/global parameter chain, or the renderer allocation path. The current report keeps those routes separate rather than treating the prototype scene as a substitute.
