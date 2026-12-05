@@ -297,3 +297,19 @@ This does **not** establish that the production Superstack blur targets use this
 - Still unresolved: the concrete caller/registration that allocates the two production Superstack targets and the values supplied for their dimensions.
 
 A repository-wide search for the exact Superstack target names found only the already-decoded production blur PBX files in the hydrated local exports. The `display_3to1/scene_base_superstack` directory in the checked-in filesystem still contains only Git LFS pointer blobs (PBW blob SHA `3ad32d5ce03d0f3675cc7d0e026c16ef082b0d8a`, PBX blob SHA `aece9ce4a0392b021536e0940a8a48733b366004`), not usable scene payloads. Those pointers do not reveal dimensions or allocation metadata.
+
+
+## 15. Livecar external-scene example: offscreen dimensions can be supplied by runtime metadata
+
+A concrete consumer of the ExternalSceneWrapper/external-content mechanism is the `assetDB/EEW/myvehicle/livecar_parking/widget.pbw` asset in the existing runtime PBW export. Its generated `eWidgetType_Generate` graph contains an `ExtractExternalContentData` function backed by `hmi_getExternalContentData`. The function outputs `ExternalContentId`, `ExternalSceneId`, `OffsceenBufferId`, `OffsceenBufferWidth`, and `OffsceenBufferHeight` (spelling as serialized in this PBW).
+
+The same widget keeps two separate width paths:
+
+- `OffscreenBufferWidth_External` is a type-35 logic node with two serialized inputs (literal values 2 and 1); it is passed to the `convertFOV` function together with `custom_FovH`.
+- `OffscreenBufferWidth_Vehicle` references `VehicleScene_Resolution_Width`, itself derived from the vehicle-scene/display-cluster content path.
+
+This confirms a real MGU22 use of external-content metadata carrying offscreen buffer dimensions, distinct from the vehicle scene resolution. It does **not** by itself resolve the exact width formula (type-35 operator semantics have not been independently proven here), and it does not connect these values to `blur_superstack_background` or the two Superstack ping-pong targets.
+
+### Why this matters to the remaining Superstack investigation
+
+The renderer dimensions may originate upstream in a content/scene registration interface rather than in the PBX pass records. The next search should therefore include external-content registration and metadata producers, while preserving the distinction between that vehicle-rendering example and the Superstack blur graph. No numerical Superstack dimensions are inferred from the livecar example.
