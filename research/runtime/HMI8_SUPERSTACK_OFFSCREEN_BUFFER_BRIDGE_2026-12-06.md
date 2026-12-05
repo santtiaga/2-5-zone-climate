@@ -62,17 +62,21 @@ Established:
 3. Initialization forwards those values through an indirect plugin-scope interface call.
 4. RAMSES RendererLocal has a separate concrete API that accepts type, width and height and initializes an Offscreen resource.
 
-Not established:
+Not established by this external-scene manager path:
 - the identity and implementation of the virtual method called at `Hmi8 + 0x58d957c`;
-- the call-site/resource that supplies dimensions to `setupOffscreenBuffer`;
-- whether either Superstack buffer is created through this exact manager path;
-- numeric width/height, format, pixel ratio or scale for `superstack_offscreen_horizontal` and `superstack_offscreen_vertical`.
+- whether that manager is used by any of the named Superstack PBX targets.
 
-## Next non-duplicative investigation
+The second point is now resolved for the two named PBX targets: their allocation path is the scenegraph render-buffer path described below, not the `CHmiExternalSceneOffscreenBufferManager` / `RendererLocal::createOffscreenBuffer` API. The latter remains a separate external-scene/offscreen API and should not be used as evidence for these PBX resources.
 
-1. Resolve the Hmi plugin-scope object returned at `Hmi8 + 0x58d9520`, including its vtable slot `+0x20` and the concrete implementation called at `0x58d957c`.
-2. Find callers of the two `setupOffscreenBuffer` overloads by resolving the Hmi8 manager vtable/interface registration and external plugin call sites, not by repeating the already completed direct-call grep.
-3. Join the caller's width/height arguments to the Superstack PBW/PBX identifiers and the two named buffers.
-4. Only then record numeric dimensions and scaling.
+## Resolution: actual Superstack PBX allocation path
+
+The production `scene_base_superstack/scene.pbx` is consumed through:
+
+1. `GalLoader::readRenderBuffer` (Hmi8 `0x51a50c0`) parses each `TBitmap`, reads semantic width/height selectors and its scale, obtains screen dimensions from `ISystemPropertyService`, multiplies by scale, and sets the `GalRenderBuffer` dimensions.
+2. `GalLoader::readRenderTarget` (Hmi8 `0x51a6b20`) performs the corresponding calculation for the `TRenderTarget` object.
+3. `RamsesRenderBuffer::create` (Hmi8 `0x5262010`) reads those dimensions and passes them to `ramses::Scene::createRenderBuffer` (`0x5262250`).
+4. `RamsesRenderTarget::create` (Hmi8 `0x5263168`) attaches the Ramses render buffers and calls `ramses::Scene::createRenderTarget`.
+
+The PBX field mappings and profile-specific pixel results are documented in [`SUPERSTACK_OFFSCREEN_PIXEL_DIMENSIONS_2026-12-06.md`](SUPERSTACK_OFFSCREEN_PIXEL_DIMENSIONS_2026-12-06.md). That report establishes 0.25 scale for both Superstack targets and the profile-dependent absolute dimensions (720×240 for the embedded 14.9-inch wide-display coding snapshot; 480×160 for the 12.3-inch 1920×720 profile whose logical render height is 640).
 
 No numeric Superstack buffer dimensions are inferred in this report.
