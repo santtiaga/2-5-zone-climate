@@ -10,12 +10,12 @@
 
 | Delivery | Meshes | Attribute rows | Unique attribute IDs | Main mesh TOC entries | Decoded arrays |
 |---|---:|---:|---:|---:|---:|
-| id8_panel_basic | 7 | 29 | 25 | 32 | 32 |
-| id8_panel_selectionbar | 7 | 28 | 15 | 22 | 22 |
-| id8_panel_functionbar | 7 | 32 | 24 | 31 | 31 |
-| **Total** | **21** | **89** | **64** | **85** | **85** |
+| id8_panel_basic | 7 | 29 | 25 | 32 | 25 |
+| id8_panel_selectionbar | 7 | 28 | 15 | 22 | 15 |
+| id8_panel_functionbar | 7 | 32 | 24 | 31 | 24 |
+| **Total** | **21** | **89** | **64** | **85** | **64** |
 
-Every attribute row resolves to a main mesh TOC hash and then to a data-hash entry in the payload index. Every array decodes with a byte count consistent with its declared type/count. For every mesh, the maximum decoded UInt16 index is less than the vertex count.
+Every attribute row resolves to a main mesh TOC hash and then to a data-hash entry in the payload index. All 64 unique attribute payloads decode with a byte count consistent with their declared type/count. The TOC/data-index counts also include resource records not referenced by the .attributes manifest; they are not counted as decoded attribute arrays here. For every mesh, the maximum decoded UInt16 index is less than the vertex count.
 
 The mesh coordinates are overwhelmingly planar: the local Y component is zero or only floating-point noise around zero. These are 2.5D surfaces, not volumetric models.
 
