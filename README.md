@@ -97,7 +97,7 @@ The Round slider lab includes a division shader inspector exposing `NumSegments`
 
 ## OEM MGU22 / ID8 research
 
-The canonical source-derived HMI research, evidence reports, decoders and extraction logs are maintained in the shared [research index](research/README.md) on branch research/mgu22-research-consolidation.
+The canonical source-derived HMI research, evidence reports, decoders, extracted assets and firmware filesystem are maintained together on the single research branch **research/mgu22-research-consolidation**. Start with the [research index](research/README.md), the [branch consolidation record](research/BRANCH_CONSOLIDATION.md), and the [MGU22 filesystem inventory](MGU22_filesystem/README.md). The extracted filesystem is stored under **MGU22_filesystem/extracted/** using Git LFS.
 
 Current StageBackground and blur investigation:
 - [StageBackground runtime values, PBA state evidence and offscreen blur findings](research/materials/oem-id8-stage-runtime-and-blur-export-followup-2026-12-05.md)
@@ -105,7 +105,8 @@ Current StageBackground and blur investigation:
 - [Temporary Git LFS source export workflow](.github/workflows/export-mgu22-prototyping-blur.yml)
 
 Research workflow policy:
-- Commit every material finding, correction, decoder and investigation summary to research/mgu22-research-consolidation.
-- Use commit messages that state what was changed, what was learned and the next unresolved task.
+- Commit every material finding, correction, decoder, extracted asset and investigation summary to **research/mgu22-research-consolidation**; do not create another topic-specific research branch.
+- Keep commit messages explicit about what changed, what was learned and the next unresolved task.
+- Preserve the existing **MGU22_filesystem/** LFS tree in this branch; do not re-upload or relocate it.
 - Keep main, the working Native Shell branch and the preserved functional app separate from source-research commits.
 - Keep serialized defaults, resolved runtime values, strong interpretations and unresolved hypotheses explicitly distinguished.
