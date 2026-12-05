@@ -20,6 +20,8 @@ The merge preserved the latest app files from the consolidation branch, copied t
 
 ## Research reports
 
+- [Research audit, deduplication and next steps (2026-12-05)](RESEARCH_AUDIT_AND_NEXT_STEPS_2026-12-05.md) — exact duplicate cleanup, workflow status and prioritized source investigation.
+
 ### Widgets
 - [ID8 tile, ambient-colour and spatial-light widget reconstruction (2026-12-02)](widgets/id8-ambient-color-tile-and-spatial-control-contracts-2026-12-02.md) — PBW contracts for ColorCard, AmbientLight preview, 3DTB, MyModes, Tile_Slider, Spotlight, InteriorLight and Flexlight.
 
