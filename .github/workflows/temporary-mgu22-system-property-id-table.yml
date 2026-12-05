@@ -21,6 +21,12 @@ jobs:
           lfs: false
           fetch-depth: 1
 
+      - name: Install ELF tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm binutils
+
       - name: Hydrate Hmi8 and decode system property switch table
         shell: bash
         run: |
@@ -31,6 +37,10 @@ jobs:
           OUT="recovery/system-property-id-table"
           mkdir -p "$OUT"
           sha256sum "$FILE" > "$OUT/Hmi8.sha256"
+          readelf -SW "$FILE" > "$OUT/sections.txt"
+          llvm-objdump -d --start-address=0x5c326c0 --stop-address=0x5c32fc4 "$FILE" > "$OUT/getSystemPropertyName.disasm.txt"
+          llvm-objdump -s --start-address=0xd4aa500 --stop-address=0xd4aab20 "$FILE" > "$OUT/property-name-rodata.dump.txt"
+          strings -a -t x "$FILE" | python3 -c 'import sys; [(lambda p,l: print(l,end=""))(int((p:=line.split(maxsplit=1))[0],16),line) for line in sys.stdin if p and 0xd4aa500 <= int(p[0],16) < 0xd4aab20]' > "$OUT/property-strings.txt"
           python3 - "$FILE" "$OUT/system-property-id-map.json" "$OUT/table-bytes.txt" <<'PY'
           import json,struct,sys
           from pathlib import Path
@@ -48,7 +58,6 @@ jobs:
           Path(sys.argv[2]).write_text(json.dumps({"table_va":hex(table_va),"entry_count":count,"base_va":hex(base),"entries":entries,"screen_viewport_matches":[x for x in entries if x["is_screen_viewport"]]},indent=2)+"\n")
           Path(sys.argv[3]).write_text(raw.hex()+"\n")
           PY
-          llvm-objdump -s --start-address=0xd4aa5d8 --stop-address=0xd4aab20 "$FILE" > "$OUT/viewport-property-rodata.dump.txt"
           {
             echo "Decoded the getSystemPropertyName(unsigned int) jump table."
             echo "The function normalizes IDs by subtracting 0x10002 before indexing the table."
