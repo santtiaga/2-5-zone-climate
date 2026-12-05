@@ -83,7 +83,7 @@ jobs:
             nm -D --defined-only "$f" > "recovery/${n}.dynamic-defined.txt" 2>&1 || true
           done
           tar -czf recovery/mgu22-ramses-elf-samples.tar.gz -C recovery elf
-          sha256sum recovery/* > recovery/ARTIFACT-SHA256SUMS.txt
+          find recovery -type f ! -name ARTIFACT-SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > recovery/ARTIFACT-SHA256SUMS.txt
 
       - name: Upload focused ELF analysis and original binaries
         uses: actions/upload-artifact@v4
