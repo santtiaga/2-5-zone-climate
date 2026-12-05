@@ -92,3 +92,7 @@ Never turn token names into guessed colors, source units into CSS pixels, a scen
 - Preserve exact source revisions, asset paths, resource IDs, units and confidence boundaries.
 - Add newly decoded assets to the inventory with their role and evidence status.
 - Check all relative Markdown links after moving reports. Do not claim pixel parity or runtime validation without a recorded reference capture and reproducible comparison.
+
+- [PBW uniform-source joins and graph nodes](materials/oem-id8-panel-pbw-uniform-source-joins.md)
+- [Panel runtime parent bindings and PanelType asset map](materials/oem-id8-panel-runtime-parent-bindings.md)
+- [Parent/import PBW binding decoder](tools/decode_panel_parent_bindings.py)
