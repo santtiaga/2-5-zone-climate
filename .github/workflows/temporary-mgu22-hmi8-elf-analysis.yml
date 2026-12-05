@@ -3,7 +3,7 @@ name: Temporary MGU22 Hmi8 ELF analysis
 on:
   push:
     branches:
-      - research/mgu22-resource-id-joins
+      - research/mgu22-research-consolidation
     paths:
       - .github/workflows/temporary-mgu22-hmi8-elf-analysis.yml
   workflow_dispatch:
