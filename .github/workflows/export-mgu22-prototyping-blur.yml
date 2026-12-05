@@ -1,0 +1,120 @@
+name: Export MGU22 prototyping_blur and Stage runtime sources
+
+on:
+  push:
+    branches:
+      - research/prototyping-blur-runtime-export
+    paths:
+      - .github/workflows/export-mgu22-prototyping-blur.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout research branch with LFS pointers
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+          fetch-depth: 1
+
+      - name: Pull all Git LFS objects
+        run: |
+          git lfs install
+          git lfs pull
+          git lfs checkout
+
+      - name: Collect OEM source packages and runtime definitions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p export/prototyping_blur export/runtime/pba export/runtime/pbw export/runtime/registries export/runtime/stage_resources export/metadata
+
+          printf 'path\tsize_bytes\tsha256\n' > export/metadata/files.tsv
+
+          record_file() {
+            local src="$1"
+            local dst="$2"
+            mkdir -p "$(dirname "$dst")"
+            cp -a "$src" "$dst"
+            local size hash rel
+            size=$(stat -c '%s' "$dst")
+            hash=$(sha256sum "$dst" | awk '{print $1}')
+            rel="${dst#export/}"
+            printf '%s\t%s\t%s\n' "$rel" "$size" "$hash" >> export/metadata/files.tsv
+          }
+
+          # Preserve every prototyping_blur directory in full, including its
+          # scene/effect/mesh/bitmap resources and package-local metadata.
+          while IFS= read -r -d '' dir; do
+            rel="${dir#./}"
+            mkdir -p "export/prototyping_blur/$(dirname "$rel")"
+            cp -a "$dir" "export/prototyping_blur/$rel"
+          done < <(find . -type d -iname '*prototyping_blur*' -print0)
+
+          # PBA/PBW files provide real applet instances and shared parent-widget
+          # parameter defaults/logic. Keep source paths intact in the artifact.
+          while IFS= read -r -d '' f; do
+            rel="${f#./}"
+            case "$f" in
+              *.pba|*.PBA) record_file "$f" "export/runtime/pba/$rel" ;;
+              *.pbw|*.PBW) record_file "$f" "export/runtime/pbw/$rel" ;;
+            esac
+          done < <(find . -type f \( -iname '*.pba' -o -iname '*.pbw' \) -print0)
+
+          # Registries and configuration sources can hold the resolved
+          # constants, color IDs, StageType defaults and runtime routing.
+          while IFS= read -r -d '' f; do
+            rel="${f#./}"
+            record_file "$f" "export/runtime/registries/$rel"
+          done < <(find . -type f \( \
+            -iname '*constregistry*' -o -iname '*const_registry*' -o \
+            -iname '*colorregistry*' -o -iname '*color_registry*' -o \
+            -iname '*registry*.ptc' -o -iname '*registry*.res' -o \
+            -iname '*stage*.conf' -o -iname '*stage*.ini' -o \
+            -iname '*stage*.json' -o -iname '*stage*.xml' -o \
+            -iname '*stage*.pbx' -o -iname '*stage*.pbw' \
+            \) -print0)
+
+          # Include named Stage render resources wherever they occur, not just
+          # below the prototyping_blur package.
+          while IFS= read -r -d '' f; do
+            rel="${f#./}"
+            record_file "$f" "export/runtime/stage_resources/$rel"
+          done < <(find . -type f \( \
+            -iname 'scene.pbx' -o -iname 'effects.res' -o \
+            -iname 'meshes.res' -o -iname 'bitmaps.res' \
+            \) -print0)
+
+          git lfs ls-files > export/metadata/git-lfs-files.txt || true
+          find . -type f -size +100k -printf '%p\t%s bytes\n' | sort > export/metadata/large-files-in-checkout.txt
+          {
+            echo "commit=$(git rev-parse HEAD)"
+            echo "branch=$(git branch --show-current)"
+            echo "lfs_status:"
+            git lfs status
+            echo "prototyping_blur_directories:"
+            find . -type d -iname '*prototyping_blur*' -print
+            echo "collected_counts:"
+            find export/runtime/pba -type f | wc -l | xargs echo "PBA:"
+            find export/runtime/pbw -type f | wc -l | xargs echo "PBW:"
+            find export/runtime/registries -type f | wc -l | xargs echo "registry/config:"
+            find export/runtime/stage_resources -type f | wc -l | xargs echo "stage resource:"
+          } > export/metadata/export-report.txt
+
+          tar -czf mgu22-prototyping-blur-runtime-export.tar.gz -C export .
+          sha256sum mgu22-prototyping-blur-runtime-export.tar.gz > mgu22-prototyping-blur-runtime-export.tar.gz.sha256
+
+      - name: Upload source export
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-prototyping-blur-runtime-export
+          path: |
+            mgu22-prototyping-blur-runtime-export.tar.gz
+            mgu22-prototyping-blur-runtime-export.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 7
