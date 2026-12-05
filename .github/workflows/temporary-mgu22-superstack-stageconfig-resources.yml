@@ -1,0 +1,72 @@
+name: Temporary MGU22 SuperStack StageConfig resource join
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-superstack-stageconfig-resources.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-stageconfig-resources:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Hydrate only StageConfig scene and widget descriptors
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          ROOT="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/high/3D/Assets/SuperStackStageConfig"
+          INCLUDE=""
+          for DIR in id8_superstack_stage_config_artwork id8_superstack_stage_config_live_car id8_superstack_stage_config_maps_navigation_projected_modes_map id8_superstack_stage_config_media_radio id8_superstack_stage_config_weather; do
+            for NAME in scene.pbx widget.pbw bitmaps.res.ids; do
+              P="$ROOT/$DIR/$NAME"
+              if [ -z "$INCLUDE" ]; then INCLUDE="$P"; else INCLUDE="$INCLUDE,$P"; fi
+            done
+          done
+          git lfs pull --include="$INCLUDE" --exclude=''
+          OUT="recovery/superstack-stageconfig-resources"
+          mkdir -p "$OUT"
+          for DIR in id8_superstack_stage_config_artwork id8_superstack_stage_config_live_car id8_superstack_stage_config_maps_navigation_projected_modes_map id8_superstack_stage_config_media_radio id8_superstack_stage_config_weather; do
+            SRC="$ROOT/$DIR"
+            DST="$OUT/$DIR"
+            mkdir -p "$DST"
+            for NAME in scene.pbx widget.pbw bitmaps.res.ids; do
+              FILE="$SRC/$NAME"
+              if [ -f "$FILE" ]; then
+                test -s "$FILE"
+                sha256sum "$FILE" > "$DST/$NAME.sha256"
+                stat -c '%n %s bytes' "$FILE" > "$DST/$NAME.size.txt"
+                file "$FILE" > "$DST/$NAME.file.txt"
+                strings -a "$FILE" > "$DST/$NAME.strings.txt"
+                xxd -g 1 "$FILE" > "$DST/$NAME.hex.txt"
+              fi
+            done
+            python3 tools/inspect_mgu_panel_scene_pbx.py "$SRC/scene.pbx" --output "$DST/scene-pbx-index.json" || true
+            python3 tools/inspect_mgu_pbw_import_graph.py "$SRC/widget.pbw" --json "$DST/widget-import-index.json" || true
+            python3 tools/inspect_mgu_pbw_logic_graph.py "$SRC/widget.pbw" --json "$DST/widget-logic-index.json" --summary > "$DST/widget-logic-summary.txt" 2>&1 || true
+          done
+          grep -RniE 'superstack_offscreen|offscreen_bitmap|default_offscreen|scene_base_superstack|Offscreen|RenderTarget|Bitmap|width|height|scale|resolution' "$OUT" > "$OUT/resource-join-hits.txt" || true
+          {
+            echo "Scope: five SuperStackStageConfig directories only."
+            echo "Hydrated scene.pbx, widget.pbw, and bitmaps.res.ids only."
+            echo "No renderer ELF, Hmi8 executable, StageBackground blur resources, or scene_base_superstack resources were reprocessed."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload StageConfig resource join
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-superstack-stageconfig-resources
+          path: recovery/superstack-stageconfig-resources/
+          if-no-files-found: error
+          retention-days: 7
