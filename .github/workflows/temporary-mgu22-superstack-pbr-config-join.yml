@@ -1,0 +1,88 @@
+name: Temporary MGU22 SuperStack PBR configuration join
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-superstack-pbr-config-join.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-pbr-configs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Hydrate common and 1920x720 BMW ID8 PBR configs only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          ROOT="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro"
+          COMMON="$ROOT/config.bmw_id8.pbr"
+          DISPLAY="$ROOT/config.bmw_id8_display12_3_1920x720_Rueko.pbr"
+          git lfs pull --include="$COMMON,$DISPLAY" --exclude=''
+          OUT="recovery/superstack-pbr-config-join"
+          mkdir -p "$OUT"
+          for FILE in "$COMMON" "$DISPLAY"; do
+            test -s "$FILE"
+            BASE="$(basename "$FILE")"
+            sha256sum "$FILE" > "$OUT/$BASE.sha256"
+            stat -c '%n %s bytes' "$FILE" > "$OUT/$BASE.size.txt"
+            file "$FILE" > "$OUT/$BASE.file.txt"
+            strings -a -n 4 "$FILE" > "$OUT/$BASE.strings.txt"
+            strings -el -n 4 "$FILE" > "$OUT/$BASE.utf16le-strings.txt" || true
+            xxd -g 1 "$FILE" | head -n 200 > "$OUT/$BASE.header.hex.txt"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, json
+          keys = [
+            b"SuperStack_Widget_Width", b"SuperStack_Widget_Height",
+            b"SuperStack_Stage_ContentArea_Width", b"SuperStack_Stage_ContentArea_Height",
+            b"SuperStack_Stage_ContentOffset_PositionZ", b"Superstack_ConfigList_Width",
+            b"MainScene_Width", b"MainScene_Height",
+            b"SYSTEM_GRAPHIC_SCREEN_WIDTH", b"SYSTEM_GRAPHIC_SCREEN_HEIGHT",
+            b"SYSTEM_GRAPHIC_SCREEN_VIEWPORT", b"SYSTEM_GRAPHIC_VEHICLEBUFFER_WIDTH",
+            b"SYSTEM_GRAPHIC_VEHICLEBUFFER_HEIGHT", b"COD_HW_INFO_DISPLAY_RES_WIDTH",
+            b"COD_HW_INFO_DISPLAY_RES_HEIGHT", b"scene_base_superstack",
+            b"superstack_offscreen_horizontal", b"superstack_offscreen_vertical",
+            b"default_offscreen", b"RenderPipelineStage"
+          ]
+          root=Path("recovery/superstack-pbr-config-join")
+          out={}
+          for p in root.glob("*.pbr"):
+              b=p.read_bytes()
+              hits=[]
+              for k in keys:
+                  start=0
+                  while True:
+                      i=b.find(k,start)
+                      if i<0: break
+                      hits.append({"key":k.decode(),"offset":i,"context_hex":b[max(0,i-48):min(len(b),i+len(k)+96)].hex()})
+                      start=i+1
+              out[p.name]={"size":len(b),"hits":hits}
+          (root/"exact-byte-hits.json").write_text(json.dumps(out,indent=2)+"\n")
+          PY
+          grep -RniE 'SuperStack_Widget_Width|SuperStack_Widget_Height|SuperStack_Stage_ContentArea|Superstack_ConfigList_Width|MainScene_Width|MainScene_Height|SYSTEM_GRAPHIC_SCREEN|SYSTEM_GRAPHIC_VEHICLEBUFFER|COD_HW_INFO_DISPLAY_RES|scene_base_superstack|superstack_offscreen|default_offscreen|RenderPipelineStage' "$OUT" > "$OUT/string-hits.txt" || true
+          {
+            echo "Only the common BMW ID8 config and the 12.3-inch 1920x720 profile were hydrated."
+            echo "The 2880x960 BlurPrototype profile was intentionally excluded and is not used to infer dimensions."
+            echo "No renderer ELF, PBW/PBX scene assets, or prototype blur resources were reprocessed."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload focused PBR configuration join
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-superstack-pbr-config-join
+          path: recovery/superstack-pbr-config-join/
+          if-no-files-found: error
+          retention-days: 7
