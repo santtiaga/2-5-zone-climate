@@ -13,7 +13,7 @@
 - Recovered the global ImportStageBackground proxy bindings and the four StageType selector outputs.
 - Recovered serialized Stage delivery PBW defaults, PBX uniform defaults, five V4 color-token aliases, uniform-source graph bindings and seven custom-curve endpoint pairs.
 - Joined actual common HMI parent PBWs to all four StageType outputs: Startmenu → home; Player/Fullscreen/SeatSettings/Speller → player; GPS permission notification → list; Charging settings preview → dimmed.
-- Inspected actual LiveCar, MyModes and HMI SuperStack PBA instances. They select SuperStack child widgets and content states; they do not themselves expose a literal eParam_StageType binding in the inspected PBA payloads.
+- Joined representative real PBA applets to common StageType parent PBWs: Startmenu applets → home; charging → player and dimmed preview; navigation wait screen → list; seat and speller applets → player. Also inspected LiveCar, MyModes and HMI SuperStack PBA instances and their SuperStack child widgets.
 - Confirmed the production SuperStack blur PBW has Pass2 and Pass3 enabled by serialized defaults, and identified the horizontal/vertical offscreen target names.
 - Confirmed the current branch-only export workflow could hydrate LFS successfully but its artifact was empty: zero PBA/PBW/Stage package files and zero LFS objects on that branch.
 
@@ -28,11 +28,11 @@
 
 1. Complete the all-remote-refs LFS inventory and determine which branch, if any, contains the source filesystem or prototyping_blur LFS objects.
 2. Hydrate only the required source refs/objects if the all-ref scan identifies them, then package the full prototyping_blur tree and parent HMI/PBA/PBW/config sources.
-3. Join the inspected PBA applets to their common parent PBW state containers and transition timing; the four StageType → parent-PBW assignments are already source-confirmed.
+3. Extend the PBA → parent-PBW join beyond representative applets and recover runtime transition timing/visibility conditions; all four StageType outputs already have confirmed real-app examples.
 4. Resolve ConstRegistry/ColorRegistry payloads and provider precedence for the B1–B6 V4 tokens.
 5. Find the offscreen allocation source and establish exact target width, height, pixel format, filtering and scale for each blur pass.
 6. Implement and compare the WebGL path only after the numeric graph and render-target allocation are source-verified.
 
 ## Evidence boundary
 
-The Stage selector-to-HMI-parent mapping and serialized defaults are source-confirmed. Final live uniform values, registry colors, prototyping_blur LFS payloads and offscreen allocation metadata remain unresolved. No WebGL runtime values or framebuffer dimensions have been guessed or committed to Native Shell.
+The Stage selector-to-HMI-parent mapping and serialized defaults are source-confirmed. Final live uniform values, registry colors, prototyping_blur LFS payloads, PBA transition timing and offscreen allocation metadata remain unresolved. No WebGL runtime values or framebuffer dimensions have been guessed or committed to Native Shell.
