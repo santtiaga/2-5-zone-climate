@@ -173,6 +173,19 @@ Execution record:
 - First shared-branch run `47540093720` successfully completed checkout and Git LFS hydration, then failed in the collection step because the new export directory was discovered by its own `find` query and copied into itself.
 - The collector now excludes `./export/*` as well as `.git`. The corrected run still needs a successful artifact confirmation; no artifact is claimed from the failed run.
 
+## 5.1 Export run result and repository-source inventory correction
+
+The corrected shared-branch workflow completed successfully in run `47540177190` and uploaded artifact `15940504424` (4,494 bytes). Inspection of its export report showed that the current research branch itself contains:
+- 0 PBA files;
+- 0 PBW files;
+- 0 Stage/blur package files;
+- 0 Git LFS-tracked objects on that branch;
+- no `prototyping_blur` source directory.
+
+The only matched registry candidate was this research Markdown report, not a firmware registry payload. Therefore the successful artifact is an inventory of an empty source scope, not the requested firmware export. It does **not** establish that the source is absent from every repository branch or from the original firmware corpus.
+
+The workflow has consequently been expanded to fetch all remote refs and run `git lfs fetch --all origin`, then inspect each remote branch independently while preserving branch provenance in the archive. This is the next required source-discovery check. The all-refs scan result is not yet available at the time of this report update.
+
 ## 6. Next research steps
 
 1. Obtain a successful shared-branch export artifact and inspect `prototyping_blur` in full: all four-pass/motion/window packages, shaders, PBW/PBX/RES/IDS and render-target definitions.
