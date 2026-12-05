@@ -1,0 +1,63 @@
+name: Temporary MGU22 SuperStack default viewport trace
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-superstack-default-viewport-trace.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trace-default-viewport:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Hydrate Hmi8 only and disassemble viewport boundary functions
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          HMI="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          git lfs pull --include="$HMI" --exclude=''
+          test -s "$HMI"
+          OUT="recovery/superstack-default-viewport-trace"
+          mkdir -p "$OUT"
+          sha256sum "$HMI" > "$OUT/Hmi8.sha256"
+          stat -c '%n %s bytes' "$HMI" > "$OUT/Hmi8.size.txt"
+          readelf -Ws "$HMI" > "$OUT/Hmi8.symbols.txt"
+          readelf -rW "$HMI" > "$OUT/Hmi8.relocations.txt"
+          strings -a "$HMI" > "$OUT/Hmi8.strings.txt"
+          llvm-objdump -d --demangle --start-address=0x536c768 --stop-address=0x536c8a8 "$HMI" > "$OUT/CGfxWidgetScene.updateDefaultViewport.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x5368d4c --stop-address=0x5368d60 "$HMI" > "$OUT/CGfxWidgetScene.needDefaultViewportUpdate.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x536a450 --stop-address=0x536ac20 "$HMI" > "$OUT/CGfxWidgetScene.init.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x536cda4 --stop-address=0x536cf9c "$HMI" > "$OUT/CGfxWidgetScene.updateInternal.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x536b9c0 --stop-address=0x536bce8 "$HMI" > "$OUT/CGfxWidgetScene.getCamera.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x521ab24 --stop-address=0x521aba0 "$HMI" > "$OUT/GalScene.defaultViewport.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x521bfac --stop-address=0x521bfd0 "$HMI" > "$OUT/GalCameraNode.setViewport.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x5277604 --stop-address=0x527765c "$HMI" > "$OUT/GalRenderPass.setViewportSize.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x5270120 --stop-address=0x52701f8 "$HMI" > "$OUT/RamsesRenderPass.setViewportSize.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x589bd20 --stop-address=0x589bda8 "$HMI" > "$OUT/CGfxRenderPassParameter.viewportBinding.disasm.txt"
+          grep -n -B 4 -A 8 -E 'SYSTEM_GRAPHIC_SCREEN_VIEWPORT|ViewportSizeProviderId|ViewportSizeConsumerId|eParam_DefaultViewportSize|eParam_ViewportSize' "$OUT/Hmi8.strings.txt" > "$OUT/viewport-string-hits.txt" || true
+          grep -n -B 4 -A 8 -E 'updateDefaultViewport|needDefaultViewportUpdate|SYSTEM_GRAPHIC_SCREEN_VIEWPORT|ViewportSizeProviderId|ViewportSizeConsumerId|eParam_DefaultViewportSize' "$OUT/Hmi8.symbols.txt" > "$OUT/viewport-symbol-hits.txt" || true
+          {
+            echo "Only Hmi8 was hydrated."
+            echo "This pass disassembles existing viewport symbols discovered in workflow #Hmi8 viewport symbol scan."
+            echo "No renderer ELF, PBW/PBX scene assets, or prototype blur resources were reprocessed."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload default viewport trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-superstack-default-viewport-trace
+          path: recovery/superstack-default-viewport-trace/
+          if-no-files-found: error
+          retention-days: 7
