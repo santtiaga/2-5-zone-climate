@@ -1,0 +1,81 @@
+name: Temporary MGU22 RamsesRenderBuffer allocation
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-ramses-render-buffer-create.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trace-render-buffer-allocation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install targeted disassembly tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm binutils
+
+      - name: Hydrate Hmi8 and inspect RamsesRenderBuffer allocator
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          git lfs pull --include="$FILE" --exclude=''
+          OUT="recovery/ramses-render-buffer-create"
+          mkdir -p "$OUT"
+          sha256sum "$FILE" > "$OUT/Hmi8.sha256"
+          readelf -SW "$FILE" > "$OUT/sections.txt"
+          readelf -Ws "$FILE" > "$OUT/symbols.txt"
+          llvm-objdump -d --start-address=0x5261d80 --stop-address=0x5262414 "$FILE" > "$OUT/RamsesRenderBuffer-create-and-setters.disasm.txt"
+          python3 - "$FILE" "$OUT/direct-call-xrefs.json" <<'PY'
+          import json,re,struct,sys
+          from pathlib import Path
+          f=Path(sys.argv[1]); b=f.read_bytes()
+          sec=Path("recovery/ramses-render-buffer-create/sections.txt").read_text()
+          m=re.search(r'\[\s*\d+\]\s+\.text\s+PROGBITS\s+([0-9a-fA-F]+)\s+([0-9a-fA-F]+)\s+([0-9a-fA-F]+)',sec)
+          if not m: raise SystemExit("could not locate .text")
+          va,off,size=(int(x,16) for x in m.groups())
+          targets={
+            "RamsesRenderBuffer::create":0x5262010,
+            "RamsesRenderBuffer::setWidth":0x5261e00,
+            "RamsesRenderBuffer::setHeight":0x5261e20,
+            "RamsesResourceFactory::createOffscreenBuffer":0x522efc8,
+            "RamsesClientService::createOffscreenBuffer":0x5169000,
+            "GalLoader::readRenderBuffer":0x51a50c0,
+          }
+          found={k:[] for k in targets}
+          for p in range(off,off+size-3,4):
+            ins=struct.unpack_from("<I",b,p)[0]
+            if ins & 0xfc000000 != 0x94000000: continue
+            imm=ins & 0x03ffffff
+            if imm & 0x02000000: imm-=0x04000000
+            pc=va+(p-off); dst=pc+(imm<<2)
+            name=targets.get(dst)
+            if name: found[name].append({"caller_va":hex(pc),"instruction":hex(ins)})
+          Path(sys.argv[2]).write_text(json.dumps({"direct_call_xrefs":found},indent=2)+"\n")
+          PY
+          {
+            echo "Focused on RamsesRenderBuffer::create and its width/height setters."
+            echo "No GalLoader, GalScene, StageBackground, or generic renderer BlurPass functions were reprocessed."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload RamsesRenderBuffer allocation trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-ramses-render-buffer-create
+          path: recovery/ramses-render-buffer-create/
+          if-no-files-found: error
+          retention-days: 7
