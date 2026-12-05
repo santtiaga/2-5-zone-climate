@@ -3,7 +3,7 @@ name: Export MGU22 panel runtime inputs
 on:
   push:
     branches:
-      - research/mgu22-resource-id-joins
+      - research/mgu22-research-consolidation
     paths:
       - .github/workflows/mgu22-panel-runtime-export.yml
       - tools/scan_mgu_global_parameter_definitions.py
@@ -25,7 +25,7 @@ jobs:
       - name: Checkout research parsers
         uses: actions/checkout@v4
         with:
-          ref: research/mgu22-resource-id-joins
+          ref: research/mgu22-research-consolidation
           path: research-tools
           lfs: false
 
