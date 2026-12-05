@@ -1,0 +1,61 @@
+name: Temporary MGU22 Superstack widget chain decode
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-superstack-widget-chain.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  decode-superstack-chain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Hydrate only Superstack widget and applet resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          ROOT="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro"
+          FILES="$ROOT/common/id8/widget/EventlineNEXT_SuperStack_SharedProxy.pbw,$ROOT/common/id8/widget/LT_EventlineNEXT_SuperStack.pbw,$ROOT/common/id8/widget/LT_State_EventlineNEXT_SuperStack.pbw,$ROOT/applet/hmistartmenu/hmisuperstack.pba"
+          git lfs pull --include="$FILES" --exclude=''
+          OUT="recovery/superstack-widget-chain"
+          mkdir -p "$OUT"
+          for FILE in \
+            "$ROOT/common/id8/widget/EventlineNEXT_SuperStack_SharedProxy.pbw" \
+            "$ROOT/common/id8/widget/LT_EventlineNEXT_SuperStack.pbw" \
+            "$ROOT/common/id8/widget/LT_State_EventlineNEXT_SuperStack.pbw" \
+            "$ROOT/applet/hmistartmenu/hmisuperstack.pba"; do
+            test -s "$FILE"
+            BASE="$(basename "$FILE")"
+            sha256sum "$FILE" > "$OUT/$BASE.sha256"
+            stat -c '%n %s bytes' "$FILE" > "$OUT/$BASE.size.txt"
+            strings -a "$FILE" > "$OUT/$BASE.strings.txt"
+            python3 tools/inspect_mgu_pbw_import_graph.py "$FILE" --json "$OUT/$BASE.import.json" >/dev/null 2>&1 || true
+            python3 tools/inspect_mgu_pbw_logic_graph.py "$FILE" --json "$OUT/$BASE.logic.json" --summary > "$OUT/$BASE.logic-summary.txt" 2>&1 || true
+            python3 tools/inspect_mgu_pba_instances.py "$FILE" --json "$OUT/$BASE.pba.json" --summary > "$OUT/$BASE.pba-summary.txt" 2>&1 || true
+          done
+          grep -RniE 'scene_base_superstack|superstack_offscreen|offscreen_bitmap|StageBlur|blur_superstack_background|RenderPassRankBlur|Resource' "$OUT" > "$OUT/keyword-hits.txt" || true
+          {
+            echo "Only the SuperStack shared proxy, SuperStack widget, SuperStack state widget, and hmisuperstack PBA were hydrated."
+            echo "The renderer ELF, Hmi8 functions, prototype blur resources and already decoded production blur PBX were not reprocessed."
+            echo "The scene_base_superstack PBX scale coefficients are analyzed separately in SCENE_BASE_SUPERSTACK_OFFSCREEN_SCALE_2026-12-06.md."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload Superstack widget-chain decode
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-superstack-widget-chain
+          path: recovery/superstack-widget-chain/
+          if-no-files-found: error
+          retention-days: 7
