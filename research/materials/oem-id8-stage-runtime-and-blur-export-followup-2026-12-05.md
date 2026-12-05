@@ -173,6 +173,29 @@ Representative source hashes:
 - `LT_State_GPS_Permission_Notification.pbw`: 1,596 bytes, SHA-256 `1bf0e5d880da108c8fd457b473895102588a77fc9facaedaead3d8019e7af077`
 - `LT_PreviewTable_ChargingSettings.pbw`: 2,061 bytes, SHA-256 `4898fcaceab7a98aa6bc6d4cfc2ffd9f1a9700d6471cce30b5a16502c8a5ecab`
 
+### 2.2 PBA → common parent PBW joins for real applications
+
+A binary-string reference scan across the hydrated global ID8 PBA corpus connects real applet packages to the parent PBW states in §2.1. These are direct serialized component-name references in the PBA payloads, joined to the matching PBW files and their StageType literals:
+
+| PBA application | Referenced common parent PBW state | StageType |
+|---|---|---|
+| `all/entmainapplet/entmainmenuwidget.pba` | `LT_State_Startmenu` | `home` |
+| `all/hmistartmenu/hmistartmenubmw.pba` | `LT_State_Startmenu` | `home` |
+| `all/car_charging/charginghaxn.pba` | `LT_State_Fullscreen` and `LT_PreviewTable_ChargingSettings` | `player` and `dimmed` |
+| `all/navigationwaitscreenapplet/navigationwaitscreen.pba` | `LT_State_GPS_Permission_Notification` | `list` |
+| `all/car_seat/seathaxn.pba` | `LT_State_SeatSettings` / `LT_State_SeatSettings_Rueko` | `player` |
+| `all/spellerapplet/hmicorespeller.pba` | `LT_State_Speller` | `player` |
+
+This establishes representative real-app PBA → shared-parent PBW → StageType joins for all four StageBackground outputs. The charging PBA is especially useful because it references both the ordinary fullscreen player parent and the dimmed charging preview parent. The source join establishes which parent-state components are included in each PBA; it does not, by itself, reveal the runtime transition order/timing or prove that both charging components are visible simultaneously.
+
+Representative PBA hashes:
+- `entmainmenuwidget.pba`: 1,321 bytes, SHA-256 `0cd7de30321d5578d3689f2b6f97fe233314d6ec9d70673158e9d366e3cb625e`
+- `hmistartmenubmw.pba`: 13,709 bytes, SHA-256 `df84e1ff3c8efc4b89c84a7a99c1fdc255861910467539318e9277518ccd85ca`
+- `charginghaxn.pba`: 44,222 bytes, SHA-256 `283a478ed37d2fe3992f50518190af5cc7a28db8d73be80d726c7308c04d0ab1`
+- `navigationwaitscreen.pba`: 14,952 bytes, SHA-256 `5675e58f00c0672047f79b5618c671ec0681ddeefc0e3848d1b57423ccc4aa07`
+- `seathaxn.pba`: 16,990 bytes, SHA-256 `252d900a7ced3826c1c403f55cab3a4e685ce9f8dfddbbcf283a3bd0c181b078`
+- `hmicorespeller.pba`: 16,745 bytes, SHA-256 `f9d69095a88421e5528aa66593173889f70861fc6eb77fc6a050c7c948b7a156`
+
 ## 3. Production SuperStack blur: pass flags and target naming
 
 The global archive contains the full production packages:
