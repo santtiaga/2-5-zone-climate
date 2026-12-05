@@ -280,3 +280,19 @@ The static **mesh → material → effect → sampler → bitmap** chain is now 
 See [OEM ID8 panel mesh → material → effect → sampler → bitmap joins](../materials/oem-id8-panel-mesh-material-sampler-bitmap-joins.md) and the reproducible [panel material-chain decoder](../tools/decode_panel_material_chain.py). The report keeps main TOC indices separate from payload data indices and records the exact sampler aliases, bitmap dimensions, source hashes and decoded payload hashes.
 
 This closes the earlier Functionbar sampler-alias and target bitmap-payload gaps. It does **not** close runtime PBW graph evaluation, V4 color registry values, render state, screen projection or pixel parity.
+
+
+## 10. PBW material-uniform source joins — 2026-12-05
+
+The PBW material input map is now joined to the exact PBX mesh attachments and effect GLSL for all 21 target meshes.
+
+- 21/21 PBW mesh object paths match their PBX mesh-attachment paths.
+- 130 PBW material-uniform bindings are decoded, with their serialized source descriptors preserved.
+- 134 PBX material-default uniforms are identified. PBW overrides 130; the four remaining PBX-only fallbacks are noiseSize and correctionSteps on the two SelectionBar tile meshes.
+- 67 top-level PBW field-5 source-output → target-input connections are decoded. The numeric target index is preserved without assigning it an unproven runtime meaning.
+- All 134 material inputs are referenced by their GLSL shader body. No active shader uniform remains unexplained after PBW, PBX-default and renderer/system coverage.
+- Eight shader uniform declarations are declaration-only and unused in the shader body; they are not missing active inputs.
+
+See [OEM ID8 panel PBW uniform-source joins](../materials/oem-id8-panel-pbw-uniform-source-joins.md) and [the reproducible PBW uniform decoder](../tools/decode_panel_pbw_uniforms.py).
+
+This closes the static PBW uniform-name/source-descriptor mapping, not runtime evaluation. V4 registry values, graph node operation semantics and state-dependent outputs (faders, comparisons, visibility/opacity controls) remain unresolved, as do render state, projection and pixel parity.
