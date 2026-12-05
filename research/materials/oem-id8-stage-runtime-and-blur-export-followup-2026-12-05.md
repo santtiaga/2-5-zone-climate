@@ -291,3 +291,18 @@ The workflow has consequently been expanded to fetch all remote refs and run `gi
 **Confirmed:** source-level StageType selector strings; global import proxy bindings; Stage PBW defaults and token aliases; serialized Stage PBX uniform defaults; actual PBA component names/inputs; production SuperStack blur pass topology, Pass2/Pass3 defaults and offscreen target names.
 
 **Unresolved:** final live Stage uniform values after runtime overrides; complete PBA → common parent PBW coverage and runtime transition timing/visibility conditions beyond the representative applets joined above; numeric registry colors; prototyping_blur LFS payloads; offscreen buffer dimensions/format/scale; final blend/depth/cull state and pixel parity.
+
+
+## 7. Superseding correction: all-refs export and prototype recovery (2026-12-05)
+
+Sections 4–6 above describe the evidence state before the all-refs workflow completed. They are superseded by the successful run [47540476518](https://github.com/santtiaga/2-5-zone-climate/actions/runs/47540476518), artifact `15942280190`.
+
+The all-refs artifact inspected 10 remote refs and inventoried 23,819 reachable LFS object references. It recovered the complete 34-file `prototyping_blur` tree (56,533 bytes) from three branch-provenance copies with matching package-relative SHA-256 manifests. The dedicated current report contains the package inventory, exact four-pass and motion-pass shader kernels, ping-pong order, prototype display profile, Stage shader equations and WebGL implementation contract:
+
+[MGU22 prototyping_blur recovery and WebGL render specification](oem-id8-prototyping-blur-and-webgl-render-spec-2026-12-05.md).
+
+The prototype profile in `project.ini` explicitly enables `eva_PROTOTYPING_BLUR` at 2880×960. Its 3:1 ConstRegistry resolves MainScene to 2880×960×540. This is the scene/display viewport; it is not independently conclusive proof of each offscreen target's physical allocation dimensions. Pixel format, component type, filtering, wrap, alpha handling and internal scale remain unresolved.
+
+The nested Stage `u_intensity` graph input edges are now recovered: node ID 8 receives `SpotBrightness` and nested node ID 19; node 19 references `MainMenu`, `Standard`, `Tablestack`, `Dimmed` and scalar constants 0.0/1.0. The proprietary operator/type enum is still unmapped, so final per-state `u_intensity` values and `clamp3.outputR` evaluation remain unresolved. The earlier references to graph “codes” should be read as serialized node IDs, not decoded operator codes.
+
+The canonical research index and investigation summary were updated. The all-refs source recovery is complete; the remaining work is to identify the PBW graph operator schema and RAMSES offscreen allocation path, then validate the WebGL result against an OEM capture.
