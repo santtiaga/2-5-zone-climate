@@ -3,7 +3,7 @@ name: Export OEM PanelBasic, SelectionBar and Functionbar LFS payloads
 on:
   push:
     branches:
-      - research/mgu22-resource-id-joins
+      - research/mgu22-research-consolidation
     paths:
       - .github/workflows/export-panelbasic-lfs.yml
   workflow_dispatch:
