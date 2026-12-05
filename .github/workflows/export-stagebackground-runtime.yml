@@ -1,0 +1,61 @@
+name: Targeted StageBackground and prototyping_blur resource export
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/export-stagebackground-runtime.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout consolidated research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/mgu22-research-consolidation
+          lfs: false
+          fetch-depth: 1
+
+      - name: Hydrate only StageBackground and prototyping_blur LFS objects
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          ROOT="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8"
+          INCLUDE="$ROOT/prototyping_blur/**,$ROOT/widget/StageBackground.pbw,$ROOT/widget/ImportStageBackground.pbw"
+          git lfs fetch origin research/mgu22-research-consolidation --include="$INCLUDE" --exclude=""
+          git lfs checkout
+          mkdir -p export/resources
+          cp -a "$ROOT/prototyping_blur" export/resources/
+          mkdir -p export/resources/id8-widget
+          cp -a "$ROOT/widget/StageBackground.pbw" "$ROOT/widget/ImportStageBackground.pbw" export/resources/id8-widget/
+          {
+            echo "branch=research/mgu22-research-consolidation"
+            echo "commit=$GITHUB_SHA"
+            echo "included_paths=$INCLUDE"
+            echo
+            echo "files:"
+            find export/resources -type f -printf '%P\t%s bytes\n' | sort
+            echo
+            echo "sha256:"
+            find export/resources -type f -print0 | sort -z | xargs -0 sha256sum
+          } > export/RESOURCE-INVENTORY.txt
+          tar -czf stagebackground-prototyping-blur-resources.tar.gz -C export .
+          sha256sum stagebackground-prototyping-blur-resources.tar.gz > stagebackground-prototyping-blur-resources.tar.gz.sha256
+
+      - name: Upload targeted resource bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: stagebackground-prototyping-blur-resources
+          path: |
+            stagebackground-prototyping-blur-resources.tar.gz
+            stagebackground-prototyping-blur-resources.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 7
