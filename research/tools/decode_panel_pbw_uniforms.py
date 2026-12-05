@@ -55,25 +55,61 @@ def pbw_meshes(root, allowed_paths):
     return result,sha(data)
 
 
-def pbw_connections(root):
-    data=(root/"widget.pbw").read_bytes(); body=chain.first(list(chain.pbfields(data)),1); edges=[]
+def name_from_wrapper(raw):
+    names=ascii_names(raw or b'')
+    return names[-1] if names else None
+
+
+def floats_in(raw, depth=0):
+    if depth>10:return []
+    values=[]
+    try:
+        for n,w,v in chain.pbfields(raw):
+            if w==5:values.append(struct.unpack('<f',v)[0])
+            elif w==2:values.extend(floats_in(v,depth+1))
+    except Exception:pass
+    return values
+
+
+def parse_graph_input(raw, depth=0):
+    fields=list(chain.pbfields(raw));result={'raw_hex':raw.hex()}
+    direct=next((v for n,w,v in fields if n==1 and w==2),None)
+    if direct:result['direct_reference']=name_from_wrapper(direct)
+    second=next((v for n,w,v in fields if n==2 and w==2),None)
+    if second:
+        sf=list(chain.pbfields(second))
+        flag=next((v for n,w,v in sf if n==4 and w==0),None)
+        if flag is not None:result['raw_reference_flag']=flag
+        ref12=next((v for n,w,v in sf if n==12 and w==2),None)
+        if ref12:result['nested_reference']=name_from_wrapper(ref12)
+        nested=next((v for n,w,v in sf if n==5 and w==2),None)
+        if nested:result['nested_node']=parse_graph_node(nested,depth+1)
+        inner=next((v for n,w,v in sf if n==1 and w==2),None)
+        if inner:
+            values=floats_in(inner)
+            if values:result['constant_float32_values']=values
+    return result
+
+
+def parse_graph_node(raw, depth=0):
+    if depth>12:return {'truncated':True}
+    fields=list(chain.pbfields(raw))
+    code=next((v for n,w,v in fields if n==1 and w==0),None)
+    settings=[v for n,w,v in fields if n==2 and w==0]
+    inputs=[parse_graph_input(v,depth+1) for n,w,v in fields if n==3 and w==2]
+    return {'raw_node_code':code,'raw_node_settings':settings,'inputs':inputs}
+
+
+def pbw_graph_nodes(root):
+    data=(root/'widget.pbw').read_bytes();body=chain.first(list(chain.pbfields(data)),1);nodes=[]
     for n,w,raw in chain.pbfields(body):
         if n!=5 or w!=2:continue
-        fs=list(chain.pbfields(raw)); source=chain.first(fs,1); target=chain.first(fs,2)
-        names=ascii_names(source); source_name=names[-1] if names else None
-        target_index=None; inputs=[]
-        try:
-            wrapper=chain.first(list(chain.pbfields(target)),2)
-            record=chain.first(list(chain.pbfields(wrapper)),5)
-            for fn,fw,value in chain.pbfields(record):
-                if fn==1 and fw==0:target_index=value
-                elif fn==3 and fw==2:
-                    terms=ascii_names(value)
-                    if terms:inputs.append(terms[-1])
-        except Exception:pass
-        edges.append({"source_output":source_name,"target_index":target_index,"target_inputs":inputs})
-    return edges
-
+        fields=list(chain.pbfields(raw));output=name_from_wrapper(chain.first(fields,1) or b'')
+        wrapper=chain.first(fields,2)
+        level2=chain.first(list(chain.pbfields(wrapper)),2) if wrapper else None
+        record=chain.first(list(chain.pbfields(level2)),5) if level2 else None
+        if record:nodes.append({'output':output,**parse_graph_node(record)})
+    return nodes
 
 def effect_sources(root):
     data=(root/'effects.res').read_bytes();rtype,index_offset,toc=chain.res_header(data)
@@ -94,8 +130,8 @@ def effect_sources(root):
 
 
 def decode_delivery(root):
-    meshes,scene_sha=pbx_meshes(root);pbw,pbw_sha=pbw_meshes(root,{m['path'] for m in meshes});effects,effects_sha=effect_sources(root);edges=pbw_connections(root)
-    rows=[];errors=[]
+    meshes,scene_sha=pbx_meshes(root);pbw,pbw_sha=pbw_meshes(root,{m['path'] for m in meshes});effects,effects_sha=effect_sources(root);graph_nodes=pbw_graph_nodes(root)
+    graph_outputs={n['output'] for n in graph_nodes};rows=[];errors=[]
     for m in meshes:
         if m['path'] not in pbw:errors.append(f"missing PBW mesh object: {m['mesh']}");continue
         if m['effect'] not in effects:errors.append(f"missing effect source: {m['effect']}");continue
@@ -103,6 +139,8 @@ def decode_delivery(root):
         declarations=re.findall(r'uniform\s+(?:(?:lowp|mediump|highp)\s+)?\w+\s+(\w+)\s*;',src)
         samplers=sorted(set(re.findall(r'uniform\s+sampler\w*\s+(\w+)\s*;',src)))
         uniforms=sorted(set(declarations)-set(samplers)); pbw_bindings=pbw[m['path']]
+        for binding in pbw_bindings:
+            binding['source_graph_outputs']=[term for term in binding['source_terms'] if term in graph_outputs]
         pbw_names={x['uniform'] for x in pbw_bindings}; defaults=set(m['pbx_defaults'])
         engine={'u_MVPMatrix','u_resolution'}
         unresolved=[];unused=[];active=[];unused_material_inputs=[]
@@ -131,7 +169,7 @@ def decode_delivery(root):
     return {'delivery':root.name,'mesh_count':len(meshes),'pbw_mesh_object_count':len(pbw),
         'pbw_uniform_binding_count':sum(len(x['pbw_bindings']) for x in rows),
         'source_hashes':{'scene.pbx':scene_sha,'widget.pbw':pbw_sha,'effects.res':effects_sha},
-        'pbw_connections':edges,'meshes':rows,'errors':errors}
+        'pbw_graph_node_count':len(graph_nodes),'pbw_graph_nodes':graph_nodes,'meshes':rows,'errors':errors}
 
 
 def main():
@@ -141,6 +179,7 @@ def main():
     result={'source_build':'RAMSES 27.0.140 / GitHash 30966','deliveries':deliveries,
       'summary':{'deliveries':len(deliveries),'meshes':sum(d['mesh_count'] for d in deliveries),
       'pbw_uniform_bindings':sum(d['pbw_uniform_binding_count'] for d in deliveries),
+      'pbw_graph_node_records':sum(d['pbw_graph_node_count'] for d in deliveries),
       'active_unresolved_uniforms':sum(len(x['uniforms']) for x in unresolved)},'active_unresolved':unresolved,'errors':errors}
     out=json.dumps(result,indent=2,ensure_ascii=False)+'\n'
     if a.out:a.out.write_text(out,encoding='utf-8')
