@@ -1,0 +1,71 @@
+name: Temporary MGU22 Superstack RAMSES plugin analysis
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-superstack-ramses-plugin-analysis.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-ramses-plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout research branch without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install ELF analysis tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm binutils
+
+      - name: Hydrate only uninspected renderer/plugin candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          FILES="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/shark/plugins/libshark.plugin.renderer.ramses.so,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libramses-logic.so.1,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libsharkcore.so,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libsharkcoredata.so"
+          git lfs pull --include="$FILES" --exclude=''
+          mkdir -p recovery/superstack-ramses-plugin
+          OUT="recovery/superstack-ramses-plugin"
+          for FILE in \
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/shark/plugins/libshark.plugin.renderer.ramses.so \
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libramses-logic.so.1 \
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libsharkcore.so \
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libsharkcoredata.so; do
+            test -s "$FILE"
+            BASE="$(basename "$FILE")"
+            mkdir -p "$OUT/$BASE"
+            stat -c '%n %s bytes' "$FILE" > "$OUT/$BASE/size.txt"
+            sha256sum "$FILE" > "$OUT/$BASE/sha256.txt"
+            readelf -h "$FILE" > "$OUT/$BASE/elf-header.txt"
+            readelf -dW "$FILE" > "$OUT/$BASE/dynamic.txt" || true
+            readelf -Ws "$FILE" > "$OUT/$BASE/symbols.txt" || true
+            readelf -rW "$FILE" > "$OUT/$BASE/relocations.txt" || true
+            strings -a "$FILE" | grep -Ei 'IHmiExternalSceneOffscreenBufferManager|setupOffscreenBuffer|OffscreenBufferData|OffsceenBuffer|ExternalContent|ExternalScene|superstack_offscreen|StageBlur|createOffscreenBuffer|OffscreenBuffer|SceneId|ContentId|SuperStack|Superstack' > "$OUT/$BASE/relevant-strings.txt" || true
+            grep -Ei 'IHmiExternalSceneOffscreenBufferManager|setupOffscreenBuffer|OffscreenBufferData|ExternalContent|ExternalScene|createOffscreenBuffer|OffscreenBuffer|SceneId|ContentId|SuperStack|Superstack' "$OUT/$BASE/symbols.txt" > "$OUT/$BASE/relevant-symbols.txt" || true
+            grep -Ei 'IHmiExternalSceneOffscreenBufferManager|setupOffscreenBuffer|OffscreenBufferData|ExternalContent|ExternalScene|createOffscreenBuffer|OffscreenBuffer|SceneId|ContentId|SuperStack|Superstack' "$OUT/$BASE/relocations.txt" > "$OUT/$BASE/relevant-relocations.txt" || true
+            llvm-objdump -d --demangle "$FILE" > "$OUT/$BASE/disassembly.txt" || true
+            grep -n -B 12 -A 24 -Ei 'setupOffscreenBuffer|createOffscreenBuffer|IHmiExternalSceneOffscreenBufferManager|OffscreenBufferData|ExternalScene|Superstack|StageBlur' "$OUT/$BASE/disassembly.txt" > "$OUT/$BASE/disassembly-hits.txt" || true
+          done
+          {
+            echo "Candidate scope: only renderer/plugin libraries not inspected by Hmi8 workflow #13."
+            echo "The Hmi8 executable and libsharkgfx.so are intentionally not re-analyzed here."
+            echo "Exact LFS objects are recorded in each sha256.txt and size.txt."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload focused renderer plugin analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-superstack-ramses-plugin-analysis
+          path: recovery/superstack-ramses-plugin/
+          if-no-files-found: error
+          retention-days: 7
