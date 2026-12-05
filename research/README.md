@@ -1,6 +1,22 @@
 # MGU22 / ID8 research index
 
-This is the canonical index for source-derived MGU22 / ID8 research used by the Native Shell and climate-control work. Extracted firmware/archive payloads remain in their source locations; this tree contains reports, decoded relationships and evidence boundaries.
+This is the canonical index for all source-derived MGU22 / ID8 research used by the Native Shell and climate-control work. The research branch also contains the extracted MGU22 firmware filesystem, decoded OEM assets, extraction tools and the historical investigation archive. The filesystem is preserved under **../MGU22_filesystem/**; reports, decoded relationships and evidence boundaries are organized in this tree.
+
+
+## Canonical branch and source inventory
+
+All continuing MGU22 / ID8 source research belongs on **research/mgu22-research-consolidation**. Do not create additional topic branches. The branch is based on the latest consolidated application tree and retains the resource and blur branch histories as merge parents.
+
+- **../MGU22_filesystem/extracted/** — extracted MGU22 filesystem roots, including ROOT_rootfs, ivi_fs and the other source trees. The filesystem README records approximately 4.8 GB and 42,621 extracted files. Large payloads are represented through Git LFS; use Git LFS when cloning or fetching the payloads. See [filesystem inventory](../MGU22_filesystem/README.md).
+- **assets/oem_id8/** — climate-bar and round-widget curves, cursor geometry, shader extracts and available icons.
+- **assets/id8-panel-materials/** — extracted PanelBasic, SelectionBar and Functionbar bitmap, raw texture, geometry, mesh-manifest and shader resources.
+- **buttonbarslider/** and **buttonbarslider_background/** — decoded button-bar slider shader resources, asset manifest and curve model.
+- Root **tools/** and **scripts/** — preserved extraction, inventory and decoder utilities from the resource branch; **tools/** inside this tree contains the consolidated reproducible decoders.
+- **archive/legacy-docs/** — previous research notes and data retained as a historical snapshot; current maintained reports remain in their categorized locations above.
+- **archive/branch-notes/** — the two small research notes that were nested under the previous resource branch's research/research directory.
+- **../.github/workflows/** — source export, LFS extraction, icon, panel material, Hmi8 and RAMSES ELF analysis workflows. The current blur export workflow is retained from the consolidation branch.
+
+The merge preserved the latest app files from the consolidation branch, copied the complete MGU22_filesystem Git tree from the resource branch without flattening it, retained unique extracted assets and workflows, and kept the old documentation snapshot without overwriting newer documents. See [the consolidation record](BRANCH_CONSOLIDATION.md) for exact source commits and merge details.
 
 ## Research reports
 
