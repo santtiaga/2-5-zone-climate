@@ -457,8 +457,10 @@ A second pass over the Hmi8 dynamic symbol table distinguishes the manager's ove
 |---|---:|---:|---|
 | `getEntry(widget-id)` | `0x58d92e0` | 332 | Widget-keyed lookup exists |
 | `getEntry(content-id), const` | `0x58d8d20` | 260 | Content-keyed lookup exists |
-| `getEntry(scene-id), const` | `0x58d8f68` | 268 | Scene-keyed lookup exists |
+| `getEntry(content-id)` | `0x58d8e24` | 324 | Mutable content-keyed lookup exists |
+| `getEntry(scene-id), const` | `0x58d8f68` | 268 | Const scene-keyed lookup exists |
 | `getEntry(scene-id)` | `0x58d9080` | 324 | Mutable scene-keyed lookup exists |
+| `getEntry(widget-id), const` | `0x58d91c4` | 272 | Const widget-keyed lookup exists |
 | `setupOffscreenBuffer(widget, displaycluster::ContentID, SceneID, width, height, ...)` | `0x58d8c60` | 188 | Short setup entry point exists |
 | `setupOffscreenBuffer(widget, ContentIdType, SceneIdType, width, height, ...)` | `0x58da230` | 1408 | Full typed setup implementation exists |
 
