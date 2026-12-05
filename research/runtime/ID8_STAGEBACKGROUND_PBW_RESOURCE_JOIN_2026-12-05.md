@@ -145,3 +145,18 @@ The PBW's typed `u_intensity` parameter-expression record contains references to
 
 
 Shader source provenance and original decoded-payload SHA-256 values are recorded in [decoded_shaders/manifest.json](decoded_shaders/manifest.json). The checked-in GLSL files are normalized readable copies; the manifest hashes refer to the decoded original shader payloads before formatting normalization.
+
+
+## 7. StageBackground bitmap resources decoded
+
+The canonical-branch targeted export was expanded to include the production StageBackground package and Superstack widgets. The expanded run succeeded: [workflow run 47559250622](https://github.com/santtiaga/2-5-zone-climate/actions/runs/47559250622), artifact ID `15948961892`, artifact SHA-256 `862936c96e375c149833d4a27a16150b782dd33d9004ab46a4219069e667f951`. The export contains the hydrated production package files from the consolidated branch, including `bitmaps.res` and its .ids sidecar.
+
+The production StageBackground `bitmaps.res` contains three named RGBA textures, each with one mip level and identity channel swizzle [0,1,2,3]:
+
+| Resource | Dimensions | RAMSES format code | Decoded bytes |
+|---|---:|---:|---:|
+| `tex_floorspot1_bitmap` | 1439 × 360 | 5 | 2,072,160 |
+| `tex_floorspot2_bitmap` | 1440 × 480 | 5 | 2,764,800 |
+| `tex_floorspot_bitmap` | 1438 × 360 | 5 | 2,070,720 |
+
+The payloads decode to four bytes per pixel (RGBA). The symbolic meaning of RAMSES bitmap format code 5 is not inferred here; it remains recorded numerically until matched to the exact enum definition. The dimensions are intentionally retained as-is—these are not rounded to common 1440-wide sizes. The decoded SHA-256 values and TOC/data indices are in [stage_background_bitmap_manifest.json](stage_background_bitmap_manifest.json).
