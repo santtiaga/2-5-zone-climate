@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="mgu22-ui-oem-stage.css?v=20261203-stage-disabled1">
 <link rel="stylesheet" href="mgu22-ui-native-shell.css?v=20261203-materials2">
 <link rel="stylesheet" href="mgu22-ui-native-climate.css?v=20261205-climate1">
+<link rel="stylesheet" href="mgu22-ui-native-round-lab.css?v=20261205-roundlab1">
 </head>
 <body>
 <div class="app">
@@ -45,6 +46,50 @@
       <div class="detail-row"><label>Step</label><output>0.5 °C</output></div>
       <div class="climate-evidence">Mapping: 16–28 °C → 0–70%; SYNC → 100%. No vehicle commands are sent.</div>
     </aside>
+  </div>
+</section>
+<section class="screen" id="screen-round-lab" data-applet="RoundSliderLab">
+  <div class="heading"><div><div class="eyebrow">OEM LAYER STUDY · RECOVERED SOURCE CURVES</div><h1>Round slider lab</h1></div><div class="climate-live">RECONSTRUCTION STUDY</div></div>
+  <div class="roundlab-workspace">
+    <section class="pane roundlab-stage">
+      <svg class="roundlab-svg" viewBox="0 0 320 320" role="img" aria-label="Layered round climate slider study">
+        <defs>
+          <filter id="roundlabBlur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>
+          <linearGradient id="roundlabReflection" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8d8d8" stop-opacity=".05"/><stop offset=".5" stop-color="#d8d8d8" stop-opacity=".8"/><stop offset="1" stop-color="#d8d8d8" stop-opacity=".08"/></linearGradient>
+        </defs>
+        <circle cx="160" cy="160" r="112" class="roundlab-track"/>
+        <circle id="roundlabProgressBg" cx="160" cy="160" r="112" fill="none" stroke="#777" stroke-width="8" opacity=".3"/>
+        <circle id="roundlabGlow" cx="160" cy="160" r="112" fill="none" stroke="#fb5326" stroke-width="15" filter="url(#roundlabBlur)" opacity="0"/>
+        <circle id="roundlabProgress" cx="160" cy="160" r="112" class="roundlab-progress" stroke-dasharray="0 703.716"/>
+        <circle id="roundlabOutline" cx="160" cy="160" r="126" class="roundlab-outline"/>
+        <circle id="roundlabReflection" cx="160" cy="160" r="119" fill="none" stroke="url(#roundlabReflection)" stroke-width="3" stroke-dasharray="130 617" transform="rotate(35 160 160)" opacity=".4"/>
+        <circle id="roundlabReflectionFrame" cx="160" cy="160" r="132" fill="none" stroke="#d7d7d7" stroke-width="1" stroke-dasharray="120 711" transform="rotate(28 160 160)" opacity=".25"/>
+        <circle id="roundlabReflectionMid" cx="160" cy="160" r="108" fill="none" stroke="#d7d7d7" stroke-width="1" stroke-dasharray="80 679" transform="rotate(42 160 160)" opacity=".18"/>
+        <g id="roundlabTicks"></g>
+        <circle cx="160" cy="160" r="83" class="roundlab-center"/>
+        <text id="roundlabValue" class="roundlab-value" x="160" y="154">22°</text>
+        <text class="roundlab-unit" x="160" y="177">REAR</text>
+        <text id="roundlabSizeText" class="roundlab-phase" x="160" y="202">SIZE X 0 / 320</text>
+      </svg>
+    </section>
+    <section class="roundlab-controls">
+      <div class="pane roundlab-tile"><h2>Set temperature</h2><div class="roundlab-metric" id="roundlabTempLabel">22.0 °C</div><input class="range" id="roundlabTemp" type="range" min="16" max="28" step="0.5" value="22"><p class="roundlab-caption">Temperature-to-arc mapping is provisional.</p></div>
+      <div class="pane roundlab-tile"><h2>OEM Size X input</h2><div class="roundlab-metric" id="roundlabCurveValue">0.000 / 0.000</div><input class="range" id="roundlabSizeX" type="range" min="0" max="320" step="1" value="0"><p class="roundlab-caption">Recovered source response curves · input range 0–320.</p></div>
+      <div class="pane roundlab-tile"><h2>Material inputs · source graph</h2>
+        <label class="roundlab-field">Opacity <output id="roundlabOpacityValue">1.00</output></label><input class="range" id="roundlabOpacity" type="range" min="0" max="1" step=".01" value="1">
+        <label class="roundlab-field">ReflectionOpacity <output id="roundlabReflectionValue">0.40</output></label><input class="range" id="roundlabReflectionOpacity" type="range" min="0" max="1" step=".01" value=".4">
+        <label class="roundlab-field">NumSegments <output id="roundlabSegmentsValue">48</output></label><input class="range" id="roundlabSegments" type="range" min="8" max="120" step="1" value="48">
+        <label class="roundlab-field">Division u_Scale <output id="roundlabDivisionScaleValue">0.50</output></label><input class="range" id="roundlabDivisionScale" type="range" min="0" max="1" step=".01" value=".5">
+        <label class="roundlab-field">Division u_Opacity <output id="roundlabDivisionOpacityValue">1.00</output></label><input class="range" id="roundlabDivisionOpacity" type="range" min="0" max="1" step=".01" value="1">
+        <label class="roundlab-edit"><input id="roundlabEditMode" type="checkbox"> IsEditMode · glow gate</label>
+      </div>
+      <div class="pane roundlab-tile"><h2>Division shader mask · fx_divisions TOC 8</h2><p class="roundlab-caption">subdivs(fract(uv × NumSegments), NumSegments); final alpha = u_Opacity − div. Texture red-channel sampling and scroll-area fade are not simulated.</p>
+        <svg id="roundlabDivisionPlot" viewBox="0 0 320 54" role="img" aria-label="Division shader mask plot"><path d="M0 27H320" stroke="#707070" stroke-width="1"/><g id="roundlabDivisionBars"></g></svg>
+        <div class="roundlab-readouts"><div><span>scaleWidth</span><output id="roundlabWidth">—</output></div><div><span>hardness</span><output id="roundlabHardness">—</output></div><div><span>width × segments</span><output id="roundlabMaskWidth">—</output></div></div>
+      </div>
+      <div class="pane roundlab-tile"><h2>Recovered curve outputs</h2><div class="roundlab-readouts"><div><span>progress_u_Scale</span><output id="roundlabProgressScale">—</output></div><div><span>outline_round_u_Scale</span><output id="roundlabOutlineScale">—</output></div><div><span>ReflectionOpa = ReflectionOpacity × Opacity</span><output id="roundlabReflectionOutput">—</output></div></div></div>
+      <p class="roundlab-warning">Verified: scene layer names, divisions shader behavior, curve data and reflection multiply connection. Provisional: SVG silhouettes, radii, angular placement, texture appearance and runtime uniform values. This is a layered reconstruction study, not a pixel-exact OEM render.</p>
+    </section>
   </div>
 </section>
 <section class="screen" id="screen-list">
@@ -116,7 +161,7 @@
 </section>
 </main>
 <nav class="appnav selectionbar" aria-label="Application sections" data-oem-family="LT_State_SelectionBar" data-bg-provider="SelectionbarBackgroundSharedProxy" data-back-area-provider="SelectionbarBackAreaSharedProxy" data-layout-input="eParam_VisibleElementCount">
-  <button class="active" data-screen="climate">Climate</button><button data-screen="ihka">IHKA</button><button data-screen="list">Settings</button><button data-screen="seats">Seats</button><button data-screen="media">Media</button><button data-screen="equalizer">Sound</button><button data-screen="efficiency">Efficiency</button><button data-screen="modes">My Modes</button><button data-screen="oem">Controls</button>
+  <button class="active" data-screen="climate">Climate</button><button data-screen="ihka">IHKA</button><button data-screen="round-lab">Round Lab</button><button data-screen="list">Settings</button><button data-screen="seats">Seats</button><button data-screen="media">Media</button><button data-screen="equalizer">Sound</button><button data-screen="efficiency">Efficiency</button><button data-screen="modes">My Modes</button><button data-screen="oem">Controls</button>
 </nav>
 <footer class="footer" data-oem-family="LT_State_Controlbar" data-panel-type-state="functionbar/functionbarNoShadowEars" data-second-level-input="eParam_SecondLevelActive">
   <span>APPLICATION FUNCTIONS</span>
@@ -170,6 +215,7 @@ OEM.mount(document);
 <script src="mgu22-ui-native-selectionbar.js?v=20261203-selectionbar-partial1"></script>
 <script src="mgu22-ui-native-scene-audit.js?v=20261205-scene-audit1"></script>
 <script src="mgu22-ui-native-climate.js?v=20261205-climate1"></script>
+<script src="mgu22-ui-native-round-lab.js?v=20261205-roundlab1"></script>
 <script src="mgu22-ui-native-controller.js?v=20261205-controller1"></script>
 </body>
 </html>
