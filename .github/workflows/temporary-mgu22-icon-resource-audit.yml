@@ -31,15 +31,10 @@ jobs:
           W="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget"
           AS="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widgetasset"
           APPLET="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet"
-          DB_ROOT="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro"
-          DB_DIR="$(find "$DB_ROOT" -type f -name sqltext.db -printf '%h\n' -quit)"
-          test -n "$DB_DIR" || { echo "sqltext.db was not found below $DB_ROOT"; exit 1; }
-          test -f "$DB_DIR/sqlspeech.db" || { echo "sqlspeech.db was not found beside $DB_DIR/sqltext.db"; exit 1; }
-          DB="$DB_DIR"
-          git lfs pull --include="$ROOT/**,$MENU/**,$W/Icon.pbw,$W/LT_IconClasses.pbw,$AS/icon/icon.pbw,$APPLET/**,**/sqltext.db,**/sqlspeech.db"
+          git lfs pull --include="$ROOT/**,$MENU/**,$W/Icon.pbw,$W/LT_IconClasses.pbw,$AS/icon/icon.pbw,$APPLET/**"
           python3 -m pip install --user lz4 pillow
           OUT="$RUNNER_TEMP/icon-audit"
-          mkdir -p "$OUT/source" "$OUT/decoded" "$OUT/common-widget" "$OUT/applet-pba" "$OUT/pba-json" "$OUT/db"
+          mkdir -p "$OUT/source" "$OUT/decoded" "$OUT/common-widget" "$OUT/applet-pba" "$OUT/pba-json"
           cp "$W/Icon.pbw" "$W/LT_IconClasses.pbw" "$AS/icon/icon.pbw" "$OUT/common-widget/"
           CLIMATE_APPLET="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_climate"
           COMMON_APPLET="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/hmicommonapplet"
@@ -52,25 +47,6 @@ jobs:
               echo "ERROR $rel (see $rel.stderr.txt)" >> "$OUT/pba-json/PARSE-STATUS.txt"
             fi
           done < <(find "$CLIMATE_APPLET" -maxdepth 1 -type f -name '*.pba' -print0 | sort -z)
-          cp "$DB/sqltext.db" "$DB/sqlspeech.db" "$OUT/db/"
-          python3 - "$OUT/db/sqltext.db" "$OUT/db/sqlspeech.db" "$OUT/db/sqlite-schema.txt" <<'PYSQL'
-          import sqlite3, sys
-          out=[]
-          for path in sys.argv[1:3]:
-              out.append(f"## {path}")
-              try:
-                  db=sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-                  for (name, sql) in db.execute("select name, sql from sqlite_master where type in ('table','view') order by name"):
-                      out.append(f"### {name}\n{sql}")
-                      cols=[x[1] for x in db.execute(f"pragma table_info('{name}')")]
-                      out.append("columns="+", ".join(cols))
-                  db.close()
-              except Exception as e: out.append(f"OPEN_ERROR {e}")
-          open(sys.argv[3],"w").write("\n".join(out))
-          PYSQL
-          else
-            echo "SQLite databases not found under extracted filesystem" > "$OUT/db/DB-STATUS.txt"
-          fi
           : > "$OUT/fan-applet-consumer-hits.txt"
           while IFS= read -r -d '' f; do
             if strings -a "$f" 2>/dev/null | grep -iE 'icon_Fan(_filled)?|icon_Fan_Small' >/tmp/fan-pba-hits.txt; then
