@@ -196,3 +196,14 @@ The exported `Offscreen::init(width,height,Format,bool)` wrapper selects a DMA-b
 ## Evidence boundary
 
 No exact StageBackground numeric values, offscreen sizes, texture formats, downscale coefficients, blur kernel weights or runtime call order are claimed yet. The findings above are reproducible from the successful ELF artifact and the consolidated Git tree.
+
+## Cross-check against hydrated ID8 PBW/PBX resources
+
+A subsequent LFS resource join has identified three separate blur-related implementations. See [ID8_STAGEBACKGROUND_PBW_RESOURCE_JOIN_2026-12-05.md](ID8_STAGEBACKGROUND_PBW_RESOURCE_JOIN_2026-12-05.md) for the full PBW/PBX trace.
+
+- The ID8 `StageBackground.pbw` resolves its background asset to `deliveries/background/Stage/id8_Background_Stage`. The Superstack state separately adds a `StageBlur` asset whose ID is `blur_superstack_background` and imports `ImportStageBackground`.
+- Production `blur_superstack_background` is a seven-pass graph (copy + three horizontal/vertical pairs) with a five-sample separable Gaussian shader. It is not the four-pass prototype.
+- Prototype `prototyping_blur/widgetasset/blur_buffer_4pass` is a four-pass PBX graph with bitmap scale coefficients 0.5, 0.5, 0.25, 0.25 and four dedicated shader variants. Its kernel profiles are 3 taps per side-axis pass (kernel array length 3) for the first pair and 6 (kernel array length 6) for the second pair.
+- The generic ELF `BlurPass` remains a third layer: its four SubPass objects and two half-size internal RenderBuffers are proven from code, but there is not yet a direct object/resource-ID join proving that it drives either PBW graph.
+
+This distinction corrects a potential overgeneralization: the ELF's four-SubPass implementation must not be treated as proof that the production Superstack blur asset is a four-pass effect. The production PBW/PBX explicitly describes seven passes.
