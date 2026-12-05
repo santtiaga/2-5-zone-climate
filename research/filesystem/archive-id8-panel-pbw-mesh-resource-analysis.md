@@ -284,7 +284,7 @@ This closes the earlier Functionbar sampler-alias and target bitmap-payload gaps
 
 ## 10. PBW material-uniform source joins — 2026-12-05
 
-The PBW material input map is now joined to the exact PBX mesh attachments and effect GLSL for all 21 target meshes.
+The PBW material input map is now joined to the exact PBX mesh attachments and effect GLSL for all 21 target meshes. Field-5 graph records have been correctly identified as node definitions rather than output-to-target edges.
 
 - 21/21 PBW mesh object paths match their PBX mesh-attachment paths.
 - 130 PBW material-uniform bindings are decoded, with their serialized source descriptors preserved.
