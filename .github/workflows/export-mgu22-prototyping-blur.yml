@@ -61,7 +61,7 @@ jobs:
             rel="${dir#./}"
             mkdir -p "export/prototyping_blur/$(dirname "$rel")"
             cp -a "$dir" "export/prototyping_blur/$rel"
-          done < <(find . -type d -iname '*prototyping_blur*' -not -path './.git/*' -print0)
+          done < <(find . -type d -iname '*prototyping_blur*' -not -path './.git/*' -not -path './export/*' -print0)
 
           # Every PBA and PBW is retained with its original HMI path so parent
           # instances can be traced to shared widget definitions without basename guessing.
@@ -71,7 +71,7 @@ jobs:
               *.pba|*.PBA) copy_record "$f" "export/runtime/pba/$rel" ;;
               *.pbw|*.PBW) copy_record "$f" "export/runtime/pbw/$rel" ;;
             esac
-          done < <(find . -type f \( -iname '*.pba' -o -iname '*.pbw' \) -not -path './.git/*' -print0)
+          done < <(find . -type f \( -iname '*.pba' -o -iname '*.pbw' \) -not -path './.git/*' -not -path './export/*' -print0)
 
           # Stage renderer and production blur packages, including all scene/resource
           # companions (PBX, RES, IDS and mesh attribute sidecars).
@@ -79,7 +79,7 @@ jobs:
             rel="${dir#./}"
             mkdir -p "export/runtime/stage_packages/$(dirname "$rel")"
             cp -a "$dir" "export/runtime/stage_packages/$rel"
-          done < <(find . -type d \( -iname 'id8_Background_Stage' -o -iname 'blur_superstack_background' -o -iname 'blur_superstack_panel' \) -not -path './.git/*' -print0)
+          done < <(find . -type d \( -iname 'id8_Background_Stage' -o -iname 'blur_superstack_background' -o -iname 'blur_superstack_panel' \) -not -path './.git/*' -not -path './export/*' -print0)
 
           # Registry and configuration candidates: keep exact source names/paths.
           while IFS= read -r -d '' f; do
@@ -92,13 +92,13 @@ jobs:
             -iname '*stage*.conf' -o -iname '*stage*.ini' -o \
             -iname '*stage*.json' -o -iname '*stage*.xml' -o \
             -iname '*stage*.pbx' -o -iname '*stage*.pbw' \
-            \) -not -path './.git/*' -print0)
+            \) -not -path './.git/*' -not -path './export/*' -print0)
 
           # HMI loader/config context needed to interpret global parent imports.
           while IFS= read -r -d '' f; do
             rel="${f#./}"
             copy_record "$f" "export/runtime/hmi_config/$rel"
-          done < <(find . -type f \( -iname 'project.ini' -o -iname '*hmi*config*.ini' -o -iname '*hmi*config*.json' -o -iname '*loader*.ini' \) -not -path './.git/*' -print0)
+          done < <(find . -type f \( -iname 'project.ini' -o -iname '*hmi*config*.ini' -o -iname '*hmi*config*.json' -o -iname '*loader*.ini' \) -not -path './.git/*' -not -path './export/*' -print0)
 
           cp /tmp/lfs-files.txt export/metadata/git-lfs-files.txt
           git lfs status > export/metadata/git-lfs-status.txt
