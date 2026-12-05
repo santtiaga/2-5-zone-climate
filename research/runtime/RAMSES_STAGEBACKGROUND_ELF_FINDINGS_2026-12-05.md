@@ -1,0 +1,108 @@
+# RAMSES renderer → StageBackground: ELF findings (2026-12-05)
+
+## Scope and provenance
+
+This report is based on the successful GitHub Actions run **Temporary MGU22 RAMSES renderer ELF analysis**, run ID `47556601544`, branch `research/mgu22-research-consolidation`, head `36e66a656ccb924eda448bfd2ff71817184421aa`.
+
+Artifact: `mgu22-ramses-renderer-elf-analysis`, artifact ID `15947514930`, 8,567,968 bytes, SHA-256 digest reported by GitHub:
+`76c2686f7b06ab4578ac2fdeb80e6ea40b0dee0e5aa5445d5071fa148e981093`.
+
+The three hydrated ARM64 ELF objects and their SHA-256 values:
+
+| Object | Build ID | SHA-256 |
+|---|---|---|
+| `libramses-logic.so.1` | `4baeb046971d9a89450a4058f71ef23c0ba2f827` | `5f7449bde6dabc7d4d2cdcfe7b556de1541f7fb5f74c5813c13c1e77fc25863a` |
+| `libramses-shared-lib-wayland-ivi-egl-es-3-0.so.27.0` | `4cc858997556dd9412d89f691cbcbc3c860b2420` | `0d8b6b236cbf195464253255f8482f66ea8659d78dabe7ebb457565117fe5f1d` |
+| `libshark.plugin.renderer.ramses.so` | `d9860c8bb99b28ed2b96cb86360601aa5c30d8d4` | `c4b654dabca30f0c296374f71c915b73fa5d8cad3730506e1264d4ee2c6f4c75` |
+
+All three are ELF64, little-endian, AArch64 shared objects. This is direct binary metadata, not an inference from filenames.
+
+## Confirmed runtime topology
+
+The DT_NEEDED chain gives a concrete split:
+
+- `libshark.plugin.renderer.ramses.so` depends on the shared RAMSES Wayland/EGL/GLES renderer library and Shark runtime components (`libsharkgfx.so`, `libsharkcore.so`, `libsharkcoredata.so`), plus Assimp and Boost filesystem.
+- `libramses-logic.so.1` depends on the same shared RAMSES renderer library.
+- The shared RAMSES library links EGL/GLES, GBM, Wayland/IVI, LZ4, DLT, CommonAPI/vsomeip and BMW RAMSES/remote-content SOME/IP stub/proxy libraries.
+
+This establishes that the Shark renderer plugin and Ramses Logic are separate consumers of the same lower-level RAMSES runtime. The ELF dependency list alone does **not** establish which process owns a given StageBackground object or the exact IPC call sequence.
+
+## Strong renderer API evidence
+
+The renderer plugin exports the following demangled symbols (addresses are ELF virtual symbol values):
+
+| Address | Exported symbol | What the symbol proves |
+|---|---|---|
+| `0x00db490` | `RenderPipeline::setupBlurPass()` | An explicit blur-pass setup routine exists in the renderer plugin. |
+| `0x00d7140` | `RenderPipeline::applyStageTexture(..., Stage, UniformInput&, bool)` | Stage textures are applied to a RAMSES uniform input. |
+| — | `RenderPipeline::getStageForRenderTarget(...)` / `getStagesForRenderTarget(...)` | The pipeline associates one or more stages with a render target. |
+| — | `RenderPipeline::bindShaderUniforms(..., RenderTarget)` | Shader uniforms are bound in a render-target-aware path. |
+| `0x00cbd80` | `OffscreenCamera::init(unsigned long)` | Offscreen camera initialization is an explicit operation. |
+| `0x00c8df0` | `OffscreenCamera::swapBuffers()` | The offscreen camera supports buffer swapping. |
+| `0x00c8eac` | `OffscreenCamera::swapBuffer()` | A single-buffer swap operation is also exposed. |
+| — | `Offscreen::init(width,height,Format,bool)` | Offscreen resources are initialized with dimensions and a format argument. |
+| — | `Offscreen::createDmaOffscreenBuffer(width,height,...)` | A DMA-backed offscreen buffer creation path exists. |
+| — | `Offscreen::mappedMemory()`, `bufferAccess()`, `startBufferAccess()`, `endBufferAccess()` | The plugin has explicit offscreen buffer access/mapping lifecycle operations. |
+| — | `createTexturedQuadMeshNode(..., RenderTarget, ..., TexturedUniformInputs&, ...)` | Textured quad nodes can be created against an optional render target. |
+| — | `Effect::setUniform(name, float/int/vec/mat/texture)` | Runtime effect uniforms support scalar, vector, matrix and texture values. |
+
+Important: these exported names prove the existence of the APIs and code paths, but not their call order, actual dimensions, format chosen for StageBackground, or whether a given path is used by the ID8 blur prototype. Those require disassembly/call-site analysis and resource-to-runtime joins.
+
+## Logic-engine evidence
+
+`libramses-logic.so.1` exports the LogicEngine object model and operations:
+
+- `createLuaScript`, `createLuaModule`, `createLuaInterface`
+- `createAnimationNode`, `createTimerNode`
+- `createDataArray`
+- `createRamsesAppearanceBinding`, `createRamsesRenderPassBinding`, `createRamsesRenderGroupBinding`, `createRamsesMeshNodeBinding`, `createRamsesNodeBinding`, `createRamsesCameraBinding`
+- `link`, `linkWeak`, `unlink`, `update`, `loadFromFile`, `loadFromBuffer`
+
+This supports a two-layer model: LogicEngine provides graph/script/animation and bindings into Ramses scene objects; Shark's renderer plugin provides stage/render-target/offscreen and shader-uniform operations. It does not yet prove that the PBW graph's PBW/PBX values are passed through a particular LogicEngine node.
+
+## StageBackground / prototyping_blur resource join
+
+The consolidated filesystem contains the actual ID8 prototype resource family at:
+
+`MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/prototyping_blur/`
+
+Resource variants found in the Git tree:
+
+- `widgetasset/blit_default/`
+- `widgetasset/blur_buffer_4pass/`
+- `widgetasset/blur_buffer_motion/`
+- `widgetasset/blur_window/`
+- `widgetasset/scene_base/`
+- `widgetasset/tablet_shadow/`
+- `widget/ImportPopupBackgroundOverlay.pbw`
+- `widget/scene.pbw`
+
+The top-level ID8 widget resources also include:
+
+- `.../id8/widget/StageBackground.pbw`
+- `.../id8/widget/ImportStageBackground.pbw`
+
+The Git tree entries for these PBW/PBX/RES files are Git LFS pointers (roughly 127–130 bytes in the Git tree), not the decoded payloads. Therefore, the presence and resource-family structure are confirmed, but no numeric PBW/PBX graph parameters are asserted in this report.
+
+## Evidence-based StageBackground render model
+
+The following is the narrowest model supported by both the ID8 resource family and exported runtime API:
+
+1. StageBackground is represented by an ID8 widget resource and an import counterpart.
+2. The prototype supplies multiple render-resource variants, including an explicit `blur_buffer_4pass` family and a `blur_buffer_motion` family, plus blit and window variants.
+3. The renderer plugin has a `RenderPipeline::setupBlurPass` routine, render-target-to-stage lookup, stage-texture-to-uniform binding, textured quad creation and offscreen camera/buffer lifecycle APIs.
+4. Thus, a multi-pass offscreen blur pipeline is a well-supported hypothesis for `blur_buffer_4pass`; however, exact pass count, source/destination dimensions, pixel formats, scale ratios, filter kernels and the StageBackground call path remain unproven until PBW/PBX/RES payloads and the renderer call sites are decoded.
+
+Do not translate the directory name `blur_buffer_4pass` into a confirmed four-GPU-pass implementation without checking its scene graph and effect references.
+
+## Next reverse-engineering steps
+
+1. Hydrate only the StageBackground and prototype resources (not the full filesystem): StageBackground/ImportStageBackground PBWs, prototype `scene.pbw`, and each variant's `widget.pbw`, `scene.pbx`, `effects.res`, `meshes.res`, and `.ids`.
+2. Decode resource IDs and join them to the PBW object graph; identify which prototype variants are actually referenced by StageBackground.
+3. Disassemble `RenderPipeline::setupBlurPass`, `applyStageTexture`, `Offscreen::init` and `OffscreenCamera::init`; recover dimensions, format enum mapping, buffer count and scale calculation from instructions and call sites.
+4. Search the renderer binary for call sites / references to the blur stage and compare with the PBW/PBX effect names and uniform IDs.
+5. Only after steps 1–4, update the numeric `PBW → global parameters → uniforms` mapping and write a renderer specification.
+
+## Evidence boundary
+
+No exact StageBackground numeric values, offscreen sizes, texture formats, downscale coefficients, blur kernel weights or runtime call order are claimed yet. The findings above are reproducible from the successful ELF artifact and the consolidated Git tree.
