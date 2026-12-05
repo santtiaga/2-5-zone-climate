@@ -203,3 +203,65 @@ Run the decoder from the repository root against the three extracted package dir
     python3 research/tools/decode_panel_pbw_uniforms.py id8_panel_basic id8_panel_selectionbar id8_panel_functionbar --out research/resources/oem-id8-panel-pbw-uniform-source-map.json
 
 The decoder imports research/tools/decode_panel_material_chain.py for shared protobuf and TOC helpers. It emits all nested field-5 node input trees and constants, and exits non-zero if any PBX↔PBW mesh join, effect source or active uniform coverage check fails.
+
+
+## PBW widget defaults and field-19 custom curves
+
+The decoder now also reads the top-level PBW parameter declarations and the separate field-19 custom parameter records.
+
+**77 widget parameter declarations** were recovered across the three PBWs. The numeric defaults relevant to the panel geometry and state inputs are:
+
+| Parameter | PanelBasic | SelectionBar | Functionbar |
+|---|---:|---:|---:|
+| Opacity | 1.0 | 1.0 | 1.0 |
+| SizeX | 600.0 | 0.0 | 612.0 |
+| SizeZ | 700.0 | 0.0 | 960.0 |
+| CornerSizeZ | 300.0 | 10.0 | 300.0 |
+| ContainerActive | 0.0 | 1.0 | 1.0 |
+| Composition | 0.0 | — | 0.0 |
+| NavigationTransparency | 0.0 | 0.0 | 0.0 |
+| ShadowEarLeft | 0.0 | — | 1.0 |
+| ShadowLeft | 0.0 | — | 1.0 |
+| ShadowEarRight | 0.0 | — | — |
+| ShadowRight | 0.0 | — | — |
+| ShadowSelectionNavi | 0.0 | — | — |
+| CornerLeft | 1.0 | — | — |
+| CornerRight | 1.0 | — | — |
+| ShadowWidth | 50.0 | — | — |
+| ShadowStrength | 0.699999988079071 | — | — |
+| Player | — | 0.0 | — |
+| List | — | 0.0 | — |
+| Transparent | — | 0.0 | — |
+| Shadow | — | 0.0 | — |
+| MenubarLeft | — | 0 | — |
+| MenubarRight | — | 0 | — |
+| OffsetX | — | — | 132.0 |
+| SecondLevel | — | — | 0.0 |
+
+These are serialized PBW defaults, not a claim that the live MGU runtime always uses these values. SelectionBar SizeX/SizeZ are zero in the PBW default record, so the actual widget dimensions must come from the parent/runtime context.
+
+Five field-19 custom parameters were recovered:
+
+| Delivery | Custom parameter | Expression/reference | Curve type code | Keyframe field-1 pairs |
+|---|---|---|---:|---|
+| PanelBasic | shadowleft_u_opacity | nested node code 8; inputs Opacity, SizeZ | 3 | [0, 0], [0, 370], [1, 700] |
+| SelectionBar | shadow_outer_translateX | NavigationTransparency | 3 | [0.7, 0], [0.45, 1] |
+| SelectionBar | shadow_translateX | Player | 3 | [0.9, 0], [0.7, 1] |
+| SelectionBar | selectionbar_translateX | Transparent | 3 | [1, 0], [0.5, 1] |
+| Functionbar | shadowleft_u_opacity | nested node code 8; nested inputs Opacity, ShadowEarLeft, then SizeZ | 3 | [0, 0], [0, 370], [1, 700] |
+
+Each field-19 curve point also contains two further float32 component pairs (fields 2 and 3); the decoder preserves all of them. The first pair is shown above as a compact index, not assigned an input/output axis or tangent interpretation. Curve interpolation/extrapolation semantics remain to be confirmed.
+
+### Standard arithmetic nodes at PBW defaults
+
+The following values can be evaluated from the explicitly named standard node families and serialized PBW defaults:
+
+| Node output | Expression from PBW inputs | PBW-default result |
+|---|---|---:|
+| PanelBasic multDoubleLinear8.output | 300 × 1.8333333730697632 | 550.0 |
+| SelectionBar multDoubleLinear5.output | 10 × 0.903333306312561 | 9.033332824707031 |
+| Functionbar multDoubleLinear8.output | 300 × 1.8300000429153442 | 549.0 |
+| Functionbar multDoubleLinear17.output | 132 × −1 | −132.0 |
+| Functionbar reverse4.outputX | 1 − NavigationTransparency (0) | 1.0 |
+
+These are graph-level values at the serialized PBW defaults, not screen coordinates or final rendered pixel positions. State-dependent ColorFader, NumberCompare, visibility and shadow-control outputs are not numerically evaluated here.
