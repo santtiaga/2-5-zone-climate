@@ -253,4 +253,4 @@ The workflow has consequently been expanded to fetch all remote refs and run `gi
 
 **Confirmed:** source-level StageType selector strings; global import proxy bindings; Stage PBW defaults and token aliases; serialized Stage PBX uniform defaults; actual PBA component names/inputs; production SuperStack blur pass topology, Pass2/Pass3 defaults and offscreen target names.
 
-**Unresolved:** final live Stage uniform values after runtime overrides; applet-to-StageType mapping; numeric registry colors; prototyping_blur LFS payloads; offscreen buffer dimensions/format/scale; final blend/depth/cull state and pixel parity.
+**Unresolved:** final live Stage uniform values after runtime overrides; the exact PBA → common parent PBW transition path and timing for each applet; numeric registry colors; prototyping_blur LFS payloads; offscreen buffer dimensions/format/scale; final blend/depth/cull state and pixel parity.
