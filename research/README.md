@@ -14,11 +14,11 @@ This is the canonical index for source-derived MGU22 / ID8 research used by the 
 
 ### Geometry and widget topology
 - [OEM round-slider cursor asset](geometry/oem-climate-cursor-asset.md) — cursor mesh geometry, state layers and shader behavior; explicitly distinct from the central round dial.
-- [OEM ID8 panel mesh payloads and local transforms](geometry/oem-id8-panel-mesh-geometry-and-transform-joins.md) — exact attribute-ID → main TOC → payload joins, decoded position/UV/color/index arrays and scene-node local transforms for all 21 PanelBasic, SelectionBar and Functionbar meshes.
+- [OEM ID8 panel mesh payloads and local transforms](geometry/oem-id8-panel-mesh-geometry-and-transform-joins.md) — exact attribute-ID → main TOC → payload joins, decoded position/UV/optional-color/index arrays and scene-node local transforms for all 21 PanelBasic, SelectionBar and Functionbar meshes.
 - [Climate round parent-widget topology](geometry/oem-climate-parent-widget-topology.md) — round-slider asset, touch area, increase/decrease controls and parent input contract.
 
 ### Resource identity
-- [Climate round exact effect and bitmap TOC map](resources/oem-climate-effect-toc-map.md) — exact .ids → main-TOC joins for all 14 effects and 14 bitmaps; corrects the earlier confusion between main TOC and shader payload indices.
+- [Climate round exact effect and bitmap TOC map](resources/oem-climate-effect-toc-map.md) — exact .ids → main-TOC joins for all 14 effects and 14 bitmaps; corrects the earlier confusion between main TOC and shader payload indices.\n- [ID8 Panel V4 color-token resolution](resources/oem-id8-panel-v4-colorregistry-resolution.md) — exact PBW token dependencies and LFS registry payload gaps; no guessed RGBA values.
 
 ### Runtime graph, shader math and animation
 - [Climate bar animation curves and shader parameter graph](runtime/oem-climate-bar-animation-curves.md)
