@@ -4,7 +4,7 @@
 
 **Source build:** RAMSES 27.0.140, GitHash 30966.
 **Source archive:** `Archive_id8_panel_.zip`.
-**Method:** protobuf wire decode of root node → repeated child node messages → mesh attachment; material uniforms are decoded from repeated attachment field 4 records. Mesh order is the order in which mesh attachments are encountered in depth-first traversal of the ordered PBX child hierarchy.
+**Method:** protobuf wire decode of root node → repeated child node messages → mesh attachment; material uniforms are decoded from repeated attachment field 4 records. Mesh order is the order in which mesh attachments are encountered in depth-first traversal of the ordered PBX child hierarchy. The parser is checked in as [research/tools/decode_panel_scene.py](../tools/decode_panel_scene.py); it uses only the Python standard library and emits JSON with world matrices, draw order and serialized uniform defaults.
 
 ## 1. Render-order rule and exact mesh order
 
