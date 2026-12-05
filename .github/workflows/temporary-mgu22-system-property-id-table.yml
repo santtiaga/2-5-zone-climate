@@ -40,7 +40,7 @@ jobs:
           readelf -SW "$FILE" > "$OUT/sections.txt"
           llvm-objdump -d --start-address=0x5c326c0 --stop-address=0x5c32fc4 "$FILE" > "$OUT/getSystemPropertyName.disasm.txt"
           llvm-objdump -s --start-address=0xd4aa500 --stop-address=0xd4aab20 "$FILE" > "$OUT/property-name-rodata.dump.txt"
-          strings -a -t x "$FILE" | python3 -c 'import sys; [(lambda p,l: print(l,end=""))(int((p:=line.split(maxsplit=1))[0],16),line) for line in sys.stdin if p and 0xd4aa500 <= int(p[0],16) < 0xd4aab20]' > "$OUT/property-strings.txt"
+          strings -a -t x "$FILE" | python3 -c 'import sys;\nfor line in sys.stdin:\n p=line.split(maxsplit=1)\n if len(p)==2 and 0xd4aa500 <= int(p[0],16) < 0xd4aab20: sys.stdout.write(line)' > "$OUT/property-strings.txt"
           python3 - "$FILE" "$OUT/system-property-id-map.json" "$OUT/table-bytes.txt" <<'PY'
           import json,struct,sys
           from pathlib import Path
