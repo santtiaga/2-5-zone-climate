@@ -139,6 +139,27 @@ jobs:
           } > recovery/external-content/Hmi8.external-content-widget-paths.disasm.txt
           llvm-objdump -d "$FILE" | grep -B 5 -A 8 -E 'bl[[:space:]]+0x58da230|bl[[:space:]]+0x58d8c60' > recovery/external-content/Hmi8.external-content-setup-callers.txt || true
 
+      - name: Trace HMI graphics offscreen API and graphics runtime library
+        shell: bash
+        run: |
+          set -euo pipefail
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          OUT="recovery/external-content"
+          {
+            echo "CGfxUtility::createOffscreenBuffer"; llvm-objdump -d --start-address=0x535d260 --stop-address=0x535d564 "$FILE"
+            echo "CGfxUtility::destroyOffscreenBuffer"; llvm-objdump -d --start-address=0x535d564 --stop-address=0x535d808 "$FILE"
+            echo "CGfxWidgetExternalScene::updateResources"; llvm-objdump -d --start-address=0x5a4f810 --stop-address=0x5a4f8bc "$FILE"
+            echo "CGfxWidgetExternalScene::initExternalInterface"; llvm-objdump -d --start-address=0x5a5426c --stop-address=0x5a549c0 "$FILE"
+          } > "$OUT/Hmi8.graphics-offscreen-api.disasm.txt"
+          git lfs pull --include='MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libsharkgfx.so' --exclude=''
+          GFX="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libsharkgfx.so"
+          test "$(stat -c %s "$GFX")" = "239736"
+          sha256sum "$GFX" > "$OUT/libsharkgfx.sha256"
+          readelf -Ws "$GFX" > "$OUT/libsharkgfx.symbols.txt"
+          strings -a "$GFX" | grep -Ei 'offscreen|external.?scene|content.?id|scene.?id|buffer|superstack' > "$OUT/libsharkgfx.strings.txt" || true
+          llvm-objdump -d "$GFX" > "$OUT/libsharkgfx.disasm.txt"
+          grep -n -B 5 -A 8 -Ei 'OffscreenBuffer|ExternalScene|setupOffscreenBuffer|createOffscreenBuffer' "$OUT/libsharkgfx.symbols.txt" > "$OUT/libsharkgfx.symbol-hits.txt" || true
+
       - name: Upload focused ELF analysis
         uses: actions/upload-artifact@v4
         with:
