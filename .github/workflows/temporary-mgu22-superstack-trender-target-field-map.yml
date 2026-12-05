@@ -1,0 +1,56 @@
+name: Temporary MGU22 SuperStack TRenderTarget protobuf field map
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-superstack-trender-target-field-map.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  map-trender-target-fields:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install focused disassembly tool
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm
+
+      - name: Hydrate Hmi8 and map TRenderTarget fields
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          HMI="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          git lfs pull --include="$HMI" --exclude=''
+          test -s "$HMI"
+          OUT="recovery/superstack-trender-target-field-map"
+          mkdir -p "$OUT"
+          sha256sum "$HMI" > "$OUT/Hmi8.sha256"
+          llvm-objdump -d --demangle --start-address=0xd3366a0 --stop-address=0xd336d64 "$HMI" > "$OUT/HmiScenegraph.TRenderTarget.InternalParse.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0xd32c96c --stop-address=0xd32d038 "$HMI" > "$OUT/HmiScenegraph.TRenderTarget.InternalSerialize.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x51a6b20 --stop-address=0x51a7b20 "$HMI" > "$OUT/GalLoader.readRenderTarget.disasm.txt"
+          {
+            echo "Only generated TRenderTarget protobuf parse/serialize mapping was added."
+            echo "GalLoader.readRenderTarget is included as the already identified consumer of TRenderTarget semantic fields."
+            echo "No TBitmap parser, renderer ELF, viewport code, or PBX assets were reprocessed."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload TRenderTarget protobuf field map
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-superstack-trender-target-field-map
+          path: recovery/superstack-trender-target-field-map/
+          if-no-files-found: error
+          retention-days: 7
