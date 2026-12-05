@@ -215,6 +215,18 @@ The scene PBX ping-pong chain uses:
 
 The companion panel samples `superstack_offscreen_bitmap_vertical`. Its PBW uses `eParam_invScreenSize` (source alias `screen_size`), opacity default 1.0, scroll direction default 0 and scroll fade defaults [-10000, 1, 10000, 1].
 
+The PBX render-pass records also serialize these ordered ranks and targets:
+
+| Pass | Rank | Camera | Output target |
+|---|---:|---|---|
+| `copy_pass` | 30001 | `scene_camera` | `superstack_offscreen_vertical` |
+| `blur_pass_1_horizontal` | 30002 | `scene_camera` | `superstack_offscreen_horizontal` |
+| `blur_pass_1_vertical` | 30003 | `scene_camera` | `superstack_offscreen_vertical` |
+| `blur_pass_2_horizontal` | 30004 | `scene_camera` | `superstack_offscreen_horizontal` |
+| `blur_pass_2_vertical` | 30005 | `scene_camera` | `superstack_offscreen_vertical` |
+| `blur_pass_3_horizontal` | 30006 | `scene_camera` | `superstack_offscreen_horizontal` |
+| `blur_pass_3_vertical` | 30007 | `scene_camera` | `superstack_offscreen_vertical` |
+
 No width, height, pixel format, component type or explicit scale factor for these offscreen targets was found in the inspected PBW/PBX/RES package records. The `eParam_invScreenSize` binding is a panel shader input, not proof of the offscreen allocation size. The separate `system_window_halfresolution` string occurs in `ShadowArea.pbw`; it must not be attributed to SuperStack blur without a source join.
 
 Package source hashes:
