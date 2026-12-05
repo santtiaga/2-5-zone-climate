@@ -128,6 +128,16 @@ jobs:
             echo "CHmiExternalSceneOffscreenBufferManager::getOffscreenBufferData(widget-id)"; llvm-objdump -d --start-address=0x58d9e2c --stop-address=0x58da044 "$FILE"
             echo "CHmiExternalSceneOffscreenBufferManager::getOffscreenBufferData(scene-id)"; llvm-objdump -d --start-address=0x58d9c28 --stop-address=0x58d9e2c "$FILE"
           } > recovery/external-content/Hmi8.external-content-registration-paths.disasm.txt
+          {
+            echo "hmi_getExternalContentData output conversion helper"; llvm-objdump -d --start-address=0x4fc3120 --stop-address=0x4fc32d0 "$FILE"
+            echo "CGfxWidgetExternalScene::updateInternal"; llvm-objdump -d --start-address=0x5a50e40 --stop-address=0x5a51b0c "$FILE"
+            echo "CGfxWidgetExternalScene::freeResource"; llvm-objdump -d --start-address=0x5a4f050 --stop-address=0x5a4f4c0 "$FILE"
+            echo "CGfxWidgetExternalScene::onRemovedFromScene"; llvm-objdump -d --start-address=0x5a4fef0 --stop-address=0x5a500a0 "$FILE"
+            echo "RamsesExternalSceneLink::requestExternalScene"; llvm-objdump -d --start-address=0x5204d80 --stop-address=0x520528c "$FILE"
+            echo "RamsesExternalSceneLink::assignToBuffer"; llvm-objdump -d --start-address=0x5203680 --stop-address=0x5203820 "$FILE"
+            echo "registerExternalSceneOffscreenBufferManager"; llvm-objdump -d --start-address=0x58da044 --stop-address=0x58da230 "$FILE"
+          } > recovery/external-content/Hmi8.external-content-widget-paths.disasm.txt
+          llvm-objdump -d "$FILE" | grep -B 5 -A 8 -E 'bl[[:space:]]+0x58da230|bl[[:space:]]+0x58d8c60' > recovery/external-content/Hmi8.external-content-setup-callers.txt || true
 
       - name: Upload focused ELF analysis
         uses: actions/upload-artifact@v4
