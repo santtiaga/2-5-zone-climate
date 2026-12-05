@@ -103,6 +103,19 @@ jobs:
             echo "Plugin identifier/string around 0xd6dfe58"; llvm-objdump -s --start-address=0xd6dfe30 --stop-address=0xd6dfe90 "$FILE"
           } > recovery/Hmi8.climate-provider-data-dumps.txt
           grep -n -E 'ClimateAppletServices|ClimateApplet|CClimateAppletVariantClient|CarClimatePublish|CAppletDeveloperSidPublish205|ClimateProvider|IDevCarClimateMaster|ACTIONURI_CAR_CLIMATE' recovery/Hmi8.dynsym.txt recovery/Hmi8.relocations.txt > recovery/Hmi8.climate-symbol-relocation-hits.txt || true
+          {
+            echo "hmi_getExternalContentData::execute"; llvm-objdump -d --start-address=0x4fc2d80 --stop-address=0x4fc30dc "$FILE"
+            echo "CHmiExternalSceneOffscreenBufferManager::setupOffscreenBuffer"; llvm-objdump -d --start-address=0x58d8c60 --stop-address=0x58d8d1c "$FILE"
+            echo "CHmiExternalSceneOffscreenBufferManager::getEntry(widget)"; llvm-objdump -d --start-address=0x58d92e0 --stop-address=0x58d942c "$FILE"
+            echo "CHmiExternalSceneOffscreenBufferManager::initializeOffscreenBuffer"; llvm-objdump -d --start-address=0x58d942c --stop-address=0x58d988c "$FILE"
+            echo "CHmiExternalSceneOffscreenBufferManager::validateOffscreenBufferData"; llvm-objdump -d --start-address=0x58d988c --stop-address=0x58d9a24 "$FILE"
+            echo "CHmiExternalSceneOffscreenBufferManager::getOffscreenBufferData(content)"; llvm-objdump -d --start-address=0x58d9a24 --stop-address=0x58d9c28 "$FILE"
+            echo "CHmiExternalSceneOffscreenBufferManager::getOffscreenBufferData(widget)"; llvm-objdump -d --start-address=0x58d9e2c --stop-address=0x58da044 "$FILE"
+            echo "RamsesResourceFactory::createOffscreenBuffer"; llvm-objdump -d --start-address=0x522efc8 --stop-address=0x522f08c "$FILE"
+            echo "RamsesClientService::createOffscreenBuffer"; llvm-objdump -d --start-address=0x5169000 --stop-address=0x516961c "$FILE"
+            echo "RamsesExternalSceneLink::updateBufferLink"; llvm-objdump -d --start-address=0x5203820 --stop-address=0x5203c0c "$FILE"
+            echo "CGfxWidgetExternalScene::initExternalInterface"; llvm-objdump -d --start-address=0x5a5426c --stop-address=0x5a549c0 "$FILE"
+          } > recovery/external-content/Hmi8.external-content-functions.disasm.txt
 
       - name: Upload focused ELF analysis
         uses: actions/upload-artifact@v4
