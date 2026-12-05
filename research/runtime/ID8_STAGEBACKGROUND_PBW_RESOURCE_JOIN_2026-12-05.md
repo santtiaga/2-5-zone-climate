@@ -264,3 +264,18 @@ The blur widget's own PBW parameter default `eParam_RenderPassRank=2102` is a lo
 - Parent StageBlur base: parent `RenderPassRank` + 3.
 
 Operator identification is based on the type-6 node's use in arithmetic-shaped geometry expressions in the same serialized state graph. The raw serialized node records remain available in the source PBW and can be rechecked independently.
+
+## 13. RAMSES allocator call-path inspection: dimensions are caller-supplied, not inferred from PBX names
+
+Disassembly of `RendererLocal::createOffscreenBuffer(OffscreenBufferType, size_t, size_t)` at ELF virtual address `0xE8B90` confirms that the two size arguments are retained as width/height and passed to `Offscreen::init(width, height, format, ...)`. The method does not derive a scale from a Superstack resource name in the inspected body. Therefore any exact production dimensions must be recovered at the call site that supplies those two arguments, or from the PBX/runtime descriptor that creates the corresponding buffers.
+
+`RenderPipelineStage::recreateBuffers(size_t, size_t)` at `0xDA548` also receives width and height as arguments and uses them when creating RAMSES render buffers. The disassembly shows the render-buffer creation call receives those dimensions, along with fixed enum/flag arguments at the call site. This is evidence for a viewport/dimension-driven renderer path, but it is not yet a join to the `superstack_offscreen_horizontal` / `superstack_offscreen_vertical` names. No production Superstack dimensions or scaling factors are claimed from this generic method.
+
+### Current allocation evidence boundary
+
+- Proven: RAMSES renderer allocation functions accept explicit width/height inputs; dimensions are supplied by their callers.
+- Proven: the generic `BlurPass::initializePassResources()` path separately creates two half-size intermediate buffers, as documented in Section 3.
+- Not proven: that generic `BlurPass` or `RenderPipelineStage::recreateBuffers()` is the allocator used for the PBX-named Superstack targets.
+- Not recovered: the call site or serialized runtime descriptor that maps the two Superstack target names to concrete width/height values and a symbolic pixel format.
+
+The next useful reverse-engineering target is therefore the caller chain into `RendererLocal::createOffscreenBuffer()` (and the scene/resource loader that registers named offscreen buffers), not another attempt to infer dimensions from StageBackground model size or the unrelated panel inverse-screen uniform.
