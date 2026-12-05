@@ -185,13 +185,22 @@ def decode_scene(root):
     for number, wire, raw in fields(resource_table):
         if number != 1 or wire != 2: continue
         mf = list(fields(raw)); name = text(first(mf, 1)); effect = text(first(mf, 3)); bindings = []
+        material_options = first(mf, 2)
+        option_selector = next((v for n, w, v in fields(material_options) if n == 2 and w == 0), None) if material_options else None
         for fn, fw, binding_raw in mf:
             if fn == 4 and fw == 2:
                 bf = list(fields(binding_raw))
+                sampler_state = {}
+                for state_field in (3, 4, 7, 8):
+                    state_value = first(bf, state_field, 0)
+                    if state_value is not None: sampler_state[f"field{state_field}"] = state_value
+                anisotropy = first(bf, 6, 5)
+                if anisotropy is not None: sampler_state["field6_float32"] = struct.unpack("<f", anisotropy)[0]
                 bindings.append({"texture_alias": text(first(bf, 1)), "bitmap_name": text(first(bf, 2)),
-                                 "sampler": text(first(bf, 9))})
+                                 "sampler": text(first(bf, 9)), "serialized_sampler_state": sampler_state})
         if name in materials: raise ValueError(f"duplicate material definition {name}")
-        materials[name] = {"effect": effect, "bindings": bindings}
+        materials[name] = {"effect": effect, "material_options_hex": material_options.hex() if material_options else None,
+                           "material_option_selector": option_selector, "bindings": bindings}
     return meshes, materials, digest(data)
 
 
@@ -214,7 +223,9 @@ def decode_delivery(root):
                 errors.append(f"{mesh['mesh_name']}: sampler {binding['sampler']} absent from {effect['name']}")
             rows.append({"draw_order": mesh["draw_order"], "mesh_name": mesh["mesh_name"],
                 "mesh_resource_path": mesh["mesh_resource_path"], "node_path": mesh["node_path"],
-                "material": mesh["material"], "effect": effect["name"], "effect_toc_index": effect["toc_index"],
+                "material": mesh["material"], "material_option_selector": material["material_option_selector"],
+                "material_options_hex": material["material_options_hex"], "serialized_sampler_state": binding["serialized_sampler_state"],
+                "effect": effect["name"], "effect_toc_index": effect["toc_index"],
                 "effect_toc_hash": effect["toc_hash"], "effect_data_index": effect["data_index"],
                 "effect_shader_source_sha256": effect["shader_source_sha256"], "effect_declared_samplers": effect["samplers"],
                 "texture_alias": binding["texture_alias"], "sampler": binding["sampler"],
