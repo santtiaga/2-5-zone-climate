@@ -70,7 +70,7 @@ The consumer `GalLoader::readRenderBuffer`, Hmi8 VA `0x51a50c0`, reads those sam
 `HmiScenegraph::TRenderTarget::_InternalParse`, Hmi8 VA `0xd3366a0`:
 
 - protobuf field 8 is validated by `TESemanticValue_IsValid` and stored at `+0x5c`;
-- protobuf field 9 is validated by `TESemanticValue_IsValid` and stored at `+0x64`;
+- protobuf field 9 is validated by `TESemanticValue_IsValid` and stored at `+0x60`;
 - protobuf field 11 (fixed32 float) is stored at `+0x68`.
 
 The consumer `GalLoader::readRenderTarget`, Hmi8 VA `0x51a6b20`, reads these fields to calculate the target width and height.
