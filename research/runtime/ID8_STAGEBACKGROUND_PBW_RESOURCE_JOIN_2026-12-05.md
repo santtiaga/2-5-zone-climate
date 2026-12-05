@@ -233,3 +233,34 @@ The same display_3to1 asset directory also contains `scene_base_superstack`, but
 ### What remains unresolved
 
 This filesystem join still does not expose the production Superstack offscreen allocation dimensions. The next valid evidence must come from hydrated `scene_base_superstack` LFS objects (if available from the source export), the Superstack runtime/global parameter chain, or the renderer allocation path. The current report keeps those routes separate rather than treating the prototype scene as a substitute.
+
+## 12. PBW rank expressions decoded: the blur pass ranks are additive offsets
+
+The previously opaque rank-expression nodes in `blur_superstack_background/widget.pbw` are all logic-node type ID 6, with two inputs: an integer literal and a reference to `eParam_RenderPassRank`. Their exact serialized inputs are:
+
+| Output | Literal input | Referenced input |
+|---|---:|---|
+| `RenderOrderRank_1_Horizontal` | 1 | `eParam_RenderPassRank` |
+| `RenderOrderRank_1_Vertical` | 2 | `eParam_RenderPassRank` |
+| `RenderOrderRank_2_Horizontal` | 3 | `eParam_RenderPassRank` |
+| `RenderOrderRank_2_Vertical` | 4 | `eParam_RenderPassRank` |
+| `RenderOrderRank_3_Horizontal` | 5 | `eParam_RenderPassRank` |
+| `RenderOrderRank_3_Vertical` | 6 | `eParam_RenderPassRank` |
+
+Type ID 6 is used elsewhere in the same `LT_State_Superstack.pbw` graph for multi-input geometric expressions combining widths/heights and margins; those expressions have the arithmetic-add shape (for example, height plus top and bottom margins). This cross-check supports interpreting type 6 as addition, rather than merely guessing from the rank offsets. Under that interpretation, the six pass outputs are exactly `eParam_RenderPassRank + 1` through `eParam_RenderPassRank + 6`. The copy rank output is a direct reference to `eParam_RenderPassRank`.
+
+The parent state graph also resolves the previously opaque `eParam_RenderPassRankBlur`: it is a type-6 node with literal input 3 and reference input `RenderPassRank`. Thus its graph is `RenderPassRank + 3`. The StageBlur child connects its `eParam_RenderPassRank` input to this state output. This proves the parameter path:
+
+`Superstack state RenderPassRank` → `eParam_RenderPassRankBlur = RenderPassRank + 3` → `StageBlur.eParam_RenderPassRank` → copy/H/V rank outputs.
+
+### Consequence for runtime rank values
+
+The blur widget's own PBW parameter default `eParam_RenderPassRank=2102` is a local default, while the parent state explicitly connects that input to `RenderPassRank + 3`. Therefore 2102 must not be blindly treated as the effective StageBlur base rank when the parent connection is active. The PBX literals 30001–30007 remain separately observed scene defaults; the PBW connection graph establishes how rank overrides are formed, but it does not by itself establish the runtime value of the parent `RenderPassRank` input or whether the PBX literals are replaced in every execution mode.
+
+### Rank expressions now resolved
+
+- Copy: base rank (direct parameter reference).
+- H1/V1/H2/V2/H3/V3: base rank + 1/+2/+3/+4/+5/+6.
+- Parent StageBlur base: parent `RenderPassRank` + 3.
+
+Operator identification is based on the type-6 node's use in arithmetic-shaped geometry expressions in the same serialized state graph. The raw serialized node records remain available in the source PBW and can be rechecked independently.
