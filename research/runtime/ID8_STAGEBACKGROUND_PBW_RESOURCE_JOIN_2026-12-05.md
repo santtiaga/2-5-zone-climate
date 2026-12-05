@@ -337,3 +337,19 @@ The repeated contract is strong evidence that the external-content API is a gene
 ### Impact on Superstack target-size recovery
 
 This strengthens the external-content route as a candidate place to look for runtime buffer dimensions, but it does not close the Superstack join. The discovered consumers belong to vehicle-rendering / external-content widgets; no evidence currently binds their OffsceenBufferId values to superstack_offscreen_horizontal or superstack_offscreen_vertical. The next decisive artifact is the implementation or registration side of hmi_getExternalContentData (or its metadata producer), not further extrapolation from the vehicle-scene consumers.
+
+## 17. Producer-side search boundary for hmi_getExternalContentData
+
+A targeted binary/text scan was run across the available extracted runtime trees (`work_mgu22-native-climate-shell`, `research_prototyping-blur-runtime-export`, and `research_mgu22-resource-id-joins`) for `hmi_getExternalContentData`, `ExternalContentData`, `OffsceenBufferWidth`, and `OffsceenBufferHeight`. The exact function string and output-field strings resolve only in the six PBW consumers listed in Section 16. No matching JavaScript, QML, Lua, XML, shared-library, or other producer-side implementation was present in the extracted corpus.
+
+The available runtime export is therefore consumer/resource-side evidence, not a complete HMI executable image. The separate RAMSES ELF sample bundle contains renderer libraries and is not the HMI content-metadata service implementation; searching those samples does not establish a producer for this API. The PBW function name is an imported HMI function contract, not evidence that the implementation is embedded in the widget asset.
+
+### What is needed to close the producer join
+
+1. The HMI framework/plugin binary that registers or implements `hmi_getExternalContentData` (or its symbol/string table and call sites).
+2. The external-content registration database/configuration consumed by that function, including records keyed by `ExternalContentId` / `ExternalSceneId` and their offscreen buffer descriptors.
+3. A runtime trace or a concrete registration record whose `OffsceenBufferId` can be matched to the Superstack target IDs. No such ID mapping is present in the currently hydrated PBW/PBX assets.
+
+### Conclusion
+
+The external-content API is now established as a repeated MGU22 vehicle-scene contract, but its producer and backing metadata store are outside the current export. It is not technically justified to derive StageBlur allocation dimensions from the vehicle-scene API until the missing producer/registration evidence is obtained. The production Superstack's two ping-pong target dimensions and scale coefficients remain unresolved; the prototype 0.5/0.25 values remain specific to `blur_buffer_4pass`.
