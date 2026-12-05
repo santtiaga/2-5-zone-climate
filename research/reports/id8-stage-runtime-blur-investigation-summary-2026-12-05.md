@@ -14,14 +14,14 @@
 - Recovered serialized Stage delivery PBW defaults, PBX uniform defaults, five V4 color-token aliases, uniform-source graph bindings and seven custom-curve endpoint pairs.
 - Joined actual common HMI parent PBWs to all four StageType outputs: Startmenu → home; Player/Fullscreen/SeatSettings/Speller → player; GPS permission notification → list; Charging settings preview → dimmed.
 - Joined representative real PBA applets to common StageType parent PBWs: Startmenu applets → home; charging → player and dimmed preview; navigation wait screen → list; seat and speller applets → player. Also inspected LiveCar, MyModes and HMI SuperStack PBA instances and their SuperStack child widgets.
-- Confirmed the production SuperStack blur PBW has Pass2 and Pass3 enabled by serialized defaults, and identified the horizontal/vertical offscreen target names.
+- Confirmed the production SuperStack blur PBW has Pass2 and Pass3 enabled by serialized defaults; recorded all seven PBX render-pass ranks (30001–30007), camera name and alternating offscreen targets.
 - Confirmed the current branch-only export workflow could hydrate LFS successfully but its artifact was empty: zero PBA/PBW/Stage package files and zero LFS objects on that branch.
 
 ## Learned
 
 - The StageType mapping is supplied by the common HMI parent-widget layer, not by guessing from applet state names.
 - PBX material defaults, generated delivery PBW defaults and global ImportStageBackground values are distinct parameter layers. They must be joined before calling any value a final runtime uniform.
-- The production SuperStack blur's named offscreen targets do not expose their allocated width, height, format or scale in the inspected PBW/PBX/RES package records.
+- The production SuperStack blur's named offscreen targets and pass ordering are exact, but the inspected PBW/PBX/RES package records do not expose allocated width, height, format or scale.
 - The full prototyping_blur family is not present in the inspected global-ID8 artifact. The current research branch also contains no source firmware LFS payloads, so all remote refs must be checked before declaring the source unavailable.
 
 ## Next
