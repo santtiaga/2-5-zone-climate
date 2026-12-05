@@ -297,13 +297,13 @@ Acceptance criteria:
 
 **Confirmed:** PanelBasic RGB mask channel roles, separate noise input, gamma correction, separate body/corner/edge/shadow meshes, corner threshold logic; SelectionBar mesh branches and mask assets, background override path and five-item layout; Functionbar shader mask-channel roles, exact PBW V4 token-name bindings, separate geometry and Controlbar second-level logic.
 
-**Partially joined:** applet-specific panel colors, exact runtime RGBA for V4 keys, screen-space mesh transforms, exact SelectionBar cursor/focus animation and selected-icon resource.
+**Partially joined:** applet-specific panel colors, exact runtime RGBA for V4 keys, screen-space projection/scaling, exact SelectionBar cursor/focus animation and selected-icon resource.
 
 **Provisional:** any browser color palette not joined to the exact runtime registry; CSS approximation of OEM noise/shadow/edge; using generic gradients or one rounded rectangle in place of the source mesh composition.
 
 ## 8. Next research task
 
-Resolve the actual LFS payloads and provider precedence for the V4 keys. The exact PBW token dependencies and currently missing registry objects are now documented in [ID8 Panel V4 color-token resolution](../resources/oem-id8-panel-v4-colorregistry-resolution.md). In parallel, extract exact PBW transform/default values for PanelBasic and SelectionBar. Once source RGBA values and graph defaults are joined, port the three material families to WebGL (or a mathematically equivalent canvas/SVG stack) and add isolated debug modes for each mask channel.
+Resolve the actual LFS payloads and provider precedence for the V4 keys. The exact PBW token dependencies and currently missing registry objects are now documented in [ID8 Panel V4 color-token resolution](../resources/oem-id8-panel-v4-colorregistry-resolution.md). The PBX local transforms and serialized shader defaults are now decoded; the remaining layout task is to join PBW graph inputs and applet-specific state to the target screen-space projection. Once source RGBA values and graph defaults are joined, port the three material families to WebGL (or a mathematically equivalent canvas/SVG stack) and add isolated debug modes for each mask channel.
 
 
 ## 8. Geometry payload correction — 2026-12-05
