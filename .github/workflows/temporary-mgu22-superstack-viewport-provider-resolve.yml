@@ -1,0 +1,57 @@
+name: Temporary MGU22 SuperStack viewport provider resolution
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-superstack-viewport-provider-resolve.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  resolve-viewport-provider:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install focused disassembly tool
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm
+
+      - name: Hydrate Hmi8 and resolve viewport data accessors
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          HMI="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          git lfs pull --include="$HMI" --exclude=''
+          test -s "$HMI"
+          OUT="recovery/superstack-viewport-provider-resolution"
+          mkdir -p "$OUT"
+          sha256sum "$HMI" > "$OUT/Hmi8.sha256"
+          strings -a -t x "$HMI" > "$OUT/Hmi8.strings-with-offsets.txt"
+          llvm-objdump -d --demangle --start-address=0x4f98820 --stop-address=0x4f98980 "$HMI" > "$OUT/viewport-vector-accessor.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x536c768 --stop-address=0x536c8a8 "$HMI" > "$OUT/CGfxWidgetScene.updateDefaultViewport.disasm.txt"
+          grep -n -B 8 -A 18 -E 'eParam_ViewportOffset|eParam_ViewportSize|eParam_DefaultViewportOffset|eParam_DefaultViewportSize|SYSTEM_GRAPHIC_SCREEN_VIEWPORT|ViewportSizeProviderId|ViewportOffsetProviderId' "$OUT/Hmi8.strings-with-offsets.txt" > "$OUT/viewport-parameter-strings.txt" || true
+          grep -n -B 6 -A 12 -E 'SYSTEM_GRAPHIC_SCREEN_VIEWPORT|eParam_DefaultViewportOffset|eParam_DefaultViewportSize|ViewportSizeProviderId|ViewportOffsetProviderId' "$OUT/Hmi8.strings-with-offsets.txt" > "$OUT/viewport-provider-strings.txt" || true
+          {
+            echo "Only the Hmi8 string-address mapping and two narrow code ranges were inspected."
+            echo "The broad Hmi8 symbol scan, GalLoader::readRenderBuffer, and PBX resources were not reprocessed."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload viewport provider resolution
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-superstack-viewport-provider-resolution
+          path: recovery/superstack-viewport-provider-resolution/
+          if-no-files-found: error
+          retention-days: 7
