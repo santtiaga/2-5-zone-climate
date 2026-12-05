@@ -55,14 +55,14 @@
       <svg class="roundlab-svg" viewBox="0 0 320 320" role="img" aria-label="Layered round climate slider study">
         <defs>
           <filter id="roundlabBlur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>
-          <linearGradient id="roundlabReflection" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8d8d8" stop-opacity=".05"/><stop offset=".5" stop-color="#d8d8d8" stop-opacity=".8"/><stop offset="1" stop-color="#d8d8d8" stop-opacity=".08"/></linearGradient>
+          <linearGradient id="roundlabReflectionGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8d8d8" stop-opacity=".05"/><stop offset=".5" stop-color="#d8d8d8" stop-opacity=".8"/><stop offset="1" stop-color="#d8d8d8" stop-opacity=".08"/></linearGradient>
         </defs>
         <circle cx="160" cy="160" r="112" class="roundlab-track"/>
         <circle id="roundlabProgressBg" cx="160" cy="160" r="112" fill="none" stroke="#777" stroke-width="8" opacity=".3"/>
         <circle id="roundlabGlow" cx="160" cy="160" r="112" fill="none" stroke="#fb5326" stroke-width="15" filter="url(#roundlabBlur)" opacity="0"/>
         <circle id="roundlabProgress" cx="160" cy="160" r="112" class="roundlab-progress" stroke-dasharray="0 703.716"/>
         <circle id="roundlabOutline" cx="160" cy="160" r="126" class="roundlab-outline"/>
-        <circle id="roundlabReflection" cx="160" cy="160" r="119" fill="none" stroke="url(#roundlabReflection)" stroke-width="3" stroke-dasharray="130 617" transform="rotate(35 160 160)" opacity=".4"/>
+        <circle id="roundlabReflection" cx="160" cy="160" r="119" fill="none" stroke="url(#roundlabReflectionGradient)" stroke-width="3" stroke-dasharray="130 617" transform="rotate(35 160 160)" opacity=".4"/>
         <circle id="roundlabReflectionFrame" cx="160" cy="160" r="132" fill="none" stroke="#d7d7d7" stroke-width="1" stroke-dasharray="120 711" transform="rotate(28 160 160)" opacity=".25"/>
         <circle id="roundlabReflectionMid" cx="160" cy="160" r="108" fill="none" stroke="#d7d7d7" stroke-width="1" stroke-dasharray="80 679" transform="rotate(42 160 160)" opacity=".18"/>
         <g id="roundlabTicks"></g>
