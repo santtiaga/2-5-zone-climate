@@ -10,6 +10,7 @@ This is the canonical index for source-derived MGU22 / ID8 research used by the 
 ### Materials and scene bindings
 - [PanelBasic, SelectionBar and Functionbar material reconstruction (2026-12-03)](materials/id8-panelbasic-selectionbar-functionbar-material-reconstruction-2026-12-03.md) — panel families, meshes, masks, shader behavior and unresolved runtime colors.
 - [OEM panel scene defaults and depth-first mesh order](materials/oem-id8-panel-scene-default-uniforms-and-draw-order.md) — PBX material shader names, serialized float32 uniform defaults and exact 21-mesh scene traversal order.
+- [Panel PBX decoder](tools/decode_panel_scene.py) — standard-library Python utility to reproduce mesh order, scene transforms and serialized uniform extraction from the three panel scene.pbx files.
 - [OEM horizontal climate bar source reconstruction](materials/oem-climate-bar-source.md) — parent inputs, scene objects, effects, texture sampler bindings, bitmap inventory, mesh inventory and shader observations.
 - [ID8 climate round scene bindings](materials/oem-climate-round-scene-bindings.md) — named object → material → effect → texture relationships, now joined to exact main-TOC indices.
 
