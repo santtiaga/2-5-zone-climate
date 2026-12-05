@@ -38,8 +38,10 @@ The other seven workflows completed successfully. Individual runs are linked fro
 
 - Panel scene draw order, PBX material/effect/sampler/bitmap joins, mesh payloads/local transforms and PBW-to-PBX uniform-source relationships are documented in the maintained panel reports.
 - StageBackground shader/masks and the separate SuperStack production blur path are source-decoded.
-- The distinct prototype blur package has been recovered; its four-pass/motion kernels, target scale metadata and Stage graph joins are recorded.
-- The current unresolved Stage items remain PBW graph operator semantics, the final runtime `u_intensity` producer and the offscreen target allocation format/filter/scale.
+- The distinct prototype blur package has been recovered; its four-pass/motion kernels, target scale metadata and Stage graph joins are recorded. Prototype values are not used to infer production SuperStack dimensions.
+- The production `scene_base_superstack` PBX now has a complete size path: `TBitmap`/`TRenderTarget` semantic fields select `ScreenWidth` and `ScreenHeight`, both SuperStack targets use scale 0.25, and `GalLoader` applies that scale before creating Ramses render buffers. See `research/runtime/SUPERSTACK_OFFSCREEN_PIXEL_DIMENSIONS_2026-12-06.md`.
+- Profile-specific SuperStack dimensions are resolved: 720×240 for the embedded 14.9-inch 2880×960 coding snapshot; 480×160 for the 12.3-inch physical 1920×720 profile whose HMI logical render height is 640.
+- Remaining Stage items include PBW graph operator semantics, the final runtime `u_intensity` producer, and offscreen allocation format/filter. The exact active display profile must still be confirmed per target vehicle when applying these values.
 
 ### Priority next steps
 
@@ -47,7 +49,8 @@ The other seven workflows completed successfully. Individual runs are linked fro
 2. Review the successful icon audit artifact from [run 47556921697](https://github.com/santtiaga/2-5-zone-climate/actions/runs/47556921697); verify the icon consumers and applet PBA references before changing any Native Shell assets.
 3. Repair the panel extraction workflow's publication path: upload its decoded output before attempting a branch push, then determine the exact push failure from the runner log. Do not overwrite the existing maintained reports with generated output.
 4. Continue Stage runtime analysis only with the hydrated `ivi_fs` renderer/plugin ELF evidence. Do not infer render-target allocation enums or graph operator meanings from PBW/PBX labels alone.
-5. After the ELF evidence is available, join runtime symbols/strings and call sites to the already-decoded Stage PBW/PBX/GLSL chain. Keep the live-device validation boundary explicit.
+5. Resolve offscreen allocation format/filter separately from the now-confirmed pixel dimensions; do not reuse the external-scene `setupOffscreenBuffer` API as a proxy for PBX render targets.
+6. After the ELF evidence is available, join runtime symbols/strings and call sites to the already-decoded Stage PBW/PBX/GLSL chain. Keep the live-device validation boundary explicit.
 
 ## Safety boundaries
 
