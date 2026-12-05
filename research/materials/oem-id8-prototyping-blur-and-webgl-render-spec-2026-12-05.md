@@ -262,3 +262,91 @@ The exact final values for `u_intensity`, `u_ListSpot`, `u_uv_mul`, V4 colors an
 **Confirmed:** all-refs workflow completion; 34-file prototype blur package and hashes; four-pass and motion-pass topology; embedded GLSL kernels and strength bindings; prototype display profile and scene viewport constants; Stage selector inputs, delivery PBW defaults, PBX defaults, shader source and curve endpoints.
 
 **Unresolved:** PBW graph operator semantics and final Stage `u_intensity`; intermediate curve evaluation; actual offscreen allocation dimensions independently of the 2880×960 scene viewport; offscreen pixel format/filter/wrap/alpha semantics; final live registry colors and runtime matrix values. No source-unverified values are hardcoded as facts.
+
+
+## 7. PBX render-target metadata: newly decoded dimensions and raw enums
+
+The nested PBX resource table contains target metadata that was not included in the first pass. The reproducible decoder is [`decode_oem_pbx_render_targets.py`](../tools/decode_oem_pbx_render_targets.py). It deliberately preserves raw PBX field numbers instead of assigning unverified enum names.
+
+### 7.1 Scene base framebuffer
+
+`widgetasset/scene_base/scene.pbx` declares:
+
+| Resource | PBX field 3 | Field 8 | Field 15 float | Field 16 | Field 18 |
+|---|---:|---:|---:|---:|---:|
+| `default_offscreen_bitmap` | 1 | 23 | 1.0 | 3 | 1 |
+| `default_offscreen_depth` | 2 | 11 | 1.0 | 3 | 0 |
+
+A serialized `default_offscreen` target record attaches `default_offscreen_bitmap` and `default_offscreen_depth`. The prototype scene profile resolves `MainScene` to 2880×960×540. The field-15 value 1.0 is consistent with the base offscreen color target using the full scene dimensions: **2880×960**.
+
+### 7.2 Four-pass blur target sizes
+
+The four-pass PBX target records carry field-15 values:
+
+| Target | Field 15 | Derived size from 2880×960 scene | Pixels |
+|---|---:|---:|---:|
+| `blur_buffer_pass1_bitmap` | 0.5 | 1440×480 | 691,200 |
+| `blur_buffer_pass2_bitmap` | 0.5 | 1440×480 | 691,200 |
+| `blur_buffer_pass3_bitmap` | 0.25 | 720×240 | 172,800 |
+| `blur_buffer_output_bitmap` | 0.25 | 720×240 | 172,800 |
+
+Field 15 is a serialized float size/scale parameter. Interpreting it as a uniform resolution multiplier is supported by the 1.0 base target and the exact 0.5/0.25 progression. Under that interpretation, the derived target dimensions above are the prototype's intended sizes. The base viewport and the PBX values are direct evidence; the field-15 semantic name itself is not present in the protobuf payload, so the scale interpretation remains explicitly documented as a schema-level inference pending the private PBX descriptor.
+
+### 7.3 Motion-blur target dimensions
+
+Unlike the four-pass asset, `blur_buffer_motion/scene.pbx` serializes integer field-4/field-5 pairs on each target:
+
+| Target | Field 4 | Field 5 | Interpretation | Pixels |
+|---|---:|---:|---|---:|
+| `blur_buffer_pass1_bitmap` | 960 | 720 | 960×720 | 691,200 |
+| `blur_buffer_pass2_bitmap` | 480 | 720 | 480×720 | 345,600 |
+| `blur_buffer_output_bitmap` | 240 | 720 | 240×720 | 172,800 |
+
+The field-4 dimension halves at each successive pass while field 5 remains 720; all three shaders are horizontal-only. This is strong evidence that fields 4 and 5 are width and height respectively, and that this motion variant intentionally reduces horizontal resolution at each stage. The integer pairs are literal PBX values; the width/height field-name mapping is an interpretation until the private schema is available.
+
+### 7.4 Format and sampler codes: exact raw values, enum mapping unresolved
+
+The target records preserve these raw enum-like values:
+
+- Field 8: `22` for the four-pass and motion blur color targets, `23` for the base offscreen color target, and `11` for the base depth target.
+- Field 16: `4` for intermediate blur targets; `3` for the final blur outputs and base offscreen resources.
+- Field 18: `1` for color targets and `0` for the depth target.
+
+The PBX does not include symbolic names for these codes. They must not be relabeled as RGB8/RGBA8, depth24, or another GPU format without the matching enum definition.
+
+The blur material sampler bindings also expose raw state values. Across the four-pass chain, sampler fields 7 and 8 are `2/2` and field 6 is float `1.0`; fields 3/4 are `2/2` for horizontal passes and `1/1` for vertical passes. The motion chain alternates fields 3/4 as `2/2`, `1/1`, `2/2`, while fields 7/8 remain `2/2`. `blur_window` uses `2/2`; `blit_default` uses `1/1`. These values are preserved as raw sampler state, not mapped to clamp/repeat or nearest/linear filtering.
+
+The public RAMSES API confirms that render buffers have explicit width, height, type and format, and that render targets attach render buffers; this is useful renderer context but does not define the private BMW PBX field mapping:
+- https://bmwcarit.github.io/ramses/ramses-example-basic-rendertarget_2src_2main_8cpp-example.html
+- https://ramses-sdk.readthedocs.io/en/latest/classes/core.html
+
+### 7.5 Updated WebGL target plan
+
+For the four-pass path, allocate the base scene texture at 2880×960 and the four blur outputs at 1440×480, 1440×480, 720×240 and 720×240, subject to confirming field-15 scale semantics against the PBX schema/runtime. For the motion path, use the serialized 960×720, 480×720 and 240×720 targets, with the dimension-pair interpretation recorded as above. Keep the pixel format and sampler state as explicit configuration values until the raw enum codes are mapped; do not silently default them to RGBA8/linear/clamp and claim OEM parity.
+
+The 4-pass chain therefore uses 1,728,000 intermediate/output texels across its four targets, in addition to the 2,764,800-texel base scene target. The motion chain uses 1,209,600 texels across its three targets. Byte budgets cannot yet be exact because the target storage formats remain unresolved.
+
+## 8. StageBackground graph: named clamp node and conditional numeric reconstruction
+
+The nested graph can now be described more precisely:
+
+- The `u_intensity` binding is a two-input graph expression, serialized node ID 8. Its inputs are `SpotBrightness` and nested node ID 19.
+- Node ID 19 is the same nested expression exposed by the named graph output `clamp3.outputR`. It has three inputs: node ID 6, scalar 0.0 and scalar 1.0. The output name and three-input structure identify it as the `clamp3` node.
+- Node ID 6 has four scalar input references: `MainMenu`, `Standard`, `Tablestack` and `Dimmed`. The node's operation/type is not serialized symbolically in the recovered PBW.
+- The common StageBackground selector maps Home/List/Player/Dimmed to the corresponding delivery-state inputs, so these four state controls are mutually exclusive selector outputs.
+
+This establishes the graph topology:
+
+`u_intensity = node8(SpotBrightness, clamp3(node6(MainMenu, Standard, Tablestack, Dimmed), 0, 1))`
+
+The most plausible functional reconstruction is that node 6 aggregates the four state flags and node 8 multiplies that clamped active-state value by `SpotBrightness`. Under that hypothesis, an active one-hot Stage state produces `u_intensity = SpotBrightness`; with the serialized default `SpotBrightness=1.0`, that gives `u_intensity=1.0`. With all four state flags zero, it gives `u_intensity=0.0`.
+
+**This is a conditional calculation, not yet a proven exact numeric decode:** the operation of node 6 and the operation of node 8 remain unnamed in the PBW payload. The report therefore records the named clamp join and exact input topology while keeping the final numeric values conditional until the private PBW graph-node enum/schema or a known-operation reference graph is found.
+
+## 9. Remaining exactness gaps after this pass
+
+- PBX target dimensions/scale are now substantially resolved for both prototype blur variants.
+- Raw format and sampler-state codes are decoded, but their symbolic enum mappings remain unknown.
+- The Stage `clamp3` node is joined by its named output; node 6 and node 8 operator semantics remain unresolved.
+- The all-refs artifact contains PBW/PBA, package PBX/RES/IDS/attributes, registries and project configuration, but not the RAMSES renderer executable/shared libraries or private protobuf descriptors needed to map these remaining enums.
+- Next: locate a firmware/rootfs artifact containing the exact RAMSES 27.0.140 renderer and PBW/PBX descriptors, or recover an OEM runtime capture that exposes the target formats and live Stage uniforms.
