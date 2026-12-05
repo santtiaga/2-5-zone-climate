@@ -1,0 +1,132 @@
+# ID8 StageBackground and blur resource join (2026-12-05)
+
+## Evidence set and provenance
+
+This join uses the consolidated Git LFS export and the targeted LFS run:
+
+- Targeted workflow run: [47558403392](https://github.com/santtiaga/2-5-zone-climate/actions/runs/47558403392), successful.
+- Targeted artifact: `stagebackground-prototyping-blur-resources`, artifact ID `15949315154`, SHA-256 `839b52490f91133b8e18ed61191df9b102ea2c09f64333e49c0cbc5542edecef`.
+- Earlier all-refs resource export: [47540476518](https://github.com/santtiaga/2-5-zone-climate/actions/runs/47540476518), containing the hydrated production stage packages from `swfk_0000a6b1_007_023_004`.
+- Files were inspected from the actual hydrated PBW/PBX/RES payloads, not Git LFS pointer stubs.
+
+## 1. StageBackground applet → production background package
+
+The ID8 `StageBackground.pbw` is a protobuf widget definition. Its first asset binding resolves to:
+
+`deliveries/background/Stage/id8_Background_Stage`
+
+It also declares `SizeX` and `SizeZ` widget dimensions, `MainMenu`, `Tablestack`, `Standard`, `Dimmed`, `SpotBrightness`, and the shared widget name `stageBackgroundControl`. The proxy widget uses the same shared-widget name and exposes `eParam_StageType=default`, `eParam_StageVisible=1`, and `eParam_StageSpotBrightness=1.0`.
+
+The referenced production package exists in the hydrated `swfk_0000a6b1_007_023_004` filesystem at:
+
+`rootfs/id8/widgetasset/deliveries/background/Stage/id8_Background_Stage/`
+
+Its `widget.pbw` declares:
+
+- generated model widget `WIDGET_BACKGROUND`;
+- model resource `scene.ptx`;
+- `SizeX=1920.0`, `SizeZ=720.0`;
+- model/material parameter names `Content_Background_B1` through `Content_Background_B6`, `SpotBrightness`, `Dimmed`, and `MainMenu`;
+- shader uniform bindings `u_ColorA`, `u_ColorB`, `u_ColorGlow`, `u_Color_Spot_A`, `u_Color_Spot_B`, `u_dim`, `u_home`, `u_SizeX`, `u_SizeZ`, `u_intensity`, `u_ListSpot`, and `u_uv_mul`.
+
+The package's `scene.pbx` stores defaults including `u_SizeX=2880.0`, `u_SizeZ=960.0`, and `u_intensity=0.0`. These are PBX material defaults; they must not be confused with the PBW widget's 1920×720 model dimensions. The PBW binds `u_intensity` through a typed parameter/connection record, but the source endpoint has not yet been fully decoded. No claim is made that `u_intensity` is the blur strength.
+
+## 2. Production Superstack state → production blur overlay
+
+A separate, direct reference establishes how the production Superstack state uses blur:
+
+- `LT_State_Superstack.pbw` creates an asset child named `StageBlur`.
+- Its `eParam_AssetId` is exactly `blur_superstack_background`.
+- Its `eParam_RenderPassRank` is connected to `eParam_RenderPassRankBlur`.
+- The same state imports `ImportStageBackground`.
+
+Thus the Superstack state combines the normal StageBackground import with a separately rendered blur asset. This is a stronger and more precise join than assuming the generic StageBackground widget itself is the blur implementation.
+
+The production `blur_superstack_background/widget.pbw` declares seven render passes:
+
+1. `copy_pass`
+2. `blur_pass_1_horizontal`
+3. `blur_pass_1_vertical`
+4. `blur_pass_2_horizontal`
+5. `blur_pass_2_vertical`
+6. `blur_pass_3_horizontal`
+7. `blur_pass_3_vertical`
+
+It also declares `eParam_Pass2=1` and `eParam_Pass3=1`; the pass-2 and pass-3 horizontal/vertical pass bindings are conditional on those parameters. The render-pass base rank is `2102`.
+
+The production PBX confirms that the horizontal and vertical passes use separate materials/shaders and that their texture inputs alternate between named offscreen bitmaps:
+
+- horizontal pass materials sample `superstack_offscreen_bitmap_vertical`;
+- vertical pass materials sample `superstack_offscreen_bitmap_horizontal`.
+
+The production fragment shaders were decoded from the package's RAMSES 27 resource descriptors:
+
+- `shd_blur_horizontal.frag`
+- `shd_blur_vertical.frag`
+- `shd_copy.frag`
+
+Both Gaussian shaders use `kernelSize=3`, offsets `[0.0, 1.3846153846, 3.2307692308]`, and weights `[0.2270270270, 0.3162162162, 0.0702702703]`. This is a five-sample separable filter per output pixel: center plus two positive/negative offset pairs. The horizontal shader computes texel delta from texture width; the vertical shader uses texture height.
+
+The copy shader averages four diagonal samples at ±1 texel in X/Y (each weight 0.25). Its source includes a `TODO downsample` comment. It writes premultiplied RGB (`color.rgb * color.a`) and alpha 1.0.
+
+## 3. Prototyping blur_buffer_4pass is a distinct resource graph
+
+The prototype scene is not the same asset as the production Superstack blur overlay:
+
+- prototype root: `prototyping_blur/widgetasset/blur_buffer_4pass`;
+- widget model: `scene.ptx`;
+- four pass nodes: `blur_buffer_pass1` through `blur_buffer_pass4`;
+- separate post node: `blur_buffer_post`.
+
+The PBX explicitly wires the texture chain:
+
+```text
+default_offscreen_bitmap
+  → pass1 (horizontal, shader shd_blur_buffer_horiz_1)
+  → blur_buffer_pass1_bitmap
+  → pass2 (vertical, shader shd_blur_buffer_vert_1)
+  → blur_buffer_pass2_bitmap
+  → pass3 (horizontal, shader shd_blur_buffer_horiz_2)
+  → blur_buffer_pass3_bitmap
+  → pass4 (vertical, shader shd_blur_buffer_vert_2)
+  → blur_buffer_output_bitmap
+  → post
+```
+
+The PBX declares bitmap scale values:
+
+| Bitmap | Scale |
+|---|---:|
+| `blur_buffer_pass1_bitmap` | 0.5 |
+| `blur_buffer_pass2_bitmap` | 0.5 |
+| `blur_buffer_pass3_bitmap` | 0.25 |
+| `blur_buffer_output_bitmap` | 0.25 |
+
+These are explicit PBX scale coefficients relative to the source dimensions used by that graph. The actual source dimensions still need to be joined to the runtime camera/viewport before converting them into fixed pixel sizes.
+
+The four prototype shaders are not the same as the production Superstack shader pair:
+
+- Passes 1/2 use kernel length 3 with weights `[0.2920, 0.2339, 0.1201]`.
+- Passes 3/4 use kernel length 6 with weights `[0.1424, 0.1346, 0.1139, 0.0863, 0.0585, 0.0355]`.
+- Both variants expose `u_strength`; PBW binds it to `eParam_Opacity`.
+- Horizontal shaders step by `2.0 / textureSize(tex0,0).x`; vertical shaders step by `1.0 / textureSize(tex0,0).y`.
+
+The PBX texture links show the prototype's four-pass chain and the two scale transitions (0.5 then 0.25). This gives concrete numeric resource-graph information that was missing from the ELF-only analysis.
+
+## 4. Do not conflate the two blur implementations
+
+There are now three distinct evidence layers:
+
+1. **Generic renderer plugin `BlurPass`:** ELF code constructs four `SubPass` objects and two intermediate RenderBuffers at half the incoming buffer dimensions. It uses its own embedded `shaders/gaussianBlur.frag` and a `blurStrength` value. The exact connection to either PBW graph is not proven.
+2. **Prototype `blur_buffer_4pass`:** PBW/PBX declares four explicit passes, four named bitmap resources, two scale levels (0.5 and 0.25), and four dedicated shader variants with two different kernel profiles.
+3. **Production `blur_superstack_background`:** the Superstack state references a separate asset with one copy pass and three horizontal/vertical blur pairs (seven passes total), using a different five-sample Gaussian shader.
+
+These are not interchangeable descriptions. In particular, the generic renderer's two half-resolution RenderBuffers must not be used to overwrite the prototype's explicit 0.5/0.25 PBX scale coefficients or the production Superstack's seven-pass graph.
+
+## 5. Remaining work
+
+1. Decode the exact typed PBW connection record for `u_intensity` in `id8_Background_Stage` and trace its source through the model graph.
+2. Decode production `blur_superstack_background` PBX bitmap declarations to recover all scale coefficients and render-target sizing.
+3. Resolve the `eParam_RenderPassRankBlur` connection and actual render order against the scene's render-pass list.
+4. Recover the renderer enum mapping for `ERenderBufferFormat=4`; keep it numeric until the exact symbolic format is proven.
+5. Compare the prototype and production shader/resource IDs with renderer call sites. Do not assert that the generic `BlurPass` implementation drives either asset until this join is explicit.
