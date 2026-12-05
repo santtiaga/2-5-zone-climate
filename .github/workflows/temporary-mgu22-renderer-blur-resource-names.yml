@@ -1,0 +1,55 @@
+name: Temporary MGU22 renderer blur resource-name lookup
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-renderer-blur-resource-names.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-blur-resource-names:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install ELF dump tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm binutils
+
+      - name: Hydrate renderer plugin and dump only referenced rodata strings
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/shark/plugins/libshark.plugin.renderer.ramses.so"
+          git lfs pull --include="$FILE" --exclude=''
+          OUT="recovery/renderer-blur-resource-names"
+          mkdir -p "$OUT"
+          sha256sum "$FILE" > "$OUT/renderer.sha256"
+          readelf -S "$FILE" > "$OUT/sections.txt"
+          llvm-objdump -s --start-address=0x1650300 --stop-address=0x1650360 "$FILE" > "$OUT/blur-buffer-name-rodata.txt"
+          llvm-objdump -s --start-address=0x16f0060 --stop-address=0x16f00a0 "$FILE" > "$OUT/render-stage-name-rodata.txt"
+          strings -a -t x "$FILE" | grep -Ei 'blur|horizontal|vertical|render.?stage|offscreen|superstack' > "$OUT/relevant-strings-with-offsets.txt" || true
+          {
+            echo "Only a small set of .rodata address ranges referenced by BlurPass::initializePassResources and RenderPipeline::initializeRenderStages were dumped."
+            echo "No function disassembly or resource PBX assets were reprocessed."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload renderer blur name lookup
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-renderer-blur-resource-names
+          path: recovery/renderer-blur-resource-names/
+          if-no-files-found: error
+          retention-days: 7
