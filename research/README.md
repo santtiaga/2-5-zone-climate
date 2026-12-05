@@ -10,14 +10,14 @@ This is the canonical index for source-derived MGU22 / ID8 research used by the 
 ### Materials and scene bindings
 - [PanelBasic, SelectionBar and Functionbar material reconstruction (2026-12-03)](materials/id8-panelbasic-selectionbar-functionbar-material-reconstruction-2026-12-03.md) — panel families, meshes, masks, shader behavior and unresolved runtime colors.
 - [OEM horizontal climate bar source reconstruction](materials/oem-climate-bar-source.md) — parent inputs, scene objects, effects, texture sampler bindings, bitmap inventory, mesh inventory and shader observations.
-- [ID8 climate round scene bindings](materials/oem-climate-round-scene-bindings.md) — named object → material → effect → texture relationships.
+- [ID8 climate round scene bindings](materials/oem-climate-round-scene-bindings.md) — named object → material → effect → texture relationships, now joined to exact main-TOC indices.
 
 ### Geometry and widget topology
 - [OEM round-slider cursor asset](geometry/oem-climate-cursor-asset.md) — cursor mesh geometry, state layers and shader behavior; explicitly distinct from the central round dial.
 - [Climate round parent-widget topology](geometry/oem-climate-parent-widget-topology.md) — round-slider asset, touch area, increase/decrease controls and parent input contract.
 
 ### Resource identity
-- [Climate round effect TOC identity map](resources/oem-climate-effect-toc-map.md) — scene-effect to resource-TOC candidates with evidence and confidence labels.
+- [Climate round exact effect and bitmap TOC map](resources/oem-climate-effect-toc-map.md) — exact .ids → main-TOC joins for all 14 effects and 14 bitmaps; corrects the earlier confusion between main TOC and shader payload indices.
 
 ### Runtime graph, shader math and animation
 - [Climate bar animation curves and shader parameter graph](runtime/oem-climate-bar-animation-curves.md)
@@ -61,7 +61,7 @@ These files describe app architecture, vehicle/runtime interfaces or diagnostics
 - [IHKA diagnostics](../docs/ihka-diagnostics.md)
 - [Vehicle identification](../docs/vehicle-identification.md)
 
-## Evidence and confidence rules
+## Latest research correction (2026-12-05)\n\nThe climate-round resource identity pass is complete for this RAMSES 27.0.140 build: all 14 effect and 14 bitmap sidecar IDs join exactly to their main TOC hashes, and all 14 scene effect/texture names join to those TOC entries. The old candidate table used shader data-resource order as if it were the main TOC; the corrected indices are in the resource map. Mesh attribute-to-payload identity, per-object runtime transforms, draw order/blend/depth state, live uniforms and pixel parity remain unresolved.\n\n## Evidence and confidence rules
 
 - **Observed** — directly present in inspected PBW/PBA, PBX, GLSL, mesh, bitmap manifest, resource table or source-code record.
 - **Joined** — two or more concrete records establish a relationship, such as scene object → material → effect → sampler, or uniform → PBW token.
