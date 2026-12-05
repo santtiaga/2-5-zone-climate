@@ -140,6 +140,51 @@ Disassembled `RenderPipeline::applyStageTexture` at `0x00d7140`:
 
 This directly confirms the runtime bridge between a pipeline stage's texture sampler and a shader appearance uniform. Combined with `setupBlurPass`, the evidence now connects: render-target stage → offscreen render buffers / blur pass → selected stage sampler → named shader uniform input. The boolean is proven to select between two sampler slots, but their semantic labels (e.g. previous/current, horizontal/vertical, ping/pong) are not yet known.
 
+
+## Full BlurPass topology recovered from initializePassResources
+
+The disassembly of `BlurPass::initializePassResources()` at `0x92d68` resolves the actual topology. It contains **four** calls to `BlurPass::SubPass::init()`, not two. The function creates exactly two intermediate Ramses RenderBuffers, then wires the four subpasses as follows:
+
+| Subpass | Source | Target | Direction uniform |
+|---|---|---|---|
+| 0 | incoming RenderBuffer A (`BlurPass + 0x48`) | `blurIntermediate1` (`+0x68`) | not assigned by the common setup block |
+| 1 | `blurIntermediate1` (`+0x68`) | `blurIntermediate2` (`+0x78`) | `horizontalBlur = 1` |
+| 2 | `blurIntermediate2` (`+0x78`) | `blurIntermediate1` (`+0x68`) | `horizontalBlur = 0` |
+| 3 | `blurIntermediate1` (`+0x68`) | incoming RenderBuffer B (`+0x58`) | not assigned by the common setup block |
+
+The source/target joins are direct calls to `SubPass::setSource()` and `SubPass::setTarget()` in the four initialization blocks. The middle passes are explicitly distinguished by the integer uniform named `horizontalBlur`: the first receives 1, the second 0. This confirms a separable horizontal/vertical Gaussian blur sequence with two ping-pong intermediate buffers, bounded by two outer subpasses. The fragment shader asset string is `shaders/gaussianBlur.frag`; the other effect/shader resource string is `shaders/textured.frag`.
+
+The two intermediate buffers are created at:
+
+- width = `incomingRenderBuffer.getWidth() >> 1`
+- height = `incomingRenderBuffer.getHeight() >> 1`
+
+Both `createRenderBuffer()` calls pass the same enum tuple: `ERenderBufferType=0`, `ERenderBufferFormat=4`, `ERenderBufferAccessMode=1`, sample count `0`. Their exact names are `blurIntermediate1` and `blurIntermediate2`. The numeric enum values are recorded verbatim; the format enum's symbolic name is not yet mapped, so this report does not guess whether it is RGBA8/RGBA16F or another format.
+
+The blur pass also binds a vec4 uniform named `color` to (1,1,1,1) on the first subpass appearance, and another vec4 on the fourth subpass appearance to (0.75,0.75,0.75,1.0). These are distinct from `blurStrength`, which is set to 1.0 by the outer setup path. The significance of the fourth-pass tint/alpha vector requires shader inspection before interpreting it as opacity or color correction.
+
+### Updated graph
+
+```text
+Incoming A (full-size stage buffer)
+  → SubPass 0
+  → blurIntermediate1 (half width × half height)
+  → SubPass 1 [horizontalBlur = 1]
+  → blurIntermediate2 (half width × half height)
+  → SubPass 2 [horizontalBlur = 0]
+  → blurIntermediate1 (half width × half height)
+  → SubPass 3
+  → Incoming B (full-size stage buffer)
+
+BlurPass strength = 1.0
+```
+
+This is a four-subpass separable Gaussian blur pipeline with two half-resolution ping-pong buffers. It is stronger evidence than the directory label `blur_buffer_4pass`: the four subpasses and their source/target wiring are explicit in executable code. What remains unproven is whether the StageBackground PBW/PBX graph selects this renderer BlurPass instance, and which incoming stage buffers correspond to its visible background.
+
+## Offscreen initialization API: limits of current recovery
+
+The exported `Offscreen::init(width,height,Format,bool)` wrapper selects a DMA-backed path based on the boolean and passes a fourcc value to `initDmaOffscreenBuffer`: `0x42473432` for the false branch and `0x34324241` for the true branch (the constants are preserved as integer values here; the FourCC interpretation and format mapping require endianness-aware confirmation). This is a separate DMA offscreen API and must not be confused with the two Ramses `RenderBuffer` objects owned by BlurPass. The BlurPass intermediate-buffer format remains the numeric Ramses enum value 4.
+
 ## Next reverse-engineering steps
 
 1. Hydrate only the StageBackground and prototype resources (not the full filesystem): StageBackground/ImportStageBackground PBWs, prototype `scene.pbw`, and each variant's `widget.pbw`, `scene.pbx`, `effects.res`, `meshes.res`, and `.ids`.
