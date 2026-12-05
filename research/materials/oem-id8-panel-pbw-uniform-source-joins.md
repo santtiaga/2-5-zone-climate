@@ -6,13 +6,13 @@
 
 ## Validation summary
 
-| Delivery | Meshes joined PBX↔PBW | PBW uniform bindings | PBW graph connections |
+| Delivery | Meshes joined PBX↔PBW | PBW uniform bindings | PBW graph node records |
 |---|---:|---:|---:|
 | id8_panel_basic | 7 | 47 | 17 |
 | id8_panel_selectionbar | 7 | 40 | 26 |
 | id8_panel_functionbar | 7 | 43 | 24 |
 
-**Total:** 21 meshes, 130 PBW uniform bindings, 67 serialized graph connections. **Active unresolved shader uniforms: 0.**
+**Total:** 21 meshes, 130 PBW uniform bindings, 67 serialized graph node records. **Active unresolved shader uniforms: 0.**
 
 All 21 PBW mesh object paths match their PBX mesh-attachment paths exactly. Every PBW material binding name is present in the corresponding effect GLSL uniform declarations. All 130 PBW-bound inputs and the four PBX-only fallback inputs are referenced by the shader body; no mapped material input is a dead binding.
 
@@ -22,7 +22,7 @@ All 21 PBW mesh object paths match their PBX mesh-attachment paths exactly. Ever
 2. Read PBX mesh attachment field 4 records to collect serialized material-default uniform names. These are fallback defaults, not active values when PBW links override them.
 3. Join the PBX material effect name to the exact effect resource already resolved through effects.res.ids and the main TOC. Extract GLSL uniform and sampler declarations from the effect payload.
 4. Compare shader declarations against PBW bindings, PBX defaults and renderer/system matrix/resolution uniforms. For otherwise-unmapped declarations, compare token occurrence count with declaration count. A declaration-only uniform has no shader-body reference and is recorded separately.
-5. Decode each top-level PBW field 5 connection as a source-output string, serialized target index and target input names. The target index is preserved as a raw serialized identifier; its runtime object meaning is not guessed.
+5. Decode each top-level PBW field 5 record as a graph-node output, raw node code/settings and recursively nested input descriptors. Inputs can be direct widget parameters, linked output references, float32 constants or nested node records. Node codes are preserved raw; operation semantics are not inferred from the numeric code alone.
 
 The source descriptor identifiers below are the readable names contained in PBW field 2. They show exact serialized references, but are not evaluated expressions and must not be interpreted as arithmetic operands without the graph node schema.
 
@@ -38,9 +38,9 @@ The source descriptor identifiers below are the readable names contained in PBW 
 | triangletopShape | fx_panel_corner_top | u_Color1 ← Content_Triangle_T1_V4; u_Color ← Content_Triangle_T2_V4; u_SizeZ ← CornerSizeZ; u_SizeX ← CornerSizeZ; u_NavigationsTransparency ← NavigationTransparency; u_Opacity ← CornerRight_OPA.output; u_cutright ← SizeX; u_cutrightZ ← SizeZ; u_CornerSizeZ ← CornerSizeZ | — | — |
 | edgeRightLeftShape | fx_edge | u_Color1 ← Content_Panel_Edge_E1_V4; u_Color ← Content_Panel_Edge_E3_V4; u_Opacity ← Opacity; u_SizeX ← SizeX; u_SizeZ ← SizeZ | — | — |
 
-### Serialized PBW field-5 connections
+### PBW field-5 graph node records (compact projection)
 
-| Source output / token | Raw target index | Target input names |
+| Node output / token | Raw node code | Readable input references |
 |---|---:|---|
 | CONTENT_CID_SECONDARY_GREY_V4 | 35 | CONTENT_CID_SECONDARY_GREY |
 | CONTENT_CID_PRIMARY_GREY_V4 | 35 | CONTENT_CID_PRIMARY_GREY |
@@ -144,6 +144,33 @@ The source descriptor identifiers below are the readable names contained in PBW 
 | WI_booleanOp22.output | 4 | WI_NumberCompare1.output, VIS_Opacity.output |
 | multDoubleLinear8.output | 8 | CornerSizeZ |
 
+## PBW field-5 record semantics and nested expressions
+
+**Correction to the compact tables above:** field 5 is not a list of output-to-target edges. Each record is a graph-node definition: field 1 names the output, and the nested field-5 payload contains a raw node code/settings plus repeated input descriptors. The compact table keeps the output name, raw node code and readable references; it is not a target-node table.
+
+The updated decoder recursively preserves:
+- direct parameter references and their raw reference flags;
+- alternate nested output references;
+- float32 constants, including their exact decoded values;
+- nested node records and their own input descriptors.
+
+Examples confirmed directly from the serialized records:
+
+| Graph output | Serialized input descriptor |
+|---|---|
+| PanelBasic multDoubleLinear8.output | CornerSizeZ; float32 1.8333333730697632 |
+| SelectionBar multDoubleLinear2.output | nested reference selectionbar_translateX; direct parameter Opacity |
+| SelectionBar multDoubleLinear5.output | float32 0.903333306312561; CornerSizeZ |
+| SelectionBar reverse2.outputX | float32 1.0; nested add node using SizeX and float32 −3.0 |
+| SelectionBar ColorFader_Player.output | nested color inputs from Content_Panel_P1_V4 and Content_Panel_Triangle_T1_V4; Player; gamma-related constants 2.2 and 1.0 |
+| SelectionBar WI_ColorFader5.output | nested color inputs including Content_Panel_P2_V4 and Content_Panel_Widget_W3_V4; Player and List; gamma-related constants 2.2 and 1.0 |
+| Functionbar multDoubleLinear17.output | OffsetX; float32 −1.0 |
+| Functionbar reverse4.outputX | float32 1.0; NavigationTransparency |
+| Functionbar multDoubleLinear8.output | CornerSizeZ; float32 1.8300000429153442 |
+| Functionbar ShadowLeft_TransparencyControl_Firstlevel.outColorR | nested input from multDoubleLinear26.output; float32 0.0; float32 1.0; ShadowLeft |
+
+The node names identify standard families such as multDoubleLinear, reverse, addDoubleLinear and ColorFader, but the report does not assign a runtime implementation to opaque node codes or evaluate state-dependent outputs. In particular, V4 token values and Player/List state still need their provider/runtime sources.
+
 ## Cross-check results
 
 - PBX attachments contain 134 serialized uniform defaults across the 21 mesh instances.
@@ -157,7 +184,7 @@ The source descriptor identifiers below are the readable names contained in PBW 
 
 **Proven:** for all 21 meshes, PBW uniform binding names and their serialized source descriptors are attached to the exact PBX mesh path and material effect. PBW overrides versus PBX fallback defaults are identified. The complete active GLSL uniform surface is accounted for; no active uniform input is unexplained.
 
-**Not yet evaluated:** source descriptor identifiers such as ColorFader_Player.output, CornerLeft_OPA.output, multDoubleLinear8.output, ShadowLeft_TransparencyControl_Firstlevel.outColorR and WI_NumberCompare11.output are graph dependencies. Their numeric/color outputs still depend on graph-node semantics, applet state and V4 registry values. The field-5 edge table records source-output → target-input links, but it does not invent the node operation or runtime value.
+**Not yet evaluated:** source descriptor identifiers such as ColorFader_Player.output, CornerLeft_OPA.output, multDoubleLinear8.output, ShadowLeft_TransparencyControl_Firstlevel.outColorR and WI_NumberCompare11.output are graph dependencies. Their numeric/color outputs still depend on graph-node semantics, applet state and V4 registry values. The field-5 node records now preserve nested input trees and constants. Their raw numeric codes remain uninterpreted until the matching node schema is recovered.
 
 The final composition still requires render-state recovery (blend/depth/cull and render passes), texture swizzle/color-space confirmation, camera/projection/viewport mapping and comparison to an OEM capture. This is a complete static input graph join, not yet a pixel-accurate render.
 
@@ -175,4 +202,4 @@ Run the decoder from the repository root against the three extracted package dir
 
     python3 research/tools/decode_panel_pbw_uniforms.py id8_panel_basic id8_panel_selectionbar id8_panel_functionbar --out research/resources/oem-id8-panel-pbw-uniform-source-map.json
 
-The decoder imports research/tools/decode_panel_material_chain.py for shared protobuf and TOC helpers. It uses Python standard library beyond that dependency and exits non-zero if any PBX↔PBW mesh join, effect source or active uniform coverage check fails.
+The decoder imports research/tools/decode_panel_material_chain.py for shared protobuf and TOC helpers. It emits all nested field-5 node input trees and constants, and exits non-zero if any PBX↔PBW mesh join, effect source or active uniform coverage check fails.
