@@ -185,3 +185,12 @@ The production blur widget also declares three named scene layers/anchors `defau
 The PBX exposes the two logical render-target names and the alternation, but this `scene.pbx` does not encode a width/height or scale coefficient for either target. The associated `widget.pbw` and the upstream Superstack widget/state are therefore still required to resolve the target allocation dimensions. Do not infer that the production Superstack targets use the prototype's 0.5/0.25 scale coefficients.
 
 A related but separate observation comes from `blur_superstack_panel/scene.pbx`: its panel background material has `u_invScreenSize=(0.0003472219977993518, 0.0010416669538244605)`, numerically equal to `(1/2880, 1/960)`. This is a panel shader uniform, not a proven allocation size for the blur Superstack offscreen targets. It is retained as an exact numeric observation only.
+
+
+## 9. Superstack has a second, independent panel-blur asset
+
+The production `BasicSuperStackWidget.pbw` declares a `BasicSuperStackWidget_PanelBlur` child with asset ID `blur_superstack_panel`. This is separate from the StageBlur child in `LT_State_Superstack.pbw`, whose asset ID is `blur_superstack_background`.
+
+The panel asset's PBX is not another copy of the seven-pass background graph. Its scene has one `panel_background` draw node and one material `mat_panel_background`; that material samples `superstack_offscreen_bitmap_vertical` through sampler `tex0`, using effect `shd_panel_background`. The panel shader receives `u_invScreenSize=(1/2880,1/960)` in its PBX defaults. Thus the Superstack UI contains at least two semantically separate blur consumers: the StageBlur overlay for the stage background, and a panel-background shader that samples the shared Superstack vertical offscreen bitmap.
+
+The background blur widget PBW names each pass's rank parameter separately (`RenderOrderRank_Copy`, `RenderOrderRank_1_Horizontal`, etc.) and declares `eParam_Pass2` / `eParam_Pass3` as conditions for the second and third blur pairs. The Superstack state connects StageBlur's `eParam_RenderPassRank` to `eParam_RenderPassRankBlur`. Therefore the PBX values 30001–30007 are the concrete scene defaults, while the widget/state layer exposes a parameterized rank connection; runtime overrides must be checked before treating those values as invariant across all states.
