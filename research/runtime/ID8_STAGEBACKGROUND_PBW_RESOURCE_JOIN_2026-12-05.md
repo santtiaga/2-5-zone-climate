@@ -130,3 +130,15 @@ These are not interchangeable descriptions. In particular, the generic renderer'
 3. Resolve the `eParam_RenderPassRankBlur` connection and actual render order against the scene's render-pass list.
 4. Recover the renderer enum mapping for `ERenderBufferFormat=4`; keep it numeric until the exact symbolic format is proven.
 5. Compare the prototype and production shader/resource IDs with renderer call sites. Do not assert that the generic `BlurPass` implementation drives either asset until this join is explicit.
+
+
+## 6. StageBackground material shader and u_intensity semantics
+
+The production package's `effects.res` / `effects.res.ids` decode to one named effect, `fx_background`, with shader pair `shaders/fx_background.vert` / `shaders/fx_background.frag`. The decoded fragment shader is preserved at [decoded_shaders/stage_background/fx_background.frag](decoded_shaders/stage_background/fx_background.frag).
+
+The shader proves that `u_intensity` is **not a blur-strength uniform** in this StageBackground material. It multiplies the alpha of two spotlight overlays:
+
+- home overlay alpha = `smplHome.a * u_intensity`;
+- player-list overlay alpha = `smplPlayerList.a * u_intensity`.
+
+The PBW's typed `u_intensity` parameter-expression record contains references to `SpotBrightness`, `MainMenu`, `Standard`, `Tablestack`, and `Dimmed`. The expression's exact operator semantics are not yet decoded, so no numeric formula is asserted. The shader also shows `u_home` blending the player-list and home spotlight overlays, while `u_ListSpot` scales the player-list mask contribution. This separates background spotlight intensity from the independent Superstack blur overlay.
