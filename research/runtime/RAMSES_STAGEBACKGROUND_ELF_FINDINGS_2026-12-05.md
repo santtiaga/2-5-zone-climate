@@ -129,6 +129,17 @@ Stage(0).recreateBuffers(w,h)     blurArg = signedByte*1000 + 400
 
 The `Stage(7)` fallback stage is a distinct branch and must not be conflated with the blur-pass's two input buffers.
 
+
+## Second ARM64 disassembly pass: stage texture binding
+
+Disassembled `RenderPipeline::applyStageTexture` at `0x00d7140`:
+
+- The method resolves the requested pipeline stage from its enum argument, then checks an optional renderer feature flag. If a feature is present and disabled, it skips texture binding.
+- For an active stage, it selects one of two texture-sampler members from the stage object: object offsets `+0x80` or `+0x90`, selected by the final boolean argument.
+- It then calls Ramses `Appearance::setInputTexture(UniformInput, TextureSampler)` using the supplied uniform input.
+
+This directly confirms the runtime bridge between a pipeline stage's texture sampler and a shader appearance uniform. Combined with `setupBlurPass`, the evidence now connects: render-target stage → offscreen render buffers / blur pass → selected stage sampler → named shader uniform input. The boolean is proven to select between two sampler slots, but their semantic labels (e.g. previous/current, horizontal/vertical, ping/pong) are not yet known.
+
 ## Next reverse-engineering steps
 
 1. Hydrate only the StageBackground and prototype resources (not the full filesystem): StageBackground/ImportStageBackground PBWs, prototype `scene.pbw`, and each variant's `widget.pbw`, `scene.pbx`, `effects.res`, `meshes.res`, and `.ids`.
