@@ -39,3 +39,14 @@
 ## Evidence boundary
 
 The all-refs export and full prototype package recovery are complete. The Stage selector/input/default/curve records and embedded shader equations are source-confirmed. The 2880×960 prototype scene viewport is source-confirmed, but the offscreen target's own allocation remains not independently proven. Final Stage graph evaluation, framebuffer format/filter/scale and pixel parity remain unresolved. No application branches or Native Shell implementation files were changed by this research update.
+
+
+## Latest PBX target and Stage graph update
+
+- Decoded nested PBX render-target records with a new reproducible tool: [decode_oem_pbx_render_targets.py](../tools/decode_oem_pbx_render_targets.py).
+- The base offscreen target is tied to the 2880×960 prototype scene; PBX field 15 is 1.0.
+- Four-pass target field-15 values are 0.5, 0.5, 0.25, 0.25. Interpreted as uniform target scales, they yield 1440×480, 1440×480, 720×240 and 720×240.
+- Motion blur stores explicit field-4/field-5 dimension pairs 960×720, 480×720 and 240×720; the first dimension halves through its horizontal-only passes.
+- Raw PBX field-8 codes (22/23/11), field-16 codes (4/3), and sampler state fields are now recorded. Their symbolic format/filter enum names remain unresolved.
+- Stage node 19 is joined to the named `clamp3.outputR` output; it takes node 6 plus 0 and 1. Node 6 takes the four mutually exclusive Stage flags; node 8 combines SpotBrightness with node 19. The likely multiply/aggregate formula is documented as a conditional hypothesis, not a proven numeric decode.
+- The Library's text-only filesystem inventory identifies `libramses-logic.so.1` and `libshark.plugin.renderer.ramses.so` with BuildIDs, but does not contain their binary payloads. Those binaries (or `ivi_fs.zip`) are now the required source to map private PBX and graph-node enums.
