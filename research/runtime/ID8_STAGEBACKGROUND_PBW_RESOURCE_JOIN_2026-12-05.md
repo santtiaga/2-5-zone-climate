@@ -353,3 +353,27 @@ The available runtime export is therefore consumer/resource-side evidence, not a
 ### Conclusion
 
 The external-content API is now established as a repeated MGU22 vehicle-scene contract, but its producer and backing metadata store are outside the current export. It is not technically justified to derive StageBlur allocation dimensions from the vehicle-scene API until the missing producer/registration evidence is obtained. The production Superstack's two ping-pong target dimensions and scale coefficients remain unresolved; the prototype 0.5/0.25 values remain specific to `blur_buffer_4pass`.
+
+
+## 18. Full-filesystem HMI executable and external-content registration search
+
+A renewed inspection of the canonical branch's full filesystem tree found the HMI executable and its loader/configuration companions, which were not present in the previously hydrated renderer/PBW analysis subset:
+
+- `ivi_fs/rootfs/usr/bin/Hmi8` — Git LFS object, SHA-256 `9913ca569bfc78eb2b6174d0660855dc324a7b261667e0b9d20bc9352308062c`, size 276,330,896 bytes.
+- `ivi_fs/rootfs/usr/lib/hmi/applet/plugins.txt` — Git LFS object, SHA-256 `cfdaa4a6bb7dd46092390bec89e37c20fb7386963aef9aebc9debcc6099dce1e`, size 1,909 bytes.
+- `ivi_fs/rootfs/usr/lib/hmi/applet/car_climate.xml` — Git LFS object, SHA-256 `888c8a2121a3ab5ac816fc97fb681c4b3514107c5d29d03e79c74f3b018b9171`, size 1,404 bytes.
+- `ivi_fs/rootfs/usr/share/hmi/data/ro/project.ini` — Git LFS object, SHA-256 `41fc16a6b01735bfcc0db56c56d6e6db31aa406b6873886126f9bdb59bebb531`, size 5,938 bytes.
+
+The repository README independently identifies Hmi8, applet XML, and plugins.txt as LFS objects; GitHub's file API currently returns only their pointer text. Thus the existence and exact object identities are verified, but their payload contents have not yet been inspected in this pass.
+
+The Hmi8 ELF analysis workflow was extended on this research branch to emit two additional focused artifacts from the exact verified Hmi8 object:
+- `Hmi8.external-content-strings.txt`: strings matching HMI external/scene API, Offsceen/Offscreen buffer, scene registration/registry and external-content naming patterns.
+- `Hmi8.external-content-symbols.txt`: dynamic ELF symbols matching external-content/scene registration and offscreen-buffer patterns.
+
+The next extraction should hydrate these four exact LFS objects (Hmi8, plugins.txt, car_climate.xml, project.ini) and analyze them together. Hmi8 is the primary candidate for the implementation/registration of `hmi_getExternalContentData`; plugins.txt and applet XML can identify which HMI plugin owns the API, while project.ini is a candidate for the HMI data-root or scene/configuration mapping. These are candidate roles, not yet proven ownership or a confirmed external-scene table.
+
+### Evidence boundary
+
+- Confirmed: the four exact paths, LFS object hashes, and byte sizes above; the Hmi8 analysis workflow now searches the binary for the external-content API family.
+- Not yet confirmed: whether the function is implemented in Hmi8 itself or a loaded plugin; the name/location/schema of the external-scene registration table; any mapping from an external-content record to `superstack_offscreen_horizontal` / `superstack_offscreen_vertical`.
+- No production Superstack dimensions or scale coefficients are inferred from the livecar vehicle-scene contract.
