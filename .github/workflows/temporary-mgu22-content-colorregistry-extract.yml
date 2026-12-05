@@ -1,0 +1,104 @@
+name: Temporary MGU22 ID8 Content color-registry extraction
+
+on:
+  push:
+    branches:
+      - research/mgu22-resource-id-joins
+    paths:
+      - .github/workflows/temporary-mgu22-content-colorregistry-extract.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extract-content-colorregistries:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout research branch without automatic LFS download
+        uses: actions/checkout@v4
+        with:
+          ref: research/mgu22-resource-id-joins
+          lfs: false
+
+      - name: Pull exact registry and inspection sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          FILES=(
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry_Adaptive.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry_Artmode_01.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry_Efficiency.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry_Joy.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry_MPA.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry_Relax.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry_Silent.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry_Sport.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmwm/id8/widget/colorregistry.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/rr/id8/widget/colorregistry.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry_Adaptive.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry_Artmode_01.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry_Efficiency.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry_Joy.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry_Relax.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry_Sport.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmwm/id8/widget/colorregistry.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/rr/id8/widget/colorregistry.ptc
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/shader/ContentShader_fragment.glsl
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/shader/ContentShader_vertex.glsl
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/index.html
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/static/js/app.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/static/js/manifest.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/static/js/vendor.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/constRegistry/index.html
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/constRegistry/static/js/app.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/constRegistry/static/js/manifest.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/constRegistry/static/js/vendor.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/index.html
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/css/app.css
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/css/app.css.map
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/icon.png
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/app.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/app.js.map
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/manifest.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/manifest.js.map
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/vendor.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/vendor.js.map
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/index.html
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/css/app.css
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/css/app.css.map
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/icon.png
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/app.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/app.js.map
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/manifest.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/manifest.js.map
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/vendor.js
+            MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/vendor.js.map
+          )
+          INCLUDES="$(IFS=,; echo "${FILES[*]}")"
+          git lfs pull --include="$INCLUDES"
+          OUT="$RUNNER_TEMP/mgu22-content-colorregistries"
+          mkdir -p "$OUT"
+          for f in "${FILES[@]}"; do
+            if [[ ! -f "$f" ]]; then
+              echo "MISSING $f"
+              exit 2
+            fi
+            mkdir -p "$OUT/$(dirname "$f")"
+            cp "$f" "$OUT/$f"
+            echo "COPIED $f $(stat -c '%s' "$f")"
+          done
+          find "$OUT" -type f -print0 | sort -z | xargs -0 sha256sum > "$OUT/SHA256SUMS.txt"
+          find "$OUT" -type f | sort > "$OUT/FILE-MANIFEST.txt"
+          cd "$RUNNER_TEMP"
+          zip -qr mgu22-content-colorregistries.zip mgu22-content-colorregistries
+
+      - name: Upload Content registry inspection package
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-content-colorregistries
+          path: ${{ runner.temp }}/mgu22-content-colorregistries.zip
+          retention-days: 7

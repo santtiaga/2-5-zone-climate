@@ -1,0 +1,74 @@
+name: Export OEM PanelBasic, SelectionBar and Functionbar LFS payloads
+
+on:
+  push:
+    branches:
+      - research/mgu22-resource-id-joins
+    paths:
+      - .github/workflows/export-panelbasic-lfs.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-panels:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout filesystem source without downloading all LFS objects
+        uses: actions/checkout@v4
+        with:
+          repository: santtiaga/2-5-zone-climate
+          ref: work/mgu22-native-climate-shell
+          path: source
+          lfs: false
+          fetch-depth: 1
+
+      - name: Fetch exact OEM panel LFS payloads
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          ID8_ROOT="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8"
+          PBW_DIR="$ID8_ROOT/widget"
+          PANEL_ROOT="$ID8_ROOT/widgetasset/deliveries/panel"
+          INCLUDE="$PBW_DIR/*.pbw,$PANEL_ROOT/id8_panel_basic/**,$PANEL_ROOT/id8_panel_selectionbar/**,$PANEL_ROOT/id8_panel_functionbar/**"
+          echo "Fetching OEM panel source from MGU22 filesystem:"
+          printf '%s\n' "$INCLUDE"
+          git lfs pull --include="$INCLUDE" --exclude=""
+          for f in \
+            "$PANEL_ROOT/id8_panel_basic/meshes.res" \
+            "$PANEL_ROOT/id8_panel_selectionbar/meshes.res" \
+            "$PANEL_ROOT/id8_panel_functionbar/meshes.res"; do
+            if grep -q 'version https://git-lfs.github.com/spec/v1' "$f"; then
+              echo "::error::LFS payload was not hydrated: $f"
+              exit 1
+            fi
+          done
+
+      - name: Package exact PBW and panel resource payloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p export/pbw export/panel
+          ID8_ROOT="source/MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8"
+          cp -a "$ID8_ROOT/widget/." export/pbw/
+          for name in id8_panel_basic id8_panel_selectionbar id8_panel_functionbar; do
+            cp -a "$ID8_ROOT/widgetasset/deliveries/panel/$name" "export/panel/$name"
+          done
+          {
+            echo "Source ref: work/mgu22-native-climate-shell"
+            echo "Source root: MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8"
+            echo
+            find export -type f -print0 | sort -z | xargs -0 sha256sum
+          } > export/SHA256SUMS.txt
+          zip -qr mgu22-oem-panel-payloads.zip export
+
+      - name: Upload hydrated OEM panel payloads
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-oem-panel-payloads
+          path: mgu22-oem-panel-payloads.zip
+          if-no-files-found: error
+          retention-days: 7

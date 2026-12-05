@@ -1,0 +1,102 @@
+name: Temporary MGU22 Hmi8 ELF analysis
+
+on:
+  push:
+    branches:
+      - research/mgu22-resource-id-joins
+    paths:
+      - .github/workflows/temporary-mgu22-hmi8-elf-analysis.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-hmi8:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout research branch without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install AArch64-capable LLVM disassembler
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm
+          llvm-objdump --version
+
+      - name: Fetch and verify exact Hmi8 LFS object
+        shell: bash
+        run: |
+          set -euo pipefail
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          git lfs install
+          git lfs pull --include="$FILE" --exclude=""
+          test -f "$FILE"
+          test "$(stat -c %s "$FILE")" = "276330896"
+          mkdir -p recovery
+          sha256sum "$FILE" > recovery/Hmi8.sha256
+          readelf -n "$FILE" > recovery/Hmi8.notes.txt
+          readelf -h "$FILE" > recovery/Hmi8.elf-header.txt
+          readelf -SW "$FILE" > recovery/Hmi8.sections.txt
+          readelf -dW "$FILE" > recovery/Hmi8.dynamic.txt
+          readelf -Ws "$FILE" > recovery/Hmi8.dynsym.txt
+          readelf -rW "$FILE" > recovery/Hmi8.relocations.txt
+          nm -D --defined-only "$FILE" > recovery/Hmi8.dynamic-defined-symbols.txt || true
+          strings -a "$FILE" | grep -E 'ClimateAppletServices|ClimateApplet|CClimateAppletVariantClient|CarClimatePublish|CAppletDeveloperSidPublish205|ClimatePluginBundle|ClimateProvider|IDevCarClimateMaster|ACTIONURI_CAR_CLIMATE|ClimateMaster|airBlowLevel|temperatureAbsolute' > recovery/Hmi8.climate-strings.txt || true
+          {
+            echo "Expected LFS SHA-256: 9913ca569bfc78eb2b6174d0660855dc324a7b261667e0b9d20bc9352308062c"
+            echo "Expected bytes: 276330896"
+            echo "Actual bytes: $(stat -c %s "$FILE")"
+            echo "BuildID:"
+            readelf -n "$FILE" | grep -m1 'Build ID' || true
+            echo "SHA-256:"
+            cat recovery/Hmi8.sha256
+          } > recovery/RECOVERY-METADATA.txt
+          llvm-objdump -d --start-address=0x7c660e4 --stop-address=0x7c66ec0 "$FILE" > recovery/Hmi8.ClimateProvider-constructor.disasm.txt
+          {
+            echo "ClimateAppletServices factory"; llvm-objdump -d --start-address=0x7bbc420 --stop-address=0x7bbc4a8 "$FILE"
+            echo "ClimateApplet factory"; llvm-objdump -d --start-address=0x7bbc4a8 --stop-address=0x7bbc514 "$FILE"
+            echo "CClimateAppletVariantClient factory"; llvm-objdump -d --start-address=0x7c44360 --stop-address=0x7c443c0 "$FILE"
+            echo "CarClimatePublish factory"; llvm-objdump -d --start-address=0x7c4c400 --stop-address=0x7c4c458 "$FILE"
+            echo "CAppletDeveloperSidPublish205 factory"; llvm-objdump -d --start-address=0x7c5b8c0 --stop-address=0x7c5b918 "$FILE"
+           } > recovery/Hmi8.climate-factory-functions.disasm.txt
+          {
+            echo "ClimateProvider::onRearLockChanged"; llvm-objdump -d --start-address=0x7c65670 --stop-address=0x7c660e4 "$FILE"
+            echo "DevClimateMaster::setAbsoluteTemperature"; llvm-objdump -d --start-address=0x7bcf3a0 --stop-address=0x7bcf7f4 "$FILE"
+            echo "DevClimateMasterMapper::convert(CStatusTemperature)"; llvm-objdump -d --start-address=0x7c31ee0 --stop-address=0x7c31f68 "$FILE"
+            echo "ClimateMasterProxy::requestTemperature"; llvm-objdump -d --start-address=0x7bf73a0 --stop-address=0x7bf7534 "$FILE"
+            echo "ClimateMasterProxy::requestTemperatureAsync"; llvm-objdump -d --start-address=0x7bf1500 --stop-address=0x7bf1620 "$FILE"
+            echo "DevClimateMaster::onStatusTemperature"; llvm-objdump -d --start-address=0x7bcc370 --stop-address=0x7bcc7c4 "$FILE"
+            echo "DevClimateMasterMapper::convert(vector<CStatusTemperature>)"; llvm-objdump -d --start-address=0x7c360c4 --stop-address=0x7c362cc "$FILE"
+          } > recovery/Hmi8.climate-temperature-paths.disasm.txt
+          {
+            echo "DevClimateMaster constructor"; llvm-objdump -d --start-address=0x7bde4c4 --stop-address=0x7be3148 "$FILE"
+            echo "DevClimateLegacy constructor"; llvm-objdump -d --start-address=0x7c21b80 --stop-address=0x7c229f4 "$FILE"
+            echo "DevClimateLegacy::createProxies"; llvm-objdump -d --start-address=0x7c1a824 --stop-address=0x7c1cc18 "$FILE"
+            echo "DevClimateLegacy::setAbsoluteTemperature"; llvm-objdump -d --start-address=0x7c0c4a4 --stop-address=0x7c0cb38 "$FILE"
+            echo "DevClimateLegacy::isCoded"; llvm-objdump -d --start-address=0x7c09688 --stop-address=0x7c098ac "$FILE"
+            echo "DevClimateMaster::isCoded"; llvm-objdump -d --start-address=0x7bc4ccc --stop-address=0x7bc4eac "$FILE"
+            echo "DevClimate plugin-usage constructor"; llvm-objdump -d --start-address=0x7c40be0 --stop-address=0x7c40d78 "$FILE"
+            echo "DevClimate raw-interface constructor"; llvm-objdump -d --start-address=0x7c40fa0 --stop-address=0x7c40fe8 "$FILE"
+          } > recovery/Hmi8.climate-plugin-implementations.disasm.txt
+          {
+            echo "Global/service-related data around 0x106468f8"; llvm-objdump -s --start-address=0x106468d0 --stop-address=0x10646980 "$FILE"
+            echo "Global/plugin-related data around 0x10658b10"; llvm-objdump -s --start-address=0x10658ae0 --stop-address=0x10658b80 "$FILE"
+            echo "Global/provider-related data around 0x10697bb0"; llvm-objdump -s --start-address=0x10697b80 --stop-address=0x10697c40 "$FILE"
+            echo "Global data around 0x106810540"; llvm-objdump -s --start-address=0x106810520 --stop-address=0x1068105a0 "$FILE"
+            echo "Plugin identifier/string around 0xd6dfe58"; llvm-objdump -s --start-address=0xd6dfe30 --stop-address=0xd6dfe90 "$FILE"
+          } > recovery/Hmi8.climate-provider-data-dumps.txt
+          grep -n -E 'ClimateAppletServices|ClimateApplet|CClimateAppletVariantClient|CarClimatePublish|CAppletDeveloperSidPublish205|ClimateProvider|IDevCarClimateMaster|ACTIONURI_CAR_CLIMATE' recovery/Hmi8.dynsym.txt recovery/Hmi8.relocations.txt > recovery/Hmi8.climate-symbol-relocation-hits.txt || true
+
+      - name: Upload focused ELF analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-hmi8-elf-analysis
+          path: recovery/
+          if-no-files-found: error
+          retention-days: 5

@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "description": "Source-derived BMW MGU22 DIDUI ID8 Content color values used by the generic application panel and StageBackground assets.",
+  "source": {
+    "root": "/usr/share/didui/bmw/id8/widget/",
+    "format": "text protobuf-style .ptc colorDefinition records",
+    "base_registry": {
+      "file": "colorregistry.ptc",
+      "definition_count": 948,
+      "sha256": "6f6988c65373cf1520a80231f2c15c088d6f315815478a6a6a2b71df5a5bca90",
+      "selected_colors": {
+        "Content_Primary_Grey": {
+          "value_u32": 1044729087,
+          "hex_rgba": "#3E454CFF",
+          "rgba": [
+            62,
+            69,
+            76,
+            255
+          ]
+        },
+        "Content_Global_Shadow": {
+          "value_u32": 255,
+          "hex_rgba": "#000000FF",
+          "rgba": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      "note": "The base registry does not define Content_Panel_P1/P2/P3 or Content_Background_B1..B6."
+    },
+    "profile_registry_definition_count": 610,
+    "profile_registries": {
+      "Adaptive": {
+        "file": "colorregistry_Adaptive.ptc",
+        "sha256": "cad439036d044bd6ce3b1bf34a33c1781145aaa103db105fb1959b84eb97f964"
+      },
+      "Artmode_01": {
+        "file": "colorregistry_Artmode_01.ptc",
+        "sha256": "b700530251866a626a77c3c28093fe4e4254f002f198bccb7eccfcc621a90b7c"
+      },
+      "Efficiency": {
+        "file": "colorregistry_Efficiency.ptc",
+        "sha256": "e103b71ee6193bc55e62eafba687144608d25a1462e8ddc4b645342176691f06"
+      },
+      "Joy": {
+        "file": "colorregistry_Joy.ptc",
+        "sha256": "b0a9256327c5a2a440c750ed9b8ae485d43953f0409694c314151a8e6b2f0fc7"
+      },
+      "MPA": {
+        "file": "colorregistry_MPA.ptc",
+        "sha256": "0cf8ec4990246449a7442aba311c31034dceae379050b91b9fadd90af44c3510"
+      },
+      "Relax": {
+        "file": "colorregistry_Relax.ptc",
+        "sha256": "1d05c75d5673570e16ffd7819dc12155ae0bab3f5e27795f3a80eb2fa9274eb4"
+      },
+      "Silent": {
+        "file": "colorregistry_Silent.ptc",
+        "sha256": "e40cf9f662c7ba921542d9259e5d16168b2b4c7eace79ec53ba22b7492687e91"
+      },
+      "Sport": {
+        "file": "colorregistry_Sport.ptc",
+        "sha256": "2abd7273e24ff3a59089aba69e01e8a7bddba2d8326293b9609c94c9310d73e5"
+      }
+    }
+  },
+  "packed_color": {
+    "layout": "RRGGBBAA",
+    "channel_order": [
+      "red",
+      "green",
+      "blue",
+      "alpha"
+    ],
+    "example": "Content_CCP_Orange_1 = 0xFF782CFF corresponds to RGB #FF782C; this matches the semantic Orange name. The Color Registry Inspector edits r/g/b/a as separate channels."
+  },
+  "profile_colors": {
+    "Adaptive": {
+      "Content_Panel_P1": "#151C25FF",
+      "Content_Panel_P2": "#1B232EFF",
+      "Content_Panel_P3": "#212B39FF",
+      "Content_Background_B1": "#020810FF",
+      "Content_Background_B2": "#3A577AFF",
+      "Content_Background_B3": "#B1CAF3FF",
+      "Content_Background_B4": "#D9E1F1FF",
+      "Content_Background_B5": "#3C6C9DFF",
+      "Content_Background_B6": "#AFD7FFFF"
+    },
+    "Artmode_01": {
+      "Content_Panel_P1": "#151C25FF",
+      "Content_Panel_P2": "#1B232EFF",
+      "Content_Panel_P3": "#212B39FF",
+      "Content_Background_B1": "#000000FF",
+      "Content_Background_B2": "#3501B2FF",
+      "Content_Background_B3": "#4AA8B6FF",
+      "Content_Background_B4": "#D9E1F1FF",
+      "Content_Background_B5": "#C869FCFF",
+      "Content_Background_B6": "#7D44C9FF"
+    },
+    "Efficiency": {
+      "Content_Panel_P1": "#161A1FFF",
+      "Content_Panel_P2": "#1B232EFF",
+      "Content_Panel_P3": "#212B39FF",
+      "Content_Background_B1": "#051015FF",
+      "Content_Background_B2": "#3C5567FF",
+      "Content_Background_B3": "#AAC2CBFF",
+      "Content_Background_B4": "#D9E1F1FF",
+      "Content_Background_B5": "#AAB7B1FF",
+      "Content_Background_B6": "#545046FF"
+    },
+    "Joy": {
+      "Content_Panel_P1": "#151C25FF",
+      "Content_Panel_P2": "#1B232EFF",
+      "Content_Panel_P3": "#212B39FF",
+      "Content_Background_B1": "#0A0E1BFF",
+      "Content_Background_B2": "#14ACC4FF",
+      "Content_Background_B3": "#1C2E54FF",
+      "Content_Background_B4": "#3C9B9DFF",
+      "Content_Background_B5": "#7AD3F0FF",
+      "Content_Background_B6": "#7AFEFDFF"
+    },
+    "MPA": {
+      "Content_Panel_P1": "#1B232EFF",
+      "Content_Panel_P2": "#1B232EFF",
+      "Content_Panel_P3": "#1B232EFF",
+      "Content_Background_B1": "#0A0E1BFF",
+      "Content_Background_B2": "#2D4861FF",
+      "Content_Background_B3": "#1C2E54FF",
+      "Content_Background_B4": "#3C9B9DFF",
+      "Content_Background_B5": "#76A7C8FF",
+      "Content_Background_B6": "#ABBFCCFF"
+    },
+    "Relax": {
+      "Content_Panel_P1": "#151C25FF",
+      "Content_Panel_P2": "#1B232EFF",
+      "Content_Panel_P3": "#212B39FF",
+      "Content_Background_B1": "#0F111DFF",
+      "Content_Background_B2": "#517074FF",
+      "Content_Background_B3": "#7A9B9CFF",
+      "Content_Background_B4": "#D9E1F1FF",
+      "Content_Background_B5": "#A7CECAFF",
+      "Content_Background_B6": "#FFAD5AFF"
+    },
+    "Silent": {
+      "Content_Panel_P1": "#151C25FF",
+      "Content_Panel_P2": "#1B232EFF",
+      "Content_Panel_P3": "#212B39FF",
+      "Content_Background_B1": "#020810FF",
+      "Content_Background_B2": "#151D32FF",
+      "Content_Background_B3": "#1B2339FF",
+      "Content_Background_B4": "#E42084FF",
+      "Content_Background_B5": "#414F75FF",
+      "Content_Background_B6": "#384369FF"
+    },
+    "Sport": {
+      "Content_Panel_P1": "#0A0A12FF",
+      "Content_Panel_P2": "#1F2232FF",
+      "Content_Panel_P3": "#272B45FF",
+      "Content_Background_B1": "#000000FF",
+      "Content_Background_B2": "#141A42FF",
+      "Content_Background_B3": "#221D4FFF",
+      "Content_Background_B4": "#3F4586FF",
+      "Content_Background_B5": "#141A42FF",
+      "Content_Background_B6": "#15154FFF"
+    }
+  },
+  "stable_generic_panel_colors": {
+    "Content_Panel_Focus_P4": "#41474FFF",
+    "Content_Panel_Triangle_T1": "#101317FF",
+    "Content_Panel_Triangle_T2": "#161A20FF",
+    "Content_Panel_Edge_E1": "#2C3137FF",
+    "Content_Panel_Edge_E2": "#CFE7FFFF",
+    "Content_Panel_Edge_E3": "#3B4E64FF",
+    "Content_Panel_Edge_E4": "#324157FF",
+    "Content_Panel_Edge_E5": "#35455CFF",
+    "Content_Panel_Edge_E6": "#586C82FF",
+    "Content_Panel_Edge_E7": "#7D97B4FF"
+  },
+  "comparison": {
+    "profiled_keys_found_per_file": 36,
+    "keys_that_change_between_the_eight_profiles": [
+      "Content_Panel_P1",
+      "Content_Panel_P2",
+      "Content_Panel_P3",
+      "Content_Background_B1",
+      "Content_Background_B2",
+      "Content_Background_B3",
+      "Content_Background_B4",
+      "Content_Background_B5",
+      "Content_Background_B6",
+      "Content_Panel_ClimateArea_Panel"
+    ],
+    "note": "The selected export keeps the face/background values and invariant generic-panel accents. The climate-area panel key is profile-varying but outside the generic app panel mapping."
+  },
+  "source_artifact": {
+    "workflow_run_id": 46830045300,
+    "artifact_id": 15578898388,
+    "artifact_sha256": "a4c77a76feada06937e850f72f5ab9188171bd164c139e650ab843be7eeaa2e1",
+    "archive_sha256": "2c93169f67f1add2c3f5b2f9331f473a667cc54afad95557935f988af57f7877"
+  }
+}

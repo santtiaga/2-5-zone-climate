@@ -1,0 +1,159 @@
+name: Export MGU22 panel runtime inputs
+
+on:
+  push:
+    branches:
+      - research/mgu22-resource-id-joins
+    paths:
+      - .github/workflows/mgu22-panel-runtime-export.yml
+      - tools/scan_mgu_global_parameter_definitions.py
+      - tools/scan_mgu_pbw_named_outputs.py
+
+permissions:
+  contents: read
+
+jobs:
+  export-panel-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout OEM source branch without bulk LFS smudge
+        uses: actions/checkout@v4
+        with:
+          ref: work/mgu22-native-climate-shell
+          lfs: false
+
+      - name: Checkout research parsers
+        uses: actions/checkout@v4
+        with:
+          ref: research/mgu22-resource-id-joins
+          path: research-tools
+          lfs: false
+
+      - name: Hydrate panel constants, registries, applet PBAs and display configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          git lfs pull --include="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_constants.pbconst,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/ic_hud/widget/system_constants.pbconst,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportDefinitionsBasic.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportDefinitionsScene.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportDefinitionsNavigation.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportPanels.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportPanelsPopup.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportMenuBarPanel.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportBackArrowPanel.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_State_Controlbar.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_State_SelectionBar.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/PanelBackground.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportWidgetScreenPosition.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportMainMenuWidgetVisible.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportWidgetInfoCommand.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportStageBackground.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ImportTabletRenderpasses.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/BasicWideTablet.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/BasicWideTablet_NoPanel.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/BasicPositionWidget.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_State_Wide.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_State_Wide_Static.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/SelectionbarBackAreaSharedProxy.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/SelectionbarBackgroundSharedProxy.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/StatusbarAreaSharedProxy.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ClimateBarBackgroundSharedProxy.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_State_Statusbar.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/scene.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/scene_test.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/scene_vehicle.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_base/widget.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_base_colorcorrection/widget.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_base_superstack/widget.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_base/scene.pbx,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_base_colorcorrection/scene.pbx,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_base_superstack/scene.pbx,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/hmi/applet/car_displays.xml,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_displays/displayshaxn.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_camera/scene.pbx,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_camera/widget.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/index.html,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/app.js,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/app.js.map,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widgetasset/scene_camera/widget.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widgetasset/scene_camera/scene.pbx,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widgetasset/scene_camera_controller/widget.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widgetasset/scene_vehicle/widget.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widgetasset/scene_vehicle/scene.pbx,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_colorregistry.pbc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/VEHICLE_CARPAINT_colorregistry.pbc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/variantregistry_ext.pbvar,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/variantregistry_ext_car.pbvar,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8_display12_3_1920x720_Rueko.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8_display10_7_1920x960.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8_display12_3_2880x960_Rueko_BlurPrototype.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8_display14_9_2880x960.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmwm_id8_display14_9_2880x960.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/project.ini,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libramses-logic.so.1,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libNme.so,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libNmeBaseClasses.so,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/DidUi,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/hmicommonapplet/*.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_settings/*.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_climate/*.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/**/*.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/*.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widget/*.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widgetasset/**/*.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widgetasset/**/*.pbx,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libramses-logic.so.1,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libNme.so,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libNmeBaseClasses.so,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libNmeImage.so,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libNmeSDK.so,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libgraphwx.so,MGU22_filesystem/extracted/ROOT_rootfs/usr/bin/displaymanager,MGU22_filesystem/extracted/ROOT_rootfs/usr/bin/displaymgr,MGU22_filesystem/extracted/ROOT_rootfs/usr/bin/display-variant-check,MGU22_filesystem/extracted/ROOT_rootfs/usr/bin/earlyhmi,MGU22_filesystem/extracted/ROOT_rootfs/etc/systemd/system/displaymanager.service,MGU22_filesystem/extracted/ROOT_rootfs/etc/systemd/system/display-variant-check.service,MGU22_filesystem/extracted/ROOT_rootfs/etc/systemd/system/earlyhmi.service,MGU22_filesystem/extracted/ROOT_rootfs/etc/systemd/system/display-hdcp-capable-check.service,MGU22_filesystem/extracted/ROOT_rootfs/etc/display/display-definition-v0.json,MGU22_filesystem/extracted/ROOT_rootfs/usr/bin/devcoding,MGU22_filesystem/extracted/ROOT_rootfs/usr/bin/ioc-coding,MGU22_filesystem/extracted/ROOT_rootfs/usr/bin/testcoding,MGU22_filesystem/extracted/ROOT_rootfs/usr/bin/udpbufferStorageCoding,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/libde.bmw.infotainment.display.displaymanager.stub.someip.so.3.2.3-1.2,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/libde.bmw.infotainment.display.displaymanager.proxy.someip.so.3.2.3-1.2,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/libde.bmw.infotainment.display.displaycontrol.proxy.someip.so.3.2.3-1.2,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/libde.bmw.infotainment.display.backlightcontrol.proxy.someip.so.3.2.3-1.2,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/liblocal__de_bmw_infotainment_systemfunctions_extdiag_sysman_Displaymgr-v1_0__Sysman.so.1.0.0,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/libcod.so.0,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/libde.bmw.infotainment.video.earlyhmihandover.stub.someip.so.3.2.3-0.0"
+
+      - name: Verify LFS payloads and assemble a focused runtime archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT=MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro
+          OUT=/tmp/mgu22-panel-runtime
+          mkdir -p "$OUT/source/display-widgets" "$OUT/source/runtime-binaries" "$OUT/source/display-configs" "$OUT/source/constants/id8-widget" "$OUT/source/constants/ic-hud" "$OUT/source/registries" "$OUT/source/applet" "$OUT/source/widgets" "$OUT/source/scene-widgets" "$OUT/source/runtime" "$OUT/source/platform" "$OUT/source/platform-libs" "$OUT/decoded-pbw" "$OUT/decoded-import-pbw" "$OUT/decoded-pba" "$OUT/global-scan"
+          cp "$ROOT/common/id8/widget/system_constants.pbconst" "$OUT/source/constants/id8-widget/"
+          cp "$ROOT/common/id8/ic_hud/widget/system_constants.pbconst" "$OUT/source/constants/ic-hud/"
+          cp "$ROOT/common/id8/widget/system_colorregistry.pbc" "$OUT/source/registries/"
+          cp "$ROOT/common/id8/widget/VEHICLE_CARPAINT_colorregistry.pbc" "$OUT/source/registries/"
+          cp "$ROOT/common/id8/widget/variantregistry_ext.pbvar" "$OUT/source/registries/"
+          cp "$ROOT/common/id8/widget/variantregistry_ext_car.pbvar" "$OUT/source/registries/"
+          cp "MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc" "$OUT/source/registries/"
+          cp "$ROOT/config.bmw_id8_display12_3_1920x720_Rueko.pbr" "$OUT/source/"
+          mkdir -p "$OUT/source/platform/constRegistry/static/js"
+          cp "$ROOT/common/webserver/constRegistry/index.html" "$OUT/source/platform/constRegistry/"
+          cp "$ROOT/common/webserver/constRegistry/static/js/app.js" "$OUT/source/platform/constRegistry/static/js/"
+          cp "$ROOT/common/webserver/constRegistry/static/js/app.js.map" "$OUT/source/platform/constRegistry/static/js/"
+
+          cp "MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/hmi/applet/car_displays.xml" "$OUT/source/platform/car_displays.xml"
+          for f in config.bmw_id8.pbr config.bmw_id8_display10_7_1920x960.pbr config.bmw_id8_display12_3_2880x960_Rueko_BlurPrototype.pbr config.bmw_id8_display14_9_2880x960.pbr config.bmwm_id8_display14_9_2880x960.pbr project.ini; do
+            cp "$ROOT/$f" "$OUT/source/display-configs/"
+          done
+          BIN=MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin
+          LIB=MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib
+          cp "$BIN/DidUi" "$OUT/source/runtime-binaries/"
+          for f in libramses-logic.so.1 libNme.so libNmeBaseClasses.so; do cp "$LIB/$f" "$OUT/source/runtime-binaries/"; done
+          : > "$OUT/global-scan/runtime-binary-string-hits.txt"
+          for f in "$OUT/source/runtime-binaries"/*; do
+            echo "===== $(basename "$f") =====" >> "$OUT/global-scan/runtime-binary-string-hits.txt"
+            strings -a "$f" | grep -E 'MainScene_(Width|Height|Depth)|Global_(BackAreaWidth|StatusbarHeight|ClimateAreaHeight)|Functionbar_(Width|Width_SecondLevel|SecondLevelBar_Width)|List_Panel_(Left|Right)CornerVisible_minSize' >> "$OUT/global-scan/runtime-binary-string-hits.txt" || true
+          done
+          DISPLAY_WIDGET=MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widget
+          cp "$DISPLAY_WIDGET"/*.pbw "$OUT/source/display-widgets/"
+          for f in "$OUT/source/display-widgets"/*.pbw; do
+            name="$(basename "$f" .pbw)"
+            python3 tools/inspect_mgu_pbw_logic_graph.py "$f" --json "$OUT/decoded-pbw/display-3to1-$name.json" --summary >> "$OUT/PBW_SCENE_SUMMARY.txt" || echo "PBW parse failed: display_3to1/$name" >> "$OUT/PBW_SCENE_SUMMARY.txt"
+          done
+          WIDGET=MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget
+          for f in ImportDefinitionsBasic ImportDefinitionsScene ImportDefinitionsNavigation ImportPanels ImportPanelsPopup ImportMenuBarPanel ImportBackArrowPanel LT_State_Controlbar LT_State_SelectionBar PanelBackground SelectionbarBackAreaSharedProxy SelectionbarBackgroundSharedProxy StatusbarAreaSharedProxy ClimateBarBackgroundSharedProxy LT_State_Statusbar ImportWidgetScreenPosition ImportMainMenuWidgetVisible ImportWidgetInfoCommand ImportStageBackground ImportTabletRenderpasses BasicWideTablet BasicWideTablet_NoPanel BasicPositionWidget LT_State_Wide LT_State_Wide_Static scene scene_test scene_vehicle; do
+            cp "$WIDGET/$f.pbw" "$OUT/source/widgets/"
+            python3 tools/inspect_mgu_pbw_logic_graph.py "$WIDGET/$f.pbw" --json "$OUT/decoded-pba/$f.json" --summary >> "$OUT/PBA_INSTANCE_SUMMARY.txt" || echo "PBW parse failed: $f" >> "$OUT/PBA_INSTANCE_SUMMARY.txt"
+          done
+          for f in ImportDefinitionsBasic ImportDefinitionsScene ImportDefinitionsNavigation ImportPanels ImportPanelsPopup ImportMenuBarPanel ImportBackArrowPanel; do
+            python3 research-tools/tools/inspect_mgu_pbw_import_graph.py "$OUT/source/widgets/$f.pbw" --json "$OUT/decoded-import-pbw/$f.json"
+          done
+          for f in ImportWidgetScreenPosition ImportMainMenuWidgetVisible ImportWidgetInfoCommand ImportStageBackground ImportTabletRenderpasses; do
+            python3 research-tools/tools/inspect_mgu_pbw_import_graph.py "$OUT/source/widgets/$f.pbw" --json "$OUT/decoded-import-pbw/$f.json"
+          done
+          SCENECAM=MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widgetasset
+          for f in scene_camera scene_vehicle; do
+            cp "$SCENECAM/$f/widget.pbw" "$OUT/source/scene-widgets/$f-widget.pbw"
+            cp "$SCENECAM/$f/scene.pbx" "$OUT/source/scene-widgets/$f-scene.pbx"
+          done
+          cp "$SCENECAM/scene_camera_controller/widget.pbw" "$OUT/source/scene-widgets/scene_camera_controller-widget.pbw"
+          DISPLAY_SCENECAM=MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_camera
+          cp "$DISPLAY_SCENECAM/scene.pbx" "$OUT/source/scene-widgets/display_3to1-scene_camera-scene.pbx"
+          cp "$DISPLAY_SCENECAM/widget.pbw" "$OUT/source/scene-widgets/display_3to1-scene_camera-widget.pbw"
+          python3 tools/inspect_mgu_pbw_logic_graph.py "$DISPLAY_SCENECAM/widget.pbw" --json "$OUT/decoded-pbw/display_3to1-scene_camera.json" --summary >> "$OUT/PBW_SCENE_SUMMARY.txt" || echo "PBW parse failed: display_3to1/scene_camera" >> "$OUT/PBW_SCENE_SUMMARY.txt"
+
+          SCENE=MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset
+          for f in scene_base scene_base_colorcorrection scene_base_superstack; do
+            cp "$SCENE/$f/widget.pbw" "$OUT/source/scene-widgets/$f-widget.pbw"
+            cp "$SCENE/$f/scene.pbx" "$OUT/source/scene-widgets/$f-scene.pbx"
+            python3 tools/inspect_mgu_pbw_logic_graph.py "$SCENE/$f/widget.pbw" --json "$OUT/decoded-pbw/$f-widget.json" --summary >> "$OUT/PBW_SCENE_SUMMARY.txt" || echo "PBW parse failed: $f" >> "$OUT/PBW_SCENE_SUMMARY.txt"
+          done
+          for f in SelectionbarBackAreaSharedProxy SelectionbarBackgroundSharedProxy StatusbarAreaSharedProxy ClimateBarBackgroundSharedProxy LT_State_Statusbar BasicWideTablet BasicWideTablet_NoPanel BasicPositionWidget LT_State_Wide LT_State_Wide_Static scene scene_test scene_vehicle; do
+            python3 tools/inspect_mgu_pbw_logic_graph.py "$OUT/source/widgets/$f.pbw" --json "$OUT/decoded-pbw/$f.json" --summary >> "$OUT/PBW_SCENE_SUMMARY.txt" || echo "PBW parse failed: $f" >> "$OUT/PBW_SCENE_SUMMARY.txt"
+          done
+          cp -R "$ROOT/applet/hmicommonapplet" "$OUT/source/applet/"
+          cp -R "$ROOT/applet/car_settings" "$OUT/source/applet/"
+          cp -R "$ROOT/applet/car_climate" "$OUT/source/applet/"
+          mkdir -p "$OUT/source/applet/car_displays"
+          cp "$ROOT/applet/car_displays/displayshaxn.pba" "$OUT/source/applet/car_displays/"
+          python3 tools/inspect_mgu_pba_instances.py "$ROOT/applet/car_displays/displayshaxn.pba" --json "$OUT/decoded-pba/displayshaxn.json" --summary >> "$OUT/PBA_INSTANCE_SUMMARY.txt"
+          ROOTFS=MGU22_filesystem/extracted/ivi_fs/rootfs
+          cp "$ROOTFS/usr/bin/Hmi8" "$OUT/source/runtime/Hmi8"
+          cp "$ROOTFS/usr/lib/libramses-logic.so.1" "$OUT/source/runtime/libramses-logic.so.1"
+          for f in libNme.so libNmeBaseClasses.so libNmeImage.so libNmeSDK.so libgraphwx.so; do cp "$ROOTFS/usr/lib/$f" "$OUT/source/runtime/$f"; done
+          ROOTPART=MGU22_filesystem/extracted/ROOT_rootfs
+          for f in displaymanager displaymgr display-variant-check earlyhmi; do cp "$ROOTPART/usr/bin/$f" "$OUT/source/platform/$f"; done
+          for f in devcoding ioc-coding testcoding udpbufferStorageCoding; do cp "$ROOTPART/usr/bin/$f" "$OUT/source/platform/$f"; done
+          cp "$ROOTPART/etc/display/display-definition-v0.json" "$OUT/source/platform/display-definition-v0.json"
+          for f in displaymanager.service display-variant-check.service earlyhmi.service; do cp "$ROOTPART/etc/systemd/system/$f" "$OUT/source/platform/$f"; done
+          for f in libde.bmw.infotainment.display.displaymanager.stub.someip.so.3.2.3-1.2 libde.bmw.infotainment.display.displaymanager.proxy.someip.so.3.2.3-1.2 libde.bmw.infotainment.display.displaycontrol.proxy.someip.so.3.2.3-1.2 libde.bmw.infotainment.display.backlightcontrol.proxy.someip.so.3.2.3-1.2 liblocal__de_bmw_infotainment_systemfunctions_extdiag_sysman_Displaymgr-v1_0__Sysman.so.1.0.0 libcod.so.0 libde.bmw.infotainment.video.earlyhmihandover.stub.someip.so.3.2.3-0.0; do cp "$ROOTPART/usr/lib/$f" "$OUT/source/platform-libs/$f"; done
+          python3 research-tools/tools/scan_mgu_global_parameter_definitions.py --root "$ROOTPART" --extra-file "$ROOTPART/usr/bin/displaymanager" "$ROOTPART/usr/bin/displaymgr" "$ROOTPART/usr/bin/display-variant-check" "$ROOTPART/usr/bin/earlyhmi" "$ROOTPART/usr/bin/devcoding" "$ROOTPART/usr/bin/ioc-coding" "$ROOTPART/usr/bin/testcoding" "$ROOTPART/usr/bin/udpbufferStorageCoding" --output "$OUT/global-scan/platform-system-property-occurrences.json" > "$OUT/global-scan/platform-system-property-occurrences.txt"
+          python3 research-tools/tools/scan_mgu_global_parameter_definitions.py --root "$ROOTFS" --extra-file "$ROOTFS/usr/bin/Hmi8" "$ROOTFS/usr/lib/libramses-logic.so.1" "$ROOTFS/usr/lib/libNme.so" "$ROOTFS/usr/lib/libNmeBaseClasses.so" "$ROOTFS/usr/lib/libNmeImage.so" "$ROOTFS/usr/lib/libNmeSDK.so" "$ROOTFS/usr/lib/libgraphwx.so" --output "$OUT/global-scan/global-parameter-occurrences.json" > "$OUT/global-scan/global-parameter-occurrences.txt"
+          python3 research-tools/tools/scan_mgu_pba_parameter_sources.py --root "$ROOT" --output "$OUT/global-scan/pba-parameter-sources.json" > "$OUT/global-scan/pba-parameter-sources.txt"
+          # Include system graphic screen width/height names to locate any non-HMI value source.
+          python3 research-tools/tools/scan_mgu_pbw_named_outputs.py --root "$ROOTFS" --output "$OUT/global-scan/pbw-named-output-index.json" > "$OUT/global-scan/pbw-named-output-index.txt"
+          python3 research-tools/tools/scan_mgu_import_pbw_defaults.py --root "$ROOTFS" --output "$OUT/global-scan/import-pbw-defaults-index.json" > "$OUT/global-scan/import-pbw-defaults-index.txt"
+          while IFS= read -r -d '' f; do
+            if head -n 1 "$f" | grep -q 'git-lfs.github.com/spec'; then
+              echo "LFS pointer was not hydrated: $f" >&2
+              exit 1
+            fi
+          done < <(find "$OUT/source" -type f -print0)
+          mkdir -p "$OUT/decoded-pba" "$OUT/decoded-import-pbw"
+          : > "$OUT/PBA_INSTANCE_SUMMARY.txt"
+          for f in "$OUT/source/applet"/*/*.pba; do
+            [ -f "$f" ] || continue
+            name="$(basename "$f" .pba)"
+            python3 tools/inspect_mgu_pba_instances.py "$f" --json "$OUT/decoded-pba/$name.json" --summary >> "$OUT/PBA_INSTANCE_SUMMARY.txt" || echo "PBA parse failed: $name" >> "$OUT/PBA_INSTANCE_SUMMARY.txt"
+          done
+          : > "$OUT/REGISTRY_STRINGS.txt"
+          for f in "$OUT/source/constants"/*/* "$OUT/source/registries"/*; do
+            echo "===== $(basename "$f") =====" >> "$OUT/REGISTRY_STRINGS.txt"
+            strings "$f" >> "$OUT/REGISTRY_STRINGS.txt" || true
+            echo >> "$OUT/REGISTRY_STRINGS.txt"
+          done
+          find "$OUT" -type f -printf '%P\t%s bytes\n' | sort > "$OUT/FILE_MANIFEST.txt"
+          cd /tmp
+          zip -qr mgu22-panel-runtime.zip mgu22-panel-runtime
+
+      - name: Upload focused runtime payloads
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-panel-runtime
+          path: /tmp/mgu22-panel-runtime.zip
+          retention-days: 7

@@ -1,0 +1,206 @@
+name: Temporary MGU22 global ID8 HMI extraction
+
+on:
+  push:
+    branches:
+      - research/mgu22-resource-id-joins
+    paths:
+      - .github/workflows/temporary-mgu22-global-id8-extract.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extract-global-id8:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout research branch without automatic LFS download
+        uses: actions/checkout@v4
+        with:
+          ref: research/mgu22-resource-id-joins
+          lfs: false
+
+      - name: Pull selected global ID8 LFS payloads
+        run: |
+          git lfs install
+          git lfs pull --include="MGU22_filesystem/extracted/oap_fs/rootfs/usr/lib/oap-mainapp/rhmiData/uiDescriptions/ID8/application.xml,MGU22_filesystem/extracted/oap_fs/rootfs/usr/lib/oap-mainapp/rhmiData/uiDescriptions/ID8/uiDescription.json,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/BasicFullscreen.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/BasicOverlay.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/BasicPopup.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/PanelBackground.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/StageBackground.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/TitlebarSharedProxy.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/StatusbarAreaSharedProxy.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/BasicButtonRound.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/OnOffSwitch.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/TouchFeedback.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/GraphicFrame.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/ShadowGraphic.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_colorregistry.pbc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_constants.pbconst,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/variantregistry_ext.pbvar,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/variantregistry_ext_car.pbvar,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/VEHICLE_CARPAINT_colorregistry.pbc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/*.pbw,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/**/*.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/audioapplet/equalizer.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_seat/seathaxn.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_seat/seatlistmainhaxn.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_seat/seatlistdriverseathaxn.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_seat/seatlistcodriverseathaxn.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_mymodes2/st_car_mymodes2_settings_efficient_haxn.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/car_livecar/st_car_livecar_livecarplayer_haxn.pba,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet/entmainapplet/entsuperstackmedia.pba,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/icons/class_default/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/high/3D/Assets/SeatComfort/FrontSeats/ID8_SeatComfort_SeatBMW/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/high/3D/Assets/SeatComfort/FrontSeats/ID8_SeatComfort_Massage_LOW/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB/high/3D/Assets/SeatComfort/FrontSeats/ID8_SeatComfort_Massage_HIGH/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_background/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_panel/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/tiles_background/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/cursor/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/background/Stage/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/background/SuperStackGradientBackground/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/background/SuperstackSportinstruments/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/PowerGauge/Superstack/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/NaviStartup/superstack/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/background/graphicframe/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/background/ic_widget_background/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/colorbackground/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/directtouch/id8_direct_touch_button/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/checkicon/id8_checkicon/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/radiobutton/id8_radiobutton/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/OnOffSwitch/id8_onoffswitch/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/cursor/id8_Touch_Feedback/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/cursor/id8_cursor_menudock_cursorline/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_selectionbar/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/speller/id8_speller_inputfield/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_basic/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_popup/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_banner/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/IC/id8_IC_Panel_List/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/IC/id8_IC_Shadow_List/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/seatcomfort/frontseats/id8_seatcomfort_points/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/seatcomfort_content/**"
+
+      - name: Build resilient inspection package
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/mgu22-global-id8"
+          mkdir -p "$OUT/oap/ID8" "$OUT/ivi/common/id8/widget" "$OUT/id8/assetDB" "$OUT/id8/widgetasset"
+          copy_file() {
+            local src="$1" dst="$2"
+            if [[ -f "$src" ]]; then
+              mkdir -p "$(dirname "$OUT/$dst")"
+              cp "$src" "$OUT/$dst"
+              echo "FOUND  $src"
+            else
+              echo "MISSING $src"
+            fi
+          }
+          copy_dir() {
+            local src="$1" dst="$2"
+            if [[ -d "$src" ]]; then
+              mkdir -p "$OUT/$dst"
+              cp -a "$src/." "$OUT/$dst/"
+              echo "FOUND_DIR $src"
+            else
+              echo "MISSING_DIR $src"
+            fi
+          }
+          OAP="MGU22_filesystem/extracted/oap_fs/rootfs/usr/lib/oap-mainapp/rhmiData/uiDescriptions/ID8"
+          copy_file "$OAP/application.xml" oap/ID8/application.xml
+          copy_file "$OAP/uiDescription.json" oap/ID8/uiDescription.json
+          W="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget"
+          # Pull the complete common widget PBW library, not just the initial shell subset.
+          for f in "$W"/*.pbw; do
+            [[ -f "$f" ]] || continue
+            copy_file "$f" "ivi/common/id8/widget/$(basename "$f")"
+          done
+          for f in system_colorregistry.pbc system_constants.pbconst variantregistry_ext.pbvar variantregistry_ext_car.pbvar VEHICLE_CARPAINT_colorregistry.pbc; do
+            copy_file "$W/$f" "ivi/common/id8/widget/$f"
+          done
+          # Parent applet PBAs used to resolve page/widget instances and their actual bindings.
+          A="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet"
+          copy_file "$A/audioapplet/equalizer.pba" applet/audioapplet/equalizer.pba
+          for f in seathaxn seatlistmainhaxn seatlistdriverseathaxn seatlistcodriverseathaxn; do
+            copy_file "$A/car_seat/$f.pba" "applet/car_seat/$f.pba"
+          done
+          copy_file "$A/car_mymodes2/st_car_mymodes2_settings_efficient_haxn.pba" applet/car_mymodes2/st_car_mymodes2_settings_efficient_haxn.pba
+          copy_file "$A/car_livecar/st_car_livecar_livecarplayer_haxn.pba" applet/car_livecar/st_car_livecar_livecarplayer_haxn.pba
+          copy_file "$A/entmainapplet/entsuperstackmedia.pba" applet/entmainapplet/entsuperstackmedia.pba
+          # Complete applet-PBA census: locate actual parents of reusable common application widgets.
+          while IFS= read -r -d '' f; do
+            rel="${f#$A/}"
+            copy_file "$f" "applet/all/$rel"
+          done < <(find "$A" -type f -name '*.pba' -print0)
+          ID8="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8"
+          copy_dir "$ID8/assetDB/icons/class_default" id8/assetDB/icons/class_default
+          # Seat asset candidates referenced by the SeatSettings parent PBA; retain source hierarchy.
+          SEATDB="$ID8/assetDB/high/3D/Assets/SeatComfort/FrontSeats"
+          for d in ID8_SeatComfort_SeatBMW ID8_SeatComfort_Massage_LOW ID8_SeatComfort_Massage_HIGH; do
+            copy_dir "$SEATDB/$d" "id8/assetDB/high/3D/Assets/SeatComfort/FrontSeats/$d"
+          done
+          for d in blur_superstack_background blur_superstack_panel tiles_background cursor; do
+            copy_dir "$ID8/widgetasset/$d" "id8/widgetasset/$d"
+          done
+          copy_dir "$ID8/widgetasset/deliveries/background/Stage" id8/widgetasset/deliveries/background/Stage
+          copy_dir "$ID8/widgetasset/deliveries/background/SuperStackGradientBackground" id8/widgetasset/deliveries/background/SuperStackGradientBackground
+          copy_dir "$ID8/widgetasset/deliveries/background/SuperstackSportinstruments" id8/widgetasset/deliveries/background/SuperstackSportinstruments
+          copy_dir "$ID8/widgetasset/deliveries/PowerGauge/Superstack" id8/widgetasset/deliveries/PowerGauge/Superstack
+          copy_dir "$ID8/widgetasset/deliveries/NaviStartup/superstack" id8/widgetasset/deliveries/NaviStartup/superstack
+          copy_dir "$ID8/widgetasset/deliveries/background/graphicframe" id8/widgetasset/deliveries/background/graphicframe
+          copy_dir "$ID8/widgetasset/deliveries/background/ic_widget_background" id8/widgetasset/deliveries/background/ic_widget_background
+          copy_dir "$ID8/widgetasset/deliveries/colorbackground" id8/widgetasset/deliveries/colorbackground
+          copy_dir "$ID8/widgetasset/deliveries/directtouch/id8_direct_touch_button" id8/widgetasset/deliveries/directtouch/id8_direct_touch_button
+          copy_dir "$ID8/widgetasset/deliveries/checkicon/id8_checkicon" id8/widgetasset/deliveries/checkicon/id8_checkicon
+          copy_dir "$ID8/widgetasset/deliveries/radiobutton/id8_radiobutton" id8/widgetasset/deliveries/radiobutton/id8_radiobutton
+          copy_dir "$ID8/widgetasset/deliveries/OnOffSwitch/id8_onoffswitch" id8/widgetasset/deliveries/OnOffSwitch/id8_onoffswitch
+          copy_dir "$ID8/widgetasset/deliveries/cursor/id8_Touch_Feedback" id8/widgetasset/deliveries/cursor/id8_Touch_Feedback
+          copy_dir "$ID8/widgetasset/deliveries/cursor/id8_cursor_menudock_cursorline" id8/widgetasset/deliveries/cursor/id8_cursor_menudock_cursorline
+          copy_dir "$ID8/widgetasset/deliveries/panel/id8_panel_selectionbar" id8/widgetasset/deliveries/panel/id8_panel_selectionbar
+          # App content and popup panels; launcher tile/toolbelt panels are intentionally excluded.
+          for d in id8_panel_basic id8_panel_popup id8_panel_banner; do
+            copy_dir "$ID8/widgetasset/deliveries/panel/$d" "id8/widgetasset/deliveries/panel/$d"
+          done
+          for d in id8_IC_Panel_List id8_IC_Shadow_List; do
+            copy_dir "$ID8/widgetasset/deliveries/panel/IC/$d" "id8/widgetasset/deliveries/panel/IC/$d"
+          done
+          copy_dir "$ID8/widgetasset/deliveries/speller/id8_speller_inputfield" id8/widgetasset/deliveries/speller/id8_speller_inputfield
+          # Seat comfort adjustment arrows and shared content overlay.
+          copy_dir "$ID8/widgetasset/deliveries/seatcomfort/frontseats/id8_seatcomfort_points" id8/widgetasset/deliveries/seatcomfort/frontseats/id8_seatcomfort_points
+          copy_dir "$ID8/widgetasset/seatcomfort_content" id8/widgetasset/seatcomfort_content
+          git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget > "$OUT/ivi/widget-all-paths.txt"
+          git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/assetDB > "$OUT/id8/assetDB-all-paths.txt"
+          git ls-tree -r --name-only HEAD MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset > "$OUT/id8/widgetasset-all-paths.txt"
+          # Decode recovered mesh attribute arrays and bitmap payloads into a reproducible inspection tree.
+          # Bitmap sidecar aliases are retained by the decoder; popup packages may reuse TOC resources under multiple semantic names.
+          python3 -m pip install --user lz4 pillow
+          export PYTHONPATH="$HOME/.local/lib/python3.12/site-packages:$HOME/.local/lib/python3.11/site-packages:${PYTHONPATH:-}"
+          PKGROOT="$OUT/id8/widgetasset"
+          for rel in \
+            deliveries/directtouch/id8_direct_touch_button \
+            deliveries/checkicon/id8_checkicon \
+            deliveries/radiobutton/id8_radiobutton \
+            deliveries/OnOffSwitch/id8_onoffswitch \
+            deliveries/cursor/id8_Touch_Feedback \
+            deliveries/cursor/id8_cursor_menudock_cursorline \
+            deliveries/panel/id8_panel_selectionbar \
+            deliveries/panel/id8_panel_basic \
+            deliveries/panel/id8_panel_popup \
+            deliveries/panel/id8_panel_banner \
+            deliveries/panel/IC/id8_IC_Panel_List \
+            deliveries/panel/IC/id8_IC_Shadow_List \
+            deliveries/background/Stage/id8_Background_Stage \
+            deliveries/speller/id8_speller_inputfield; do
+            pkg="$PKGROOT/$rel"
+            [[ -f "$pkg/meshes.res" && -f "$pkg/meshes.res.attributes" ]] || continue
+            safe="${rel//\//__}"
+            effect_args=()
+            if [[ -f "$pkg/effects.res" && -f "$pkg/effects.res.ids" ]]; then
+              effect_args=(--effects-res "$pkg/effects.res" --effects-ids "$pkg/effects.res.ids")
+            fi
+            python3 tools/decode_ramses_27_compact_meshes.py "$pkg/meshes.res" \
+              --attributes "$pkg/meshes.res.attributes" \
+              --out "$OUT/decoded-assets/$safe/mesh" "${effect_args[@]}"
+            if [[ -f "$pkg/bitmaps.res" && -f "$pkg/bitmaps.res.ids" ]]; then
+              python3 tools/decode_ramses_27_bitmaps.py "$pkg/bitmaps.res" \
+                --ids "$pkg/bitmaps.res.ids" \
+                --out "$OUT/decoded-assets/$safe/bitmaps"
+            fi
+          done
+          # Decode seat comfort point/overlay widgetasset deliveries (distinct from AssetDB 3D models).
+          for rel in \
+            deliveries/seatcomfort/frontseats/id8_seatcomfort_points \
+            seatcomfort_content; do
+            pkg="$PKGROOT/$rel"
+            [[ -f "$pkg/meshes.res" && -f "$pkg/meshes.res.attributes" ]] || continue
+            safe="${rel//\//__}"
+            effect_args=()
+            if [[ -f "$pkg/effects.res" && -f "$pkg/effects.res.ids" ]]; then
+              effect_args=(--effects-res "$pkg/effects.res" --effects-ids "$pkg/effects.res.ids")
+            fi
+            python3 tools/decode_ramses_27_compact_meshes.py "$pkg/meshes.res" \
+              --attributes "$pkg/meshes.res.attributes" \
+              --out "$OUT/decoded-assets/$safe/mesh" "${effect_args[@]}"
+            if [[ -f "$pkg/bitmaps.res" && -f "$pkg/bitmaps.res.ids" ]]; then
+              python3 tools/decode_ramses_27_mipmap_bitmaps.py "$pkg/bitmaps.res" \
+                --ids "$pkg/bitmaps.res.ids" \
+                --out "$OUT/decoded-assets/$safe/bitmaps"
+            fi
+          done
+          # Decode seat-asset mesh/bitmap/effect payloads separately from common widgetasset deliveries.
+          SEATROOT="$OUT/id8/assetDB/high/3D/Assets/SeatComfort/FrontSeats"
+          for d in ID8_SeatComfort_SeatBMW ID8_SeatComfort_Massage_LOW ID8_SeatComfort_Massage_HIGH; do
+            pkg="$SEATROOT/$d"
+            [[ -f "$pkg/meshes.res" && -f "$pkg/meshes.res.attributes" ]] || continue
+            effect_args=()
+            if [[ -f "$pkg/effects.res" && -f "$pkg/effects.res.ids" ]]; then
+              effect_args=(--effects-res "$pkg/effects.res" --effects-ids "$pkg/effects.res.ids")
+            fi
+            python3 tools/decode_ramses_27_compact_meshes.py "$pkg/meshes.res" \
+              --attributes "$pkg/meshes.res.attributes" \
+              --out "$OUT/decoded-assets/seatdb__$d/mesh" "${effect_args[@]}"
+            if [[ -f "$pkg/bitmaps.res" && -f "$pkg/bitmaps.res.ids" ]]; then
+              if ! python3 tools/decode_ramses_27_mipmap_bitmaps.py "$pkg/bitmaps.res" \
+                --ids "$pkg/bitmaps.res.ids" \
+                --out "$OUT/decoded-assets/seatdb__$d/bitmaps"; then
+                echo "BITMAP_DECODE_WARNING $d: preserving raw bitmap payload and continuing"
+              fi
+            fi
+          done
+          find "$OUT" -type f -print0 | sort -z | xargs -0 sha256sum > "$OUT/SHA256SUMS.txt"
+          find "$OUT" -type f | sort > "$OUT/FILE-MANIFEST.txt"
+          cd "$RUNNER_TEMP"
+          zip -qr mgu22-global-id8.zip mgu22-global-id8
+
+      - name: Upload extracted global ID8 package
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-global-id8
+          path: ${{ runner.temp }}/mgu22-global-id8.zip
+          retention-days: 7

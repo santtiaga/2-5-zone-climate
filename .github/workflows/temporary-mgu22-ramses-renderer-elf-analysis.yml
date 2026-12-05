@@ -1,0 +1,83 @@
+name: Temporary MGU22 RAMSES renderer ELF analysis
+
+on:
+  push:
+    branches:
+      - research/mgu22-resource-id-joins
+    paths:
+      - .github/workflows/temporary-mgu22-ramses-renderer-elf-analysis.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-ramses:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout research filesystem without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          ref: research/mgu22-resource-id-joins
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install ELF analysis tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y binutils file
+          readelf --version | head -1
+
+      - name: Hydrate exact RAMSES ELF objects
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          git lfs pull --include="MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/libramses-shared-lib-wayland-ivi-egl-es-3-0.so.27.0,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libramses-logic.so.1,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/shark/plugins/libshark.plugin.renderer.ramses.so" --exclude=""
+          mkdir -p recovery/elf
+          cp MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/libramses-shared-lib-wayland-ivi-egl-es-3-0.so.27.0 recovery/elf/
+          cp MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/libramses-logic.so.1 recovery/elf/
+          cp MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/shark/plugins/libshark.plugin.renderer.ramses.so recovery/elf/
+
+      - name: Inspect ELF metadata, dependencies, symbols and rendering strings
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "# MGU22 RAMSES ELF analysis"
+            echo
+            for f in recovery/elf/*; do
+              echo "## $(basename "$f")"
+              echo
+              file "$f"
+              echo
+              sha256sum "$f"
+              echo
+              readelf -h "$f" | grep -E 'Class:|Data:|Type:|Machine:'
+              readelf -n "$f" | grep -m1 'Build ID' || true
+              echo
+              echo "### DT_NEEDED"
+              readelf -dW "$f" | grep NEEDED || true
+              echo
+            done
+          } > recovery/ELF-METADATA.md
+          for f in recovery/elf/*; do
+            n=$(basename "$f")
+            readelf -dW "$f" > "recovery/${n}.dynamic.txt"
+            readelf -Ws "$f" > "recovery/${n}.symbols.txt"
+            readelf -rW "$f" > "recovery/${n}.relocations.txt"
+            strings -a "$f" | grep -Ei 'ramses|render.?pass|frame.?buffer|offscreen|texture|shader|egl|gles|wayland|scenegraph|material|uniform|sampler|blur|filter|swap.?chain|display.?buffer' > "recovery/${n}.render-strings.txt" || true
+            nm -D --defined-only "$f" > "recovery/${n}.dynamic-defined.txt" 2>&1 || true
+          done
+          tar -czf recovery/mgu22-ramses-elf-samples.tar.gz -C recovery elf
+          sha256sum recovery/* > recovery/ARTIFACT-SHA256SUMS.txt
+
+      - name: Upload focused ELF analysis and original binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-ramses-renderer-elf-analysis
+          path: recovery/
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,661 @@
+name: Temporary MGU22 panel materials and ColorRegistry extraction
+# Triggered for verified geometry decode from the hydrated OEM panel LFS payloads.
+
+on:
+  push:
+    branches:
+      - research/mgu22-resource-id-joins
+    paths:
+      - .github/workflows/temporary-mgu22-panel-materials-extract.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without automatic LFS download
+        uses: actions/checkout@v4
+        with:
+          ref: research/mgu22-resource-id-joins
+          lfs: false
+
+      - name: Pull exact registry, PBW and panel-delivery sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          git lfs pull --include="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/config.bmw_id8_display12_3_1920x720_Rueko.pbr,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/variantRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry*.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui/bmw/id8/widget/colorregistry*.ptc,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui/common/shader/**,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/**/lib*colorregistry*,MGU22_filesystem/extracted/ivi_fs/rootfs/usr/lib/**/lib*constregistry*,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/lib*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/usr/lib/lib*constregistry*,MGU22_filesystem/extracted/ivi_fs/rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/ivi_fs/rootfs/var/lib/opkg/info/*constregistry*,MGU22_filesystem/extracted/ROOT_rootfs/var/lib/opkg/info/*colorregistry*,MGU22_filesystem/extracted/ROOT_rootfs/var/lib/opkg/info/*constregistry*,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_basic/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_selectionbar/**,MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_functionbar/**"
+
+      - name: Inspect display-specific PBR parameter registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro"
+          for f in "$ROOT/config.bmw_id8.pbr" "$ROOT/config.bmw_id8_display12_3_1920x720_Rueko.pbr"; do
+            echo "===== PBR $f ====="
+            file "$f"
+            stat -c 'bytes=%s' "$f"
+            xxd -l 128 "$f"
+            echo "===== GEOMETRY PARAMETER TOKENS ====="
+            strings -a "$f" | grep -Ein -C 3 'Global_Panel_ShadowWidth|List_Panel_CornerSizeZ|List_Panel_(Left|Right)CornerVisible|minSize|Functionbar_SecondLevelBar_Width|SelectionBar_(TopMargin|Spacing|Element_Height)|PanelWidthAdjustment|PanelHeightAdjustment|Global_BackAreaWidth|Global_StatusbarHeight|Global_ClimateAreaHeight|Functionbar|SelectionBar|PanelBackground' | head -n 900 || true
+          done
+
+      - name: Inspect ColorRegistry runtime source and V4 token occurrences
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="MGU22_filesystem/extracted"
+          for f in \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/index.html" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/app.js" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/app.js.map" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/manifest.js" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/index.html" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/app.js" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/app.js.map" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/constRegistry/static/js/manifest.js" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/variantRegistry/index.html" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/variantRegistry/static/js/app.js" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/variantRegistry/static/js/app.js.map" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/variantRegistry/static/js/manifest.js" \
+            "$ROOT/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/index.html" \
+            "$ROOT/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/static/js/app.js" \
+            "$ROOT/ivi_fs/rootfs/usr/share/didui/common/webserver/colorRegistry/static/js/manifest.js" \
+            "$ROOT/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc" \
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/system_colorregistry.pbc" \
+            "$ROOT/ROOT_rootfs/usr/lib/libde.bmw.infotainment.colorregistryupdateservice.stub.someip.so.3.2.3-54.1.1"; do
+            if [[ -f "$f" ]]; then
+              echo "===== FILE $f bytes=$(stat -c '%s' "$f") ====="
+              file "$f" || true
+              strings -a "$f" | grep -Ei 'color|registry|api|endpoint|route|update|service|version|token|theme|Content_Panel|Global_Shadow|someip|instance|method|event' | head -n 160 || true
+            fi
+          done
+          echo "===== V4 KEY BYTE OFFSETS IN PTC ====="
+          PTC="$ROOT/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc"
+          for key in Content_Panel_P1_V4 Content_Panel_P2_V4 Content_Panel_P3_V4 Content_Panel_Edge_E1_V4 Content_Panel_Edge_E3_V4 Content_Panel_Triangle_T1_V4 Content_Panel_Triangle_T2_V4 Content_Global_Shadow_V4; do
+            grep -aob "$key" "$PTC" || true
+          done
+          echo "===== HMI IMPORT PROVIDER OCCURRENCES ====="
+          grep -aRnoE 'Selectionbar_Primary|Content_Panel_[A-Za-z0-9_]+_V4|Content_Global_Shadow_V4' "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget" | head -n 200 || true
+          echo "===== SOURCE MAP SOURCES AND MATCHING CONTENT ====="
+          python3 - <<'PY'
+          import json, pathlib, re
+          p=pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/app.js.map")
+          if p.exists():
+              d=json.loads(p.read_text(errors="replace"))
+              print("sources:", d.get("sources", []))
+              for name,src in zip(d.get("sources",[]),d.get("sourcesContent",[])):
+                  if not src: continue
+                  lines=src.splitlines()
+                  hits=[i for i,line in enumerate(lines) if re.search(r"color|registry|api|endpoint|route|update|version|token|theme",line,re.I)]
+                  if hits:
+                      print("--- SOURCE",name,"---")
+                      shown=set()
+                      for i in hits:
+                          for j in range(max(0,i-1),min(len(lines),i+2)):
+                              if j not in shown:
+                                  print(f"{j+1}: {lines[j][:500]}")
+                                  shown.add(j)
+                              if len(shown)>=180: break
+                          if len(shown)>=180: break
+          else:
+              print("source map missing")
+          PY
+
+      - name: Trace ColorRegistry WebSocket, SOME-IP interface and PTC format
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="MGU22_filesystem/extracted"
+          MAP="$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/app.js.map"
+          python3 - <<'PY'
+          import json, pathlib
+          p=pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver/colorRegistry/static/js/app.js.map")
+          d=json.loads(p.read_text(errors="replace"))
+          wanted=("ColorRegistryWIApp.vue","ColorGroup.vue","Communication.vue","App.vue","WebInspectorLinks.vue")
+          for name,src in zip(d.get("sources",[]),d.get("sourcesContent",[])):
+              if src and any(name.endswith(w) for w in wanted) and not "?" in name:
+                  print("\n===== FULL SOURCE",name,"=====")
+                  for i,line in enumerate(src.splitlines(),1):
+                      print(f"{i}: {line[:1000]}")
+          PY
+          PTC="$ROOT/ivi_fs/rootfs/usr/share/didui/bmw/id8/widget/colorregistry.ptc"
+          echo "===== PTC COLOR-DEFINITION RECORDS FOR PANEL / SELECTIONBAR / SHADOW TOKENS ====="
+          python3 - <<'PY'
+          import pathlib,re
+          roots=[
+            pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui"),
+            pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui"),
+          ]
+          wanted=re.compile(r"Content_Panel|Content_Triangle|Content_Global_Shadow|Selectionbar|SelectionBar|Content_.*Shadow",re.I)
+          for root in roots:
+              if not root.exists(): continue
+              for p in sorted(root.rglob("colorregistry*.ptc")):
+                  raw=p.read_text(errors="replace")
+                  records=re.findall(r"colorDefinition\\s*\\{(.*?)\\}",raw,re.S)
+                  matches=[]
+                  for rec in records:
+                      km=re.search(r'valueString:\\s*"([^"]+)"',rec)
+                      if not km or not wanted.search(km.group(1)): continue
+                      tm=re.search(r"type:\\s*([^\\r\\n]+)",rec)
+                      cm=re.search(r"Color:\\s*(\\d+)",rec)
+                      value=int(cm.group(1)) if cm else None
+                      matches.append((km.group(1),tm.group(1).strip() if tm else None,value,("0x%08X"%value) if value is not None else None))
+                  if matches:
+                      print("\\nREGISTRY",p,"records",len(records),"matched",len(matches))
+                      for row in matches: print(*row,sep=" | ")
+          PY
+          echo "===== PANEL PACKAGE PBW COLOR TOKEN / TRANSFORM STRINGS ====="
+          for name in id8_panel_basic id8_panel_selectionbar id8_panel_functionbar; do
+            f="$ROOT/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/$name/widget.pbw"
+            echo "--- $name"
+            strings -a "$f" | grep -Ei 'Content_Panel|Global_Shadow|Color|Size|Corner|Offset|Opacity|Position|Scale|Transform|Matrix|Width|Height|Minimum|Threshold' | head -n 240 || true
+          done
+          echo "===== HMI COLOR-IMPORT AND CONTROLBAR PBW CONTRACTS ====="
+          for name in ImportTextClass.pbw ImportCustomTextclass.pbw LT_TextClasses.pbw LT_Button_SelectionBar.pbw LT_Button_MenuBar.pbw LT_State_SelectionBar.pbw LT_Button_Controlbar.pbw LT_List_Controlbar.pbw LT_State_Controlbar.pbw PanelBackground.pbw ImportPanels.pbw ImportPanelsPopup.pbw; do
+            f="$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/$name"
+            [[ -f "$f" ]] || continue
+            echo "--- $name"
+            strings -a "$f" | grep -Ei 'Selectionbar_Primary|ExternalColor|ColorAsExternal|Content_Panel|Global_Shadow|PanelBackground|Functionbar|Controlbar|Color|Size|Corner|Offset|Opacity|Position|Scale|Transform|Width|Height|Minimum|Threshold' | head -n 160 || true
+          done
+          echo "===== UPDATE SERVICE PACKAGE METADATA (IVI ROOT) ====="
+          for f in "$ROOT/ivi_fs/rootfs/var/lib/opkg/info/"*colorregistry*; do
+            [[ -f "$f" ]] || continue
+            echo "--- $f"
+            cat "$f"
+          done
+
+          echo "===== CONST / VARIANT REGISTRY SOURCE MAPS ====="
+          python3 - <<'PY'
+          import json,pathlib,re
+          base=pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/webserver")
+          for app in ("constRegistry","variantRegistry"):
+              p=base/app/"static/js/app.js.map"
+              if not p.exists(): continue
+              d=json.loads(p.read_text(errors="replace"))
+              print("\nAPP",app,"sources",d.get("sources",[]))
+              for name,src in zip(d.get("sources",[]),d.get("sourcesContent",[])):
+                  if not src: continue
+                  if any(k in name.lower() for k in ("communication","const","registry","app.vue")):
+                      print("\n--- SOURCE",name,"---")
+                      for i,line in enumerate(src.splitlines(),1):
+                          if re.search(r"websocket|serviceLocation|port|RegistryWS|sendMessage|request|method|group|constant|const|update|change|setValue|getValue|subscribe|alive",line,re.I):
+                              print(f"{i}: {line[:500]}")
+          PY
+          echo "===== CONSTREGISTRY SERVICE SYMBOLS AND PACKAGE FILES ====="
+          find "$ROOT/ROOT_rootfs/usr/lib" "$ROOT/ivi_fs/rootfs/usr/lib" -type f -iname '*constregistry*' -print 2>/dev/null | while read -r f; do
+            echo "--- $f"
+            file "$f" || true
+            strings -a "$f" | grep -Ei 'ConstRegistry|constant|constname|value|version|method|event|someip|stub|proxy' | head -n 120 || true
+          done
+          for f in "$ROOT/ROOT_rootfs/var/lib/opkg/info/"*constregistry* "$ROOT/ivi_fs/rootfs/var/lib/opkg/info/"*constregistry*; do
+            [[ -f "$f" ]] || continue
+            echo "--- $f"
+            cat "$f"
+          done
+
+          echo "===== PTC HEADER ====="
+          head -c 1200 "$PTC" | cat -v
+          echo
+          echo "===== PTC STRINGS / TOKENS ACROSS ALL MODE VARIANTS ====="
+          find "$ROOT/ivi_fs/rootfs/usr/share/didui" -type f -name 'colorregistry*.ptc' -print0 | while IFS= read -r -d '' f; do
+            echo "--- $f bytes=$(stat -c '%s' "$f")"
+            grep -aobE 'Content_Panel_[A-Za-z0-9_]+|Content_Global_Shadow|Selectionbar_Primary' "$f" | head -n 100 || true
+            strings -a "$f" | head -n 15 || true
+          done
+          echo "===== COLORREGISTRY UPDATE SERVICE DYNAMIC SYMBOLS ====="
+          SO="$ROOT/ROOT_rootfs/usr/lib/libde.bmw.infotainment.colorregistryupdateservice.stub.someip.so.3.2.3-54.1.1"
+          readelf -Ws "$SO" | c++filt | grep -Ei 'ColorRegistry|colorSet|colorname|attribute|version|method|event|Stub|Deployment' | head -n 180 || true
+          echo "===== UPDATE SERVICE PACKAGE METADATA ====="
+          for f in "$ROOT/ROOT_rootfs/var/lib/opkg/info/"*colorregistry*; do
+            [[ -f "$f" ]] || continue
+            echo "--- $f"
+            cat "$f"
+          done
+
+      - name: Parse exact panel color values and PBW geometry logic
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="MGU22_filesystem/extracted"
+          python3 - <<'PY'
+          import pathlib,re
+          roots=[
+            pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui"),
+            pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui"),
+          ]
+          wanted=re.compile(r"Content_Panel|Content_Triangle|Content_Global_Shadow|Selectionbar|SelectionBar|Content_.*Shadow",re.I)
+          record_re=re.compile(r'colorDefinition\s*\{\s*key\s*\{\s*valueString:\s*"([^"]+)"\s*\}\s*type:\s*([^\r\n]+)\s*Color:\s*(\d+)',re.S)
+          for root in roots:
+              if not root.exists(): continue
+              for p in sorted(root.rglob("colorregistry*.ptc")):
+                  raw=p.read_text(errors="replace")
+                  matches=[]
+                  for m in record_re.finditer(raw):
+                      name,typ,dec=m.groups()
+                      if wanted.search(name):
+                          value=int(dec)
+                          matches.append((name,typ.strip(),value,"0x%08X"%value,
+                              tuple((value>>shift)&255 for shift in (24,16,8,0))))
+                  if matches:
+                      print("\nREGISTRY",p,"matched",len(matches))
+                      for row in matches: print(*row,sep=" | ")
+          PY
+          echo "===== PBW LOGIC GRAPH SUMMARY ====="
+          for name in id8_panel_basic id8_panel_selectionbar id8_panel_functionbar; do
+            f="$ROOT/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/$name/widget.pbw"
+            echo "--- $name"
+            python3 tools/inspect_mgu_pbw_logic_graph.py "$f" --summary | head -n 260
+          done
+
+      - name: Dump PBW logic literals and common panel parameter joins
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="MGU22_filesystem/extracted"
+          OUT="$RUNNER_TEMP/pbw-logic-json"
+          mkdir -p "$OUT"
+          declare -a FILES=(
+            "$ROOT/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_basic/widget.pbw"
+            "$ROOT/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_selectionbar/widget.pbw"
+            "$ROOT/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_functionbar/widget.pbw"
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/PanelBackground.pbw"
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_State_Controlbar.pbw"
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_List_Controlbar.pbw"
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_State_SelectionBar.pbw"
+            "$ROOT/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/LT_List_SelectionBar.pbw"
+          )
+          for f in "\${FILES[@]}"; do
+            [[ -f "$f" ]] || continue
+            name="$(basename "$(dirname "$f")")_$(basename "$f" .pbw)"
+            python3 tools/inspect_mgu_pbw_logic_graph.py "$f" --json "$OUT/$name.json"
+          done
+          python3 - "$OUT" <<'PY'
+          import json,pathlib,sys
+          root=pathlib.Path(sys.argv[1])
+          def inline(node,depth=0):
+              for i,x in enumerate(node.get("inputs",[])):
+                  if x.get("kind")=="constant_or_literal":
+                      print("  "*depth,"LITERAL",i,x.get("scalar_fields"),x.get("strings"))
+                  elif x.get("kind")=="inline_node":
+                      sub=x.get("node",{})
+                      print("  "*depth,"INLINE",i,"type",sub.get("node_type_id"),"ports",sub.get("port_type_ids"))
+                      inline(sub,depth+1)
+          for p in sorted(root.glob("*.json")):
+              d=json.loads(p.read_text())
+              print("\n===== PBW LITERALS",p.name,"nodes",d.get("node_count"),"=====")
+              for n in d.get("nodes",[]):
+                  if any(x.get("kind") in ("constant_or_literal","inline_node") for x in n.get("inputs",[])):
+                      print("NODE",n.get("index"),n.get("output_name"),"type",n.get("node_type_id"),"ports",n.get("port_type_ids"))
+                      inline(n)
+          PY
+
+      - name: Trace panel color aliases and geometry parameter edges
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/pbw-logic-json"
+          python3 - "$ROOT" <<'PY'
+          import json,pathlib,sys
+          root=pathlib.Path(sys.argv[1])
+          terms=("Content_Panel","Content_Triangle","Global_Shadow","CornerSizeZ","SizeX","SizeZ",
+                 "OffsetX","ShadowWidth","CornerLeft","CornerRight","u_Color","u_Size","Functionbar",
+                 "SelectionBar","List_Panel")
+          def show(inp):
+              k=inp.get("kind")
+              if k=="reference": return {"kind":k,"source":inp.get("source"),"link_flags":inp.get("link_flags")}
+              if k=="constant_or_literal": return {"kind":k,"strings":inp.get("strings"),"scalars":inp.get("scalar_fields")}
+              if k=="inline_node":
+                  n=inp.get("node",{})
+                  return {"kind":k,"node_type_id":n.get("node_type_id"),"ports":n.get("port_type_ids"),
+                          "inputs":[show(x) for x in n.get("inputs",[])]}
+              return inp
+          for p in sorted(root.glob("*.json")):
+              d=json.loads(p.read_text())
+              print("\n===== PBW GRAPH",p.name,"NODES",d.get("node_count"),"=====")
+              for n in d.get("nodes",[]):
+                  blob=json.dumps(n,ensure_ascii=False)
+                  if not any(t in blob for t in terms):continue
+                  print("NODE",n.get("index"),"OUT",n.get("output_name"),"TYPE",n.get("node_type_id"),"PORTS",n.get("port_type_ids"))
+                  for i,x in enumerate(n.get("inputs",[])):
+                      print(" ",i,show(x))
+          PY
+
+      - name: Parse exact panel color values and PBW parameter records
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="MGU22_filesystem/extracted"
+          python3 - <<'PY'
+          import pathlib,re
+          roots=[
+            pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/didui"),
+            pathlib.Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/guidingui"),
+          ]
+          wanted=re.compile(r"Content_Panel|Content_Triangle|Content_Global_Shadow|Selectionbar|SelectionBar|Content_.*Shadow",re.I)
+          start=re.compile(r"colorDefinition\s*\{")
+          for root in roots:
+              if not root.exists(): continue
+              files=sorted(root.rglob("colorregistry*.ptc"))
+              print("\nROOT",root,"REGISTRY_FILES",len(files))
+              for p in files:
+                  raw=p.read_text(errors="replace")
+                  chunks=start.split(raw)
+                  matches=[]
+                  for chunk in chunks[1:]:
+                      km=re.search(r'valueString:\s*"([^"]+)"',chunk)
+                      tm=re.search(r"type:\s*([^\r\n]+)",chunk)
+                      cm=re.search(r"Color:\s*(\d+)",chunk)
+                      if not km or not cm: continue
+                      name=km.group(1)
+                      if not wanted.search(name): continue
+                      value=int(cm.group(1))
+                      matches.append((name,tm.group(1).strip() if tm else "?",value,
+                          "0x%08X"%value,tuple((value>>shift)&255 for shift in (24,16,8,0))))
+                  if matches:
+                      print("\nREGISTRY",p,"matched",len(matches))
+                      for row in matches: print(*row,sep=" | ")
+          PY
+          echo "===== GENERIC PBW PARAMETER RECORDS ====="
+          python3 - <<'PY'
+          import pathlib,struct
+          targets=("SizeX","SizeZ","CornerSizeZ","OffsetX","Opacity","CornerLeft","CornerRight",
+                   "ShadowWidth","NavigationTransparency","ContainerActive","SecondLevel",
+                   "ShadowLeft","ShadowRight","Composition","Width","Height")
+          def varint(b,p):
+              v=s=0
+              while p<len(b) and s<=70:
+                  x=b[p];p+=1;v|=(x&127)<<s
+                  if x<128:return v,p
+                  s+=7
+              raise ValueError()
+          def fields(b):
+              p=0;out=[]
+              while p<len(b):
+                  tag,p=varint(b,p);n,w=tag>>3,tag&7
+                  if not n: raise ValueError()
+                  if w==0:v,p=varint(b,p)
+                  elif w==1:v=b[p:p+8];p+=8
+                  elif w==2:
+                      z,p=varint(b,p);v=b[p:p+z];p+=z
+                  elif w==5:v=b[p:p+4];p+=4
+                  else: raise ValueError()
+                  out.append((n,w,v))
+              return out
+          def walk(b,path,depth=0):
+              if depth>9:return [],[]
+              try: fs=fields(b)
+              except Exception:return
+              direct=[];scalars=[];children=[]
+              for n,w,v in fs:
+                  if w==2:
+                      try:
+                          s=v.decode("ascii")
+                          if s and all(c.isprintable() or c in "\r\n\t" for c in s): direct.append(s)
+                          else: children.append((n,v))
+                      except UnicodeDecodeError: children.append((n,v))
+                  elif w==5: scalars.append((n,"f32",struct.unpack("<f",v)[0]))
+                  elif w==1: scalars.append((n,"f64",struct.unpack("<d",v)[0]))
+                  elif w==0: scalars.append((n,"u",v))
+              alltext=list(direct)
+              childdata=[]
+              for n,v in children:
+                  sub=walk(v,path+f".{n}",depth+1)
+                  alltext.extend(sub[0]);childdata.append((n,sub))
+              if any(any(t in s for t in targets) for s in alltext):
+                  if direct or scalars:
+                      print("NODE",path,"TEXT",repr(direct),"SCALARS",scalars)
+              return alltext,childdata
+          base=pathlib.Path("MGU22_filesystem/extracted")
+          files=[
+            base/"swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_basic/widget.pbw",
+            base/"swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_selectionbar/widget.pbw",
+            base/"swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/id8_panel_functionbar/widget.pbw",
+            base/"ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget/PanelBackground.pbw",
+          ]
+          for p in files:
+              if p.exists():
+                  print("\nPBW",p)
+                  walk(p.read_bytes(),"root")
+          PY
+
+      - name: Package source files and decode mesh and bitmap resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --user lz4 pillow
+          export PYTHONPATH="$HOME/.local/lib/python3.12/site-packages:$HOME/.local/lib/python3.11/site-packages:${PYTHONPATH:-}"
+          OUT="$RUNNER_TEMP/mgu22-panel-materials"
+          mkdir -p "$OUT/source" "$OUT/decoded"
+          ROOT="MGU22_filesystem/extracted"
+          copy_matches() {
+            local pattern="$1"
+            while IFS= read -r -d '' f; do
+              rel="${f#$ROOT/}"
+              mkdir -p "$OUT/source/$(dirname "$rel")"
+              cp "$f" "$OUT/source/$rel"
+            done < <(find "$ROOT" -path "$pattern" -type f -print0)
+          }
+          # Exact subsystem sources, preserving original filesystem paths.
+          copy_matches "*/usr/share/hmi/data/ro/config.bmw_id8*.pbr"
+          copy_matches "*/usr/share/hmi/data/ro/common/id8/widget/*"
+          copy_matches "*/usr/share/hmi/data/ro/common/webserver/colorRegistry/*"
+          copy_matches "*/usr/share/hmi/data/ro/common/webserver/constRegistry/*"
+          copy_matches "*/usr/share/hmi/data/ro/common/webserver/variantRegistry/*"
+          copy_matches "*/usr/share/didui/bmw/id8/widget/colorregistry*.ptc"
+          copy_matches "*/usr/share/didui/common/webserver/colorRegistry/*"
+          copy_matches "*/usr/share/didui/common/shader/*"
+          copy_matches "*/usr/lib/*colorregistry*"
+          copy_matches "*/usr/lib/*constregistry*"
+          copy_matches "*/var/lib/opkg/info/*colorregistry*"
+          copy_matches "*/var/lib/opkg/info/*constregistry*"
+          for name in id8_panel_basic id8_panel_selectionbar id8_panel_functionbar; do
+            src="$ROOT/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/$name"
+            if [[ ! -d "$src" ]]; then echo "Missing delivery: $name"; exit 3; fi
+            dst="$OUT/source/id8/widgetasset/deliveries/panel/$name"
+            mkdir -p "$dst"
+            cp -a "$src/." "$dst/"
+            pkg="$dst"
+            safe="$name"
+            mkdir -p "$OUT/decoded/$safe"
+            python3 tools/decode_ramses_27_compact_meshes.py "$pkg/meshes.res" --attributes "$pkg/meshes.res.attributes" --out "$OUT/decoded/$safe/mesh" --effects-res "$pkg/effects.res" --effects-ids "$pkg/effects.res.ids"
+            python3 tools/decode_ramses_27_bitmaps.py "$pkg/bitmaps.res" --ids "$pkg/bitmaps.res.ids" --out "$OUT/decoded/$safe/bitmaps"
+          done
+          find "$OUT" -type f -print0 | sort -z | xargs -0 sha256sum > "$OUT/SHA256SUMS.txt"
+          find "$OUT" -type f | sort > "$OUT/FILE-MANIFEST.txt"
+          cd "$RUNNER_TEMP"
+          zip -qr mgu22-panel-materials.zip mgu22-panel-materials
+
+      - name: Inspect panel scene transforms and decoded vertex bounds
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/mgu22-panel-materials"
+          python3 - <<'PY'
+          import json, pathlib, struct
+          root=pathlib.Path(__import__("os").environ["RUNNER_TEMP"])/"mgu22-panel-materials"
+          for name in ("id8_panel_basic","id8_panel_selectionbar","id8_panel_functionbar"):
+              meshdir=root/"decoded"/name/"mesh"
+              manifest=json.loads((meshdir/"manifest.json").read_text())
+              print("\n===== MESH BOUNDS",name,"=====")
+              for a in manifest["attributes"]:
+                  if a.get("type")!="Vector3fArray" or "position" not in a.get("name","").lower():
+                      continue
+                  raw=(meshdir/a["decoded"]["raw_file"]).read_bytes()
+                  vals=struct.unpack("<"+"f"*(len(raw)//4),raw)
+                  pts=list(zip(vals[0::3],vals[1::3],vals[2::3]))
+                  mins=tuple(min(p[i] for p in pts) for i in range(3))
+                  maxs=tuple(max(p[i] for p in pts) for i in range(3))
+                  print("mesh",a.get("mesh"),"attribute",a.get("name"),"count",a.get("count"),"min",mins,"max",maxs)
+              print("attribute declarations",len(manifest["attributes"]),"mesh/effect resources",len(manifest.get("effects",[])))
+          PY
+          echo "===== SCENE.PBX STRINGS ====="
+          for name in id8_panel_basic id8_panel_selectionbar id8_panel_functionbar; do
+            f="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel/$name/scene.pbx"
+            echo "--- $name $(file "$f")"
+            strings -a "$f" | head -n 260
+          done
+          echo "===== SCENE.PBX GENERIC PROTOBUF TRANSFORM TREE ====="
+          python3 - <<'PY'
+          import pathlib,struct
+          targets=("panel","shape","mesh","material","transform","translate","rotation","scale",
+                   "position","corner","shadow","edge","triangle","tile","texture","scene","size","offset","matrix","uv")
+          def vi(b,p):
+              v=s=0
+              while p<len(b) and s<=70:
+                  x=b[p];p+=1;v|=(x&127)<<s
+                  if x<128:return v,p
+                  s+=7
+              raise ValueError()
+          def parse(b):
+              p=0;out=[]
+              while p<len(b):
+                  tag,p=vi(b,p);n,w=tag>>3,tag&7
+                  if not n: raise ValueError()
+                  if w==0:v,p=vi(b,p)
+                  elif w==1:v=b[p:p+8];p+=8
+                  elif w==2:
+                      z,p=vi(b,p);v=b[p:p+z];p+=z
+                  elif w==5:v=b[p:p+4];p+=4
+                  else: raise ValueError()
+                  out.append((n,w,v))
+              return out
+          def walk(b,path="root",depth=0,budget=None):
+              if depth>9 or budget[0]<=0:return False
+              budget[0]-=1
+              try:fs=parse(b)
+              except Exception:return False
+              direct=[];scalars=[];children=[]
+              for n,w,v in fs:
+                  if w==2:
+                      try:
+                          s=v.decode("utf-8")
+                          if s and all(c.isprintable() or c in "\r\n\t" for c in s):direct.append(s)
+                          else:children.append((n,v))
+                      except UnicodeDecodeError:children.append((n,v))
+                  elif w==5:
+                      f=struct.unpack("<f",v)[0]
+                      scalars.append((n,"f32",round(f,7) if abs(f)<1e7 else str(f)))
+                  elif w==1:
+                      f=struct.unpack("<d",v)[0]
+                      scalars.append((n,"f64",round(f,7) if abs(f)<1e7 else str(f)))
+                  else:scalars.append((n,"u",v))
+              match=any(any(t in s.lower() for t in targets) for s in direct)
+              child_hits=[]
+              for n,v in children:
+                  if walk(v,path+f".{n}",depth+1,budget):child_hits.append(n)
+              if match or child_hits:
+                  print("  "*depth,"NODE",path,"TEXT",repr(direct[:12]),"SCALARS",scalars[:30],"CHILD_MATCHES",child_hits)
+                  return True
+              return False
+          base=pathlib.Path("MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/deliveries/panel")
+          for name in ("id8_panel_basic","id8_panel_selectionbar","id8_panel_functionbar"):
+              p=base/name/"scene.pbx"
+              print("\nSCENE",name,"bytes",p.stat().st_size)
+              walk(p.read_bytes(),budget=[4000])
+          PY
+
+      - name: Export exact panel vertex arrays and shader transform equations
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/mgu22-panel-materials"
+          python3 - <<'PY'
+          import json,pathlib,struct,os
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"mgu22-panel-materials"
+          for name in ("id8_panel_basic","id8_panel_selectionbar","id8_panel_functionbar"):
+              md=root/"decoded"/name/"mesh"
+              manifest=json.loads((md/"manifest.json").read_text())
+              print("\n===== EXACT VERTICES",name,"=====")
+              for a in manifest["attributes"]:
+                  if a.get("name")!="a_Position" or a.get("type")!="Vector3fArray": continue
+                  raw=(md/a["decoded"]["raw_file"]).read_bytes()
+                  vals=struct.unpack("<"+"f"*(len(raw)//4),raw)
+                  pts=list(zip(vals[0::3],vals[1::3],vals[2::3]))
+                  print("MESH",a.get("mesh"),"VERTICES",pts)
+              print("\n===== VERTEX SHADERS",name,"=====")
+              for p in sorted((md/"shaders").glob("*.vert")):
+                  print("\n---",p.name,"---")
+                  print(p.read_text())
+              print("\n===== FRAGMENT SHADER UNIFORMS",name,"=====")
+              for p in sorted((md/"shaders").glob("*.frag")):
+                  lines=[x for x in p.read_text().splitlines() if
+                         any(k in x for k in ("uniform","u_Size","u_Corner","u_Offset","u_offset","u_Opacity","u_Color","texture","gl_FragColor","outColor","mix(","discard"))]
+                  if lines:
+                      print("---",p.name,"---")
+                      print("\n".join(lines))
+          PY
+
+      - name: Commit decoded OEM panel masks, shaders and vertex data to research branch
+        shell: bash
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/mgu22-panel-materials"
+          DEST="research/assets/id8-panel-materials"
+          mkdir -p "$DEST"
+          python3 - "$OUT" "$DEST" <<'PY'
+          import json,pathlib,struct,sys,re
+          src=pathlib.Path(sys.argv[1]); dest=pathlib.Path(sys.argv[2])
+          for name in ("id8_panel_basic","id8_panel_selectionbar","id8_panel_functionbar"):
+              md=src/"decoded"/name/"mesh"
+              manifest=json.loads((md/"manifest.json").read_text())
+              target=dest/name
+              (target/"shaders").mkdir(parents=True,exist_ok=True)
+              (target/"bitmaps").mkdir(parents=True,exist_ok=True)
+              import shutil
+              shutil.copytree(src/"decoded"/name/"bitmaps",target/"bitmaps",dirs_exist_ok=True)
+              shutil.copytree(md/"shaders",target/"shaders",dirs_exist_ok=True)
+              attrs=[]
+              for a in manifest.get("attributes",[]):
+                  raw=(md/a["decoded"]["raw_file"]).read_bytes()
+                  typ=a.get("type","")
+                  m=re.match(r"Vector([234])fArray",typ)
+                  if m:
+                      n=int(m.group(1)); vals=struct.unpack("<"+"f"*(len(raw)//4),raw)
+                      data=[list(vals[i:i+n]) for i in range(0,len(vals),n)]
+                  elif typ=="FloatArray":
+                      vals=struct.unpack("<"+"f"*(len(raw)//4),raw); data=list(vals)
+                  elif typ=="UInt16Array":
+                      vals=struct.unpack("<"+"H"*(len(raw)//2),raw); data=list(vals)
+                  elif typ=="UInt32Array":
+                      vals=struct.unpack("<"+"I"*(len(raw)//4),raw); data=list(vals)
+                  else:
+                      data={"raw_hex":raw.hex()}
+                  attrs.append({"mesh":a.get("mesh"),"name":a.get("name"),"type":typ,
+                                "count":a.get("count"),"data":data})
+              (target/"geometry.json").write_text(json.dumps({"delivery":name,"attributes":attrs},indent=2)+"\n")
+              clean={k:v for k,v in manifest.items() if k not in ("attributes",)}
+              clean["attribute_count"]=len(attrs)
+              (target/"mesh-manifest.json").write_text(json.dumps(clean,indent=2)+"\n")
+          PY
+          cat > "$DEST/README.md" <<'EOF'
+          # Decoded OEM ID8 panel material assets
+
+          Decoded from the MGU22 filesystem panel deliveries:
+          - id8_panel_basic
+          - id8_panel_selectionbar
+          - id8_panel_functionbar
+
+          Each delivery contains the original decoded bitmap textures, GLSL shader sources, and vertex attribute arrays in geometry.json. Coordinates and shader uniforms remain in OEM source units; do not treat them as CSS pixels.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST"
+          if git diff --cached --quiet; then
+            echo "No decoded panel asset changes"
+          else
+            git commit -m "Add decoded OEM ID8 panel material assets"
+            git push origin HEAD:research/mgu22-resource-id-joins
+          fi
+
+      - name: Upload source and decoded resources
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-panel-materials
+          path: ${{ runner.temp }}/mgu22-panel-materials.zip
+          retention-days: 7

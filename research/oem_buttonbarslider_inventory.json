@@ -1,0 +1,77 @@
+{
+  "source_swfk": "0000a6b1_007_023_004",
+  "inventory_source": "mgu22_filesystem/swfk_0000a6b1_007_023_004/file-inventory.json",
+  "note": "The original full-filesystem report contains metadata only. The separate user-supplied BMW_MGU22_ClimateMenu_ButtonBarSlider_Research_2026-12-01.zip includes all 14 raw resource files; bundle_manifest.json records 14/14 SHA-256 matches against this inventory.",
+  "files": [
+    {
+      "path": "id8/widgetasset/deliveries/buttonbarslider/id8_button_bar_slider/bitmaps.res",
+      "size": 3627,
+      "sha256": "78855eaaab083e849c0ce0ac65f04fd827c38dd4bfe240437dc41c335a54eba6"
+    },
+    {
+      "path": "id8/widgetasset/deliveries/buttonbarslider/id8_button_bar_slider/bitmaps.res.ids",
+      "size": 56,
+      "sha256": "503eee336849a024396190d0f9f445264319ae048fe84252cf263a507559ef76"
+    },
+    {
+      "path": "id8/widgetasset/deliveries/buttonbarslider/id8_button_bar_slider/effects.res",
+      "size": 6141,
+      "sha256": "dfac234b654ec137531a93d21bcf3ca0bb19dcbf1a67eec1c6cae9f9d429a054"
+    },
+    {
+      "path": "id8/widgetasset/deliveries/buttonbarslider/id8_button_bar_slider/effects.res.ids",
+      "size": 97,
+      "sha256": "f5538d910130f6ad21a3ac49fb7f692288f028030af73428f3dc73132ed3e682"
+    },
+    {
+      "path": "id8/widgetasset/deliveries/buttonbarslider/id8_button_bar_slider/meshes.res",
+      "size": 6747,
+      "sha256": "e1f02fbcdf034f4591dd04e6662f98e8082eff608c6e0ff3e2a44ac843661df4"
+    },
+    {
+      "path": "id8/widgetasset/deliveries/buttonbarslider/id8_button_bar_slider/meshes.res.attributes",
+      "size": 1423,
+      "sha256": "a386e9f216dfe801875c138575120849ed9d541d36ed1ac316629bacf40f6455"
+    },
+    {
+      "path": "id8/widgetasset/deliveries/buttonbarslider/id8_button_bar_slider/scene.pbx",
+      "size": 3018,
+      "sha256": "83fb6d62925d038c895b069e5bd49991a19bcb5f98931ff8c9b67ebda0c1a4a5"
+    },
+    {
+      "path": "id8/widgetasset/deliveries/buttonbarslider/id8_button_bar_slider/widget.pbw",
+      "size": 6246,
+      "sha256": "e61e59638f7b47bd6f4745ce3a1245b3fcb1f732f2fb7214631ae6ead9174594"
+    },
+    {
+      "path": "id8/widgetasset/deliveries/buttonbarslider/id8_button_bar_slider_background/effects.res",
+      "size": 4931,
+      "sha256": "fadac95ee728a6fd0159e271f2ecdba392fb867c31b33724770475960d3f3dd3"
+    },
+    {
+      "path": "id8/widgetasset/deliveries/buttonbarslider/id8_button_bar_slider_background/effects.res.ids",
+      "size": 54,
+      "sha256": "6a2a7434a813829ee415f4d77b4280822dc79e7ee590a3e1c8748fce19fbd997"
+    },
+    {
+      "path": "id8/widgetasset/deliveries/buttonbarslider/id8_button_bar_slider_background/meshes.res",
+      "size": 3855,
+      "sha256": "ef17ef70e19873686365bba384945bdbd498e226a9d4650d3afef4986c7a4d7f"
+    },
+    {
+      "path": "id8/widgetasset/deliveries/buttonbarslider/id8_button_bar_slider_background/meshes.res.attributes",
+      "size": 916,
+      "sha256": "e9f3a70029f9e63aa4b7eb762592903a1a112a2514daaaa0ead0a7e189f570d8"
+    },
+    {
+      "path": "id8/widgetasset/deliveries/buttonbarslider/id8_button_bar_slider_background/scene.pbx",
+      "size": 1980,
+      "sha256": "f2fb10a1d10e8cfd38a6007f75e2b10d3c21904912fca3ac14e71f01af2c9118"
+    },
+    {
+      "path": "id8/widgetasset/deliveries/buttonbarslider/id8_button_bar_slider_background/widget.pbw",
+      "size": 2933,
+      "sha256": "e213cdc67a209b07591f26a67386fc04060305dcfbf024bf494a94c8b1425bf6"
+    }
+  ]
+}
