@@ -93,3 +93,16 @@ Do not sample colors from a screenshot and label them as exact registry values. 
 3. Join the provider/variant selection from the HMI configuration to the exact base and vehicle registries.
 4. Resolve the legacy/V4 precedence from runtime lookup behavior or explicit source configuration.
 5. Only then bind the exact token values into the three panel material renderers.
+
+
+## Additional archive recovery sweep — 2026-12-05
+
+A deeper scan was performed across the available Library archives, including nested ZIPs, rather than only checking the original panel export.
+
+- mgu22-oem-panel-payloads-extracted.zip contains the four expected panel registry paths, but each entry is a 130-byte Git LFS pointer text file, not a hydrated PBC payload.
+- The pointer set retains the same target object sizes/OIDs documented above: colorregistry.pbc (43,118 bytes), VEHICLE_BMWAG_colorregistry.pbc (2,889 bytes), colorregistry_Sport.pbc (30,648 bytes) and colorregistry_Adaptive.pbc (32,478 bytes).
+- mgu22-id8-all-applet-pbas.zip, mgu22-id8-seat-assets.zip and dist.zip were scanned recursively through nested ZIPs. Their only hydrated color-registry PBCs are system_colorregistry.pbc and VEHICLE_CARPAINT_colorregistry.pbc; neither supplies the target panel V4 aliases.
+- mgu22-applet-descriptor-recovery.zip and mgu22-hmi8-elf-analysis.zip contain no additional colorregistry PBC payloads.
+- The export checksum manifest identifies the extraction source as ref work/mgu22-native-climate-shell and root MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8. The corresponding guessed rootfs path is not present as a fetchable file in that GitHub branch, so it does not resolve the LFS objects.
+
+This sweep confirms that the actual V4 RGB provider values are still unavailable in the currently indexed archives. The PBW token aliases and PBX fallback colors remain exact, but they must not be substituted for the missing registry values.
