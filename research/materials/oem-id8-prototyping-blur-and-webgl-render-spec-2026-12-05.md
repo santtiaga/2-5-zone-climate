@@ -74,7 +74,7 @@ uvCoord = a_Position.xz;
 gl_Position = vec4(a_Position.xz * 2.0 - 1.0, 0.0, 1.0);
 ```
 
-The horizontal kernels use `delta_x = 2.0 / textureSize(tex0, 0).x`; the vertical kernels use `delta_y = 1.0 / textureSize(tex0, 0).y`. Each pass samples the center plus symmetric positive/negative offsets. For a strength value `s`, the serialized shader equation is:
+The blur package uses GLSL ES 3.00 (`#version 300 es`), so the direct shader path requires WebGL2. The horizontal kernels use `delta_x = 2.0 / textureSize(tex0, 0).x`; the vertical kernels use `delta_y = 1.0 / textureSize(tex0, 0).y`. Thus the actual sample offsets are ±2, ±4, ±6, ±8, ±10 texels for the six-coefficient horizontal passes, and ±1, ±2 texels for the three-coefficient vertical passes. Each pass samples the center plus symmetric positive/negative offsets. For a strength value `s`, the serialized shader equation is:
 
 ```glsl
 color = vec3(0.0);
@@ -114,7 +114,7 @@ Its exact kernels are:
 | 2 | 6 | 0.1424, 0.1346, 0.1139, 0.0863, 0.0585, 0.0355 | 3.0 |
 | 3 | 3 | 0.2920, 0.2339, 0.1201 | 1.5 |
 
-All three use `delta_x = 2.0 / textureSize(tex0, 0).x` and the same strength-weighted center equation. Each per-pass `u_strength` is again bound to an `eParam_Opacity` defaulting to 0.0.
+All three use `delta_x = 2.0 / textureSize(tex0, 0).x` and the same strength-weighted center equation. Their sample offsets are ±2/±4/±6/±8 texels for pass 1, ±2 through ±10 texels for pass 2, and ±2/±4 texels for pass 3. Each per-pass `u_strength` is again bound to an `eParam_Opacity` defaulting to 0.0.
 
 ### 2.5 Blur-window and blit behavior
 
@@ -205,7 +205,7 @@ The next exact step is to identify the PBW graph-node schema/operator enum or fi
 
 ### 5.1 Prototype blur renderer
 
-A faithful WebGL implementation should:
+A faithful WebGL implementation should use a WebGL2 context for the prototype blur shaders as serialized; the Stage GLSL ES 1.00 source must be translated to GLSL ES 3.00 syntax if both pipelines share one WebGL2 context, without changing its equations. It should:
 
 1. Render the source scene into a texture corresponding to `default_offscreen_bitmap`.
 2. Run the four passes in the exact order and shader kernels in §2.2–2.3.
