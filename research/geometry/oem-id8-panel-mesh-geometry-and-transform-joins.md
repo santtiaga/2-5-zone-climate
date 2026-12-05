@@ -170,7 +170,9 @@ The vectors below are local to their parent node. Shape leaf nodes themselves us
 | translation / trianglebot / trianglebotShape | 0,0,0 | parent 204.2553253,0,0; child 3,0,0 |
 | edges / edgesShape | 0,0,0 | 0,0,0 |
 
-Do not flatten these hierarchy values into final world positions without preserving the parent→child matrix composition and the runtime's Euler rotation convention. The source local transforms are established; the final world-matrix convention and render-space mapping still need an explicit validation pass.
+The RAMSES Composer documentation establishes the transform convention applicable to this source generation: right-handed coordinates, Y-up, -Z camera look direction, Euler X-Y-Z rotations, and scale → rotation → translation composition (the scale/rotation order change shipped in RAMSES 27.0.111; this archive is RAMSES 27.0.140). With unit scales in these panel nodes, the parent→child world transforms can therefore be composed without a non-uniform-scale ambiguity. The derived scene-space world transforms are listed below. They remain scene units, not screen pixels.
+
+References: [Ramses Composer conventions](https://ramses-composer.readthedocs.io/en/latest/basics/conventions/README.html) (coordinate system, Euler XYZ and depth-first mesh render order); [Ramses Composer changelog](https://github.com/bmwcarit/ramses-composer/blob/main/CHANGELOG.md) (RAMSES 27.0.111 scale/rotation order change); [Ramses Core API](https://ramses-sdk.readthedocs.io/en/latest/classes/core.html) (default Euler_XYZ rotation type).
 
 ## 6. What this closes — and what remains
 
@@ -189,3 +191,34 @@ Do not flatten these hierarchy values into final world positions without preserv
 - Render all 21 real meshes with their source attributes and effects; compare against an OEM capture. Decoded geometry alone is not pixel-parity proof.
 
 No CSS replacement geometry or guessed runtime constants are used in this mapping.
+
+
+### Derived world transforms (scene units)
+
+For this table, the hierarchy is composed as parentWorld × childLocal. All listed mesh leaf nodes have identity local transforms. The 180-degree Y rotations are shown as their equivalent diagonal rotation matrix diag(-1, 1, -1); PanelBasic's (180, 0, -180) rotation resolves to the same matrix under Euler XYZ.
+
+| Delivery / mesh | Derived world translation | Derived world rotation |
+|---|---:|---|
+| PanelBasic / shadowselectionnaviShape | 0, 0, 0 | I |
+| PanelBasic / shadowSidesShape | 0, 0, 0 | I |
+| PanelBasic / shadowEarsShape | 0, 0, 0 | I |
+| PanelBasic / panelShape | 0, 0, 0 | I |
+| PanelBasic / trianglebotShape | 3, 0, 0 | I |
+| PanelBasic / triangletopShape | 587, 0, 700 | diag(-1, 1, -1) |
+| PanelBasic / edgeRightLeftShape | 0, 0, 0 | I |
+| SelectionBar / shadowShape | 286, 0, 0 | I |
+| SelectionBar / selectionbarShape | 0, 0, 0 | I |
+| SelectionBar / selectionbarMenubarShape | 0, 0, 0 | I |
+| SelectionBar / triangleShape | 282, 0, 959 | diag(-1, 1, -1) |
+| SelectionBar / triangleMenubarShape | 282, 0, 959 | diag(-1, 1, -1) |
+| SelectionBar / edge_rightShape | 283, 0, 0 | I |
+| SelectionBar / shadow_edgeShape | 286, 0, 0 | I |
+| Functionbar / panelsShape | 0, 0, 0 | I |
+| Functionbar / shadowearleftShape | 0, 0, 0 | I |
+| Functionbar / shadowsecondlevelShape | 0, 0, 0 | I |
+| Functionbar / shadowLeftShape | 204.2553253, 0, 0 | I |
+| Functionbar / triangletopShape | -395.7446747, 0, -600 | diag(-1, 1, -1) |
+| Functionbar / trianglebotShape | 207.2553253, 0, 0 | I |
+| Functionbar / edgesShape | 0, 0, 0 | I |
+
+**Important distinction:** this closes scenegraph local→world composition for the 21 mesh nodes using the documented RAMSES convention. It does not yet convert scene units into the 1920×720 display coordinate system, prove per-mesh camera/projection state, or establish alpha blend/depth/cull state. The Composer documentation says mesh rendering order follows scene-graph depth-first order (parents before children, siblings in serialized tree order); the actual panel PBX child order still needs to be transcribed into an explicit per-delivery draw-order table before it is treated as a verified compositor sequence.
