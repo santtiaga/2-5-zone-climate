@@ -100,6 +100,8 @@ Never turn token names into guessed colors, source units into CSS pixels, a scen
 
 ## Stage runtime and blur pipeline follow-up (2026-12-05)
 
+- [Investigation summary and next actions](reports/id8-stage-runtime-blur-investigation-summary-2026-12-05.md) — what was done, what was learned and the remaining work.
+
 - [StageBackground runtime values, real PBA evidence and blur export status](materials/oem-id8-stage-runtime-and-blur-export-followup-2026-12-05.md) — global ImportStageBackground bindings, four StageType selectors, numeric PBW/PBX defaults, LiveCar/MyModes/HMI SuperStack PBA instances, production blur pass flags and exact evidence gaps for offscreen allocation.
 - [Hydrated LFS export workflow](../.github/workflows/export-mgu22-prototyping-blur.yml) — canonical export workflow. It runs only from this shared research branch or manual dispatch; source files and application branches are not changed by the workflow.
 - Export status: run 47540177190 completed and produced artifact 15940504424, but its source inventory was empty (0 PBA, 0 PBW, 0 Stage/blur package files and 0 LFS objects on the current research branch). The workflow now fetches all remote refs and all reachable LFS objects to locate source files held on another branch; that scan is in progress.
