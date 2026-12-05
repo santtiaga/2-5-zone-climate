@@ -1,0 +1,143 @@
+name: Temporary MGU22 resolution config string xrefs
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-resolution-config-xrefs.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trace-resolution-config:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install focused disassembly tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm binutils
+
+      - name: Hydrate Hmi8 and trace resolution config key references
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          HMI="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          git lfs pull --include="$HMI" --exclude=''
+          test -s "$HMI"
+          OUT="recovery/superstack-resolution-config-xrefs"
+          mkdir -p "$OUT"
+          sha256sum "$HMI" > "$OUT/Hmi8.sha256"
+          readelf -Ws "$HMI" > "$OUT/Hmi8.symbols.txt"
+          python3 - "$HMI" "$OUT" <<'PY'
+          import struct, sys, json, re, subprocess
+          from pathlib import Path
+          path, outdir = sys.argv[1], Path(sys.argv[2])
+          b=Path(path).read_bytes()
+          if b[:4] != b'\x7fELF' or b[4] != 2 or b[5] != 1:
+              raise SystemExit("Expected ELF64 little-endian")
+          shoff=struct.unpack_from('<Q',b,0x28)[0]
+          shentsize=struct.unpack_from('<H',b,0x3a)[0]
+          shnum=struct.unpack_from('<H',b,0x3c)[0]
+          shstrndx=struct.unpack_from('<H',b,0x3e)[0]
+          sh=[]
+          for i in range(shnum):
+              o=shoff+i*shentsize
+              sh.append(struct.unpack_from('<IIQQQQIIQQ',b,o))
+          shstr=sh[shstrndx]
+          names=b[shstr[4]:shstr[4]+shstr[5]]
+          def cstr(buf,off):
+              e=buf.find(b'\0',off)
+              return buf[off:e].decode('utf-8','replace')
+          sections={cstr(names,s[0]):s for s in sh}
+          textsec=sections.get('.text')
+          if not textsec: raise SystemExit("No .text section")
+          _,typ,flags,addr,off,size,link,info,align,entsize=textsec
+          code=b[off:off+size]
+          target_page=0xd3ea000
+          targets={0xd3ea6f0:'resolution_width',0xd3ea708:'resolution_height'}
+          matches=[]
+          def sx(v,n): return (v ^ (1<<(n-1))) - (1<<(n-1))
+          for pos in range(0,len(code)-4,4):
+              ins=struct.unpack_from('<I',code,pos)[0]
+              if (ins & 0x9f000000) != 0x90000000: continue
+              rd=ins & 31
+              immlo=(ins>>29)&3
+              immhi=(ins>>5)&0x7ffff
+              imm=sx((immhi<<2)|immlo,21)<<12
+              pc=addr+pos
+              page=(pc & ~0xfff)+imm
+              if page != target_page: continue
+              found=[]
+              for j in range(1,9):
+                  if pos+j*4+4>len(code): break
+                  nxt=struct.unpack_from('<I',code,pos+j*4)[0]
+                  # ADD (immediate), 32- or 64-bit, unshifted or LSL #12
+                  if (nxt & 0xffc00000) not in (0x91000000,0x11000000): continue
+                  rn=(nxt>>5)&31
+                  rd2=nxt&31
+                  if rn != rd: continue
+                  imm12=(nxt>>10)&0xfff
+                  shift=(nxt>>22)&1
+                  absolute=page+(imm12<<(12 if shift else 0))
+                  if absolute in targets:
+                      found.append({'name':targets[absolute],'address':hex(absolute),'add_instruction':hex(pc+j*4)})
+              matches.append({'adrp_pc':hex(pc),'register':rd,'target_page':hex(page),'exact_string_refs':found})
+          # Map each match to nearest preceding named function symbol.
+          syms=[]
+          symtab=sections.get('.symtab')
+          if symtab:
+              _,_,_,_,so,ss,link,_,_,se=symtab
+              strsec=sh[link]
+              st=b[strsec[4]:strsec[4]+strsec[5]]
+              for o in range(so,so+ss,se):
+                  nameoff,info,other,shndx,value,sz=struct.unpack_from('<IBBHQQ',b,o)
+                  if (info&15)==2 and value:
+                      syms.append((value,sz,cstr(st,nameoff)))
+          syms.sort()
+          def owner(pc):
+              prev=[s for s in syms if s[0]<=pc]
+              if not prev:return None
+              s=prev[-1]
+              return {'name':s[2],'start':hex(s[0]),'size':s[1]}
+          for m in matches:
+              m['owner']=owner(int(m['adrp_pc'],16))
+          (outdir/'resolution-config-adrp-xrefs.json').write_text(json.dumps(matches,indent=2)+'\n')
+          # Disassemble only exact xrefs and their containing functions.
+          ranges=set()
+          for m in matches:
+              if not m['exact_string_refs']: continue
+              own=m.get('owner')
+              if own and own['size'] and own['size']<0x8000:
+                  start=int(own['start'],16); end=start+own['size']
+              else:
+                  pc=int(m['adrp_pc'],16); start=max(addr,pc-0x100); end=pc+0x180
+              ranges.add((start,end,own['name'] if own else 'unmapped'))
+          for i,(start,end,name) in enumerate(sorted(ranges)):
+              cmd=['llvm-objdump','-d','--demangle',f'--start-address={start:#x}',f'--stop-address={end:#x}',path]
+              data=subprocess.check_output(cmd,text=True,errors='replace')
+              (outdir/f'resolution-config-xref-{i}.disasm.txt').write_text(f'OWNER {name}\n'+data)
+          PY
+          {
+            echo "Only ADRP references to the Hmi8 resolution_width/resolution_height string page were scanned."
+            echo "Only functions containing exact references to those two strings were disassembled."
+            echo "No renderer ELF, PBX resources, or unrelated Hmi8 functions were reprocessed."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload resolution config xrefs
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-superstack-resolution-config-xrefs
+          path: recovery/superstack-resolution-config-xrefs/
+          if-no-files-found: error
+          retention-days: 7
