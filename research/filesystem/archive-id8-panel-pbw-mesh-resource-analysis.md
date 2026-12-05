@@ -186,11 +186,11 @@ The relationships below are read from each `scene.pbx` together with the matchin
 
 | Scene mesh node | Material / effect family | Resource texture names |
 |---|---|---|
-| `panelsShape` | `WI_HwShader6` / `fx_panels` | `WI_Texture2d1_bitmap`, `tex_panel_bitmap`, `WI_Texture2d2_bitmap` are declared in the scene resource set; exact sampler-to-bitmap aliasing requires the remaining PBX resource-binding decode |
+| `panelsShape` | `WI_HwShader6SG` / `fx_panels` | exact PBX bindings: sampler `tex0` → `tex_panel_bitmap`; sampler `tex1` → `WI_Texture2d1_bitmap` |
 | `shadowearleftShape` | `mat_shadowmainmenu` / `fx_shadowmainmenu` | `tex_shadowmainmenu_bitmap` |
-| `shadowsecondlevelShape` | `fx_ShadowLeft1SG` / second-level shadow effect | `WI_Texture2d2_bitmap` |
+| `shadowsecondlevelShape` | `fx_ShadowLeft1SG` / `fx_ShadowLeftSeconLevel` | sampler `texture` → `WI_Texture2d2_bitmap` |
 | `shadowLeftShape` | `WI_HwShader1` / first-level shadow effect | `tex_ShadowLeft_bitmap` |
-| `triangletopShape`, `trianglebotShape` | separate top/bottom corner effect instances | `tex_panel_corner_bitmap`, `tex_TriangleNavigation_bitmap` are declared in the scene resource set |
+| `triangletopShape`, `trianglebotShape` | separate top/bottom corner effect instances | top: sampler `tex0` → `tex_panel_corner_bitmap`; bottom: `tex0` → `tex_panel_corner_bitmap`, `texNavigation` → `tex_TriangleNavigation_bitmap` |
 | `edgesShape` | `WI_HwShader5` | `tex_edge_bitmap` |
 
 ## 5. Shader behavior recovered from effects.res
@@ -236,18 +236,17 @@ The mesh's UV2 selects which mask result is used; UV3 selects the secondary-pane
 ### Not yet proven
 
 - Blend/depth/cull state and render-pass boundaries. Parent/child world transforms and depth-first mesh order are now documented in [OEM panel scene defaults and depth-first mesh order](../materials/oem-id8-panel-scene-default-uniforms-and-draw-order.md). Actual local vertex positions, UV coordinates, optional color arrays and index buffers have now been decoded for all 21 meshes; see [OEM ID8 panel mesh payloads and local transforms](../geometry/oem-id8-panel-mesh-geometry-and-transform-joins.md).
-- Exact pixel content of all bitmap resources. The `.res.ids` tables map IDs to names but are not bitmap decodes.
+- Exact bitmap payloads are now decoded, dimension-checked and SHA-256 pinned for all 22 bitmap resources in the three target deliveries; other package families in the 22-package archive were not decoded in this pass.
 - Runtime RGBA values emitted by the V4 color registry and graph faders.
-- Every Functionbar sampler alias and the full PBX binding-index join.
+- Runtime PBW graph outputs and final uniform/fader values for every screen/applet state.
 - Live-state parameter values, screen-specific layout transforms and pixel parity against an MGU22 capture.
 
 ## 7. Next decoding steps
 
-1. Evaluate the decoded PBX parent/child transform hierarchy into validated world matrices, preserving the source Euler convention and original coordinate units.
-2. Decode `bitmaps.res` payloads and validate dimensions, channel order, color space and mask semantics against the GLSL.
-3. Finish the PBX resource-binding index join for Functionbar and the two corner-effect instances.
-4. Decode the nested PBW graph node schemas sufficiently to export every connection as a directed edge, including fader, multiply, visibility and opacity branches.
-5. Join V4 color-token names to the actual color-registry provider; do not infer RGB values from labels such as `PRIMARY_GREY` or `Black_V4`.
+1. Decode the nested PBW graph node schemas sufficiently to export every connection as a directed edge, including fader, multiply, visibility and opacity branches, then evaluate the exact runtime values delivered to material uniforms.
+2. Join V4 color-token names to the actual color-registry provider; do not infer RGB values from labels such as `PRIMARY_GREY` or `Black_V4`.
+3. Recover blend/depth/cull state, render-pass boundaries, texture channel swizzle interpretation, camera/projection and viewport conversion.
+4. Render all 21 source meshes with the decoded source textures/effects and compare against an OEM capture; do not claim pixel parity before that comparison.
 
 
 
@@ -264,4 +263,20 @@ Validation summary:
 
 The index-array resource prefix is 53 bytes, not 32 bytes. The additional 21 bytes are the serialized GFXIDENTIFIER_INVALID field. Prefix length is now calculated from total_size minus the compressed or raw payload size, rather than hardcoded.
 
-The scene.pbx scale/rotation/translation vectors are also decoded for the mesh hierarchy. Parent/child local transforms are recorded; final world matrices, draw order, blend/depth/cull state and runtime uniform values still require validation. These geometry findings do not establish pixel parity.
+The scene.pbx scale/rotation/translation vectors are decoded for the mesh hierarchy. Parent/child world matrices and depth-first draw order are now recorded using the RAMSES 27.0.140 convention. Screen projection, blend/depth/cull state and runtime uniform values remain open; these geometry findings do not establish pixel parity.
+
+
+## 9. Material sampler and bitmap TOC joins — 2026-12-05
+
+The static **mesh → material → effect → sampler → bitmap** chain is now closed for the 21 target mesh attachments. The exact PBX material binding fields have been joined to effect main-TOC entries and their GLSL sampler declarations, then to bitmap main-TOC entries and decoded pixel payloads.
+
+- PanelBasic: 7 meshes, 8 texture bindings.
+- SelectionBar: 7 meshes, 10 texture bindings.
+- Functionbar: 7 meshes, 9 texture bindings.
+- Total: 21 meshes, 27 sampler bindings and 22 decoded bitmap resources.
+- Every material's serialized sampler set exactly matches the complete sampler set declared by its effect GLSL; 27/27 checks pass.
+- All bitmap payload headers, dimensions and decoded byte counts validate. Raw decoded payload SHA-256 values are recorded.
+
+See [OEM ID8 panel mesh → material → effect → sampler → bitmap joins](../materials/oem-id8-panel-mesh-material-sampler-bitmap-joins.md) and the reproducible [panel material-chain decoder](../tools/decode_panel_material_chain.py). The report keeps main TOC indices separate from payload data indices and records the exact sampler aliases, bitmap dimensions, source hashes and decoded payload hashes.
+
+This closes the earlier Functionbar sampler-alias and target bitmap-payload gaps. It does **not** close runtime PBW graph evaluation, V4 color registry values, render state, screen projection or pixel parity.
