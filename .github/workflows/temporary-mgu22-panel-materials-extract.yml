@@ -4,7 +4,7 @@ name: Temporary MGU22 panel materials and ColorRegistry extraction
 on:
   push:
     branches:
-      - research/mgu22-resource-id-joins
+      - research/mgu22-research-consolidation
     paths:
       - .github/workflows/temporary-mgu22-panel-materials-extract.yml
   workflow_dispatch:
@@ -19,7 +19,7 @@ jobs:
       - name: Checkout without automatic LFS download
         uses: actions/checkout@v4
         with:
-          ref: research/mgu22-resource-id-joins
+          ref: research/mgu22-research-consolidation
           lfs: false
 
       - name: Pull exact registry, PBW and panel-delivery sources
@@ -650,7 +650,7 @@ jobs:
             echo "No decoded panel asset changes"
           else
             git commit -m "Add decoded OEM ID8 panel material assets"
-            git push origin HEAD:research/mgu22-resource-id-joins
+            git push origin HEAD:research/mgu22-research-consolidation
           fi
 
       - name: Upload source and decoded resources
