@@ -3,7 +3,7 @@ name: Temporary MGU22 RAMSES renderer ELF analysis
 on:
   push:
     branches:
-      - research/mgu22-resource-id-joins
+      - research/mgu22-research-consolidation
     paths:
       - .github/workflows/temporary-mgu22-ramses-renderer-elf-analysis.yml
   workflow_dispatch:
@@ -18,7 +18,7 @@ jobs:
       - name: Checkout research filesystem without bulk LFS hydration
         uses: actions/checkout@v4
         with:
-          ref: research/mgu22-resource-id-joins
+          ref: research/mgu22-research-consolidation
           lfs: false
           fetch-depth: 1
 
@@ -55,19 +55,30 @@ jobs:
               echo
               sha256sum "$f"
               echo
-              readelf -h "$f" | grep -E 'Class:|Data:|Type:|Machine:'
-              readelf -n "$f" | grep -m1 'Build ID' || true
-              echo
-              echo "### DT_NEEDED"
-              readelf -dW "$f" | grep NEEDED || true
+              if readelf -h "$f" > "recovery/$(basename "$f").header.txt" 2>&1; then
+                grep -E 'Class:|Data:|Type:|Machine:' "recovery/$(basename "$f").header.txt" || true
+                readelf -n "$f" | grep -m1 'Build ID' || true
+                echo
+                echo "### DT_NEEDED"
+                readelf -dW "$f" | grep NEEDED || true
+              else
+                echo "Not a readable ELF payload; header output saved for inspection."
+                cat "recovery/$(basename "$f").header.txt"
+              fi
               echo
             done
           } > recovery/ELF-METADATA.md
           for f in recovery/elf/*; do
             n=$(basename "$f")
-            readelf -dW "$f" > "recovery/${n}.dynamic.txt"
-            readelf -Ws "$f" > "recovery/${n}.symbols.txt"
-            readelf -rW "$f" > "recovery/${n}.relocations.txt"
+            if readelf -h "$f" >/dev/null 2>&1; then
+              readelf -dW "$f" > "recovery/${n}.dynamic.txt" 2>&1 || true
+              readelf -Ws "$f" > "recovery/${n}.symbols.txt" 2>&1 || true
+              readelf -rW "$f" > "recovery/${n}.relocations.txt" 2>&1 || true
+            else
+              echo "Not a readable ELF payload." > "recovery/${n}.dynamic.txt"
+              echo "Not a readable ELF payload." > "recovery/${n}.symbols.txt"
+              echo "Not a readable ELF payload." > "recovery/${n}.relocations.txt"
+            fi
             strings -a "$f" | grep -Ei 'ramses|render.?pass|frame.?buffer|offscreen|texture|shader|egl|gles|wayland|scenegraph|material|uniform|sampler|blur|filter|swap.?chain|display.?buffer' > "recovery/${n}.render-strings.txt" || true
             nm -D --defined-only "$f" > "recovery/${n}.dynamic-defined.txt" 2>&1 || true
           done
