@@ -136,3 +136,4 @@ The prototype blur PBX records now expose the 4-pass relative scale values (0.5/
 
 - [ID8 StageBackground PBW/resource join](runtime/ID8_STAGEBACKGROUND_PBW_RESOURCE_JOIN_2026-12-05.md) — direct PBW asset references, Superstack StageBlur linkage, production seven-pass blur graph, and prototype four-pass graph with explicit 0.5/0.25 bitmap scales.
 - [Decoded OEM blur shaders](runtime/decoded_shaders/) — extracted fragment shader sources for the prototype `blur_buffer_4pass` and production `blur_superstack_background` packages.
+- [StageBackground bitmap manifest](runtime/stage_background_bitmap_manifest.json) — exact RAMSES TOC names, dimensions, format code, swizzle, decoded byte counts and SHA-256 values.
