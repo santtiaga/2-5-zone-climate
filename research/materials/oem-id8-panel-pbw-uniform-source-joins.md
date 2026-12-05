@@ -8,11 +8,11 @@
 
 | Delivery | Meshes joined PBX↔PBW | PBW uniform bindings | PBW graph node records | PBW parameters | Field-19 curves |
 |---|---:|---:|---:|
-| id8_panel_basic | 7 | 47 | 17 | 18 | 1 |
-| id8_panel_selectionbar | 7 | 40 | 26 | 14 | 3 |
-| id8_panel_functionbar | 7 | 43 | 24 | 12 | 1 |
+| id8_panel_basic | 7 | 47 | 17 | 27 | 1 |
+| id8_panel_selectionbar | 7 | 40 | 26 | 28 | 3 |
+| id8_panel_functionbar | 7 | 43 | 24 | 22 | 1 |
 
-**Total:** 21 meshes, 130 PBW uniform bindings, 67 serialized graph node records, 44? (77 total PBW parameter declarations including metadata fields) and five field-19 custom curves. **Active unresolved shader uniforms: 0; unresolved graph-output references: 0.**
+**Total:** 21 meshes, 130 PBW uniform bindings, 67 serialized graph node records, 77 PBW parameter declarations and five field-19 custom curves. **Active unresolved shader uniforms: 0; unresolved graph-output references: 0.**
 
 All 21 PBW mesh object paths match their PBX mesh-attachment paths exactly. Every PBW material binding name is present in the corresponding effect GLSL uniform declarations. All 130 PBW-bound inputs and the four PBX-only fallback inputs are referenced by the shader body; no mapped material input is a dead binding.
 
