@@ -13,7 +13,7 @@ This is the canonical index for source-derived MGU22 / ID8 research used by the 
 - [ID8 climate round scene bindings](materials/oem-climate-round-scene-bindings.md) — named object → material → effect → texture relationships, now joined to exact main-TOC indices.
 
 ### Geometry and widget topology
-- [OEM round-slider cursor asset](geometry/oem-climate-cursor-asset.md) — cursor mesh geometry, state layers and shader behavior; explicitly distinct from the central round dial.
+- [OEM round-slider cursor asset](geometry/oem-climate-cursor-asset.md) — cursor mesh geometry, state layers and shader behavior; explicitly distinct from the central round dial.\n- [OEM ID8 panel mesh payloads and local transforms](geometry/oem-id8-panel-mesh-geometry-and-transform-joins.md) — exact attribute-ID → main TOC → payload joins, decoded position/UV/color/index arrays and scene-node local transforms for all 21 PanelBasic, SelectionBar and Functionbar meshes.
 - [Climate round parent-widget topology](geometry/oem-climate-parent-widget-topology.md) — round-slider asset, touch area, increase/decrease controls and parent input contract.
 
 ### Resource identity
@@ -61,7 +61,7 @@ These files describe app architecture, vehicle/runtime interfaces or diagnostics
 - [IHKA diagnostics](../docs/ihka-diagnostics.md)
 - [Vehicle identification](../docs/vehicle-identification.md)
 
-## Latest research correction (2026-12-05)\n\nThe climate-round resource identity pass is complete for this RAMSES 27.0.140 build: all 14 effect and 14 bitmap sidecar IDs join exactly to their main TOC hashes, and all 14 scene effect/texture names join to those TOC entries. The old candidate table used shader data-resource order as if it were the main TOC; the corrected indices are in the resource map. Mesh attribute-to-payload identity, per-object runtime transforms, draw order/blend/depth state, live uniforms and pixel parity remain unresolved.\n\n## Evidence and confidence rules
+## Latest research correction (2026-12-05)\n\nThe climate-round resource identity pass is complete for this RAMSES 27.0.140 build: all 14 effect and 14 bitmap sidecar IDs join exactly to their main TOC hashes, and all 14 scene effect/texture names join to those TOC entries. The old candidate table used shader data-resource order as if it were the main TOC; the corrected indices are in the resource map. For the three panel families, all 21 meshes now have exact attribute-ID → main TOC → payload joins, decoded geometry arrays and source local transforms (64 unique attribute payloads across 89 attribute rows). The UInt16Array 53-byte metadata prefix is now handled correctly. Final world matrices, draw order/blend/depth state, live uniforms and pixel parity remain unresolved.\n\n## Evidence and confidence rules
 
 - **Observed** — directly present in inspected PBW/PBA, PBX, GLSL, mesh, bitmap manifest, resource table or source-code record.
 - **Joined** — two or more concrete records establish a relationship, such as scene object → material → effect → sampler, or uniform → PBW token.
