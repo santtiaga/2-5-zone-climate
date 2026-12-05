@@ -19,6 +19,7 @@ This is the canonical index for source-derived MGU22 / ID8 research used by the 
 - [Panel PBX decoder](tools/decode_panel_scene.py) — standard-library Python utility to reproduce mesh order, scene transforms and serialized uniform extraction from the three panel scene.pbx files.
 - [Panel material-chain decoder](tools/decode_panel_material_chain.py) — reproducible mesh → material → effect → sampler → bitmap decoder with exact TOC/data-hash joins and decoded bitmap SHA-256 checks.
 - [Panel PBW uniform decoder](tools/decode_panel_pbw_uniforms.py) — joins PBW uniform source descriptors and graph edges to exact PBX mesh attachments and effect GLSL, with an active-uniform coverage check.
+- [OEM PBX render-target decoder](tools/decode_oem_pbx_render_targets.py) — extracts raw PBX render-target resource fields, including integer dimension pairs and float scale candidates, without guessing undocumented format/filter enum mappings.
 - [OEM horizontal climate bar source reconstruction](materials/oem-climate-bar-source.md) — parent inputs, scene objects, effects, texture sampler bindings, bitmap inventory, mesh inventory and shader observations.
 - [ID8 climate round scene bindings](materials/oem-climate-round-scene-bindings.md) — named object → material → effect → texture relationships, now joined to exact main-TOC indices.
 - [OEM ID8 application-panel Stage content bindings](materials/oem-id8-application-panel-stage-content-colorregistry-2026-12-02.md) — application and panel Stage content bindings.
@@ -103,3 +104,8 @@ Never turn token names into guessed colors, source units into CSS pixels, a scen
 - [Hydrated LFS export workflow](../.github/workflows/export-mgu22-prototyping-blur.yml) — canonical export workflow. It runs only from this shared research branch or manual dispatch; source files and application branches are not changed by the workflow.
 - Export run [47540476518](https://github.com/santtiaga/2-5-zone-climate/actions/runs/47540476518) completed successfully and uploaded artifact 15942280190. Its export report records 10 refs and 23,819 reachable LFS object references; the complete prototype blur directory was recovered with 34 files (56,533 bytes). The package copies across three source branches have matching package-relative hashes.
 - All new research reports, README updates and summaries belong in `research/mgu22-research-consolidation`. Do not create parallel research branches or modify `main` / Native Shell during source investigation.
+
+
+## PBX render-target metadata follow-up (2026-12-05)
+
+The prototype blur PBX records now expose the 4-pass relative scale values (0.5/0.25), the derived 1440×480 and 720×240 targets for the 2880×960 profile, and explicit motion-blur target dimension pairs (960×720, 480×720, 240×720). Raw format and sampler enum codes are retained without invented symbolic mappings. The Stage graph is joined to the named `clamp3.outputR` node, but the operation types for the four-input state aggregator and two-input intensity node remain unresolved. See the [updated render specification](materials/oem-id8-prototyping-blur-and-webgl-render-spec-2026-12-05.md) and [PBX target decoder](tools/decode_oem_pbx_render_targets.py). The next required evidence is the actual MGU22 `ivi_fs` RAMSES renderer/plugin binaries (or original `ivi_fs.zip`), not another PBW-only export.
