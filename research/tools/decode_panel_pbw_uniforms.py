@@ -34,6 +34,55 @@ def pbx_meshes(root):
     return meshes,sha(data)
 
 
+
+def floats_in(raw, depth=0):
+    if depth>10:return []
+    values=[]
+    try:
+        for n,w,v in chain.pbfields(raw):
+            if w==5:values.append(struct.unpack('<f',v)[0])
+            elif w==2:values.extend(floats_in(v,depth+1))
+    except Exception:pass
+    return values
+
+
+def pbw_parameters(root):
+    data=(root/'widget.pbw').read_bytes();body=chain.first(list(chain.pbfields(data)),1);params=[]
+    for n,w,raw in chain.pbfields(body):
+        if n!=4 or w!=2:continue
+        fs=list(chain.pbfields(raw));name_terms=ascii_names(chain.first(fs,1));name=name_terms[-1] if name_terms else None
+        if not name:continue
+        value_raw=chain.first(fs,2);alias_raw=chain.first(fs,3)
+        float_values=floats_in(value_raw) if value_raw else []
+        string_values=ascii_names(value_raw) if value_raw else []
+        int_values=[]
+        def collect_ints(blob,depth=0):
+            if depth>8:return
+            try:
+                for fn,fw,v in chain.pbfields(blob):
+                    if fw==0:int_values.append((fn,v))
+                    elif fw==2:collect_ints(v,depth+1)
+            except Exception:pass
+        if value_raw:collect_ints(value_raw)
+        if float_values:kind,default='float32',float_values[-1]
+        elif string_values:kind,default='string',string_values[-1]
+        elif int_values:kind,default='integer',int_values[-1][1]
+        else:kind,default=None,None
+        alias_terms=ascii_names(alias_raw) if alias_raw else []
+        alias=alias_terms[-1] if alias_terms else None
+        type_values=[]
+        def collect_type(blob,depth=0):
+            if depth>6:return
+            try:
+                for fn,fw,v in chain.pbfields(blob):
+                    if fw==0:type_values.append((fn,v))
+                    elif fw==2:collect_type(v,depth+1)
+            except Exception:pass
+        if alias_raw:collect_type(alias_raw)
+        params.append({'name':name,'default_type':kind,'default_value':default,'alias':alias,
+                       'raw_type_code':type_values[-1][1] if type_values else None})
+    return params
+
 def pbw_meshes(root, allowed_paths):
     data=(root/'widget.pbw').read_bytes(); top=list(chain.pbfields(data)); body=chain.first(top,1); result={}
     for n,w,obj in chain.pbfields(body):
@@ -130,7 +179,7 @@ def effect_sources(root):
 
 
 def decode_delivery(root):
-    meshes,scene_sha=pbx_meshes(root);pbw,pbw_sha=pbw_meshes(root,{m['path'] for m in meshes});effects,effects_sha=effect_sources(root);graph_nodes=pbw_graph_nodes(root)
+    meshes,scene_sha=pbx_meshes(root);pbw,pbw_sha=pbw_meshes(root,{m['path'] for m in meshes});effects,effects_sha=effect_sources(root);graph_nodes=pbw_graph_nodes(root);parameters=pbw_parameters(root)
     graph_outputs={n['output'] for n in graph_nodes};rows=[];errors=[];missing_graph_refs=[]
     for m in meshes:
         if m['path'] not in pbw:errors.append(f"missing PBW mesh object: {m['mesh']}");continue
@@ -174,6 +223,7 @@ def decode_delivery(root):
         'unresolved_graph_output_reference_count':len(missing_graph_refs),
         'pbw_uniform_binding_count':sum(len(x['pbw_bindings']) for x in rows),
         'source_hashes':{'scene.pbx':scene_sha,'widget.pbw':pbw_sha,'effects.res':effects_sha},
+        'widget_parameter_count':len(parameters),'widget_parameters':parameters,
         'pbw_graph_node_count':len(graph_nodes),'pbw_graph_nodes':graph_nodes,'meshes':rows,'errors':errors}
 
 
@@ -185,6 +235,7 @@ def main():
       'summary':{'deliveries':len(deliveries),'meshes':sum(d['mesh_count'] for d in deliveries),
       'pbw_uniform_bindings':sum(d['pbw_uniform_binding_count'] for d in deliveries),
       'pbw_graph_node_records':sum(d['pbw_graph_node_count'] for d in deliveries),
+      'widget_parameters':sum(d['widget_parameter_count'] for d in deliveries),
       'unresolved_graph_output_references':sum(d['unresolved_graph_output_reference_count'] for d in deliveries),
       'active_unresolved_uniforms':sum(len(x['uniforms']) for x in unresolved)},'active_unresolved':unresolved,'errors':errors}
     out=json.dumps(result,indent=2,ensure_ascii=False)+'\n'
