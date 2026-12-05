@@ -3,7 +3,7 @@ name: Temporary MGU22 minimal application UI extraction
 on:
   push:
     branches:
-      - research/mgu22-resource-id-joins
+      - research/mgu22-research-consolidation
     paths:
       - .github/workflows/temporary-mgu22-minimal-application-ui-extract.yml
   workflow_dispatch:
@@ -18,7 +18,7 @@ jobs:
       - name: Checkout without automatic bulk LFS download
         uses: actions/checkout@v4
         with:
-          ref: research/mgu22-resource-id-joins
+          ref: research/mgu22-research-consolidation
           lfs: false
 
       - name: Pull targeted ID8 application resources
