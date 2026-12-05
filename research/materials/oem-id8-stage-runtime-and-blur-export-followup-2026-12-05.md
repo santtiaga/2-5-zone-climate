@@ -244,7 +244,7 @@ The workflow has consequently been expanded to fetch all remote refs and run `gi
 
 1. Obtain a successful shared-branch export artifact and inspect `prototyping_blur` in full: all four-pass/motion/window packages, shaders, PBW/PBX/RES/IDS and render-target definitions.
 2. Resolve `StageBackground` graph outputs from PBW state inputs through exact uniform bindings; keep PBX defaults separate from PBW runtime defaults and global parent inputs.
-3. Find the HMI parent/state controller or application-shell PBA/PBW that supplies `eParam_StageType`; build an evidence table from actual applet transitions to `home/list/default/player/dimmed`.
+3. Join each relevant PBA applet to its common parent PBW state container and recover the actual transition timing/conditions; the serialized parent-PBW assignments to `home/list/player/dimmed` are already mapped above.
 4. Resolve all Stage color tokens through the actual ConstRegistry/ColorRegistry payloads and record provider precedence.
 5. Find the offscreen allocation source (render-pass config, system window resource, renderer API or runtime metadata) to establish exact width, height, format, filtering and scale for each target.
 6. Only after these joins, implement a WebGL reproduction and compare against source captures. Do not hard-code guessed framebuffer sizes or inferred StageType mappings.
