@@ -1,0 +1,116 @@
+name: Temporary MGU22 scene_base_superstack LFS decode
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-scene-base-superstack-decode.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  decode-superstack-base:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install focused protobuf inspection tools
+        run: |
+          set -euo pipefail
+          python3 --version
+          git lfs version
+
+      - name: Hydrate only the previously missing Superstack base resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          PBW="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_base_superstack/widget.pbw"
+          PBX="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_base_superstack/scene.pbx"
+          git lfs pull --include="$PBW,$PBX" --exclude=''
+          mkdir -p recovery/scene-base-superstack
+          OUT="recovery/scene-base-superstack"
+          for FILE in "$PBW" "$PBX"; do
+            test -s "$FILE"
+            BASE="$(basename "$FILE")"
+            sha256sum "$FILE" > "$OUT/$BASE.sha256"
+            stat -c '%n %s bytes' "$FILE" > "$OUT/$BASE.size.txt"
+            file "$FILE" > "$OUT/$BASE.file.txt"
+            strings -a "$FILE" > "$OUT/$BASE.strings.txt"
+            xxd -g 1 "$FILE" > "$OUT/$BASE.hex.txt"
+          done
+          python3 - <<'PY'
+          import json, struct
+          from pathlib import Path
+
+          def varint(b, p):
+              v = s = 0
+              while True:
+                  if p >= len(b) or s > 70: raise ValueError("invalid varint")
+                  c = b[p]; p += 1; v |= (c & 127) << s
+                  if c < 128: return v, p
+                  s += 7
+
+          def walk(b, depth=0):
+              if depth > 12: return {"raw_hex": b.hex()}
+              out=[]
+              p=0
+              while p < len(b):
+                  tag,p=varint(b,p); n,w=tag>>3,tag&7
+                  if not n: raise ValueError("zero field")
+                  if w==0: v,p=varint(b,p); item={"field":n,"wire":w,"varint":v}
+                  elif w==1:
+                      v=b[p:p+8]; p+=8
+                      if len(v)!=8: raise ValueError("truncated fixed64")
+                      item={"field":n,"wire":w,"hex":v.hex(),"uint64":int.from_bytes(v,"little")}
+                  elif w==2:
+                      z,p=varint(b,p); v=b[p:p+z]; p+=z
+                      if len(v)!=z: raise ValueError("truncated bytes")
+                      item={"field":n,"wire":w,"length":z,"hex":v.hex()}
+                      try:
+                          s=v.decode("utf-8")
+                          if s and all(c.isprintable() or c in "\\r\\n\\t" for c in s): item["text"]=s
+                          else: item["nested"]=walk(v,depth+1)
+                      except UnicodeDecodeError: item["nested"]=walk(v,depth+1)
+                  elif w==5:
+                      v=b[p:p+4]; p+=4
+                      if len(v)!=4: raise ValueError("truncated fixed32")
+                      item={"field":n,"wire":w,"hex":v.hex(),"float32":struct.unpack("<f",v)[0],"uint32":int.from_bytes(v,"little")}
+                  else: raise ValueError(f"unsupported wire {w}")
+                  out.append(item)
+              return out
+
+          root=Path("recovery/scene-base-superstack")
+          for name in ("widget.pbw","scene.pbx"):
+              b=Path("MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_base_superstack")/name
+              result={"file":name,"size":b.stat().st_size,"protobuf":walk(b.read_bytes())}
+              (root/(name+".protobuf.json")).write_text(json.dumps(result,indent=2,ensure_ascii=False)+"\\n")
+          PY
+          python3 tools/inspect_mgu_panel_scene_pbx.py \
+            "MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_base_superstack/scene.pbx" \
+            --output recovery/scene-base-superstack/scene-pbx-index.json || true
+          python3 tools/inspect_mgu_pbw_import_graph.py \
+            "MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_base_superstack/widget.pbw" \
+            --json recovery/scene-base-superstack/widget-import-index.json || true
+          python3 tools/inspect_mgu_pbw_logic_graph.py \
+            "MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_base_superstack/widget.pbw" \
+            --json recovery/scene-base-superstack/widget-logic-index.json --summary || true
+          {
+            echo "Only two previously unhydrated scene_base_superstack resources were read."
+            echo "No renderer ELF, Hmi8 functions, prototype blur resources or production StageBlur assets were reprocessed."
+          } > recovery/scene-base-superstack/SCOPE.txt
+
+      - name: Upload decoded Superstack base resources
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-scene-base-superstack-decode
+          path: recovery/scene-base-superstack/
+          if-no-files-found: error
+          retention-days: 7
