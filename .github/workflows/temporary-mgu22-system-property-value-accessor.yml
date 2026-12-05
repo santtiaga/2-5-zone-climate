@@ -1,0 +1,55 @@
+name: Temporary MGU22 system property value accessor
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-system-property-value-accessor.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-system-property-accessor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install focused disassembly tool
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm
+
+      - name: Hydrate Hmi8 and inspect the ISystemPropertyService value accessor
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          HMI="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          git lfs pull --include="$HMI" --exclude=''
+          test -s "$HMI"
+          OUT="recovery/superstack-system-property-value-accessor"
+          mkdir -p "$OUT"
+          sha256sum "$HMI" > "$OUT/Hmi8.sha256"
+          llvm-objdump -d --demangle --start-address=0x4f98780 --stop-address=0x4f98a00 "$HMI" > "$OUT/ISystemPropertyService.value-accessor.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x5c327c0 --stop-address=0x5c33120 "$HMI" > "$OUT/getSystemPropertyName.disasm.txt"
+          {
+            echo "Only the anonymous helper directly called by GalLoader::readRenderBuffer/readRenderTarget with typed IDs 0x01000002/0x01000003 was disassembled."
+            echo "The system-property name switch was included only for ID/name cross-check."
+            echo "No GalLoader, PBX, renderer ELF, or viewport functions were reprocessed."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload system property accessor trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-superstack-system-property-value-accessor
+          path: recovery/superstack-system-property-value-accessor/
+          if-no-files-found: error
+          retention-days: 7
