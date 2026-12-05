@@ -1,0 +1,85 @@
+name: Temporary MGU22 Hmi8 viewport identifier xrefs
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-hmi8-viewport-string-xrefs.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  locate-viewport-property-users:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Hydrate Hmi8 and scan targeted ADRP string references
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          git lfs pull --include="$FILE" --exclude=''
+          OUT="recovery/hmi8-viewport-string-xrefs"
+          mkdir -p "$OUT"
+          sha256sum "$FILE" > "$OUT/Hmi8.sha256"
+          readelf -SW "$FILE" > "$OUT/sections.txt"
+          readelf -Ws "$FILE" > "$OUT/symbols.txt"
+          strings -a -t x "$FILE" | grep -E 'SYSTEM_GRAPHIC_SCREEN_VIEWPORT|ViewportSizeProviderId|ViewportOffsetProviderId|eParam_DefaultViewportSize|eParam_DefaultViewportOffset' > "$OUT/viewport-string-offsets.txt" || true
+          python3 - "$FILE" "$OUT/symbols.txt" "$OUT/viewport-adrp-references.json" <<'PY'
+          import json,re,struct,sys
+          from pathlib import Path
+          f=Path(sys.argv[1]); b=f.read_bytes()
+          sec=Path("recovery/hmi8-viewport-string-xrefs/sections.txt").read_text()
+          m=re.search(r'\[\s*\d+\]\s+\.text\s+PROGBITS\s+([0-9a-fA-F]+)\s+([0-9a-fA-F]+)\s+([0-9a-fA-F]+)',sec)
+          if not m: raise SystemExit("could not locate .text")
+          va,off,size=(int(x,16) for x in m.groups())
+          syms=[]
+          for line in Path(sys.argv[2]).read_text(errors="ignore").splitlines():
+            sm=re.search(r'^\s*\d+:\s+([0-9a-fA-F]+)\s+(\d+)\s+\S+\s+\S+\s+\S+\s+\d+\s+(.*)$',line)
+            if sm:
+              a=int(sm.group(1),16); n=int(sm.group(2)); name=sm.group(3).strip()
+              if a and n: syms.append((a,a+n,name))
+          pages={
+            0xd4aa000:"SYSTEM_GRAPHIC_SCREEN_VIEWPORT",
+            0xd3efa000:"ViewportSize/OffsetProviderId",
+            0xd42ad000:"eParam_DefaultViewportSize/Offset",
+          }
+          found=[]
+          for p in range(off,off+size-3,4):
+            ins=struct.unpack_from("<I",b,p)[0]
+            if ins & 0x9f000000 != 0x90000000: continue
+            immlo=(ins>>29)&3; immhi=(ins>>5)&0x7ffff
+            imm=(immhi<<2)|immlo
+            if imm & (1<<20): imm-=1<<21
+            pc=va+(p-off)
+            target=(pc & ~0xfff)+(imm<<12)
+            if target not in pages: continue
+            rd=ins&31
+            next_words=[]
+            for q in range(p+4,min(p+24,off+size-3),4):
+              next_words.append(hex(struct.unpack_from("<I",b,q)[0]))
+            names=[n for a,e,n in syms if a<=pc<e]
+            found.append({"instruction_va":hex(pc),"target_page":hex(target),"target":pages[target],"rd":rd,"next_words":next_words,"containing_symbols":names[:4]})
+          Path(sys.argv[3]).write_text(json.dumps(found,indent=2)+"\n")
+          PY
+          {
+            echo "Targeted ADRP xref scan for the known Hmi8 viewport/system-property strings."
+            echo "No full Hmi8 disassembly and no previously analyzed GalLoader functions were repeated."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload viewport string references
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-hmi8-viewport-string-xrefs
+          path: recovery/hmi8-viewport-string-xrefs/
+          if-no-files-found: error
+          retention-days: 7
