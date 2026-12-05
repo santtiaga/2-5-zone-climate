@@ -217,7 +217,7 @@ For this table, the hierarchy is composed as parentWorld × childLocal. All list
 | Functionbar / shadowearleftShape | 0, 0, 0 | I |
 | Functionbar / shadowsecondlevelShape | 0, 0, 0 | I |
 | Functionbar / shadowLeftShape | 204.2553253, 0, 0 | I |
-| Functionbar / triangletopShape | -395.7446747, 0, -600 | diag(-1, 1, -1) |
+| Functionbar / triangletopShape | 804.2553253, 0, 600 | diag(-1, 1, -1) |
 | Functionbar / trianglebotShape | 207.2553253, 0, 0 | I |
 | Functionbar / edgesShape | 0, 0, 0 | I |
 
