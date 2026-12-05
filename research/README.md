@@ -13,7 +13,8 @@ This is the canonical index for source-derived MGU22 / ID8 research used by the 
 - [ID8 climate round scene bindings](materials/oem-climate-round-scene-bindings.md) — named object → material → effect → texture relationships, now joined to exact main-TOC indices.
 
 ### Geometry and widget topology
-- [OEM round-slider cursor asset](geometry/oem-climate-cursor-asset.md) — cursor mesh geometry, state layers and shader behavior; explicitly distinct from the central round dial.\n- [OEM ID8 panel mesh payloads and local transforms](geometry/oem-id8-panel-mesh-geometry-and-transform-joins.md) — exact attribute-ID → main TOC → payload joins, decoded position/UV/color/index arrays and scene-node local transforms for all 21 PanelBasic, SelectionBar and Functionbar meshes.
+- [OEM round-slider cursor asset](geometry/oem-climate-cursor-asset.md) — cursor mesh geometry, state layers and shader behavior; explicitly distinct from the central round dial.
+- [OEM ID8 panel mesh payloads and local transforms](geometry/oem-id8-panel-mesh-geometry-and-transform-joins.md) — exact attribute-ID → main TOC → payload joins, decoded position/UV/color/index arrays and scene-node local transforms for all 21 PanelBasic, SelectionBar and Functionbar meshes.
 - [Climate round parent-widget topology](geometry/oem-climate-parent-widget-topology.md) — round-slider asset, touch area, increase/decrease controls and parent input contract.
 
 ### Resource identity
