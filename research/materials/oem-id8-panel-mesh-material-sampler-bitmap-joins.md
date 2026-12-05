@@ -142,3 +142,56 @@ python3 research/tools/decode_panel_material_chain.py \
 ```
 
 The decoder uses Python standard library plus `lz4.block` for compressed bitmap payloads. It validates all joins and exits non-zero on any missing or inconsistent mapping.
+
+
+## Serialized sampler and material-option state
+
+The material-chain decoder now also preserves the raw state fields serialized in each PBX texture binding and material definition. This extends the evidence without guessing enum semantics.
+
+All 27 texture bindings share:
+- binding field 3 = 2
+- binding field 4 = 2
+- binding field 6 (float32) = 1.0
+
+The remaining two serialized values form two profiles:
+
+| Binding group | Count | Field 7 | Field 8 |
+|---|---:|---:|---:|
+| Ordinary texture bindings | 23 | 2 | 2 |
+| Noise / second-level shadow bindings | 4 | 1 | 1 |
+
+The four field-7/field-8 = 1 bindings are:
+- PanelBasic: panelShape / texNoise
+- SelectionBar: selectionbarShape / texNoise
+- SelectionBar: selectionbarMenubarShape / texNoise
+- Functionbar: shadowsecondlevelShape / texture
+
+All other 23 bindings carry 2/2. These values are preserved as raw serialized fields; they are not yet labelled as address modes, min/mag filters or other sampler semantics.
+
+The PBX material options submessage also contains an opaque selector at nested field 2. The selector values observed per mesh are:
+
+| Delivery | Mesh | Raw selector |
+|---|---|---:|
+| PanelBasic | shadowselectionnaviShape | 1 |
+| PanelBasic | shadowSidesShape | 1 |
+| PanelBasic | shadowEarsShape | 4 |
+| PanelBasic | panelShape | 1 |
+| PanelBasic | trianglebotShape | 2 |
+| PanelBasic | triangletopShape | 2 |
+| PanelBasic | edgeRightLeftShape | 1 |
+| SelectionBar | shadowShape | 4 |
+| SelectionBar | selectionbarShape | 4 |
+| SelectionBar | selectionbarMenubarShape | 4 |
+| SelectionBar | triangleShape | 4 |
+| SelectionBar | triangleMenubarShape | 4 |
+| SelectionBar | edge_rightShape | 4 |
+| SelectionBar | shadow_edgeShape | 4 |
+| Functionbar | panelsShape | 2 |
+| Functionbar | shadowearleftShape | 4 |
+| Functionbar | shadowsecondlevelShape | 2 |
+| Functionbar | shadowLeftShape | 2 |
+| Functionbar | triangletopShape | 2 |
+| Functionbar | trianglebotShape | 2 |
+| Functionbar | edgesShape | 1 |
+
+The selector values 1, 2 and 4 are recorded without assigning them to blend, depth, cull or material categories. The full raw material-options block and sampler fields are now included in the decoder output for each binding.
