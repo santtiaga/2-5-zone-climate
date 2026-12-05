@@ -73,6 +73,34 @@ The color parameters are aliases, not literal RGBA values in this PBW:
 
 The PBW also declares `Content_Background_B4` and V4 alias inputs; this pass does not assign B4 to an unobserved shader uniform.
 
+### 1.3.1 PBW uniform-source graph and custom-curve keyframes
+
+The generated Stage delivery PBW binds these uniforms to named parent inputs or graph outputs:
+
+| Uniform | Serialized PBW source |
+|---|---|
+| `u_dim` | `Dimmed` |
+| `u_home` | `MainMenu` |
+| `u_SizeX` | `SizeX` |
+| `u_SizeZ` | `SizeZ` |
+| `u_intensity` | graph expression: `SpotBrightness` plus an inline graph node (raw node code 19) fed by `MainMenu`, `Standard`, `Tablestack`, `Dimmed`; outer expression uses raw node code 8 |
+| `u_ListSpot` | custom graph output `list_opa` |
+| `u_uv_mul` | custom graph output `anim_standard_mul` |
+
+The PBW stores seven named field-19 curves. Their serialized endpoint samples (x → y) include:
+
+| Curve | Endpoint samples |
+|---|---|
+| `player_mix` | (0, 1.0) → (1, 0.8) |
+| `list_mix` | (0, 1.0) → (1, 0.7) |
+| `list_opa` | (0, 1.0) → (1, 0.5) |
+| `anim_standard_add` | (0, 0.0) → (1, -0.085) |
+| `anim_standard_mul` | (0, 1.0) → (1, 0.8) |
+| `anim_tablestack_add` | (0, 0.0) → (1, 0.08) |
+| `anim_tablestack_mul` | (0, 1.0) → (1, 0.8) |
+
+The curve records also serialize tangent/control samples; the table lists endpoint pairs only. The exact RAMSES interpolation and graph-node semantics for raw node codes 8 and 19 are not assigned in this pass. In particular, do not treat the endpoint pairs as the complete evaluated runtime values for arbitrary transition progress.
+
 ### 1.4 Serialized PBX material defaults
 
 Source: `id8_Background_Stage/scene.pbx`, one mesh/material attachment.
