@@ -28,7 +28,7 @@
 
 1. Complete the all-remote-refs LFS inventory and determine which branch, if any, contains the source filesystem or prototyping_blur LFS objects.
 2. Hydrate only the required source refs/objects if the all-ref scan identifies them, then package the full prototyping_blur tree and parent HMI/PBA/PBW/config sources.
-3. Decode the Stage PBW raw graph node codes 8 and 19 and reproduce its custom-curve interpolation before evaluating per-state uniform values.
+3. Join the inspected PBA applets to their common parent PBW state containers and transition timing; the four StageType → parent-PBW assignments are already source-confirmed.
 4. Resolve ConstRegistry/ColorRegistry payloads and provider precedence for the B1–B6 V4 tokens.
 5. Find the offscreen allocation source and establish exact target width, height, pixel format, filtering and scale for each blur pass.
 6. Implement and compare the WebGL path only after the numeric graph and render-target allocation are source-verified.
