@@ -235,7 +235,7 @@ The mesh's UV2 selects which mask result is used; UV3 selects the secondary-pane
 
 ### Not yet proven
 
-- Final world matrices after parent/child composition, exact draw order and blend/depth/cull state. Actual local vertex positions, UV coordinates, color arrays and index buffers have now been decoded for all 21 meshes; see [OEM ID8 panel mesh payloads and local transforms](../geometry/oem-id8-panel-mesh-geometry-and-transform-joins.md).
+- Final world matrices after parent/child composition, exact draw order and blend/depth/cull state. Actual local vertex positions, UV coordinates, optional color arrays and index buffers have now been decoded for all 21 meshes; see [OEM ID8 panel mesh payloads and local transforms](../geometry/oem-id8-panel-mesh-geometry-and-transform-joins.md).
 - Exact pixel content of all bitmap resources. The `.res.ids` tables map IDs to names but are not bitmap decodes.
 - Runtime RGBA values emitted by the V4 color registry and graph faders.
 - Every Functionbar sampler alias and the full PBX binding-index join.
