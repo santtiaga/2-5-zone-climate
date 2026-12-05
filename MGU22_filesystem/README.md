@@ -11,7 +11,7 @@ The extracted MGU22 filesystem is now present in this repository under `extracte
 - **Directory structure:** 8 top-level directories
 - **Git transport:** Git LFS (large extracted files are represented in Git history by LFS pointers)
 
-The upload was completed on the `research/mgu22-resource-id-joins` branch. The preceding upload commit is `bbc692f9`.
+The original upload was completed on `research/mgu22-resource-id-joins` (initial upload commit `bbc692f9`). The complete filesystem tree is now retained on the canonical branch `research/mgu22-research-consolidation`; the branch consolidation merge commit is `c8c1c362ef1dd20f385693cc8274c0cb643be0eb`.
 
 > GitHub's `GH010` message was a warning about selective validation when more than 20,000 LFS objects are uploaded; it did not prevent the push from completing. The repository contains LFS pointers, so a normal Git checkout requires Git LFS to retrieve the corresponding file contents.
 
@@ -43,12 +43,12 @@ The uploaded `ivi_fs` tree also contains the native HMI climate applet resources
 - `rootfs/usr/share/hmi/data/ro/applet/car_climate/` — production climate PBA resources
 - `rootfs/usr/share/hmi/data/ro/common/id8/widget/` — shared climate widget PBWs
 
-The applet directory contains 99 XML descriptors. `car_climate.xml`, `plugins.txt` and `Hmi8` are Git LFS objects; their object hashes and exact sizes are documented in [the HMI applet loader inventory](../docs/oem-hmi-applet-loader-inventory-2026-12-01.md). The GitHub file API returns LFS pointers for these objects, not their payload bytes.
+The applet directory contains 99 XML descriptors. `car_climate.xml`, `plugins.txt` and `Hmi8` are Git LFS objects; their object hashes and exact sizes are documented in [the HMI applet loader inventory](../research/archive/legacy-docs/oem-hmi-applet-loader-inventory-2026-12-01.md). The GitHub file API returns LFS pointers for these objects, not their payload bytes.
 
 Related provider and resource analysis:
-- [Hmi8 ClimateProvider and filesystem cross-check](../docs/oem-climate-hmi8-provider-filesystem-crosscheck-2026-12-01.md)
-- [Hmi8 applet resource list and provider entry points](../docs/oem-climate-applet-hmi8-resource-list-and-provider.md)
-- [ClimateMaster proxy ELF deployment analysis](../docs/oem-climatemaster-elf-deployment-analysis.md)
+- [Hmi8 ClimateProvider and filesystem cross-check](../research/archive/legacy-docs/oem-climate-hmi8-provider-filesystem-crosscheck-2026-12-01.md)
+- [Hmi8 applet resource list and provider entry points](../research/archive/legacy-docs/oem-climate-applet-hmi8-resource-list-and-provider.md)
+- [ClimateMaster proxy ELF deployment analysis](../research/archive/legacy-docs/oem-climatemaster-elf-deployment-analysis.md)
 
 These path records establish that the resources and LFS objects are represented in the repository. They do not prove that every LFS payload has been independently downloaded and re-hashed after the push.
 
