@@ -350,3 +350,16 @@ The most plausible functional reconstruction is that node 6 aggregates the four 
 - The Stage `clamp3` node is joined by its named output; node 6 and node 8 operator semantics remain unresolved.
 - The all-refs artifact contains PBW/PBA, package PBX/RES/IDS/attributes, registries and project configuration, but not the RAMSES renderer executable/shared libraries or private protobuf descriptors needed to map these remaining enums.
 - Next: locate a firmware/rootfs artifact containing the exact RAMSES 27.0.140 renderer and PBW/PBX descriptors, or recover an OEM runtime capture that exposes the target formats and live Stage uniforms.
+
+
+## 10. Exact firmware binaries needed for the final enum decode
+
+The user's Library contains a text-only filesystem inventory (`mgu_file_inventory.txt`) that identifies the following actual firmware paths and BuildIDs:
+
+| File | BuildID | Why it is relevant |
+|---|---|---|
+| `ROOT_rootfs/usr/lib/libramses-shared-lib-wayland-ivi-egl-es-3-0.so.27.0` | `4cc858997556dd9412d89f691cbcbc3c860b2420` | RAMSES 27.0 renderer/shared implementation candidate |
+| `ivi_fs/rootfs/usr/lib/libramses-logic.so.1` | `4baeb046971d9a89450a4058f71ef23c0ba2f827` | RAMSES Logic/runtime graph implementation candidate |
+| `ivi_fs/rootfs/usr/lib/shark/plugins/libshark.plugin.renderer.ramses.so` | `d9860c8bb99b28ed2b96cb86360601aa5c30d8d4` | BMW Shark integration for the RAMSES renderer |
+
+The inventory establishes that these binaries exist in the source filesystem, but it contains only filenames and ELF metadata, not the executable bytes. The all-refs GitHub export also does not contain these rootfs binaries. The exact next source is the original `ivi_fs.zip` plus the matching `ROOT_rootfs` library payload, or at minimum the three files above. With those bytes, inspect dynamic symbols, strings, enum tables and disassembly around PBX loading, render-target allocation and graph evaluation. Until then, raw PBX format/sampler IDs and Stage graph operation types remain unresolved.
