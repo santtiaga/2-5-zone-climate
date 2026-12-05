@@ -24,7 +24,7 @@ All 21 PBW mesh object paths match their PBX mesh-attachment paths exactly. Ever
 4. Compare shader declarations against PBW bindings, PBX defaults and renderer/system matrix/resolution uniforms. For otherwise-unmapped declarations, compare token occurrence count with declaration count. A declaration-only uniform has no shader-body reference and is recorded separately.
 5. Decode each top-level PBW field 5 record as a graph-node output, raw node code/settings and recursively nested input descriptors. Inputs can be direct widget parameters, linked output references, float32 constants or nested node records. Node codes are preserved raw; operation semantics are not inferred from the numeric code alone.
 
-The source descriptor identifiers below are the readable names contained in PBW field 2. They show exact serialized references, but are not evaluated expressions and must not be interpreted as arithmetic operands without the graph node schema.
+The source descriptor identifiers below are the readable names contained in PBW field 2. They are exact serialized references, not evaluated expressions. The field-5 section now recovers nested node inputs and constants, while node-code semantics and runtime state-dependent values remain separate.
 
 ## id8_panel_basic
 
