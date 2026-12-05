@@ -6,13 +6,13 @@
 
 ## Validation summary
 
-| Delivery | Meshes joined PBX↔PBW | PBW uniform bindings | PBW graph node records |
+| Delivery | Meshes joined PBX↔PBW | PBW uniform bindings | PBW graph node records | PBW parameters | Field-19 curves |
 |---|---:|---:|---:|
-| id8_panel_basic | 7 | 47 | 17 |
-| id8_panel_selectionbar | 7 | 40 | 26 |
-| id8_panel_functionbar | 7 | 43 | 24 |
+| id8_panel_basic | 7 | 47 | 17 | 18 | 1 |
+| id8_panel_selectionbar | 7 | 40 | 26 | 14 | 3 |
+| id8_panel_functionbar | 7 | 43 | 24 | 12 | 1 |
 
-**Total:** 21 meshes, 130 PBW uniform bindings, 67 serialized graph node records. **Active unresolved shader uniforms: 0.**
+**Total:** 21 meshes, 130 PBW uniform bindings, 67 serialized graph node records, 44? (77 total PBW parameter declarations including metadata fields) and five field-19 custom curves. **Active unresolved shader uniforms: 0; unresolved graph-output references: 0.**
 
 All 21 PBW mesh object paths match their PBX mesh-attachment paths exactly. Every PBW material binding name is present in the corresponding effect GLSL uniform declarations. All 130 PBW-bound inputs and the four PBX-only fallback inputs are referenced by the shader body; no mapped material input is a dead binding.
 
@@ -177,6 +177,7 @@ The node names identify standard families such as multDoubleLinear, reverse, add
 - PBW contains 130 material-uniform bindings. All 130 names match uniforms declared by the linked effect GLSL.
 - The 130 PBW bindings override 130 of the 134 PBX defaults. The remaining four PBX-only defaults are noiseSize and correctionSteps on both SelectionBar tile meshes (selectionbarShape and selectionbarMenubarShape). Their exact serialized values are recorded in the PBX material-default report: noiseSize = 0.586956501, correctionSteps = 2.280999899.
 - There are zero active shader uniforms left without a PBW source, PBX default or renderer/system assignment. All 134 material inputs (130 PBW-bound + 4 PBX-only fallback inputs) are referenced by their shader body.
+- Every graph-like output reference in the 130 PBW material source descriptors resolves to one of the 67 field-5 graph-node records; unresolved graph-output references: 0.
 - Eight distinct uniform declarations are not referenced by the shader body and have no PBW/PBX binding: SelectionBar shadowShape (u_SizeX, u_SizeZ), SelectionBar selectionbarShape (gamma), SelectionBar triangleMenubarShape (u_Menubar), Functionbar trianglebotShape (u_NavigationOpacity, u_NavigationsTransparency, u_NavigationsTransparency2, u_cutright). These are declaration-only, not missing active values.
 - u_MVPMatrix and u_resolution are renderer/system inputs rather than widget PBW material parameters.
 
@@ -202,7 +203,7 @@ Run the decoder from the repository root against the three extracted package dir
 
     python3 research/tools/decode_panel_pbw_uniforms.py id8_panel_basic id8_panel_selectionbar id8_panel_functionbar --out research/resources/oem-id8-panel-pbw-uniform-source-map.json
 
-The decoder imports research/tools/decode_panel_material_chain.py for shared protobuf and TOC helpers. It emits all nested field-5 node input trees and constants, and exits non-zero if any PBX↔PBW mesh join, effect source or active uniform coverage check fails.
+The decoder imports research/tools/decode_panel_material_chain.py for shared protobuf and TOC helpers. It emits all nested field-5 node input trees, constants, widget defaults and field-19 custom curves, and exits non-zero if any PBX↔PBW mesh join, effect source, graph-output reference or active uniform coverage check fails.
 
 
 ## PBW widget defaults and field-19 custom curves
