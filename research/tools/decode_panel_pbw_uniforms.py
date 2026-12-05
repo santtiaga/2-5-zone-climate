@@ -131,7 +131,7 @@ def effect_sources(root):
 
 def decode_delivery(root):
     meshes,scene_sha=pbx_meshes(root);pbw,pbw_sha=pbw_meshes(root,{m['path'] for m in meshes});effects,effects_sha=effect_sources(root);graph_nodes=pbw_graph_nodes(root)
-    graph_outputs={n['output'] for n in graph_nodes};rows=[];errors=[]
+    graph_outputs={n['output'] for n in graph_nodes};rows=[];errors=[];missing_graph_refs=[]
     for m in meshes:
         if m['path'] not in pbw:errors.append(f"missing PBW mesh object: {m['mesh']}");continue
         if m['effect'] not in effects:errors.append(f"missing effect source: {m['effect']}");continue
@@ -141,6 +141,9 @@ def decode_delivery(root):
         uniforms=sorted(set(declarations)-set(samplers)); pbw_bindings=pbw[m['path']]
         for binding in pbw_bindings:
             binding['source_graph_outputs']=[term for term in binding['source_terms'] if term in graph_outputs]
+            missing_graph_refs.extend((m['mesh'],binding['uniform'],term) for term in binding['source_terms']
+                if term.endswith(('.output','.outputX','.outColorR')) and term not in graph_outputs)
+
         pbw_names={x['uniform'] for x in pbw_bindings}; defaults=set(m['pbx_defaults'])
         engine={'u_MVPMatrix','u_resolution'}
         unresolved=[];unused=[];active=[];unused_material_inputs=[]
@@ -166,7 +169,9 @@ def decode_delivery(root):
             'active_unresolved_uniforms':unresolved})
     if len(meshes)!=7:errors.append(f'expected 7 PBX mesh attachments, found {len(meshes)}')
     if len(pbw)!=7:errors.append(f'expected 7 PBW mesh objects matched to PBX, found {len(pbw)}')
+    if missing_graph_refs:errors.append(f'unresolved PBW graph-output references: {missing_graph_refs}')
     return {'delivery':root.name,'mesh_count':len(meshes),'pbw_mesh_object_count':len(pbw),
+        'unresolved_graph_output_reference_count':len(missing_graph_refs),
         'pbw_uniform_binding_count':sum(len(x['pbw_bindings']) for x in rows),
         'source_hashes':{'scene.pbx':scene_sha,'widget.pbw':pbw_sha,'effects.res':effects_sha},
         'pbw_graph_node_count':len(graph_nodes),'pbw_graph_nodes':graph_nodes,'meshes':rows,'errors':errors}
@@ -180,6 +185,7 @@ def main():
       'summary':{'deliveries':len(deliveries),'meshes':sum(d['mesh_count'] for d in deliveries),
       'pbw_uniform_bindings':sum(d['pbw_uniform_binding_count'] for d in deliveries),
       'pbw_graph_node_records':sum(d['pbw_graph_node_count'] for d in deliveries),
+      'unresolved_graph_output_references':sum(d['unresolved_graph_output_reference_count'] for d in deliveries),
       'active_unresolved_uniforms':sum(len(x['uniforms']) for x in unresolved)},'active_unresolved':unresolved,'errors':errors}
     out=json.dumps(result,indent=2,ensure_ascii=False)+'\n'
     if a.out:a.out.write_text(out,encoding='utf-8')
