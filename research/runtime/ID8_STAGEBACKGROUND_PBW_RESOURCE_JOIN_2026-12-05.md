@@ -160,3 +160,28 @@ The production StageBackground `bitmaps.res` contains three named RGBA textures,
 | `tex_floorspot_bitmap` | 1438 × 360 | 5 | 2,070,720 |
 
 The payloads decode to four bytes per pixel (RGBA). The symbolic meaning of RAMSES bitmap format code 5 is not inferred here; it remains recorded numerically until matched to the exact enum definition. The dimensions are intentionally retained as-is—these are not rounded to common 1440-wide sizes. The decoded SHA-256 values and TOC/data indices are in [stage_background_bitmap_manifest.json](stage_background_bitmap_manifest.json).
+
+
+## 8. Production Superstack PBX: exact render-pass ranks and ping-pong targets
+
+A second structural read of the hydrated production `blur_superstack_background/scene.pbx` resolves the render-pass target alternation. The scene has seven explicit pass records with consecutive OEM render-pass ranks:
+
+| Rank | Pass | Render target | Material sampler input |
+|---:|---|---|---|
+| 30001 | `copy_pass` | `superstack_offscreen_vertical` | `default_offscreen_bitmap` |
+| 30002 | `blur_pass_1_horizontal` | `superstack_offscreen_horizontal` | `superstack_offscreen_bitmap_vertical` |
+| 30003 | `blur_pass_1_vertical` | `superstack_offscreen_vertical` | `superstack_offscreen_bitmap_horizontal` |
+| 30004 | `blur_pass_2_horizontal` | `superstack_offscreen_horizontal` | `superstack_offscreen_bitmap_vertical` |
+| 30005 | `blur_pass_2_vertical` | `superstack_offscreen_vertical` | `superstack_offscreen_bitmap_horizontal` |
+| 30006 | `blur_pass_3_horizontal` | `superstack_offscreen_horizontal` | `superstack_offscreen_bitmap_vertical` |
+| 30007 | `blur_pass_3_vertical` | `superstack_offscreen_vertical` | `superstack_offscreen_bitmap_horizontal` |
+
+This is direct PBX evidence for a two-target ping-pong arrangement. The horizontal shader samples the bitmap named `superstack_offscreen_bitmap_vertical` and writes to the horizontal target; the vertical shader samples `superstack_offscreen_bitmap_horizontal` and writes to the vertical target. The initial copy writes to the vertical target from the default offscreen source. Pass ranks are not guessed from list order: the PBX pass records contain the literal integer values 30001–30007.
+
+The production blur widget also declares three named scene layers/anchors `default`, `background`, and `content_preview`; the render-pass records explicitly bind `scene_camera` and their target names. The PBX's material texture bindings set sampler uniform `tex0` for each pass.
+
+### Important distinction: target names versus actual pixel dimensions
+
+The PBX exposes the two logical render-target names and the alternation, but this `scene.pbx` does not encode a width/height or scale coefficient for either target. The associated `widget.pbw` and the upstream Superstack widget/state are therefore still required to resolve the target allocation dimensions. Do not infer that the production Superstack targets use the prototype's 0.5/0.25 scale coefficients.
+
+A related but separate observation comes from `blur_superstack_panel/scene.pbx`: its panel background material has `u_invScreenSize=(0.0003472219977993518, 0.0010416669538244605)`, numerically equal to `(1/2880, 1/960)`. This is a panel shader uniform, not a proven allocation size for the blur Superstack offscreen targets. It is retained as an exact numeric observation only.
