@@ -177,7 +177,7 @@ Do not flatten these hierarchy values into final world positions without preserv
 **Closed for this source build:**
 - Attribute IDs for all 89 attribute records map to exact main mesh TOC entries.
 - All 64 unique attribute IDs map to a payload-index record by data hash.
-- Position, UV and color arrays decode to the byte counts declared by their Vector2f/3f/4f types.
+- Position, UV and optional color arrays decode to the byte counts declared by their Vector2f/3f/4f types.
 - All UInt16 index arrays decode after using the 53-byte metadata prefix and validate against the associated vertex counts.
 - All 21 mesh objects now have source position/UV/color/index arrays and local bounds.
 - The scene.pbx local transform vectors are decoded for the hierarchy nodes that place the 21 meshes.
