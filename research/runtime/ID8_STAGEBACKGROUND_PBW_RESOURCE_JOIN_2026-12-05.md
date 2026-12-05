@@ -429,3 +429,21 @@ A second targeted ELF-analysis pass has been added to the same research-branch w
 4. RamsesClientService::createOffscreenBuffer and RamsesExternalSceneLink::updateBufferLink — to trace the dimensions into the actual renderer allocation and content-link operation.
 
 The remaining Superstack question is narrower now: identify where the manager's records are populated and whether any record's offscreen-buffer ID is the same ID consumed by superstack_offscreen_horizontal / superstack_offscreen_vertical. No such ID match or production scale coefficient has been established yet.
+
+
+### Additional source-level clues embedded in Hmi8 strings
+
+The ELF retains source-path strings identifying the implementation files from the ID8 build:
+- sdk/framework/lib/hmiwidget/CHmiExternalSceneOffscreenBufferManager.cpp
+- sdk/framework/lib/hmigraphiccore/gal/internal/ramses/RamsesExternalSceneLink.cpp
+- sdk/framework/lib/hmiwidget/CGfxWidgetExternalScene.cpp
+
+It also retains the manager's registration log format:
+
+registered offscreen buffer. name=%s contentId=%lu sceneId=%lu bufferId=%u width=%u height=%u depthBuffer=%s stencilBuffer=%s lazyInit=%s
+
+This is direct evidence that the manager's registered record includes at least a name, content ID, scene ID, buffer ID, width, height, depth-buffer flag, stencil-buffer flag, and lazy-initialization flag. It gives the exact field set to test against the OffscreenBufferData structure during disassembly. It does not disclose any particular runtime record values.
+
+Other retained log strings describe the external-scene lifecycle: subscribing by external scene ID, consumer ID and buffer ID; setting the offscreen buffer on the scene link; and linking/unlinking a buffer to a consumer content ID and consumer ID. This confirms the manager-to-RamsesExternalSceneLink join is mediated by IDs, not inferred from matching resource names.
+
+The source paths are build/debug strings only; the source files themselves have not been recovered from this filesystem dump.
