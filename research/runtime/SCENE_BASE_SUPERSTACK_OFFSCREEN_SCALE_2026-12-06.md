@@ -88,3 +88,8 @@ Next, the Superstack widget/state/applet chain must be joined to this SceneBase 
 - `hmistartmenu/hmisuperstack.pba`
 
 No 1920×640, 1920×720, 2880×960 or other absolute pixel size is inferred from unrelated display profiles, StageBackground model dimensions, panel uniforms, or the prototype blur graph.
+
+
+## Absolute pixel dimensions (resolved 2026-12-06)
+
+The PBX coefficients are now joined to the runtime `GalLoader` size calculation and the `ISystemPropertyService` screen-width/height values. See [`SUPERSTACK_OFFSCREEN_PIXEL_DIMENSIONS_2026-12-06.md`](SUPERSTACK_OFFSCREEN_PIXEL_DIMENSIONS_2026-12-06.md) for the full protobuf field mapping, allocation call chain and display-profile results. In short, both named SuperStack targets are `ScreenWidth × ScreenHeight × 0.25`: 720×240 for the filesystem's embedded 14.9-inch wide-display coding snapshot, or 480×160 for the 12.3-inch 1920×720 profile (logical render height 640).
