@@ -4,15 +4,15 @@
 
 Focused Hmi8 disassembly:
 - Workflow [47578439209](https://github.com/santtiaga/2-5-zone-climate/actions/runs/47578439209), artifact `mgu22-galloader-render-target-sizing`, artifact ID `15956614383`.
-- Hmi8 LFS object SHA-256 recorded in the artifact.
+- Renderer-buffer follow-up: workflow [47578763207](https://github.com/santtiaga/2-5-zone-climate/actions/runs/47578763207), artifact `mgu22-ramses-render-buffer-create`, artifact ID `15957448078`.
 
 Inspected:
 - `GalLoader::readRenderBuffer(HmiScenegraph::TBitmap const&)` at ELF VA `0x51A50C0`;
 - `GalLoader::readRenderTarget(HmiScenegraph::TRenderTarget const&)` at ELF VA `0x51A6B00`;
-- `RamsesRenderTarget::create()` at `0x5263168`;
-- `RamsesRenderTarget::setWidth/setHeight/setSamples`.
+- `RamsesRenderBuffer::create()` at `0x5262010`;
+- `RamsesRenderTarget::create()` at `0x5263168`.
 
-## 1. TBitmap scale is read directly by GalLoader
+## 1. TBitmap scale and dimension-source selectors
 
 In `GalLoader::readRenderBuffer`:
 - the `TBitmap` flags are read from `bitmap + 0x10`;
@@ -20,9 +20,23 @@ In `GalLoader::readRenderBuffer`:
 - otherwise the scale defaults to `1.0`;
 - explicit width and height are optional fields at `bitmap + 0x54` and `bitmap + 0x58` (presence flags bits 5 and 6);
 - when explicit dimensions are present, the loader multiplies them by the scale and converts the results to unsigned integer dimensions;
-- when explicit dimensions are absent, it obtains viewport-related values through Gal data-object lookups and applies the same scale to the relevant dimensions before integer conversion.
+- when explicit dimensions are absent, fields at `bitmap + 0x6c` and `bitmap + 0x70` select the dimension sources. The selected source value is multiplied by the scale and converted with `fcvtzu` (unsigned truncation).
 
-The lookup sequence includes provider IDs `0x10006`, `0x10007`, `0x10008`, and `0x10009`. The loader reads a scalar value from each returned data object. This matches the Hmi8 identifiers `ViewportOffsetProviderId` and `ViewportSizeProviderId`, although the exact numeric-to-component mapping (offset x/y versus size width/height) is not yet proven. The function also queries ID `0x10002` for a separate property; it should not be treated as a viewport dimension without further evidence.
+For the Superstack bitmap declarations in `scene_base_superstack/scene.pbx`:
+- field 13 (width-source selector) = `1`;
+- field 14 (height-source selector) is absent and therefore defaults to `0`;
+- field 15 (scale) = `0.25`.
+
+The loader's switch maps selector `1` to the value retrieved using data-object ID `0x10003`, and selector `0` to the value retrieved using data-object ID `0x10002`. Therefore the Superstack bitmap size calculation is directly supported as:
+
+```text
+bufferWidth  = trunc(dataObject[0x10003] × 0.25)
+bufferHeight = trunc(dataObject[0x10002] × 0.25)
+```
+
+For `default_offscreen_bitmap`, the same selectors are present but scale is `1.0`, so its dimensions are the unscaled values from those two data objects.
+
+The loader also queries IDs `0x10006`–`0x10009` for additional viewport-related geometry. Hmi8 contains the names `ViewportOffsetProviderId` and `ViewportSizeProviderId`; the precise numeric mapping of this second group is still to be confirmed. Do not confuse those four geometry components with the two selected dimension-source IDs `0x10002` and `0x10003`.
 
 ## 2. TRenderTarget has an independent scale path
 
@@ -36,44 +50,36 @@ In `GalLoader::readRenderTarget`:
 
 The bitmap and render-target protobuf messages therefore have separate scale fields and separate loader paths. In the Superstack SceneBase PBX both horizontal/vertical bitmap declarations and their matching render-target records encode `0.25`; the default offscreen bitmap/target encode `1.0`. These are parallel resource/target scales, not evidence that the two 0.25 values should be multiplied together into 0.0625.
 
-## 3. Relation to the actual Superstack PBX
+## 3. Actual buffer allocation
+
+`GalLoader::readRenderBuffer` sets the selected integer width and height on the render-buffer resource through virtual setter calls. `RamsesRenderBuffer::create()` then reads the stored width/height and calls `ramses::Scene::createRenderBuffer` with those dimensions. No additional scale is applied in `RamsesRenderBuffer::create()`.
+
+`RamsesRenderTarget::create()` assembles a Ramses render target from its existing render-buffer resources. It is not the function that allocates the individual offscreen buffers.
+
+## 4. Relation to the actual Superstack PBX
 
 For `scene_base_superstack/scene.pbx`:
 - `superstack_offscreen_horizontal` → `superstack_offscreen_bitmap_horizontal`, scale 0.25;
 - `superstack_offscreen_vertical` → `superstack_offscreen_bitmap_vertical`, scale 0.25;
 - `default_offscreen` → `default_offscreen_bitmap`, scale 1.0.
 
-The PBX entries do not specify explicit width/height values. Therefore the loader's viewport-provider fallback path is relevant for these resources.
+The PBX entries do not specify explicit width/height values. Their width/height selectors and scale therefore drive the loader's provider-based fallback path.
 
-The supported relative-size conclusion is:
-
-```text
-Superstack bitmap width/height  = trunc(relevant default viewport size × 0.25)
-Default offscreen width/height  = trunc(relevant default viewport size × 1.0)
-```
-
-The render-target records independently apply their matching 0.25/1.0 scale to viewport geometry. The exact mapping of provider components to width and height remains to be verified before treating the formula as a complete pixel calculation.
-
-## 4. RenderTarget is not the final buffer allocator
-
-`RamsesRenderTarget::create()` assembles a Ramses render target from its existing render-buffer resources. It does not itself create the offscreen render buffers. The actual buffer resource path is through `RamsesRenderBuffer::create()` and its width/height state. `GalLoader::readRenderBuffer` sets the buffer's dimensions through virtual setter calls after calculating the scaled dimensions.
-
-## 5. Remaining unknown: the default viewport's absolute integer size
+## 5. Remaining unknown: the absolute values of data objects 0x10002/0x10003
 
 The Hmi8 symbol scan found:
 - `CGfxWidgetScene::updateDefaultViewport()` reads size and offset from scene transform nodes and updates the `GalScene` default viewport;
 - `GalScene::setDefaultViewportSize(glm::ivec2)` stores that size;
 - Hmi8 contains `SYSTEM_GRAPHIC_SCREEN_VIEWPORT`, `eParam_DefaultViewportSize`, `ViewportSizeProviderId`, and `ViewportOffsetProviderId`.
 
-The exact mapping of provider IDs `0x10006`–`0x10009` to viewport size/offset components, and the actual integer values supplied by the screen-viewport provider, are not yet proven.
+The remaining join is to prove that data objects `0x10003` and `0x10002` are respectively the width and height components of the default viewport (or another named screen-size provider), then recover their actual integer values.
 
-Do not substitute prototype blur dimensions, logical panel design size, or renderer BlurPass intermediate dimensions for this default viewport.
+Do not substitute prototype blur dimensions, logical panel design size, or renderer BlurPass intermediate dimensions for these runtime values.
 
 ## 6. Next steps
 
-1. Inspect `RamsesRenderBuffer::create()` and its size setters to close the actual allocation call.
-2. Inspect `CGfxWidgetScene::initExternalInterface()` and its constructor to identify the binding from `SYSTEM_GRAPHIC_SCREEN_VIEWPORT` to the default viewport transform nodes.
-3. Map provider IDs `0x10006`–`0x10009` to named size/offset components.
-4. Recover the concrete default viewport width/height from the system provider or its configuration.
+1. Inspect `CGfxWidgetScene::initExternalInterface()` and its constructor to identify the binding from `SYSTEM_GRAPHIC_SCREEN_VIEWPORT` to the default viewport transform nodes.
+2. Map data-object IDs `0x10002` and `0x10003` to named size components, and confirm their relation to `GalScene::getDefaultViewportSize()`.
+3. Recover the concrete integer values supplied by the system viewport provider or its configuration.
 
-Absolute pixel dimensions remain open until step 4 is supported by evidence.
+Absolute pixel dimensions remain open until step 3 is supported by evidence.
