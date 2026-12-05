@@ -1,0 +1,189 @@
+# OEM ID8 StageBackground runtime and blur export follow-up
+
+**Research date:** 2026-12-05  
+**Source build:** RAMSES 27.0.140 / GitHash 30966 where present in package headers.  
+**Shared research branch:** `research/mgu22-research-consolidation`  
+**Source artifacts inspected:** `mgu22-global-id8` (workflow artifact 15578127287) and `mgu22-native-surfaces` (workflow artifact 15692285270). Both archives were hydrated and inspected from their downloaded bytes; LFS pointer text was not treated as source payload.
+
+This report is a follow-up to [OEM ID8 StageBackground and SuperStack blur pipeline](oem-id8-stage-background-and-superstack-blur-pipeline.md). It adds serialized numeric defaults, global Stage import bindings, concrete PBA examples and a reproducible LFS export path. It does not claim that PBX defaults are the final live runtime values.
+
+## 1. StageBackground: three parameter layers must remain distinct
+
+The inspected source contains three separate layers:
+
+1. `ImportStageBackground.pbw` is the global HMI parent import.
+2. `StageBackground.pbw` is the shared StageBackground widget and selector.
+3. `id8_Background_Stage/widget.pbw` plus `scene.pbx` is the generated visual delivery and material instance.
+
+A value in one layer must not be copied into another without following the serialized binding/graph.
+
+### 1.1 Global import bindings
+
+Source: `ivi/common/id8/widget/ImportStageBackground.pbw`.
+
+The parent creates child instance `StageControl` of type `eWidgetType_StageBackground_Proxy`. Its bindings are:
+
+| Proxy input | Parent expression/source |
+|---|---|
+| `eParam_ProxyWidgetActive` | `eParam_ContentVisible` |
+| `eParam_StageVisible` | expression referencing `eParam_StageVisible` and `eParam_TabletContentOpacity` |
+| `eParam_StageType` | `eParam_StageType` |
+| `eParam_StageSpotBrightness` | `eParam_StageSpotBrightness` |
+
+The parent import serializes `eParam_StageType = "default"` as its default. The StageVisible expression is retained as a graph relationship; its final evaluation and exact numeric opacity behavior are not inferred here.
+
+### 1.2 Shared StageType selector
+
+Source: `ivi/common/id8/widget/StageBackground.pbw`.
+
+Confirmed output mapping:
+
+| Output | Selector string |
+|---|---|
+| Home | `home` |
+| List | `list` or `default` |
+| Player | `player` |
+| Dimmed | `dimmed` |
+
+The common PBW also contains model-size inputs `SizeX → eParam_WidgetWidth` and `SizeZ → eParam_WidgetHeight`, plus the proxy widget `stageBackgroundControl`. The selector mapping is a shared-widget contract, not yet an applet-to-StageType mapping.
+
+### 1.3 Generated Stage delivery PBW defaults
+
+Source: `id8/widgetasset/deliveries/background/Stage/id8_Background_Stage/widget.pbw`.
+
+| PBW parameter | Serialized default |
+|---|---:|
+| `SizeX` | 1920.0 |
+| `SizeZ` | 720.0 |
+| `Standard` | 0.0 |
+| `MainMenu` | 0.0 |
+| `Tablestack` | 0.0 |
+| `SpotBrightness` | 1.0 |
+| `Dimmed` | 0.0 |
+
+The color parameters are aliases, not literal RGBA values in this PBW:
+
+| Shader uniform | PBW source token |
+|---|---|
+| `u_ColorA` | `Content_Background_B1_V4` |
+| `u_ColorB` | `Content_Background_B2_V4` |
+| `u_ColorGlow` | `Content_Background_B3_V4` |
+| `u_Color_Spot_B` | `Content_Background_B5_V4` |
+| `u_Color_Spot_A` | `Content_Background_B6_V4` |
+
+The PBW also declares `Content_Background_B4` and V4 alias inputs; this pass does not assign B4 to an unobserved shader uniform.
+
+### 1.4 Serialized PBX material defaults
+
+Source: `id8_Background_Stage/scene.pbx`, one mesh/material attachment.
+
+| Uniform | Serialized PBX default |
+|---|---:|
+| `u_SizeX` | 2880.0 |
+| `u_SizeZ` | 960.0 |
+| `u_uv_mul` | 1.0 |
+| `u_Opacity` | 1.0 |
+| `u_ListSpot` | 1.0 |
+| `u_intensity` | 0.0 |
+| `u_home` | 0.0 |
+| `u_dim` | 0.0 |
+| `u_ColorA` | [0, 0, 0, 1] |
+| `u_ColorB` | [0.2274509966, 0.3411764801, 0.4784314036, 1] |
+| `u_ColorGlow` | [0.6941176653, 0.7921569347, 0.9529412389, 1] |
+| `u_Color_Spot_A` | [0.6862745285, 0.8431373239, 1, 1] |
+| `u_Color_Spot_B` | [0.2352941334, 0.4235294461, 0.6156862974, 1] |
+
+**Important:** PBX values are serialized material defaults. The delivery PBW separately provides 1920×720 size parameters and token aliases. The final live values depend on the resolved parent inputs, graph outputs, color registry and runtime overrides. Do not treat 2880×960 as a proven framebuffer size or overwrite it with 1920×720 without resolving that chain.
+
+Source hashes:
+- Stage `widget.pbw`: 2,899 bytes, SHA-256 `4c1f08fc8a0b5c68c33f52432474097503a1872bd38daf6f969395e1374313e1`
+- Stage `scene.pbx`: 2,154 bytes, SHA-256 `854f3a15c7e5e296dc8883efc6e3fb47056098075229e90335b42b47a2fb7da5`
+- Stage `effects.res`: 3,998 bytes, SHA-256 `8ba5d0229b28e764884055c1e92c5d367091bd16236784f418fac77629c944f9`
+- Stage `meshes.res`: 3,638 bytes, SHA-256 `485eda59f1f2b7bbe4b3a0210303ac1f9f5629193276d15b89e380e91ab29329`
+- Stage `bitmaps.res`: 337,793 bytes, SHA-256 `da0611cd4f26d13e7e99d7b1af8df010e18cc8f70211131d64bcceeceefd4ee1`
+
+## 2. PBA evidence: actual applet instances, unresolved StageType join
+
+The global archive contains real PBA files for LiveCar, MyModes and HMI SuperStack. The following strings and component references were inspected from the original PBA bytes.
+
+| PBA | Observed component/state data |
+|---|---|
+| `applet/all/car_livecar/st_car_livecar_superstackstage_haxn.pba` | Root state `LT_State_Superstack`; state inputs `DimmedState`, `SortingActive`, `SortingActiveJp`; child `LT_SuperStackStage_LiveCar`; inputs `VehicleGraphic`, `VehicleGraphicZ` |
+| `applet/all/car_mymodes2/st_car_mymodes2_superstack_stage_haxn.pba` | Root state `LT_State_Regular_ContentHidden`; child `LT_SuperStackStage_MyMode`; input `Graphic` |
+| `applet/all/hmistartmenu/hmisuperstack.pba` | Root state `LT_State_Superstack`; Stage container, `LT_SuperStackStage_Loading`, `LT_SuperStackStage_NotAvailable`, plus configuration/list/popup states |
+
+The PBA strings do not contain a literal `eParam_StageType` in these inspected examples. Therefore these are confirmed applet-specific SuperStack states and child-widget instances, but not yet a proven mapping to the shared StageBackground outputs Home/List/Player/Dimmed.
+
+PBA SHA-256:
+- LiveCar Stage PBA: `0d574d05f80f5654cf1dbeda27633da96ea685c94542925bcdb6de2b98b68d9d`
+- MyModes Stage PBA: `5c25f2d7952fd1089c299d877e4de640ee373d188a9b0f047d4b0147b2b7b611`
+- HMI SuperStack PBA: `72c23cf601a536dbdbb4e4d1a40ab71f6eb247c9c049e70da77fdc4e8f7e4991`
+
+## 3. Production SuperStack blur: pass flags and target naming
+
+The global archive contains the full production packages:
+- `id8/widgetasset/blur_superstack_background/`
+- `id8/widgetasset/blur_superstack_panel/`
+
+The background PBW serializes:
+- `eParam_Pass2 = 1`
+- `eParam_Pass3 = 1`
+- `eParam_RenderPassRank = 2102` as its base parameter default
+- seven named pass objects: `copy_pass`, then H/V pairs 1, 2 and 3.
+
+The scene PBX ping-pong chain uses:
+- `default_offscreen_bitmap` as copy input;
+- `superstack_offscreen_bitmap_vertical` and `superstack_offscreen_bitmap_horizontal` alternating through the blur pairs;
+- scene camera `scene_camera` for the pass outputs.
+
+The companion panel samples `superstack_offscreen_bitmap_vertical`. Its PBW uses `eParam_invScreenSize` (source alias `screen_size`), opacity default 1.0, scroll direction default 0 and scroll fade defaults [-10000, 1, 10000, 1].
+
+No width, height, pixel format, component type or explicit scale factor for these offscreen targets was found in the inspected PBW/PBX/RES package records. The `eParam_invScreenSize` binding is a panel shader input, not proof of the offscreen allocation size. The separate `system_window_halfresolution` string occurs in `ShadowArea.pbw`; it must not be attributed to SuperStack blur without a source join.
+
+Package source hashes:
+- background PBW: `a96135482c70d32d8259c64b7ab74d190ab7882f492f6b9d05be8b8313478985`
+- background PBX: `c6924a8c3f9fec86c9c1b5eccfde95d01bba8e5eac3d7d89923a0f18074bc3d1`
+- background effects: `16f5d49b09b421f2a26a7f215c5d932954dfcf5571036bc39dd5e0f3a2684ec1`
+- panel PBW: `8200e406bc436488aa4465c5db052084ae2c7e6b4a9b50403f2d4b8d2c539d18`
+- panel PBX: `b432122a18526816855b515fb922e0c0fe9f26670bdf589e46fa1b6efcba81f2`
+- panel effects: `a2df1f909b76e05fe7c49157acf4cdb26f7f3f4e1aff0f977c8f973ff125c8ab`
+
+The production shader equations and Gaussian weights are documented in the parent report linked above.
+
+## 4. Prototyping blur: current evidence gap
+
+The hydrated `mgu22-global-id8` archive contains production `blur_superstack_background` and `blur_superstack_panel`, but its file inventory contains no `common/id8/prototyping_blur`, `blur_buffer_4pass`, `blur_buffer_motion`, `ImageBlurPassH1/H2` or `ImageBlurPassV1/V2` payloads.
+
+This absence is scoped to the inspected artifact; it does not prove that the full firmware filesystem lacks those resources. The Git LFS export workflow on the shared research branch is intended to recover the complete package tree and parent HMI/PBA/PBW/config sources.
+
+## 5. Export workflow and execution record
+
+Canonical workflow:
+`.github/workflows/export-mgu22-prototyping-blur.yml`
+
+It checks out `research/mgu22-research-consolidation`, hydrates Git LFS, and collects:
+- every `prototyping_blur` directory in full;
+- all PBA and PBW files with original paths retained;
+- Stage and production blur package directories and their PBX/RES/IDS/attribute companions;
+- ConstRegistry/ColorRegistry and Stage configuration candidates;
+- HMI loader/config files;
+- per-file SHA-256, LFS inventory and an export report.
+
+Execution record:
+- First shared-branch run `47540093720` successfully completed checkout and Git LFS hydration, then failed in the collection step because the new export directory was discovered by its own `find` query and copied into itself.
+- The collector now excludes `./export/*` as well as `.git`. The corrected run still needs a successful artifact confirmation; no artifact is claimed from the failed run.
+
+## 6. Next research steps
+
+1. Obtain a successful shared-branch export artifact and inspect `prototyping_blur` in full: all four-pass/motion/window packages, shaders, PBW/PBX/RES/IDS and render-target definitions.
+2. Resolve `StageBackground` graph outputs from PBW state inputs through exact uniform bindings; keep PBX defaults separate from PBW runtime defaults and global parent inputs.
+3. Find the HMI parent/state controller or application-shell PBA/PBW that supplies `eParam_StageType`; build an evidence table from actual applet transitions to `home/list/default/player/dimmed`.
+4. Resolve all Stage color tokens through the actual ConstRegistry/ColorRegistry payloads and record provider precedence.
+5. Find the offscreen allocation source (render-pass config, system window resource, renderer API or runtime metadata) to establish exact width, height, format, filtering and scale for each target.
+6. Only after these joins, implement a WebGL reproduction and compare against source captures. Do not hard-code guessed framebuffer sizes or inferred StageType mappings.
+
+## Evidence boundary
+
+**Confirmed:** source-level StageType selector strings; global import proxy bindings; Stage PBW defaults and token aliases; serialized Stage PBX uniform defaults; actual PBA component names/inputs; production SuperStack blur pass topology, Pass2/Pass3 defaults and offscreen target names.
+
+**Unresolved:** final live Stage uniform values after runtime overrides; applet-to-StageType mapping; numeric registry colors; prototyping_blur LFS payloads; offscreen buffer dimensions/format/scale; final blend/depth/cull state and pixel parity.
