@@ -1,0 +1,130 @@
+name: Export MGU22 prototyping_blur and Stage runtime sources
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/export-mgu22-prototyping-blur.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout shared research branch and hydrate Git LFS
+        uses: actions/checkout@v4
+        with:
+          ref: research/mgu22-research-consolidation
+          lfs: true
+          fetch-depth: 1
+
+      - name: Pull and verify Git LFS objects
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          git lfs pull
+          git lfs checkout
+          git lfs status
+          git lfs ls-files -l > /tmp/lfs-files.txt
+          if grep -RIl '^version https://git-lfs.github.com/spec/v1' . --exclude-dir=.git | grep -E 'prototyping_blur|Stage|ConstRegistry|ColorRegistry' > /tmp/unhydrated-required.txt; then
+            echo "Required source files still contain LFS pointer text:"
+            cat /tmp/unhydrated-required.txt
+            exit 1
+          fi
+
+      - name: Collect source packages, parent PBA/PBW and registries
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p export/prototyping_blur export/runtime/pba export/runtime/pbw export/runtime/registries export/runtime/stage_packages export/runtime/hmi_config export/metadata
+          printf 'path\tsize_bytes\tsha256\n' > export/metadata/files.tsv
+
+          copy_record() {
+            local src="$1" dst="$2"
+            mkdir -p "$(dirname "$dst")"
+            cp -a "$src" "$dst"
+            local size hash rel
+            size=$(stat -c '%s' "$dst")
+            hash=$(sha256sum "$dst" | awk '{print $1}')
+            rel="${dst#export/}"
+            printf '%s\t%s\t%s\n' "$rel" "$size" "$hash" >> export/metadata/files.tsv
+          }
+
+          # Complete prototyping_blur package trees, retaining relative source paths.
+          while IFS= read -r -d '' dir; do
+            rel="${dir#./}"
+            mkdir -p "export/prototyping_blur/$(dirname "$rel")"
+            cp -a "$dir" "export/prototyping_blur/$rel"
+          done < <(find . -type d -iname '*prototyping_blur*' -not -path './.git/*' -print0)
+
+          # Every PBA and PBW is retained with its original HMI path so parent
+          # instances can be traced to shared widget definitions without basename guessing.
+          while IFS= read -r -d '' f; do
+            rel="${f#./}"
+            case "$f" in
+              *.pba|*.PBA) copy_record "$f" "export/runtime/pba/$rel" ;;
+              *.pbw|*.PBW) copy_record "$f" "export/runtime/pbw/$rel" ;;
+            esac
+          done < <(find . -type f \( -iname '*.pba' -o -iname '*.pbw' \) -not -path './.git/*' -print0)
+
+          # Stage renderer and production blur packages, including all scene/resource
+          # companions (PBX, RES, IDS and mesh attribute sidecars).
+          while IFS= read -r -d '' dir; do
+            rel="${dir#./}"
+            mkdir -p "export/runtime/stage_packages/$(dirname "$rel")"
+            cp -a "$dir" "export/runtime/stage_packages/$rel"
+          done < <(find . -type d \( -iname 'id8_Background_Stage' -o -iname 'blur_superstack_background' -o -iname 'blur_superstack_panel' \) -not -path './.git/*' -print0)
+
+          # Registry and configuration candidates: keep exact source names/paths.
+          while IFS= read -r -d '' f; do
+            rel="${f#./}"
+            copy_record "$f" "export/runtime/registries/$rel"
+          done < <(find . -type f \( \
+            -iname '*ConstRegistry*' -o -iname '*const_registry*' -o \
+            -iname '*ColorRegistry*' -o -iname '*color_registry*' -o \
+            -iname '*registry*.ptc' -o -iname '*registry*.res' -o \
+            -iname '*stage*.conf' -o -iname '*stage*.ini' -o \
+            -iname '*stage*.json' -o -iname '*stage*.xml' -o \
+            -iname '*stage*.pbx' -o -iname '*stage*.pbw' \
+            \) -not -path './.git/*' -print0)
+
+          # HMI loader/config context needed to interpret global parent imports.
+          while IFS= read -r -d '' f; do
+            rel="${f#./}"
+            copy_record "$f" "export/runtime/hmi_config/$rel"
+          done < <(find . -type f \( -iname 'project.ini' -o -iname '*hmi*config*.ini' -o -iname '*hmi*config*.json' -o -iname '*loader*.ini' \) -not -path './.git/*' -print0)
+
+          cp /tmp/lfs-files.txt export/metadata/git-lfs-files.txt
+          git lfs status > export/metadata/git-lfs-status.txt
+          {
+            echo "commit=$(git rev-parse HEAD)"
+            echo "branch=$(git branch --show-current)"
+            echo "source_revision=RAMSES 27.0.140 / GitHash 30966 where present in package headers"
+            echo "prototyping_blur_directories:"
+            find . -type d -iname '*prototyping_blur*' -not -path './.git/*' -print
+            echo "collected_counts:"
+            find export/runtime/pba -type f | wc -l | xargs echo "PBA:"
+            find export/runtime/pbw -type f | wc -l | xargs echo "PBW:"
+            find export/runtime/registries -type f | wc -l | xargs echo "registry/config:"
+            find export/runtime/stage_packages -type f | wc -l | xargs echo "Stage/blur package files:"
+            find export/runtime/hmi_config -type f | wc -l | xargs echo "HMI config:"
+          } > export/metadata/export-report.txt
+
+          tar -czf mgu22-prototyping-blur-runtime-export.tar.gz -C export .
+          sha256sum mgu22-prototyping-blur-runtime-export.tar.gz > mgu22-prototyping-blur-runtime-export.tar.gz.sha256
+
+      - name: Upload hydrated research artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-prototyping-blur-runtime-export
+          path: |
+            mgu22-prototyping-blur-runtime-export.tar.gz
+            mgu22-prototyping-blur-runtime-export.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 7
