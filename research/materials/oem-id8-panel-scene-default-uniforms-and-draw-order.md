@@ -6,6 +6,18 @@
 **Source archive:** `Archive_id8_panel_.zip`.
 **Method:** protobuf wire decode of root node → repeated child node messages → mesh attachment; material uniforms are decoded from repeated attachment field 4 records. Mesh order is the order in which mesh attachments are encountered in depth-first traversal of the ordered PBX child hierarchy. The parser is checked in as [research/tools/decode_panel_scene.py](../tools/decode_panel_scene.py); it uses only the Python standard library and emits JSON with world matrices, draw order and serialized uniform defaults.
 
+### Input file SHA-256
+
+| Source file | Bytes | SHA-256 |
+|---|---:|---|
+| id8_panel_basic/scene.pbx | 9,913 | 79599b1ef5dd6d9e12fd8fc191e0bd9ebba02c46bac66819bd3612392c2cbd52 |
+| id8_panel_selectionbar/scene.pbx | 10,782 | 4cd79a456cb33882d9e162f82768e47d46fa871f17e17cf40cca49436ef0dcdd |
+| id8_panel_functionbar/scene.pbx | 10,315 | f6d325113a3a2223c471abb8a8ddf4e5eb056fefd1fc5607d2ce1687156903d6 |
+| id8_panel_basic/widget.pbw | 7,757 | 3057f5d948983f9e046dc1cc53a1ae1c25e7c5b2ae31d532e69447b10cd6977c |
+| id8_panel_selectionbar/widget.pbw | 15,796 | 3a0d9475b65ebfe492dfb6d751b1b6dfb26ba1ce9c39b71e1fd5ba3ac7f3065f |
+| id8_panel_functionbar/widget.pbw | 9,466 | 94a0316329ff98dd2e0aad550fbeb6ad90f15741ddc0ebce4d6e24e5736c0353 |
+
+
 ## 1. Render-order rule and exact mesh order
 
 Ramses Composer documents mesh rendering order as Scene Graph top-to-bottom, depth-first: parents before their children, siblings in their listed order. Only MeshNodes participate in this render order. The three ordered lists below are therefore the PBX-derived mesh sequence to use when reproducing the source scene's ordinary mesh draw order.
