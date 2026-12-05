@@ -99,7 +99,9 @@ The PBW stores seven named field-19 curves. Their serialized endpoint samples (x
 | `anim_tablestack_add` | (0, 0.0) → (1, 0.08) |
 | `anim_tablestack_mul` | (0, 1.0) → (1, 0.8) |
 
-The curve records also serialize tangent/control samples; the table lists endpoint pairs only. The exact RAMSES interpolation and graph-node semantics for raw node codes 8 and 19 are not assigned in this pass. In particular, do not treat the endpoint pairs as the complete evaluated runtime values for arbitrary transition progress.
+The curve records also serialize tangent/control samples; the table lists endpoint pairs only. The curve records also carry separate incoming/outgoing tangent records (tangent type code 2 in the inspected PBW structure). This is consistent with the cubic/Hermite animation family supported by RAMSES, but the proprietary PBW-to-RAMSES interpolation mapping and tangent time-scaling remain unproven; see [RAMSES animation interpolation — evidence and limits](../runtime/oem-id8-ramses-curve-interpolation.md).
+
+The exact RAMSES interpolation and graph-node semantics for raw node codes 8 and 19 are not assigned in this pass. In particular, do not treat the endpoint pairs as the complete evaluated runtime values for arbitrary transition progress.
 
 ### 1.4 Serialized PBX material defaults
 
