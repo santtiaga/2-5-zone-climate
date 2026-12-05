@@ -119,7 +119,10 @@ jobs:
           {
             echo "CHmiExternalSceneOffscreenBufferManager::startPlugin"; llvm-objdump -d --start-address=0x58d8c00 --stop-address=0x58d8c24 "$FILE"
             echo "CHmiExternalSceneOffscreenBufferManager::getEntry(content-id)"; llvm-objdump -d --start-address=0x58d8d20 --stop-address=0x58d8e24 "$FILE"
-            echo "CHmiExternalSceneOffscreenBufferManager::getEntry(scene-id)"; llvm-objdump -d --start-address=0x58d8e24 --stop-address=0x58d9080 "$FILE"
+            echo "CHmiExternalSceneOffscreenBufferManager::getEntry(content-id)"; llvm-objdump -d --start-address=0x58d8e24 --stop-address=0x58d8f68 "$FILE"
+            echo "CHmiExternalSceneOffscreenBufferManager::getEntry(scene-id, const)"; llvm-objdump -d --start-address=0x58d8f68 --stop-address=0x58d9074 "$FILE"
+            echo "CHmiExternalSceneOffscreenBufferManager::getEntry(scene-id)"; llvm-objdump -d --start-address=0x58d9080 --stop-address=0x58d91c4 "$FILE"
+            echo "CHmiExternalSceneOffscreenBufferManager::getEntry(widget-id, const)"; llvm-objdump -d --start-address=0x58d91c4 --stop-address=0x58d92d4 "$FILE"
             echo "CHmiExternalSceneOffscreenBufferManager::getEntry(widget-id) const"; llvm-objdump -d --start-address=0x58d91c4 --stop-address=0x58d92d0 "$FILE"
             echo "CHmiExternalSceneOffscreenBufferManager::setupOffscreenBuffer(full descriptor)"; llvm-objdump -d --start-address=0x58da230 --stop-address=0x58da7b0 "$FILE"
             echo "CHmiExternalSceneOffscreenBufferManager::getOffscreenBufferData(widget-id)"; llvm-objdump -d --start-address=0x58d9e2c --stop-address=0x58da044 "$FILE"
