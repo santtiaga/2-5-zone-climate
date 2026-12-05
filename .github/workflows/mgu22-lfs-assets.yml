@@ -4,7 +4,7 @@ name: MGU22 global ID8 HMI assets
 on:
   push:
     branches:
-      - research/mgu22-resource-id-joins
+      - research/mgu22-research-consolidation
     paths:
       - .github/workflows/mgu22-lfs-assets.yml
   workflow_dispatch:
@@ -19,7 +19,7 @@ jobs:
       - name: Checkout repository without bulk LFS download
         uses: actions/checkout@v4
         with:
-          ref: research/mgu22-resource-id-joins
+          ref: research/mgu22-research-consolidation
           lfs: false
 
       - name: Download only selected LFS metadata
