@@ -313,3 +313,27 @@ This confirms a real MGU22 use of external-content metadata carrying offscreen b
 ### Why this matters to the remaining Superstack investigation
 
 The renderer dimensions may originate upstream in a content/scene registration interface rather than in the PBX pass records. The next search should therefore include external-content registration and metadata producers, while preserving the distinction between that vehicle-rendering example and the Superstack blur graph. No numerical Superstack dimensions are inferred from the livecar example.
+
+## 16. External-content metadata is a shared vehicle-scene contract
+
+The follow-up scan across the hydrated runtime PBW set found the same serialized external-content outputs in several independent consumers, not only livecar_parking:
+
+- widget/eWidgetType_ExternalSceneWrapper.pbw
+- widget/vehicle.pbw
+- widget/TirePressure.pbw
+- widget/LT_PreviewTable_Vehicle_HotSpot.pbw
+- widgetasset/scene_vehicle_render/widget.pbw
+- assetDB/EEW/myvehicle/livecar_parking/widget.pbw
+
+Each contains the hmi_getExternalContentData / ExtractExternalContentData contract and the serialized fields ExternalSceneId, OffsceenBufferId, OffsceenBufferWidth, and OffsceenBufferHeight (including the OEM misspelling Offsceen). The same result is present in multiple independent runtime-export snapshots, so it is not an isolated node introduced by one targeted asset extraction.
+
+Two additional PBW logic records provide a useful structural cross-check:
+
+- TirePressure.pbw and LT_PreviewTable_Vehicle_HotSpot.pbw each expose a node named VehicleOffscreenBufferSize, logic type ID 20, with two inputs referencing OffsceenBufferWidth and OffsceenBufferHeight.
+- livecar_parking.pbw exposes OffscreenBufferWidth_External as logic type ID 35, with a reference to OffsceenBufferWidth and two serialized scalar inputs (2 and 1); the result feeds convertFOV together with custom_FovH.
+
+The repeated contract is strong evidence that the external-content API is a general vehicle-scene integration interface. The type-20 node is structurally a width/height pair consumer, but its exact output representation is not named here without decoding the operator implementation. Likewise, type 35 remains unresolved; its serialized inputs alone are insufficient to assert division, multiplication, or any particular formula.
+
+### Impact on Superstack target-size recovery
+
+This strengthens the external-content route as a candidate place to look for runtime buffer dimensions, but it does not close the Superstack join. The discovered consumers belong to vehicle-rendering / external-content widgets; no evidence currently binds their OffsceenBufferId values to superstack_offscreen_horizontal or superstack_offscreen_vertical. The next decisive artifact is the implementation or registration side of hmi_getExternalContentData (or its metadata producer), not further extrapolation from the vehicle-scene consumers.
