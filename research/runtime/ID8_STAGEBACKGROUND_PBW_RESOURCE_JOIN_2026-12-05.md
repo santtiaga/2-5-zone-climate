@@ -477,9 +477,9 @@ The full `setupOffscreenBuffer(widgetId, contentId, sceneId, width, height, clea
 
 | Offset | Width | Meaning | Evidence |
 |---|---:|---|---|
-| `+0x00` | 8 bytes | widget identifier component 1 | copied from setup's widget identifier pair |
-| `+0x08` | 8 bytes | widget identifier component 2 / lookup key component | content/widget lookup code reads this slot |
-| `+0x10` | 8 bytes | content identifier | copied from the typed ContentId argument |
+| `+0x00` | 8 bytes | widget identifier | compared by widget-keyed lookup |
+| `+0x08` | 8 bytes | content identifier | copied from the typed ContentId argument and compared by content-keyed lookup |
+| `+0x10` | 8 bytes | scene identifier | copied from the typed SceneId argument and compared by scene-keyed lookup |
 | `+0x18` | 4 bytes | offscreen width | setup stores width here; initializer loads it as first dimension |
 | `+0x1C` | 4 bytes | offscreen height | setup stores height here; initializer loads it as second dimension |
 | `+0x20` | 4 bytes | created offscreen buffer ID/result | initializer tests this slot and stores create result here |
