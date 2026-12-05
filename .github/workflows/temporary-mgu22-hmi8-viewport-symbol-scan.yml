@@ -1,0 +1,55 @@
+name: Temporary MGU22 Hmi8 viewport symbol scan
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-hmi8-viewport-symbol-scan.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan-hmi8-viewport-boundary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Hydrate Hmi8 only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          git lfs pull --include="$FILE" --exclude=''
+          OUT="recovery/hmi8-viewport-symbol-scan"
+          mkdir -p "$OUT"
+          sha256sum "$FILE" > "$OUT/Hmi8.sha256"
+          stat -c '%n %s bytes' "$FILE" > "$OUT/Hmi8.size.txt"
+          readelf -h "$FILE" > "$OUT/elf-header.txt"
+          readelf -dW "$FILE" > "$OUT/dynamic.txt" || true
+          readelf -Ws "$FILE" > "$OUT/symbols.txt" || true
+          readelf -rW "$FILE" > "$OUT/relocations.txt" || true
+          strings -a "$FILE" > "$OUT/strings.txt"
+          PATTERN='CameraParams|IViewport|Viewport|DisplayInfo|RenderPipeline|RenderPipelineStage|setupBlurPass|RenderSizeConfig|DisplaySettings|RamsesResourceFactory|RamsesClientService|createOffscreenBuffer|toAbsolute'
+          grep -Ei "$PATTERN" "$OUT/symbols.txt" > "$OUT/relevant-symbols.txt" || true
+          grep -Ei "$PATTERN" "$OUT/relocations.txt" > "$OUT/relevant-relocations.txt" || true
+          grep -Ei "$PATTERN" "$OUT/strings.txt" > "$OUT/relevant-strings.txt" || true
+          {
+            echo "Only Hmi8 was hydrated."
+            echo "This is a targeted symbol/string boundary scan; no full Hmi8 disassembly and no repeat of the prior external-scene function scans."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload Hmi8 viewport boundary scan
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-hmi8-viewport-symbol-scan
+          path: recovery/hmi8-viewport-symbol-scan/
+          if-no-files-found: error
+          retention-days: 7
