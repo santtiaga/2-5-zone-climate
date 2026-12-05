@@ -447,3 +447,19 @@ This is direct evidence that the manager's registered record includes at least a
 Other retained log strings describe the external-scene lifecycle: subscribing by external scene ID, consumer ID and buffer ID; setting the offscreen buffer on the scene link; and linking/unlinking a buffer to a consumer content ID and consumer ID. This confirms the manager-to-RamsesExternalSceneLink join is mediated by IDs, not inferred from matching resource names.
 
 The source paths are build/debug strings only; the source files themselves have not been recovered from this filesystem dump.
+
+
+### Symbol-table refinement: manager lookup keys and setup overloads
+
+A second pass over the Hmi8 dynamic symbol table distinguishes the manager's overloads by typed identifier. The executable exposes lookup entry points keyed by Widget ID, Content ID, and Scene ID; these are separate overloads and must not be treated as interchangeable identifiers. It also exposes two `setupOffscreenBuffer` overloads: a short overload taking `displaycluster::ContentID` and a full overload taking typed ContentId and SceneId values.
+
+| Method | ELF address | Size | What the symbol proves |
+|---|---:|---:|---|
+| `getEntry(widget-id)` | `0x58d92e0` | 332 | Widget-keyed lookup exists |
+| `getEntry(content-id), const` | `0x58d8d20` | 260 | Content-keyed lookup exists |
+| `getEntry(scene-id), const` | `0x58d8f68` | 268 | Scene-keyed lookup exists |
+| `getEntry(scene-id)` | `0x58d9080` | 324 | Mutable scene-keyed lookup exists |
+| `setupOffscreenBuffer(widget, displaycluster::ContentID, SceneID, width, height, ...)` | `0x58d8c60` | 188 | Short setup entry point exists |
+| `setupOffscreenBuffer(widget, ContentIdType, SceneIdType, width, height, ...)` | `0x58da230` | 1408 | Full typed setup implementation exists |
+
+These are symbol-table facts only. The exact mapping between the overloads, the `OffscreenBufferData` field offsets, and the IDs stored for any specific Superstack resource still requires instruction-level analysis. The targeted disassembly workflow now includes the manager's lookup and setup paths; its output has not yet been obtained, so no field offsets or dimension transformations are claimed here.
