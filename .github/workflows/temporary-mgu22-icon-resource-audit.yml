@@ -31,6 +31,11 @@ jobs:
           W="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widget"
           AS="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/widgetasset"
           APPLET="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/applet"
+          DB_ROOT="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro"
+          DB_DIR="$(find "$DB_ROOT" -type f -name sqltext.db -printf '%h\n' -quit)"
+          test -n "$DB_DIR" || { echo "sqltext.db was not found below $DB_ROOT"; exit 1; }
+          test -f "$DB_DIR/sqlspeech.db" || { echo "sqlspeech.db was not found beside $DB_DIR/sqltext.db"; exit 1; }
+          DB="$DB_DIR"
           git lfs pull --include="$ROOT/**,$MENU/**,$W/Icon.pbw,$W/LT_IconClasses.pbw,$AS/icon/icon.pbw,$APPLET/**,**/sqltext.db,**/sqlspeech.db"
           python3 -m pip install --user lz4 pillow
           OUT="$RUNNER_TEMP/icon-audit"
