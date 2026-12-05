@@ -377,3 +377,55 @@ The next extraction should hydrate these four exact LFS objects (Hmi8, plugins.t
 - Confirmed: the four exact paths, LFS object hashes, and byte sizes above; the Hmi8 analysis workflow now searches the binary for the external-content API family.
 - Not yet confirmed: whether the function is implemented in Hmi8 itself or a loaded plugin; the name/location/schema of the external-scene registration table; any mapping from an external-content record to `superstack_offscreen_horizontal` / `superstack_offscreen_vertical`.
 - No production Superstack dimensions or scale coefficients are inferred from the livecar vehicle-scene contract.
+
+
+## 19. Hmi8 directly contains the external-content API and offscreen-buffer manager
+
+The focused artifact from the verified 276,330,896-byte Hmi8 LFS object was downloaded and inspected. This closes the producer-side search boundary stated in Section 17: the HMI executable itself contains both the generated HMI function implementation and a dedicated external-scene/offscreen-buffer manager. This is stronger than merely finding a plugin candidate or a matching string.
+
+### Direct implementation evidence in the ELF symbol table
+
+readelf -Ws Hmi8 reports the following defined global functions (addresses are ELF virtual addresses; sizes are bytes):
+
+| Symbol / demangled role | Address | Size |
+|---|---:|---:|
+| cppscript_common_id8::hmi_getExternalContentData::execute(...) | 0x4fc2d80 | 860 |
+| CHmiExternalSceneOffscreenBufferManager::setupOffscreenBuffer(...) | 0x58d8c60 | 188 |
+| CHmiExternalSceneOffscreenBufferManager::getEntry(widget-id) | 0x58d92e0 | 332 |
+| CHmiExternalSceneOffscreenBufferManager::initializeOffscreenBuffer(...) | 0x58d942c | 1120 |
+| CHmiExternalSceneOffscreenBufferManager::validateOffscreenBufferData(...) | 0x58d988c | 408 |
+| CHmiExternalSceneOffscreenBufferManager::getOffscreenBufferData(content-id,...) | 0x58d9a24 | 516 |
+| CHmiExternalSceneOffscreenBufferManager::getOffscreenBufferData(widget-id,...) | 0x58d9e2c | 536 |
+| RamsesResourceFactory::createOffscreenBuffer(...) | 0x522efc8 | 196 |
+| RamsesClientService::createOffscreenBuffer(...) | 0x5169000 | 1564 |
+| RamsesExternalSceneLink::updateBufferLink(...) | 0x5203820 | 1004 |
+
+The ELF also contains the class/interface and plugin-registration symbols:
+- CHmiExternalSceneOffscreenBufferManager
+- IHmiExternalSceneOffscreenBufferManager
+- THmiPluginProxy<CHmiExternalSceneOffscreenBufferManager,...>
+- THmiPluginUsage<IHmiExternalSceneOffscreenBufferManager>
+- CHmiPluginRegistrationAuto<CHmiExternalSceneOffscreenBufferManager,...>
+- registerExternalSceneOffscreenBufferManager()
+- CGfxWidgetExternalScene and RamsesExternalSceneLink
+
+The strings and symbol records therefore establish that Hmi8 contains the executable implementation of hmi_getExternalContentData, an external-scene offscreen-buffer manager, plugin registration machinery, and the RAMSES buffer/linking path. The earlier conclusion that the producer was outside the available executable corpus is superseded.
+
+### Loader/configuration cross-check
+
+The exact LFS payloads for plugins.txt, car_climate.xml, and project.ini were also hydrated and read:
+- plugins.txt lists the applet bundles, including car_climate.xml, car_vehicle.xml, car_parking.xml, and car_tirepress.xml.
+- car_climate.xml registers the climate applet bundle and its services under applet ID 0x00000205. It does not itself declare the external-scene manager.
+- project.ini defines ID8 display profiles and data-root inheritance. In particular, the 1920×720 Rueko profile comments out the 720-pixel height and sets resolution_height=640 as a 3:1 asset workaround. This is a separate HMI profile setting; it is not evidence for the StageBlur offscreen-target dimensions.
+
+These loader files identify the applet bundle catalogue and display-profile configuration, but they do not contain the external-content registration records or a scene-to-buffer mapping.
+
+### What remains to decode
+
+A second targeted ELF-analysis pass has been added to the same research-branch workflow. It will disassemble the exact functions listed above, especially:
+1. hmi_getExternalContentData::execute — to recover its input arguments, manager lookup key, output fields, and failure/default behavior.
+2. initializeOffscreenBuffer and validateOffscreenBufferData — to recover the stored descriptor fields, validation constraints, and any dimension normalization.
+3. getOffscreenBufferData overloads — to identify the lookup keys (widget, content, scene) and whether records are indexed by more than one ID.
+4. RamsesClientService::createOffscreenBuffer and RamsesExternalSceneLink::updateBufferLink — to trace the dimensions into the actual renderer allocation and content-link operation.
+
+The remaining Superstack question is narrower now: identify where the manager's records are populated and whether any record's offscreen-buffer ID is the same ID consumed by superstack_offscreen_horizontal / superstack_offscreen_vertical. No such ID match or production scale coefficient has been established yet.
