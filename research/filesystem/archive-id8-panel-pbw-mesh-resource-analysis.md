@@ -296,3 +296,5 @@ The PBW material input map is now joined to the exact PBX mesh attachments and e
 See [OEM ID8 panel PBW uniform-source joins](../materials/oem-id8-panel-pbw-uniform-source-joins.md) and [the reproducible PBW uniform decoder](../tools/decode_panel_pbw_uniforms.py).
 
 This closes the static PBW uniform-name/source-descriptor mapping, not runtime evaluation. V4 registry values, graph node operation semantics and state-dependent outputs (faders, comparisons, visibility/opacity controls) remain unresolved, as do render state, projection and pixel parity.
+
+- The three panel scene deliveries are now joined to their parent runtime path and parameter bindings: [PanelBackground / ImportPanels / SelectionBar parent map](../materials/oem-id8-panel-runtime-parent-bindings.md).
