@@ -95,6 +95,40 @@ The following is the narrowest model supported by both the ID8 resource family a
 
 Do not translate the directory name `blur_buffer_4pass` into a confirmed four-GPU-pass implementation without checking its scene graph and effect references.
 
+
+## First ARM64 disassembly pass: setupBlurPass
+
+The successful artifact was disassembled with LLVM's AArch64 decoder (not merely string-scanned). Function entry: `0x00db490`; observed direct control/data flow:
+
+- The function obtains a camera object and its `CameraParams`, then calls `toAbsolute(Viewport)`. The returned viewport width and height are passed to the stage-0 `RenderPipelineStage::recreateBuffers(width,height)` path.
+- It queries `RenderPipeline::stage(Stage::...)` with enum value `0` before recreating that stage's buffers.
+- It reads a signed byte at `CameraParams + 0xf8`, multiplies it by 1000 and adds 400 (`signed_byte * 1000 + 400`). The resulting integer is passed into BlurPass construction. The semantic meaning of that CameraParams byte is not identified yet; do not label it as a scale factor or pixel dimension until the structure layout/callers are recovered.
+- If the blur-pass object does not yet exist, the function constructs a `BlurPass` (allocation size 0x338) with renderer, Ramses scene and that computed integer. It then obtains two RenderBuffer shared pointers from the stage-0 object and calls `BlurPass::setup(bufferA, bufferB)`.
+- Immediately after setup, it calls `BlurPass::setBlurStrength(1.0f)`.
+- A separate fallback branch constructs a `RenderPipelineStage` for enum value `7` (allocation size 0xf0) and inserts/replaces it in the render-target stage collection. This is not enough to identify the stage's semantic name.
+
+This is a significant runtime connection: the blur pass is not just a static PBW effect label. The renderer pipeline owns a BlurPass object, initializes it from two RenderBuffer objects associated with a render-target stage, and sets a runtime strength value of exactly 1.0. The function also derives a blur-construction integer from a camera parameter byte. Still unknown: what that byte represents, actual buffer width/height/format, number and order of GPU draw passes inside BlurPass::setup/render, and whether StageBackground selects this exact pipeline path.
+
+The source-level call graph established from the disassembly is therefore:
+
+```text
+CameraParams + absolute Viewport
+       |                         signed byte at +0xf8
+       |                                  |
+       v                                  v
+Stage(0).recreateBuffers(w,h)     blurArg = signedByte*1000 + 400
+       |                                  |
+       +------ two RenderBuffers ----------+
+                         |
+                         v
+                BlurPass::setup(A,B)
+                         |
+                         v
+                setBlurStrength(1.0)
+```
+
+The `Stage(7)` fallback stage is a distinct branch and must not be conflated with the blur-pass's two input buffers.
+
 ## Next reverse-engineering steps
 
 1. Hydrate only the StageBackground and prototype resources (not the full filesystem): StageBackground/ImportStageBackground PBWs, prototype `scene.pbw`, and each variant's `widget.pbw`, `scene.pbx`, `effects.res`, `meshes.res`, and `.ids`.
