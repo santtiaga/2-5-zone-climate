@@ -3,6 +3,10 @@
 This is the canonical index for all source-derived MGU22 / ID8 research used by the Native Shell and climate-control work. The research branch also contains the extracted MGU22 firmware filesystem, decoded OEM assets, extraction tools and the historical investigation archive. The filesystem is preserved under **../MGU22_filesystem/**; reports, decoded relationships and evidence boundaries are organized in this tree.
 
 
+### Runtime reverse engineering
+
+- [RAMSES renderer → StageBackground ELF findings (2026-12-05)](runtime/RAMSES_STAGEBACKGROUND_ELF_FINDINGS_2026-12-05.md) — ELF dependency topology, exported render/offscreen APIs, and first AArch64 disassembly of `RenderPipeline::setupBlurPass`.
+
 ## Canonical branch and source inventory
 
 All continuing MGU22 / ID8 source research belongs on **research/mgu22-research-consolidation**. Do not create additional topic branches. The branch is based on the latest consolidated application tree and retains the resource and blur branch histories as merge parents.
