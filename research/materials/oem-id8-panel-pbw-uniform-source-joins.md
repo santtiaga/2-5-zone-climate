@@ -1,5 +1,7 @@
 # OEM ID8 panel PBW uniform-source joins
 
+The three panel widget PBWs are decoded in isolation below; their runtime parent selection and parameter binding context is documented in [OEM ID8 panel runtime parent bindings](oem-id8-panel-runtime-parent-bindings.md).
+
 **Status:** exact PBW material-uniform source mapping recovered for all 21 target meshes. Every active GLSL uniform is covered by a PBW binding, a serialized PBX default or a renderer/system uniform.
 
 **Source build:** RAMSES 27.0.140 / GitHash 30966. This report follows the static resource joins in the mesh → material → effect → sampler → bitmap report.
