@@ -142,3 +142,6 @@ The shader proves that `u_intensity` is **not a blur-strength uniform** in this 
 - player-list overlay alpha = `smplPlayerList.a * u_intensity`.
 
 The PBW's typed `u_intensity` parameter-expression record contains references to `SpotBrightness`, `MainMenu`, `Standard`, `Tablestack`, and `Dimmed`. The expression's exact operator semantics are not yet decoded, so no numeric formula is asserted. The shader also shows `u_home` blending the player-list and home spotlight overlays, while `u_ListSpot` scales the player-list mask contribution. This separates background spotlight intensity from the independent Superstack blur overlay.
+
+
+Shader source provenance and original decoded-payload SHA-256 values are recorded in [decoded_shaders/manifest.json](decoded_shaders/manifest.json). The checked-in GLSL files are normalized readable copies; the manifest hashes refer to the decoded original shader payloads before formatting normalization.
