@@ -279,3 +279,21 @@ Disassembly of `RendererLocal::createOffscreenBuffer(OffscreenBufferType, size_t
 - Not recovered: the call site or serialized runtime descriptor that maps the two Superstack target names to concrete width/height values and a symbolic pixel format.
 
 The next useful reverse-engineering target is therefore the caller chain into `RendererLocal::createOffscreenBuffer()` (and the scene/resource loader that registers named offscreen buffers), not another attempt to infer dimensions from StageBackground model size or the unrelated panel inverse-screen uniform.
+
+## 14. OffscreenBuffer parameters in ExternalSceneWrapper: a separate allocation interface, not yet joined to Superstack
+
+A broader scan of the existing runtime PBW export found the generated widget definition at:
+
+`runtime/pbw/.../widgetasset/external_scene_wrapper/widget.pbw`
+
+Its `eWidgetType_ExternalSceneTouchable` declares `eParam_OffscreenBufferId`, `eParam_OffscreenBufferWidth`, and `eParam_OffscreenBufferHeight`. The same widget exposes `contentParams` for `hmi_externalContentParams`, forwarding `eParam_OffscreenBufferWidth` and `eParam_OffscreenBufferHeight` alongside widget width/height and texture offsets. This is direct evidence that the MGU22 widget framework has a parameterized external-scene offscreen-buffer interface, with an explicit ID and dimensions.
+
+This does **not** establish that the production Superstack blur targets use this interface. The Superstack PBX names are `superstack_offscreen_horizontal` and `superstack_offscreen_vertical`; no parent-widget binding from those names to this ExternalSceneWrapper interface has been found in the hydrated exports. The ExternalSceneWrapper definition is therefore a framework lead, not a source of Superstack dimensions.
+
+### Updated evidence boundary
+
+- Proven: the generic ExternalSceneWrapper widget supports an offscreen-buffer ID plus width and height parameters, and forwards width/height through external-content parameters.
+- Not proven: any binding from StageBlur or its two named ping-pong targets to ExternalSceneWrapper.
+- Still unresolved: the concrete caller/registration that allocates the two production Superstack targets and the values supplied for their dimensions.
+
+A repository-wide search for the exact Superstack target names found only the already-decoded production blur PBX files in the hydrated local exports. The `display_3to1/scene_base_superstack` directory in the checked-in filesystem still contains only Git LFS pointer blobs (PBW blob SHA `3ad32d5ce03d0f3675cc7d0e026c16ef082b0d8a`, PBX blob SHA `aece9ce4a0392b021536e0940a8a48733b366004`), not usable scene payloads. Those pointers do not reveal dimensions or allocation metadata.
