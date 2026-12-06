@@ -83,9 +83,9 @@ jobs:
                       (out_dir / (stem + '.section.txt')).write_text(secname(name) + f' vaddr=0x{addr:x} file_offset=0x{start:x} size={size}\n')
                       return
               raise SystemExit(f'virtual range 0x{addr:x}+{size} not found in ELF sections')
-          extract(0xd410d50, 5, 'TETextureFilter-lookup-table')
+          extract(0xd410d50, 20, 'TETextureFilter-lookup-table')
           extract(0xd416fd8, 3, 'Ramses-wrap-lookup-table')
-          extract(0xd416fe8, 6, 'Ramses-filter-lookup-table')
+          extract(0xd416fe8, 24, 'Ramses-filter-lookup-table')
           extract(0xfb9d1d0, 224, 'GalRenderBuffer-vtable')
           extract(0xfb9c0d8, 224, 'RamsesRenderBuffer-vtable')
           PY
