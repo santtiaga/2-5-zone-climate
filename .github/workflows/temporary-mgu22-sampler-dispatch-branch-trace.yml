@@ -1,0 +1,61 @@
+name: Temporary MGU22 sampler dispatch branch trace
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-sampler-dispatch-branch-trace.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trace-sampler-dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+      - name: Install disassembly tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm binutils
+      - name: Disassemble sampler dispatch and all relevant specializations
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          git lfs pull --include="$FILE" --exclude=''
+          OUT="recovery/sampler-dispatch-branch-trace"
+          mkdir -p "$OUT"
+          sha256sum "$FILE" > "$OUT/Hmi8.sha256"
+          readelf -Ws "$FILE" > "$OUT/symbols.txt"
+          readelf -SW "$FILE" > "$OUT/sections.txt"
+          llvm-objdump -d --start-address=0x5253530 --stop-address=0x5253b50 "$FILE" > "$OUT/RamsesSamplerInternal-createSamplerInternal.disasm.txt"
+          llvm-objdump -d --start-address=0x5254960 --stop-address=0x5255c34 "$FILE" > "$OUT/createRamsesSampler-Texture2D.disasm.txt"
+          llvm-objdump -d --start-address=0x525bc20 --stop-address=0x525d4d0 "$FILE" > "$OUT/createRamsesSampler-RenderBuffer.disasm.txt"
+          llvm-objdump -d --start-address=0x525a540 --stop-address=0x525bb14 "$FILE" > "$OUT/createRamsesSampler-TextureCube.disasm.txt"
+          llvm-objdump -d --start-address=0x5256040 --stop-address=0x5257730 "$FILE" > "$OUT/createRamsesSampler-StreamTexture2DBuffered.disasm.txt"
+          llvm-objdump -d --start-address=0x5257760 --stop-address=0x5258e74 "$FILE" > "$OUT/createRamsesSampler-StreamTexture2D.disasm.txt"
+          llvm-objdump -d --start-address=0x5258e80 --stop-address=0x525a54c "$FILE" > "$OUT/createRamsesSampler-Texture2DBuffer.disasm.txt"
+          llvm-objdump -d --start-address=0x5254670 --stop-address=0x52547b0 "$FILE" > "$OUT/RamsesSamplerInternal-constructors.disasm.txt"
+          llvm-objdump -d --start-address=0x5252eec --stop-address=0x5253500 "$FILE" > "$OUT/RamsesSamplerInternal-destructor.disasm.txt"
+          {
+            echo "Hmi8 identity is recorded in Hmi8.sha256."
+            echo "Primary target: RamsesSamplerInternal::createSamplerInternal at 0x5253530."
+            echo "Compare its selected branch/call targets with the explicit RenderBuffer and Texture2D template instantiations."
+            echo "Do not infer the branch predicate from resource enum names; derive it from the loaded GalResource/GalSampler object fields and machine instructions."
+          } > "$OUT/SCOPE.txt"
+      - name: Upload sampler dispatch branch trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-sampler-dispatch-branch-trace
+          path: recovery/sampler-dispatch-branch-trace/
+          if-no-files-found: error
+          retention-days: 7
