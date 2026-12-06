@@ -1,0 +1,58 @@
+name: Temporary MGU22 SuperStack blur shader resource trace
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-superstack-blur-shader-resource-trace.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-blur-effects:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Hydrate exact production blur effect resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          BG="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_background/effects.res"
+          BGIDS="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_background/effects.res.ids"
+          PN="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_panel/effects.res"
+          PNIDS="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_panel/effects.res.ids"
+          git lfs pull --include="$BG,$BGIDS,$PN,$PNIDS" --exclude=''
+          OUT="recovery/superstack-blur-shader-resource-trace"
+          mkdir -p "$OUT"
+          for item in BG BGIDS PN PNIDS; do
+            eval "file=\$$item"
+            name="$(basename "$(dirname "$file")")-$(basename "$file")"
+            cp "$file" "$OUT/$name"
+            file "$file" > "$OUT/$name.file.txt"
+            sha256sum "$file" >> "$OUT/input-sha256.txt"
+            strings -a "$file" > "$OUT/$name.strings.txt"
+            xxd -g1 "$file" > "$OUT/$name.hex.txt"
+          done
+          python3 tools/inspect_ramses_res_ids.py "$BGIDS" --out "$OUT/blur_superstack_background.effects.ids.json"
+          python3 tools/inspect_ramses_res_ids.py "$PNIDS" --out "$OUT/blur_superstack_panel.effects.ids.json"
+          {
+            echo "Only the production blur_superstack_background and blur_superstack_panel effect resources and their exact .res.ids sidecars are included."
+            echo "The artifact preserves raw resource bytes, strings, hashes and sidecar-to-TOC IDs."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload blur effect resource trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-superstack-blur-shader-resource-trace
+          path: recovery/superstack-blur-shader-resource-trace/
+          if-no-files-found: error
+          retention-days: 7
