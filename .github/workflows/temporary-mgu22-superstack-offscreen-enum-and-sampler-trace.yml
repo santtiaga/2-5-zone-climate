@@ -1,0 +1,69 @@
+name: Temporary MGU22 SuperStack offscreen enum and sampler trace
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-superstack-offscreen-enum-and-sampler-trace.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trace-offscreen-enums-and-samplers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install focused analysis tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm binutils
+
+      - name: Hydrate exact Hmi8 and scene_base_superstack resource
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          HMI="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          SCENE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_base_superstack/scene.pbx"
+          git lfs pull --include="$HMI,$SCENE" --exclude=''
+          test -s "$HMI"
+          test -s "$SCENE"
+          OUT="recovery/superstack-offscreen-enum-sampler-trace"
+          mkdir -p "$OUT"
+          sha256sum "$HMI" > "$OUT/Hmi8.sha256"
+          sha256sum "$SCENE" > "$OUT/scene_base_superstack.scene.pbx.sha256"
+          stat -c '%n %s bytes' "$SCENE" > "$OUT/scene_base_superstack.scene.pbx.size.txt"
+          xxd -g1 "$SCENE" > "$OUT/scene_base_superstack.scene.pbx.hex.txt"
+          strings -a "$SCENE" > "$OUT/scene_base_superstack.scene.pbx.strings.txt"
+          llvm-objdump -d --demangle --start-address=0x52059b0 --stop-address=0x52059cc "$HMI" > "$OUT/ERenderBufferType-to-Ramses.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x52059cc --stop-address=0x5205b2c "$HMI" > "$OUT/ERenderBufferAccessMode-to-Ramses.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x5205b2c --stop-address=0x5205d64 "$HMI" > "$OUT/EPixelFormat-to-RamsesRenderBufferFormat.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x52065a0 --stop-address=0x5206da0 "$HMI" > "$OUT/EPixelFormat-to-Ramses.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x519e08c --stop-address=0x519e738 "$HMI" > "$OUT/GalResourceLoader-readPixelFormat.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0xd3361c0 --stop-address=0xd3366ac "$HMI" > "$OUT/TTexture-InternalParse.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0xd328360 --stop-address=0xd328774 "$HMI" > "$OUT/TTexture-InternalSerialize.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x51a1804 --stop-address=0x51a20fc "$HMI" > "$OUT/GalLoader-readSampler.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x51a50c0 --stop-address=0x51a67fc "$HMI" > "$OUT/GalLoader-readRenderBuffer.disasm.txt"
+          python3 tools/inspect_mgu_panel_scene_pbx.py "$SCENE" --output "$OUT/scene_base_superstack.scene-pbx-index.json" || true
+          {
+            echo "Exact SuperStack base scene and only enum/sampler-related Hmi8 functions were hydrated."
+            echo "No renderer ELF, generic asset packs, or other scenes were reprocessed."
+            echo "The target scene includes default_offscreen_bitmap and horizontal/vertical SuperStack offscreen bitmap and sampler records."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload enum and sampler trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-superstack-offscreen-enum-sampler-trace
+          path: recovery/superstack-offscreen-enum-sampler-trace/
+          if-no-files-found: error
+          retention-days: 7
