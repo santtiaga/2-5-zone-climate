@@ -1,0 +1,76 @@
+name: Temporary MGU22 renderbuffer resource and sample trace
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-renderbuffer-resource-and-sample-trace.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trace-renderbuffer-resource:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+      - name: Install targeted disassembly tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm binutils
+      - name: Trace renderbuffer resource construction and filter enum conversion
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          git lfs pull --include="$FILE" --exclude=''
+          OUT="recovery/renderbuffer-resource-and-sample-trace"
+          mkdir -p "$OUT"
+          sha256sum "$FILE" > "$OUT/Hmi8.sha256"
+          readelf -SW "$FILE" > "$OUT/sections.txt"
+          readelf -Ws "$FILE" > "$OUT/symbols.txt"
+          llvm-objdump -d --start-address=0x51cf844 --stop-address=0x51cf8d0 "$FILE" > "$OUT/RamsesScene-createRenderBuffer.disasm.txt"
+          llvm-objdump -d --start-address=0x51a6b00 --stop-address=0x51a86b8 "$FILE" > "$OUT/GalLoader-readRenderTarget.disasm.txt"
+          llvm-objdump -d --start-address=0x51a50c0 --stop-address=0x51a6b00 "$FILE" > "$OUT/GalLoader-readRenderBuffer.disasm.txt"
+          llvm-objdump -d --start-address=0x519bb10 --stop-address=0x519bb60 "$FILE" > "$OUT/GalLoader-readTextureFilterWrap.disasm.txt"
+          llvm-objdump -d --start-address=0x5207260 --stop-address=0x52077c0 "$FILE" > "$OUT/TextureWrapFilter-to-Ramses-mapping.disasm.txt"
+          llvm-objdump -d --start-address=0x5278dec --stop-address=0x5278e30 "$FILE" > "$OUT/GalRenderBuffer-constructor.disasm.txt"
+          python3 - "$FILE" "$OUT/sections.txt" "$OUT/direct-call-xrefs.json" <<'PY'
+          import json,re,struct,sys
+          from pathlib import Path
+          b=Path(sys.argv[1]).read_bytes(); sec=Path(sys.argv[2]).read_text()
+          m=re.search(r'\[\s*\d+\]\s+\.text\s+PROGBITS\s+([0-9a-fA-F]+)\s+([0-9a-fA-F]+)\s+([0-9a-fA-F]+)',sec)
+          if not m: raise SystemExit("could not locate .text")
+          va,off,size=(int(x,16) for x in m.groups())
+          targets={"RamsesScene::createRenderBuffer":0x51cf844,"GalLoader::readRenderTarget":0x51a6b00,"GalLoader::readRenderBuffer":0x51a50c0}
+          found={k:[] for k in targets}
+          for p in range(off,off+size-3,4):
+            ins=struct.unpack_from("<I",b,p)[0]
+            if ins & 0xfc000000 != 0x94000000: continue
+            imm=ins & 0x03ffffff
+            if imm & 0x02000000: imm-=0x04000000
+            pc=va+(p-off); dst=pc+(imm<<2)
+            for name,address in targets.items():
+              if dst==address: found[name].append({"caller_va":hex(pc),"instruction":hex(ins)})
+          Path(sys.argv[3]).write_text(json.dumps({"direct_call_xrefs":found},indent=2)+"\n")
+          PY
+          {
+            echo "Focused on renderbuffer construction from scenegraph resources and sampler enum conversion."
+            echo "Renderbuffer constructor field defaults are recorded separately from per-resource setter values."
+            echo "No sample count or depth attachment is inferred without a confirmed resource/caller chain."
+          } > "$OUT/SCOPE.txt"
+      - name: Upload renderbuffer resource trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-renderbuffer-resource-and-sample-trace
+          path: recovery/renderbuffer-resource-and-sample-trace/
+          if-no-files-found: error
+          retention-days: 7
