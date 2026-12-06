@@ -70,3 +70,5 @@ jobs:
           path: recovery/sampler-dispatch-branch-trace/
           if-no-files-found: error
           retention-days: 7
+
+# Re-trigger offscreen-buffer creation trace after the report-only commit.
