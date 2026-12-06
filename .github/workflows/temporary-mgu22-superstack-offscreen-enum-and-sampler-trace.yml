@@ -84,6 +84,7 @@ jobs:
                       return
               raise SystemExit(f'virtual range 0x{addr:x}+{size} not found in ELF sections')
           extract(0xd410d50, 20, 'TETextureFilter-lookup-table')
+          extract(0xd416f70, 102, 'EPixelFormat-to-RamsesTextureFormat-jump-table')
           extract(0xd416fd8, 3, 'Ramses-wrap-lookup-table')
           extract(0xd416fe8, 24, 'Ramses-filter-lookup-table')
           extract(0xfb9d1d0, 224, 'GalRenderBuffer-vtable')
