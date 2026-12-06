@@ -297,3 +297,24 @@ Under the AArch64 Itanium C++ ABI calling convention for `__dynamic_cast`, the a
 This resolves the prior “Precision boundary” note: the RenderBuffer branch is specifically a runtime cast from the `IGalRenderBuffer` interface to `RamsesRenderBuffer`, after checking that the candidate pointer at sampler-internal offset `+0x50` is non-null. A successful cast reaches `createRamsesSampler<RamsesRenderBuffer>()` at `0x525bc20`; a null result branches to `0x5253a70`. This is direct relocation-backed evidence, not inference from the specialization name.
 
 The runtime numerical values of system properties `0x10006` (ScreenWidth) and `0x10003` (ScreenHeight) remain unknown; they require a runtime system-property dump. No fixed display resolution is inferred.
+
+
+## ScreenWidth/ScreenHeight: first system-property-service check (2026-12-06)
+
+A successful follow-up binary trace was produced:
+- Workflow run: `47632703551` (job `trace-sampler-dispatch`, success).
+- Artifact: `15980805600` (`mgu22-sampler-dispatch-branch-trace`).
+- The artifact includes disassembly of `CSystemPropertyService::initializeSystemProperties()` at `0xd36bbe8` (symbol size 9512 bytes) and its constructor at `0xd36e110`.
+
+The initialization routine was inspected for direct references to the known property identifiers `0x10006` (ScreenWidth) and `0x10003` (ScreenHeight), and for literal labels `ScreenWidth` / `ScreenHeight`. No direct occurrences were found in this function's disassembly. Its visible early property-map setup uses IDs such as `0x01000001`, `0x01000004`, and `0x01000005`; these are not the two target identifiers. This is a negative result scoped to this function only: it does not prove that the service cannot provide those properties indirectly or that the IDs are not registered elsewhere.
+
+The RenderBuffer sampler specialization itself (`0x525bc20`) does not fetch dimensions. It obtains the Ramses render buffer through `RamsesRenderBuffer::getRamsesRenderBuffer()` at `0x5262404`, reads sampler filter/wrap settings from the sampler object, and calls `ramses::Scene::createTextureSampler(..., RenderBuffer&, ...)`. Thus the next useful code path is upstream buffer creation, not sampler creation.
+
+The next trace has been prepared to cover:
+- `CGfxUtility::createOffscreenBuffer` at `0x535d260`;
+- `CHmiExternalSceneOffscreenBufferManager::setupOffscreenBuffer` at `0x58d8c60`;
+- `RamsesResourceFactory::createOffscreenBuffer` at `0x522efc8`;
+- `RamsesRenderBuffer::create` at `0x5262010`;
+- binary strings containing screen/display/render/offscreen dimension labels.
+
+This should establish whether the dimensions are supplied by the generic offscreen-buffer manager, a graphics utility, or the renderbuffer resource path. The follow-up extraction workflow has been updated in commit `05c91c48722f91443528f0e8977cdce2bccce7c2`; a corresponding Actions run has not yet appeared in the run listing, so no findings from those additional functions are claimed here. The runtime values of `ScreenWidth` and `ScreenHeight` remain unverified.
