@@ -168,6 +168,7 @@ Thus the explicit `tex0` sampler is **Linear / Linear, Clamp / Clamp, anisotropy
 The `blur_superstack_panel` material directly references `superstack_offscreen_bitmap_vertical` as its `tex0` bitmap. That name joins to the bitmap of the same name in `scene_base_superstack`, whose runtime object path is `GalRenderBuffer` → `RamsesRenderBuffer`. The sampler therefore uses the `RamsesSamplerInternal::createRamsesSampler<RamsesRenderBuffer>` specialization and calls the RAMSES `Scene::createTextureSampler` overload taking `const RenderBuffer&` (not the Texture2D overload). Its arguments are U/V `Clamp`, min/mag `Linear`, anisotropy level `1`, and null optional name. This closes the sampler resource join.
 
 The production `blur_superstack_background/effects.res` contains the copy, horizontal Gaussian-blur, and vertical Gaussian-blur shader sources. They sample `sampler2D tex0`, use texture coordinates/textureSize, and process color values; they are not depth-only shaders. The effect resource records `RamsesVersion:27.0.140`.
+The RAMSES API contract corroborates the binary call arguments: `Scene::createRenderBuffer` defines `sampleCount = 0` as no MSAA and says multisampling is requested only for values greater than zero; its `RenderBuffer` API also explicitly supports sampling a RenderBuffer through a TextureSampler. See [Ramses Core API](https://ramses-sdk.readthedocs.io/en/stable/classes/core.html).
 
 ### Remaining open point
 
