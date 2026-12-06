@@ -88,7 +88,7 @@ jobs:
           extract(0xd416fe8, 24, 'Ramses-filter-lookup-table')
           extract(0xfb9d1d0, 224, 'GalRenderBuffer-vtable')
           extract(0xfb9c0d8, 224, 'RamsesRenderBuffer-vtable')
-          names = [b'TEBitmapType_RESOURCE', b'TEBitmapType_TEXTURE', b'TEBitmapType_RENDERBUFFER', b'TEBitmapType_TEXTUREBUFFER', b'TEPixelFormat_DEPTH', b'TEPixelFormat_DEPTH_STENCIL', b'TEPixelFormat_DEPTH24', b'TEPixelFormat_DEPTH24_STENCIL8', b'TEPixelFormat_RGB32F', b'TETextureFilter_Nearest', b'TETextureFilter_Linear', b'TETextureWrapMode_ClampToEdge']
+          names = [b'TEBitmapType_Resource', b'TEBitmapType_Texture', b'TEBitmapType_RenderBuffer', b'TEBitmapType_TextureBuffer', b'TEPixelFormat_R8', b'TEPixelFormat_RG8', b'TEPixelFormat_RGB8', b'TEPixelFormat_RGBA8', b'TEPixelFormat_R16F', b'TEPixelFormat_RG16F', b'TEPixelFormat_RGB16F', b'TEPixelFormat_RGBA16F', b'TEPixelFormat_R32F', b'TEPixelFormat_RG32F', b'TEPixelFormat_RGB32F', b'TEPixelFormat_RGBA32F', b'TEPixelFormat_DEPTH24_STENCIL8', b'TETextureFilter_Nearest', b'TETextureFilter_Linear', b'TETextureWrapMode_Repeat', b'TETextureWrapMode_ClampToEdge']
           with (out_dir / 'enum-name-context.txt').open('w') as stream:
               for name in names:
                   start = 0
