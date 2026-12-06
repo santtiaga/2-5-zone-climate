@@ -95,6 +95,12 @@ jobs:
           llvm-objdump -d --start-address=0x4f98780 --stop-address=0x4f98920 "$FILE" > "$OUT/system-property-value-helper.disasm.txt"
           llvm-objdump -d --start-address=0xd328d50 --stop-address=0xd328d80 "$FILE" > "$OUT/TEBitmapType-descriptor.disasm.txt"
           llvm-objdump -d --start-address=0xd328dd0 --stop-address=0xd328e00 "$FILE" > "$OUT/TERenderBufferAccessMode-descriptor.disasm.txt"
+          llvm-objdump -d --start-address=0xd328d90 --stop-address=0xd328dc0 "$FILE" > "$OUT/TESemanticValue-descriptor.disasm.txt"
+          llvm-objdump -d --start-address=0xd328dc0 --stop-address=0xd328dd0 "$FILE" > "$OUT/TESemanticValue-IsValid.disasm.txt"
+          llvm-objdump -d --start-address=0xd323710 --stop-address=0xd323730 "$FILE" > "$OUT/TBitmap-GetClassData.disasm.txt"
+          printf 'VMA 0x107959e0 / file offset 0x107859e0 / 136 bytes (TBitmap default instance)\\n' > "$OUT/TBitmap-default-instance.dump.txt"
+          dd if="$FILE" iflag=skip_bytes,count_bytes skip=$((0x107859e0)) count=136 status=none | xxd -g4 -c16 >> "$OUT/TBitmap-default-instance.dump.txt"
+          strings -a -t x "$FILE" | grep -iE 'screen|width|height|viewport|display|panel|semantic|resolution|scale' > "$OUT/dimension-and-semantic-strings.txt" || true
           printf 'VMA 0xd3eb1f8 / .rodata file offset 0xd3eb1f8 / 128 bytes (property-service interface name)\\n' > "$OUT/property-service-interface-name.dump.txt"
           dd if="$FILE" iflag=skip_bytes,count_bytes skip=$((0xd3eb1f8)) count=128 status=none | xxd -g1 -c16 >> "$OUT/property-service-interface-name.dump.txt"
           printf 'VMA 0x1063e318 / file offset 0x1062e318 / 96 bytes (CSystemPropertyService vtable)\\n' > "$OUT/CSystemPropertyService-vtable.dump.txt"
