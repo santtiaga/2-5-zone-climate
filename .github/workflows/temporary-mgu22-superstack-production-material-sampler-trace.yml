@@ -62,6 +62,10 @@ jobs:
           llvm-objdump -d --demangle --start-address=0x52437c8 --stop-address=0x5243edc "$HMI" > "$OUT/RamsesTexture2DBuffer-createResource.disasm.txt"
           llvm-objdump -d --demangle --start-address=0x5242d08 --stop-address=0x5242d60 "$HMI" > "$OUT/RamsesTexture2D-setData.disasm.txt"
           llvm-objdump -d --demangle --start-address=0x52065a0 --stop-address=0x5206da0 "$HMI" > "$OUT/EPixelFormat-to-RamsesTextureFormat.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x51b69a0 --stop-address=0x51b6efc "$HMI" > "$OUT/GalLoader-readTextures-TMaterial.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x5232940 --stop-address=0x5232c48 "$HMI" > "$OUT/GalResourceFactory-createResource-RamsesTexture2D.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x52445c0 --stop-address=0x524467c "$HMI" > "$OUT/RamsesTexture2D-getResource.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x527550c --stop-address=0x52755e0 "$HMI" > "$OUT/GalTexture2D-mipmap-flags.disasm.txt"
           {
             echo "Hydrated production blur_superstack_background and blur_superstack_panel scene PBX, production scene_base_superstack, and prototype scene_base."
             echo "Includes TMaterial, TRenderPass, TScene parse/serialize and GalLoader sampler/target loading traces."
