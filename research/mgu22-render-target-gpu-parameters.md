@@ -139,6 +139,8 @@ This corrects the earlier tentative interpretation of pixel-format value 23: it 
 
 In `scene_base_superstack`, the three offscreen bitmap resources are all `TEBitmapType_Texture` (1), `TEPixelFormat_RGBA8` (23), and access mode 1. Their scale factors are 1.0 for `default_offscreen_bitmap` and 0.25 for `superstack_offscreen_horizontal` and `superstack_offscreen_vertical`.
 
+The bitmap records do not contain fixed width/height values. Their dimension selectors are `0` and `1`; `GalLoader::readRenderBuffer` obtains a runtime `glm::uvec2` from a plugin service and applies the bitmap scale. Therefore the production dimensions are dynamic: `(runtime_width × scale, runtime_height × scale)`, with scales 1.0 and 0.25. The exact provider identity and its returned display/viewport dimensions are still being traced; do not hardcode a 1920×720 assumption from this scene data.
+
 The three `TRenderTarget` records each reference exactly one corresponding bitmap:
 - `default_offscreen` → `default_offscreen_bitmap`
 - `superstack_offscreen_horizontal` → `superstack_offscreen_horizontal`
