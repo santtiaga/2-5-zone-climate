@@ -1,0 +1,71 @@
+name: Temporary MGU22 SuperStack widget target and attachment trace
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-superstack-widget-target-resource-trace.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trace-widget-target-resources:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install focused analysis tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm binutils
+
+      - name: Hydrate exact SuperStack widget PBWs and Hmi8 parsers
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          HMI="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          LT="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widget/LT_State_Superstack.pbw"
+          BW="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widget/BasicSuperStackWidget.pbw"
+          BS="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widget/BasicSuperStackStage.pbw"
+          STW="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/stage_superstack/widget.pbw"
+          STS="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/stage_superstack/scene.pbx"
+          git lfs pull --include="$HMI,$LT,$BW,$BS,$STW,$STS" --exclude=''
+          OUT="recovery/superstack-widget-target-resource-trace"
+          mkdir -p "$OUT"
+          sha256sum "$HMI" "$LT" "$BW" "$BS" "$STW" "$STS" > "$OUT/input-sha256.txt"
+          for item in LT BW BS STW STS; do
+            eval "file=\$$item"
+            name="$(basename "$file")"
+            cp "$file" "$OUT/$name"
+            strings -a "$file" > "$OUT/$name.strings.txt"
+            xxd -g1 "$file" > "$OUT/$name.hex.txt"
+          done
+          llvm-objdump -d --demangle --start-address=0xd2b42a4 --stop-address=0xd2b4ec4 "$HMI" > "$OUT/HmiWidget-TWidget-InternalParse.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0xd2ab6a0 --stop-address=0xd2ab928 "$HMI" > "$OUT/HmiWidget-TWidget_TPrototypeAsset-InternalParse.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0xd2b6840 --stop-address=0xd2b6ae0 "$HMI" > "$OUT/HmiWidget-TWidgetCollection-InternalParse.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0xd3366a0 --stop-address=0xd336d6c "$HMI" > "$OUT/HmiScenegraph-TRenderTarget-InternalParse.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x51a6b00 --stop-address=0x51a86b8 "$HMI" > "$OUT/GalLoader-readRenderTarget.disasm.txt"
+          python3 tools/inspect_mgu_logic_pbw.py "$LT" --output "$OUT/LT_State_Superstack.logic.json" || true
+          python3 tools/inspect_mgu_logic_pbw.py "$BW" --output "$OUT/BasicSuperStackWidget.logic.json" || true
+          {
+            echo "This artifact hydrates the actual SWFK SuperStack state/widget/stage PBWs and the matching HmiWidget and HmiScenegraph parser functions."
+            echo "The goal is to identify where TRenderTarget records or renderbuffer attachment references are represented in widget resources."
+            echo "No renderer binaries or unrelated widget assets are included."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload SuperStack widget target trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-superstack-widget-target-resource-trace
+          path: recovery/superstack-widget-target-resource-trace/
+          if-no-files-found: error
+          retention-days: 7
