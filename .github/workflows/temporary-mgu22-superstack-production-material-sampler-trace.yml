@@ -1,0 +1,70 @@
+name: Temporary MGU22 SuperStack production material sampler and target join
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-superstack-production-material-sampler-trace.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  decode-production-scenegraph-joins:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install focused analysis tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm binutils python3
+
+      - name: Hydrate exact SuperStack production scenes and scenegraph parser functions
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          HMI="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          BASE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_base_superstack/scene.pbx"
+          PROTO="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/prototyping_blur/widgetasset/scene_base/scene.pbx"
+          BG="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_background/scene.pbx"
+          PANEL="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_panel/scene.pbx"
+          git lfs pull --include="$HMI,$BASE,$PROTO,$BG,$PANEL" --exclude=''
+          OUT="recovery/superstack-production-material-sampler-trace"
+          mkdir -p "$OUT"
+          sha256sum "$HMI" "$BASE" "$PROTO" "$BG" "$PANEL" > "$OUT/input-sha256.txt"
+          for item in BASE PROTO BG PANEL; do
+            eval "file=\$$item"
+            name="$(basename "$(dirname "$file")")"
+            cp "$file" "$OUT/$name.scene.pbx"
+            strings -a "$file" > "$OUT/$name.scene.pbx.strings.txt"
+            xxd -g1 "$file" > "$OUT/$name.scene.pbx.hex.txt"
+          done
+          llvm-objdump -d --demangle --start-address=0xd3324cc --stop-address=0xd33293c "$HMI" > "$OUT/TMaterial-InternalParse.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0xd34184c --stop-address=0xd341bf8 "$HMI" > "$OUT/TMaterial-InternalSerialize.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0xd333a28 --stop-address=0xd334068 "$HMI" > "$OUT/TRenderPass-InternalParse.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0xd345a80 --stop-address=0xd346170 "$HMI" > "$OUT/TRenderPass-InternalSerialize.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0xd333770 --stop-address=0xd333a28 "$HMI" > "$OUT/TScene-InternalParse.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x51a1804 --stop-address=0x51a20fc "$HMI" > "$OUT/GalLoader-readSampler.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x51a6b00 --stop-address=0x51a86b8 "$HMI" > "$OUT/GalLoader-readRenderTarget.disasm.txt"
+          {
+            echo "Hydrated production blur_superstack_background and blur_superstack_panel scene PBX, production scene_base_superstack, and prototype scene_base."
+            echo "Includes TMaterial, TRenderPass, TScene parse/serialize and GalLoader sampler/target loading traces."
+            echo "This isolates actual sampler-to-bitmap and render-pass-to-offscreen joins without hydrating unrelated assets."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload production scenegraph join trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-superstack-production-material-sampler-trace
+          path: recovery/superstack-production-material-sampler-trace/
+          if-no-files-found: error
+          retention-days: 7
