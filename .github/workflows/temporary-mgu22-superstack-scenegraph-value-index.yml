@@ -37,12 +37,13 @@ jobs:
           PROTO="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/prototyping_blur/widgetasset/scene_base/scene.pbx"
           BG="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_background/scene.pbx"
           PANEL="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_panel/scene.pbx"
+          STAGE="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/stage_superstack/scene.pbx"
           HMI="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
-          git lfs pull --include="$HMI,$BASE,$PROTO,$BG,$PANEL" --exclude=''
+          git lfs pull --include="$HMI,$BASE,$PROTO,$BG,$PANEL,$STAGE" --exclude=''
           OUT="recovery/superstack-scenegraph-value-index"
           mkdir -p "$OUT"
-          sha256sum "$BASE" "$PROTO" "$BG" "$PANEL" > "$OUT/input-sha256.txt"
-          python3 tools/inspect_mgu_panel_scene_pbx.py "$BASE" "$PROTO" "$BG" "$PANEL" --output "$OUT/scenegraph-value-index.json"
+          sha256sum "$BASE" "$PROTO" "$BG" "$PANEL" "$STAGE" > "$OUT/input-sha256.txt"
+          python3 tools/inspect_mgu_panel_scene_pbx.py "$BASE" "$PROTO" "$BG" "$PANEL" "$STAGE" --output "$OUT/scenegraph-value-index.json"
           {
             echo "Filter lookup table (TETextureFilter values 2..6):"
             llvm-objdump -s --start-address=0xd410d50 --stop-address=0xd410d68 "$HMI"
