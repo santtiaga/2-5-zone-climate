@@ -505,3 +505,10 @@ The setup implementation at `0x58da230) itself calls `initializeOffscreenBuffer`
 - **Not proven:** a direct edge from this interface call to `RamsesResourceFactory::createOffscreenBuffer`; this remains a distinct unresolved lower-level path.
 
 A follow-up trace has been added to collect the manager helper at `0x58da8e0`, plugin-scope lookup/lifecycle, manager entry helpers, and the complete setup-thunk window. This is still the external display offscreen subsystem and must not be used to revise production SuperStack render-target attachments.
+
+
+### Runtime-vptr validation caveat (added after instruction-level recheck)
+
+The static type and vtable evidence make `setupOffscreenBuffer` the expected interface slot at address-point offset `+0x20`, but the exact runtime target at `0x58d957c` must not yet be marked fully closed. In the collected call-window disassembly, the sequence at `0x58d951c–0x58d9528` appears as `mov x0, #0; ldr x1, [x0]; ldr x1, [x1, #0x20]; blr x1`. Taken literally, this would dereference a null pointer on the non-null plugin-usage path, which is inconsistent with a normal successful dispatch. The object/register provenance across this sequence therefore needs another focused trace or a verified raw-byte/relocation check before assigning the runtime proxy and interface pointers.
+
+Accordingly, downgrade the previous paragraph's concrete runtime claim: **the static manager vtable slot mapping is proven, and the plugin lookup is for the named manager interface, but the effective object/vptr used by the indirect call at `0x58d957c` is not yet independently verified.** Do not state the call target as conclusively resolved until the apparent null-base sequence is explained. The next workflow captures plugin-scope lookup, usage callbacks, manager entry helpers, the thunk, and helper `0x58da8e0` to resolve this discrepancy.
