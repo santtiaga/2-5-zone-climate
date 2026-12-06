@@ -57,9 +57,13 @@ jobs:
           llvm-objdump -d --start-address=0x58da044 --stop-address=0x58da230 "$FILE" > "$OUT/registerExternalSceneOffscreenBufferManager.disasm.txt"
           llvm-objdump -d --start-address=0x58d8c00 --stop-address=0x58d8c38 "$FILE" > "$OUT/CHmiExternalSceneOffscreenBufferManager-plugin-lifecycle.disasm.txt"
           llvm-objdump -d --start-address=0x58d988c --stop-address=0x58d9a24 "$FILE" > "$OUT/CHmiExternalSceneOffscreenBufferManager-validateOffscreenBufferData.disasm.txt"
-          llvm-objdump -s --start-address=0xfd815d0 --stop-address=0xfd81630 "$FILE" > "$OUT/CHmiExternalSceneOffscreenBufferManager-vtable.dump.txt"
-          llvm-objdump -s --start-address=0xfd81630 --stop-address=0xfd81690 "$FILE" > "$OUT/THmiPluginProxy-vtable.dump.txt"
-          llvm-objdump -s --start-address=0xfb392f0 --stop-address=0xfb39330 "$FILE" > "$OUT/THmiPluginUsage-vtable.dump.txt"
+          # .data.rel.ro maps virtual addresses to file offsets by subtracting 0x10000 (from readelf -SW).
+          printf 'VMA 0xfd815d0 / file offset 0xfd715d0 / 96 bytes\n' > "$OUT/CHmiExternalSceneOffscreenBufferManager-vtable.dump.txt"
+          dd if="$FILE" iflag=skip_bytes,count_bytes skip=$((0xfd715d0)) count=96 status=none | xxd -g8 -c8 >> "$OUT/CHmiExternalSceneOffscreenBufferManager-vtable.dump.txt"
+          printf 'VMA 0xfd81630 / file offset 0xfd71630 / 96 bytes\n' > "$OUT/THmiPluginProxy-vtable.dump.txt"
+          dd if="$FILE" iflag=skip_bytes,count_bytes skip=$((0xfd71630)) count=96 status=none | xxd -g8 -c8 >> "$OUT/THmiPluginProxy-vtable.dump.txt"
+          printf 'VMA 0xfb392f0 / file offset 0xfb292f0 / 64 bytes\n' > "$OUT/THmiPluginUsage-vtable.dump.txt"
+          dd if="$FILE" iflag=skip_bytes,count_bytes skip=$((0xfb292f0)) count=64 status=none | xxd -g8 -c8 >> "$OUT/THmiPluginUsage-vtable.dump.txt"
           llvm-objdump -d --start-address=0x5169000 --stop-address=0x516961c "$FILE" > "$OUT/RamsesClientService-createOffscreenBuffer.disasm.txt"
           llvm-objdump -d --start-address=0x5262010 --stop-address=0x5262404 "$FILE" > "$OUT/RamsesRenderBuffer-create.disasm.txt"
           llvm-objdump -d --start-address=0x522efc8 --stop-address=0x522f08c "$FILE" > "$OUT/RamsesResourceFactory-createOffscreenBuffer.disasm.txt"
@@ -84,3 +88,5 @@ jobs:
 # Extend external offscreen-buffer path trace beyond the public thunk.
 
 # Trace plugin vtable dispatch and registration for external offscreen buffer service.
+
+# Use bounded raw file reads for vtables to avoid whole-section dumps.
