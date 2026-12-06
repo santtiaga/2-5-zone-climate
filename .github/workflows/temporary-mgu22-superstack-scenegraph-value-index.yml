@@ -1,0 +1,50 @@
+name: Temporary MGU22 SuperStack scenegraph sampler and buffer value index
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-superstack-scenegraph-value-index.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  index-production-and-prototype-values:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Hydrate only SuperStack and prototype scene PBX resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          BASE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/display_3to1/widgetasset/scene_base_superstack/scene.pbx"
+          PROTO="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/share/hmi/data/ro/common/id8/prototyping_blur/widgetasset/scene_base/scene.pbx"
+          BG="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_background/scene.pbx"
+          PANEL="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_panel/scene.pbx"
+          git lfs pull --include="$BASE,$PROTO,$BG,$PANEL" --exclude=''
+          OUT="recovery/superstack-scenegraph-value-index"
+          mkdir -p "$OUT"
+          sha256sum "$BASE" "$PROTO" "$BG" "$PANEL" > "$OUT/input-sha256.txt"
+          python3 tools/inspect_mgu_panel_scene_pbx.py "$BASE" "$PROTO" "$BG" "$PANEL" --output "$OUT/scenegraph-value-index.json"
+          {
+            echo "The index includes TBitmap fields: bitmap_type, sample_count, pixel_format, dimension selectors, scale and access_mode."
+            echo "It includes TTexture fields: filter_a, filter_b, wrap_a, wrap_b, sampler name and bitmap name."
+            echo "No enum labels are guessed; enum values remain numeric until mapped through the Hmi8 conversion functions."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload scenegraph value index
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-superstack-scenegraph-value-index
+          path: recovery/superstack-scenegraph-value-index/
+          if-no-files-found: error
+          retention-days: 7
