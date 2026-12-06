@@ -37,6 +37,10 @@ jobs:
           sha256sum "$FILE" > "$OUT/Hmi8.sha256"
           readelf -SW "$FILE" > "$OUT/sections.txt"
           readelf -Ws "$FILE" > "$OUT/symbols.txt"
+          # Follow the factory dispatch and compare the two candidate sampler specializations.
+          llvm-objdump -d --start-address=0x5253530 --stop-address=0x5253b50 "$FILE" > "$OUT/RamsesSamplerInternal-createSamplerInternal.disasm.txt"
+          llvm-objdump -d --start-address=0x5254960 --stop-address=0x5255c34 "$FILE" > "$OUT/createRamsesSampler-Texture2D.disasm.txt"
+          llvm-objdump -d --start-address=0x525bc20 --stop-address=0x525d4d0 "$FILE" > "$OUT/createRamsesSampler-RenderBuffer.disasm.txt"
           llvm-objdump -d --start-address=0x51cf844 --stop-address=0x51cf8d0 "$FILE" > "$OUT/RamsesScene-createRenderBuffer.disasm.txt"
           llvm-objdump -d --start-address=0x51a6b00 --stop-address=0x51a86b8 "$FILE" > "$OUT/GalLoader-readRenderTarget.disasm.txt"
           llvm-objdump -d --start-address=0x51a50c0 --stop-address=0x51a6b00 "$FILE" > "$OUT/GalLoader-readRenderBuffer.disasm.txt"
