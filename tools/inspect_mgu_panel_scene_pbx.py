@@ -165,13 +165,7 @@ def parse_render_target(data: bytes):
             result["field5"] = value
         elif number == 6 and wire == 2:
             result["auxiliary_refs"].append(printable(value))
-        elif number == 7 and wire == 0:
-            result["field7"] = value
-        elif number in (8, 9, 10, 14) and wire == 0:
-            result[f"field{number}"] = value
-        elif number == 11 and wire == 5:
-            result["field11_float"] = f32(value)
-        elif number == 12 and wire == 2:
+        elif number == 7 and wire == 2:
             try:
                 result["discard_framebuffer"] = {
                     str(field): item for field, item_wire, item in fields(value)
@@ -179,6 +173,12 @@ def parse_render_target(data: bytes):
                 }
             except ValueError:
                 result["discard_framebuffer_raw"] = value.hex()
+        elif number in (8, 9, 10, 14) and wire == 0:
+            result[f"field{number}"] = value
+        elif number == 11 and wire == 5:
+            result["field11_float"] = f32(value)
+        elif number == 12 and wire == 2:
+            result["target_name"] = printable(value)
     return result
 
 
