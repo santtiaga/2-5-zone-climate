@@ -171,4 +171,21 @@ The production `blur_superstack_background/effects.res` contains the copy, horiz
 
 ### Remaining open point
 
-The protobuf format and resource type are now identified as Texture2D/RGBA8. The exact numeric value returned by the bundled `mapToRamses(EPixelFormat)` conversion for RGBA8 is being checked against the Hmi8 jump table; this does not change the protobuf-level RGBA8 identification. The field-9 mipmap-generation flag's full loader-to-runtime join is also not yet proven. The sampler itself uses non-mipmap Linear filters.
+The protobuf format and resource type are now identified as Texture2D/RGBA8. The `mapToRamses(EPixelFormat)` conversion is now resolved: `TEPixelFormat_RGBA8` (23) is first converted by `GalResourceLoader::readPixelFormat` to internal `gal::EPixelFormat` 14, then to the RAMSES `ETextureFormat` numeric value 5 with identity channel swizzle bytes `[0, 1, 2, 3]` (R, G, B, A). The bundled binary does not expose a trustworthy human-readable name for RAMSES enum value 5, so the numeric value and swizzle are recorded rather than guessing a label. The field-9 mipmap-generation flag's full loader-to-runtime join remains open. The production sampler uses non-mipmap Linear filters.
+## Runtime dimension provider and semantic selectors (2026-12-06)
+
+The two dimension-selector fields in the production SuperStack bitmap records are `TESemanticValue` enum values, not literal pixel dimensions. The embedded enum descriptor proves:
+- `TESemanticValue_ScreenWidth = 0`
+- `TESemanticValue_ScreenHeight = 1`
+
+For `scene_base_superstack`, every bitmap uses selector A = 0 and selector B = 1. In `GalLoader::readRenderBuffer` (Hmi8 address `0x51a50c0`), these selector values select two unsigned system properties through the plugin interface `ISystemPropertyService`:
+- ScreenWidth selector 0 → property ID `0x10006`
+- ScreenHeight selector 1 → property ID `0x10003`
+
+The loader reads each property's unsigned value, converts it to float, multiplies by the bitmap scale, then converts to unsigned integer with AArch64 `FCVTZU` (round toward zero). Thus the production dimensions are:
+- default offscreen: `uint32(ScreenWidth × 1.0)` × `uint32(ScreenHeight × 1.0)`
+- horizontal/vertical SuperStack offscreen: `uint32(ScreenWidth × 0.25)` × `uint32(ScreenHeight × 0.25)`
+
+This closes the provider and selector identity. It does not establish the runtime values of the two system properties on a particular vehicle/session; those remain dynamic, so no fixed resolution is hardcoded.
+
+The provider lookup is plugin-mediated: `GalLoader::readRenderBuffer` constructs a `CHmiPluginUsage` for `ISystemPropertyService` and invokes its interface method with the numeric property ID. It is not a direct call to a hardcoded screen-size constant, nor is it the separate `IHmiExternalSceneOffscreenBufferManager` registration path.
