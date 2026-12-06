@@ -172,10 +172,13 @@ def parse_render_target(data: bytes):
         elif number == 11 and wire == 5:
             result["field11_float"] = f32(value)
         elif number == 12 and wire == 2:
-            result["discard_framebuffer"] = {
-                str(field): item for field, item_wire, item in fields(value)
-                if item_wire == 0
-            }
+            try:
+                result["discard_framebuffer"] = {
+                    str(field): item for field, item_wire, item in fields(value)
+                    if item_wire == 0
+                }
+            except ValueError:
+                result["discard_framebuffer_raw"] = value.hex()
     return result
 
 
