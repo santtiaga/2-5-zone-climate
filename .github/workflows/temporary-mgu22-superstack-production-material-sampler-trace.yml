@@ -66,6 +66,8 @@ jobs:
           llvm-objdump -d --demangle --start-address=0x5232940 --stop-address=0x5232c48 "$HMI" > "$OUT/GalResourceFactory-createResource-RamsesTexture2D.disasm.txt"
           llvm-objdump -d --demangle --start-address=0x52445c0 --stop-address=0x524467c "$HMI" > "$OUT/RamsesTexture2D-getResource.disasm.txt"
           llvm-objdump -d --demangle --start-address=0x5243f60 --stop-address=0x52445c0 "$HMI" > "$OUT/RamsesTexture2D-renewResource.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x525bc20 --stop-address=0x525d2e0 "$HMI" > "$OUT/RamsesSamplerInternal-createRamsesSampler-RamsesRenderBuffer.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x5262010 --stop-address=0x52623c0 "$HMI" > "$OUT/RamsesRenderBuffer-create.disasm.txt"
           llvm-objdump -d --demangle --start-address=0x527550c --stop-address=0x52755e0 "$HMI" > "$OUT/GalTexture2D-mipmap-flags.disasm.txt"
           {
             echo "Hydrated production blur_superstack_background and blur_superstack_panel scene PBX, production scene_base_superstack, and prototype scene_base."
