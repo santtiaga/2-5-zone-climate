@@ -187,6 +187,7 @@ For `scene_base_superstack`, every bitmap uses selector A = 0 and selector B = 1
 The loader reads each property's unsigned value, converts it to float, multiplies by the bitmap scale, then converts to unsigned integer with AArch64 `FCVTZU` (round toward zero). Thus the production dimensions are:
 - default offscreen: `uint32(ScreenWidth × 1.0)` × `uint32(ScreenHeight × 1.0)`
 - horizontal/vertical SuperStack offscreen: `uint32(ScreenWidth × 0.25)` × `uint32(ScreenHeight × 0.25)`
+The quarter-scale buffers therefore use 1/16 of the full-resolution pixel count (before alignment/driver allocation overhead).
 
 This closes the provider and selector identity. It does not establish the runtime values of the two system properties on a particular vehicle/session; those remain dynamic, so no fixed resolution is hardcoded.
 
