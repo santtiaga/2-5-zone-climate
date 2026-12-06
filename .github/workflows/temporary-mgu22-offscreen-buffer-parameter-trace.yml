@@ -1,0 +1,90 @@
+name: Temporary MGU22 offscreen buffer parameter trace
+
+on:
+  push:
+    branches:
+      - research/mgu22-research-consolidation
+    paths:
+      - .github/workflows/temporary-mgu22-offscreen-buffer-parameter-trace.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trace-offscreen-buffer-parameters:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without bulk LFS hydration
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install targeted disassembly tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm binutils
+
+      - name: Trace offscreen factories, renderbuffer defaults and callers
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          git lfs pull --include="$FILE" --exclude=''
+          OUT="recovery/offscreen-buffer-parameter-trace"
+          mkdir -p "$OUT"
+          sha256sum "$FILE" > "$OUT/Hmi8.sha256"
+          readelf -SW "$FILE" > "$OUT/sections.txt"
+          readelf -Ws "$FILE" > "$OUT/symbols.txt"
+          llvm-objdump -d --start-address=0x522efc8 --stop-address=0x522f0a0 "$FILE" > "$OUT/RamsesResourceFactory-createOffscreenBuffer.disasm.txt"
+          llvm-objdump -d --start-address=0x535d260 --stop-address=0x535d580 "$FILE" > "$OUT/CGfxUtility-createOffscreenBuffer.disasm.txt"
+          llvm-objdump -d --start-address=0x5169000 --stop-address=0x5169620 "$FILE" > "$OUT/RamsesClientService-createOffscreenBuffer.disasm.txt"
+          llvm-objdump -d --start-address=0x5278ca0 --stop-address=0x5278e40 "$FILE" > "$OUT/GalRenderBuffer-validation-defaults.disasm.txt"
+          llvm-objdump -d --start-address=0x52059b0 --stop-address=0x5205d70 "$FILE" > "$OUT/RenderBuffer-enum-mapping.disasm.txt"
+          llvm-objdump -d --start-address=0x519e08c --stop-address=0x519e740 "$FILE" > "$OUT/GalResourceLoader-readPixelFormat.disasm.txt"
+          llvm-objdump -d --start-address=0x51b8f40 --stop-address=0x51b9020 "$FILE" > "$OUT/PixelFormat-conversion.disasm.txt"
+          python3 - "$FILE" "$OUT/sections.txt" "$OUT/direct-call-xrefs.json" <<'PY'
+          import json,re,struct,sys
+          from pathlib import Path
+          b=Path(sys.argv[1]).read_bytes()
+          sec=Path(sys.argv[2]).read_text()
+          m=re.search(r'\[\s*\d+\]\s+\.text\s+PROGBITS\s+([0-9a-fA-F]+)\s+([0-9a-fA-F]+)\s+([0-9a-fA-F]+)',sec)
+          if not m: raise SystemExit("could not locate .text")
+          va,off,size=(int(x,16) for x in m.groups())
+          targets={
+            "RamsesResourceFactory::createOffscreenBuffer":0x522efc8,
+            "CGfxUtility::createOffscreenBuffer":0x535d260,
+            "RamsesClientService::createOffscreenBuffer":0x5169000,
+            "RamsesRenderBuffer::create":0x5262010,
+            "GalRenderBuffer::validate":0x5278ca0,
+            "GalRenderBuffer::setPixelFormat":0x5278d8c,
+            "GalRenderBuffer::setSamples":0x5278dac,
+          }
+          found={k:[] for k in targets}
+          for p in range(off,off+size-3,4):
+            ins=struct.unpack_from("<I",b,p)[0]
+            if ins & 0xfc000000 != 0x94000000: continue
+            imm=ins & 0x03ffffff
+            if imm & 0x02000000: imm-=0x04000000
+            pc=va+(p-off); dst=pc+(imm<<2)
+            for name,address in targets.items():
+              if dst==address:
+                found[name].append({"caller_va":hex(pc),"instruction":hex(ins)})
+          Path(sys.argv[3]).write_text(json.dumps({"direct_call_xrefs":found},indent=2)+"\n")
+          PY
+          {
+            echo "Focused on offscreen-buffer factory/service paths, GalRenderBuffer defaults and enum conversion."
+            echo "Callsite scan covers all direct BL instructions in .text for the selected functions."
+            echo "This trace does not infer SuperStack ownership without a caller chain."
+          } > "$OUT/SCOPE.txt"
+
+      - name: Upload offscreen buffer parameter trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-offscreen-buffer-parameter-trace
+          path: recovery/offscreen-buffer-parameter-trace/
+          if-no-files-found: error
+          retention-days: 7
