@@ -54,6 +54,14 @@ jobs:
           llvm-objdump -d --demangle --start-address=0x51a1804 --stop-address=0x51a20fc "$HMI" > "$OUT/GalLoader-readSampler.disasm.txt"
           llvm-objdump -d --demangle --start-address=0x51a50c0 --stop-address=0x51a67fc "$HMI" > "$OUT/GalLoader-readRenderBuffer.disasm.txt"
           python3 tools/inspect_mgu_panel_scene_pbx.py "$SCENE" --output "$OUT/scene_base_superstack.scene-pbx-index.json" || true
+          llvm-objdump -s --start-address=0xfb9d1d0 --stop-address=0xfb9d2b0 "$HMI" > "$OUT/GalRenderBuffer-vtable.hex.txt"
+          llvm-objdump -s --start-address=0xfb9c0d8 --stop-address=0xfb9c1b8 "$HMI" > "$OUT/RamsesRenderBuffer-vtable.hex.txt"
+          readelf -rW "$HMI" | grep -iE 'fb9d1|fb9c0' > "$OUT/renderbuffer-vtable-relocations.txt" || true
+          llvm-objdump -d --demangle --start-address=0xd2775a4 --stop-address=0xd277614 "$HMI" > "$OUT/TETextureFilter-descriptor.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0xd277644 --stop-address=0xd277674 "$HMI" > "$OUT/TETextureWrapMode-descriptor.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0xd2776e0 --stop-address=0xd277710 "$HMI" > "$OUT/TEPixelFormat-descriptor.disasm.txt"
+          llvm-objdump -s --start-address=0xd410d50 --stop-address=0xd410d68 "$HMI" > "$OUT/TETextureFilter-lookup-table.hex.txt"
+          llvm-objdump -s --start-address=0xd416fd8 --stop-address=0xd417010 "$HMI" > "$OUT/Ramses-wrap-filter-lookup-tables.hex.txt"
           {
             echo "Exact SuperStack base scene and only enum/sampler-related Hmi8 functions were hydrated."
             echo "No renderer ELF, generic asset packs, or other scenes were reprocessed."
