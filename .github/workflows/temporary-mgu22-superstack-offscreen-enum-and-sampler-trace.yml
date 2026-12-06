@@ -89,7 +89,7 @@ jobs:
           extract(0xfb9d1d0, 224, 'GalRenderBuffer-vtable')
           extract(0xfb9c0d8, 224, 'RamsesRenderBuffer-vtable')
           PY
-                    llvm-objdump -d --demangle --start-address=0xd2775a4 --stop-address=0xd277614 "$HMI" > "$OUT/TETextureFilter-descriptor.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0xd2775a4 --stop-address=0xd277614 "$HMI" > "$OUT/TETextureFilter-descriptor.disasm.txt"
           llvm-objdump -d --demangle --start-address=0xd277644 --stop-address=0xd277674 "$HMI" > "$OUT/TETextureWrapMode-descriptor.disasm.txt"
           llvm-objdump -d --demangle --start-address=0xd2776e0 --stop-address=0xd277710 "$HMI" > "$OUT/TEPixelFormat-descriptor.disasm.txt"
           {
