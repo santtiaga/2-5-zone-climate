@@ -192,3 +192,25 @@ The quarter-scale buffers therefore use 1/16 of the full-resolution pixel count 
 This closes the provider and selector identity. It does not establish the runtime values of the two system properties on a particular vehicle/session; those remain dynamic, so no fixed resolution is hardcoded.
 
 The provider lookup is plugin-mediated: `GalLoader::readRenderBuffer` constructs a `CHmiPluginUsage` for `ISystemPropertyService` and invokes its interface method with the numeric property ID. It is not a direct call to a hardcoded screen-size constant, nor is it the separate `IHmiExternalSceneOffscreenBufferManager` registration path.
+
+
+## Sampler factory dispatch trace — status update (2026-12-06)
+
+The resource join above establishes that the production SuperStack `blur_superstack_panel/tex0` sampler is created from the `superstack_offscreen_bitmap_vertical` resource, whose runtime object is a `GalRenderBuffer` and whose RAMSES object is a `RamsesRenderBuffer`. The expected concrete specialization is therefore `RamsesSamplerInternal::createRamsesSampler<RamsesRenderBuffer>`. This resource-level join does **not** by itself prove the conditional predicate used by `RamsesSamplerInternal::createSamplerInternal()`.
+
+ELF symbol table addresses from the previously inspected trace:
+
+| Symbol | Address | Size |
+|---|---:|---:|
+| `RamsesSamplerInternal::createSamplerInternal()` | `0x5253530` | 1576 bytes |
+| `createRamsesSampler<RamsesTexture2D>` | `0x5254960` | 5828 bytes |
+| `createRamsesSampler<RamsesRenderBuffer>` | `0x525bc20` | 5812 bytes |
+
+A focused disassembly collection was added to the already-proven renderbuffer resource workflow:
+- `.github/workflows/temporary-mgu22-renderbuffer-resource-and-sample-trace.yml` now emits `RamsesSamplerInternal-createSamplerInternal.disasm.txt`, `createRamsesSampler-Texture2D.disasm.txt`, and `createRamsesSampler-RenderBuffer.disasm.txt` into the existing artifact.
+- Change commit: `28b67bb59dab78550df808d0681b825b0b0bdfbb`.
+- A standalone focused workflow also exists at `.github/workflows/temporary-mgu22-sampler-dispatch-branch-trace.yml`; it was touched again to produce a fresh push event (commit `ea33f2949b5a421821974a253616710b6780c609`).
+
+**Execution status:** as of this note, `fetch_commit_workflow_runs` returned an empty run list for both new commits, and the combined status endpoint returned no status checks for `28b67bb`. The prior successful run `47586470535` / artifact `15960832603` predates these added disassembly commands and does not contain the factory disassembly. Consequently, the machine-level dispatch predicate, compared object fields, conditional branch addresses, and selected call target remain **unverified**. Do not infer the predicate from the resource type or from the existence of the two template specializations.
+
+Next required evidence: retrieve a fresh artifact containing the three disassemblies, then annotate the conditional branch(es) in `createSamplerInternal` and trace the tested object field / vtable / resource type to the selected specialization. Runtime values of system properties `0x10006` (ScreenWidth) and `0x10003` (ScreenHeight) also remain unavailable without a runtime system-property dump.
