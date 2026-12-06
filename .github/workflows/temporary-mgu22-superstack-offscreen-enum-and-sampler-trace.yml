@@ -88,6 +88,19 @@ jobs:
           extract(0xd416fe8, 24, 'Ramses-filter-lookup-table')
           extract(0xfb9d1d0, 224, 'GalRenderBuffer-vtable')
           extract(0xfb9c0d8, 224, 'RamsesRenderBuffer-vtable')
+names = [b'TEBitmapType_RESOURCE', b'TEBitmapType_TEXTURE', b'TEBitmapType_RENDERBUFFER', b'TEBitmapType_TEXTUREBUFFER', b'TEPixelFormat_DEPTH', b'TEPixelFormat_DEPTH_STENCIL', b'TEPixelFormat_DEPTH24', b'TEPixelFormat_DEPTH24_STENCIL8', b'TEPixelFormat_RGB32F', b'TETextureFilter_Nearest', b'TETextureFilter_Linear', b'TETextureWrapMode_ClampToEdge']
+with (out_dir / 'enum-name-context.txt').open('w') as stream:
+    for name in names:
+        start = 0
+        count = 0
+        while count < 4:
+            pos = data.find(name, start)
+            if pos < 0:
+                break
+            lo, hi = max(0, pos - 24), min(len(data), pos + len(name) + 32)
+            stream.write(f'{name.decode()} offset=0x{pos:x} context={data[lo:hi].hex()}\\n')
+            start = pos + 1
+            count += 1
           PY
           llvm-objdump -d --demangle --start-address=0xd2775a4 --stop-address=0xd277614 "$HMI" > "$OUT/TETextureFilter-descriptor.disasm.txt"
           llvm-objdump -d --demangle --start-address=0xd277644 --stop-address=0xd277674 "$HMI" > "$OUT/TETextureWrapMode-descriptor.disasm.txt"
