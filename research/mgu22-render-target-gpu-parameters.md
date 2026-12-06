@@ -512,3 +512,29 @@ A follow-up trace has been added to collect the manager helper at `0x58da8e0`, p
 The static type and vtable evidence make `setupOffscreenBuffer` the expected interface slot at address-point offset `+0x20`, but the exact runtime target at `0x58d957c` must not yet be marked fully closed. In the collected call-window disassembly, the sequence at `0x58d951c–0x58d9528` appears as `mov x0, #0; ldr x1, [x0]; ldr x1, [x1, #0x20]; blr x1`. Taken literally, this would dereference a null pointer on the non-null plugin-usage path, which is inconsistent with a normal successful dispatch. The object/register provenance across this sequence therefore needs another focused trace or a verified raw-byte/relocation check before assigning the runtime proxy and interface pointers.
 
 Accordingly, downgrade the previous paragraph's concrete runtime claim: **the static manager vtable slot mapping is proven, and the plugin lookup is for the named manager interface, but the effective object/vptr used by the indirect call at `0x58d957c` is not yet independently verified.** Do not state the call target as conclusively resolved until the apparent null-base sequence is explained. The next workflow captures plugin-scope lookup, usage callbacks, manager entry helpers, the thunk, and helper `0x58da8e0` to resolve this discrepancy.
+
+
+## Workflow 11: manager-side plugin proxy search (2026-12-06)
+
+Fresh trace:
+- Workflow run 47650715371, job 146085874498, success.
+- Artifact 15987649962.
+- Binary SHA-256 unchanged: 9913ca569bfc78eb2b6174d0660855dc324a7b261667e0b9d20bc9352308062c.
+
+Newly inspected paths:
+- `getCurrentThreadPluginScope(bool)` at `0x501d924`;
+- `CHmiPluginUsage` constructor/callbacks and its vtable;
+- manager setup thunk `0x58d8c60`;
+- manager setup implementation `0x58da230);
+- helper beginning `0x58da8e0);
+- manager `getEntry` helper.
+
+The setup implementation at `0x58da230` performs a plugin-proxy query in its later block. It obtains a proxy method at `0x58da96c` through the object's vtable slot `+0x18`, builds an interface-name string using the constant at `0xd3eb228`, and calls `PluginProxy::implementsInterface(std::string const&)` at `0x5023130` (`0x58daa3c`). If the check succeeds, it calls `PluginProxy::getAbstractPluginPointer()` at `0x50237f0` (`0x58daa68`) and examines the returned object's vtable/type information. This is a separate plugin-proxy lookup path inside the manager setup implementation; it is not itself a call to `RamsesResourceFactory::createOffscreenBuffer`.
+
+The inspected helper range contains no direct call or relocation to `RamsesResourceFactory::createOffscreenBuffer` at `0x522efc8`. The external path therefore remains unresolved below the manager/proxy layer. The string at `0xd3eb228` and the concrete interface/type check around `0x58daa74–0x58dab18` must be decoded before naming the plugin being queried.
+
+### Outstanding dispatch validation
+
+The instruction window at `0x58d951c–0x58d9528` still appears to contain a null-base load after `mov x0,#0`. The workflow 11 re-disassembly reproduces this sequence. Until raw bytes and the exact plugin-usage object layout/callback state are reconciled, the effective runtime vptr and concrete target at `0x58d957c` remain unverified. Static vtable slot mappings are retained as evidence, but are not promoted to a proven runtime call chain.
+
+Next trace: dump the exact `.rodata` string at `0xd3eb228`, inspect the object/type check target around `0x58da7e0`, and collect the relevant `PluginProxy` methods and relocation-backed globals used by `initializeOffscreenBuffer`. Separately, keep the production SuperStack path distinct: its confirmed renderbuffer settings remain RGBA8, ReadWrite, sampleCount 0, with one color attachment and no declared depth attachment; runtime ScreenWidth/ScreenHeight values remain unknown.
