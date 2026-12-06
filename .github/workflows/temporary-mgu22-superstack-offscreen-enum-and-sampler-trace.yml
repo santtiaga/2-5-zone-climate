@@ -57,6 +57,10 @@ jobs:
           llvm-objdump -d --demangle --start-address=0x5274c00 --stop-address=0x52756a0 "$HMI" > "$OUT/GalTexture2D-methods.disasm.txt"
           llvm-objdump -d --demangle --start-address=0x5254900 --stop-address=0x5254c80 "$HMI" > "$OUT/RamsesTexture2D-sampler-create.disasm.txt"
           llvm-objdump -d --demangle --start-address=0x52431e0 --stop-address=0x52434c0 "$HMI" > "$OUT/RamsesTexture2D-constructor.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x5242c00 --stop-address=0x5242d10 "$HMI" > "$OUT/RamsesTexture2D-setData-mipmap-flag.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x5155b80 --stop-address=0x5155c40 "$HMI" > "$OUT/CHmiResourceImage-getTexture.disasm.txt"
+          readelf -sW "$HMI" | grep -E "RamsesSamplerInternal|CHmiResourceImage|RamsesRenderBuffer|RamsesTexture2D" > "$OUT/sampler-resource-symbols.txt" || true
+          llvm-objdump -d --demangle "$HMI" | grep -B3 -A3 -E "525bc20|5254960" > "$OUT/sampler-overload-call-sites.txt" || true
           llvm-objdump -t --demangle "$HMI" | grep -i "GalTexture2D" > "$OUT/GalTexture2D-symbol-table.txt" || true
           readelf -sW "$HMI" | grep -i "GalTexture2D" > "$OUT/GalTexture2D-readelf-symbols.txt" || true
           llvm-objdump -d --demangle "$HMI" | grep -B3 -A3 -E "527550c|5275520|52755e8" > "$OUT/GalTexture2D-mipmap-direct-xrefs.txt" || true
