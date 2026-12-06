@@ -54,6 +54,12 @@ jobs:
           llvm-objdump -d --start-address=0x58d8c60 --stop-address=0x58d8d1c "$FILE" > "$OUT/CHmiExternalSceneOffscreenBufferManager-setupOffscreenBuffer-thunk.disasm.txt"
           llvm-objdump -d --start-address=0x58da230 --stop-address=0x58da7b0 "$FILE" > "$OUT/CHmiExternalSceneOffscreenBufferManager-setupOffscreenBuffer-implementation.disasm.txt"
           llvm-objdump -d --start-address=0x58d942c --stop-address=0x58d986c "$FILE" > "$OUT/CHmiExternalSceneOffscreenBufferManager-initializeOffscreenBuffer.disasm.txt"
+          llvm-objdump -d --start-address=0x58da044 --stop-address=0x58da230 "$FILE" > "$OUT/registerExternalSceneOffscreenBufferManager.disasm.txt"
+          llvm-objdump -d --start-address=0x58d8c00 --stop-address=0x58d8c38 "$FILE" > "$OUT/CHmiExternalSceneOffscreenBufferManager-plugin-lifecycle.disasm.txt"
+          llvm-objdump -d --start-address=0x58d988c --stop-address=0x58d9a24 "$FILE" > "$OUT/CHmiExternalSceneOffscreenBufferManager-validateOffscreenBufferData.disasm.txt"
+          llvm-objdump -s --start-address=0xfd815d0 --stop-address=0xfd81630 "$FILE" > "$OUT/CHmiExternalSceneOffscreenBufferManager-vtable.dump.txt"
+          llvm-objdump -s --start-address=0xfd81630 --stop-address=0xfd81690 "$FILE" > "$OUT/THmiPluginProxy-vtable.dump.txt"
+          llvm-objdump -s --start-address=0xfb392f0 --stop-address=0xfb39330 "$FILE" > "$OUT/THmiPluginUsage-vtable.dump.txt"
           llvm-objdump -d --start-address=0x5169000 --stop-address=0x516961c "$FILE" > "$OUT/RamsesClientService-createOffscreenBuffer.disasm.txt"
           llvm-objdump -d --start-address=0x5262010 --stop-address=0x5262404 "$FILE" > "$OUT/RamsesRenderBuffer-create.disasm.txt"
           llvm-objdump -d --start-address=0x522efc8 --stop-address=0x522f08c "$FILE" > "$OUT/RamsesResourceFactory-createOffscreenBuffer.disasm.txt"
@@ -64,7 +70,7 @@ jobs:
             echo "Compare its selected branch/call targets with the explicit RenderBuffer and Texture2D template instantiations."
             echo "Do not infer the branch predicate from resource enum names; derive it from the loaded GalResource/GalSampler object fields and machine instructions."
             echo "Dimension follow-up distinguishes scenegraph SuperStack renderbuffers from external display offscreen buffers."
-            echo "External offscreen targets: CGfxUtility::createOffscreenBuffer; CHmiExternalSceneOffscreenBufferManager thunk and implementation; initializeOffscreenBuffer; RamsesClientService::createOffscreenBuffer; RamsesResourceFactory::createOffscreenBuffer."
+            echo "External offscreen targets: CGfxUtility::createOffscreenBuffer; manager thunk and implementation; initializeOffscreenBuffer; plugin registration/lifecycle; manager validation; plugin proxy/usage vtables; RamsesClientService and RamsesResourceFactory."
             echo "String scan checks for display/render dimension labels; absence of a label does not prove absence of runtime dimensions."
           } > "$OUT/SCOPE.txt"
       - name: Upload sampler dispatch branch trace
@@ -76,3 +82,5 @@ jobs:
           retention-days: 7
 
 # Extend external offscreen-buffer path trace beyond the public thunk.
+
+# Trace plugin vtable dispatch and registration for external offscreen buffer service.
