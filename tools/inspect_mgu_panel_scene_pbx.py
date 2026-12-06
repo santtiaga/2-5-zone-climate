@@ -109,8 +109,16 @@ def parse_texture(data: bytes):
             result["sampler_name"] = printable(value)
         elif number == 2 and wire == 2:
             result["bitmap_name"] = printable(value)
+        elif number == 3 and wire == 0:
+            result["filter_a"] = value
+        elif number == 4 and wire == 0:
+            result["filter_b"] = value
         elif number == 6 and wire == 5:
             result["field6_float"] = f32(value)
+        elif number == 7 and wire == 0:
+            result["wrap_a"] = value
+        elif number == 8 and wire == 0:
+            result["wrap_b"] = value
         elif number == 9 and wire == 2:
             result["sampler_uniform"] = printable(value)
     return result
@@ -147,8 +155,24 @@ def parse_bitmap(data: bytes):
     for number, wire, value in fields(data):
         if number == 1 and wire == 2:
             result["bitmap_name"] = printable(value)
+        elif number == 3 and wire == 0:
+            result["bitmap_type"] = value
+        elif number == 7 and wire == 0:
+            result["sample_count"] = value
+        elif number == 8 and wire == 0:
+            result["pixel_format"] = value
         elif number == 9 and wire == 0:
             result["format_or_flag"] = value
+        elif number == 12 and wire == 0:
+            result["dimension_selector_a"] = value
+        elif number == 13 and wire == 0:
+            result["dimension_selector_b"] = value
+        elif number == 14 and wire == 0:
+            result["dimension_selector_c"] = value
+        elif number == 15 and wire == 5:
+            result["scale"] = f32(value)
+        elif number == 18 and wire == 0:
+            result["access_mode"] = value
         elif number == 17 and wire == 2:
             result["resource_ids"] = {
                 str(field): item for field, item_wire, item in fields(value)
