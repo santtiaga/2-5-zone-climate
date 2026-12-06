@@ -397,3 +397,39 @@ The external route is now traced through its manager record, lazy initialization
 ### Dispatch precision boundary
 
 The manager's initialize routine is proven to invoke a plugin-provided interface with its stored dimensions and two boolean options. The resource-factory function is independently proven to map two boolean inputs to the depth-buffer enum and then call the Ramses client service; the client service is proven to call the renderer API. The exact plugin vtable implementation address joining the manager's indirect interface call to the resource-factory function has not yet been recovered in this artifact. Accordingly, the manager-to-interface leg and resource-factory-to-renderer leg are documented as adjacent proven paths, not as a fully resolved single direct call chain.
+
+
+## External offscreen manager vtable: implementation slot resolved (2026-12-06)
+
+A bounded ELF vtable dump was collected from the same Hmi8 binary:
+- Workflow run: 47647692300, job 146076324704, success.
+- Artifact: 15986284993.
+- Binary SHA-256: 9913ca569bfc78eb2b6174d0660855dc324a7b261667e0b9d20bc9352308062c.
+- Dump files: `CHmiExternalSceneOffscreenBufferManager-vtable.dump.txt`, `THmiPluginProxy-vtable.dump.txt`, and `THmiPluginUsage-vtable.dump.txt`.
+
+### Manager vtable mapping
+
+The ELF symbol table identifies the manager vtable at `0xfd815d0` as `_ZTV39CHmiExternalSceneOffscreenBufferManager`. Interpreting its function entries from the Itanium ABI address point (vtable symbol + 0x10), the dump resolves:
+
+| Vtable byte offset from address point | Function pointer | Symbol / meaning |
+|---:|---:|---|
+| +0x00 | 0x58da8a0 | destructor entry (not separately named in the exported symbol list) |
+| +0x08 | 0x58da7e0 | destructor entry (not separately named in the exported symbol list) |
+| +0x10 | 0x58d8c00 | `startPlugin` |
+| +0x18 | 0x58d8c24 | `stopPlugin` |
+| +0x20 | 0x58d8c60 | public `setupOffscreenBuffer` thunk |
+| +0x28 | 0x58da230 | full `setupOffscreenBuffer` implementation overload |
+| +0x30 | 0x58d8c40 | `getOffscreenBufferData` |
+| +0x38 | 0x58d9a24 | typed `getOffscreenBufferData` overload |
+| +0x40 | 0x58d9c28 | typed `getOffscreenBufferData` overload |
+| +0x48 | 0x58d9e2c | identifier-based `getOffscreenBufferData` overload |
+
+This resolves the previously observed indirect call in the public thunk: at `0x58d8ce8`, the thunk loads the manager object's vptr and calls vtable offset `+0x28`; the vtable dump shows that this slot points to `0x58da230`, the full 1408-byte implementation. The thunk-to-implementation edge is now directly proven by both the machine instruction and the actual vtable contents.
+
+### Plugin proxy boundary — still unresolved
+
+The symbol table identifies the proxy vtable at `0xfd81630` as `THmiPluginProxy<CHmiExternalSceneOffscreenBufferManager, IHmiExternalSceneOffscreenBufferManager>`. Its bounded dump includes the generic `PluginProxy` entries as well as additional proxy-specific entries. The separate `THmiPluginUsage<IHmiExternalSceneOffscreenBufferManager>` vtable is at `0xfb392f0`.
+
+However, the indirect call inside `initializeOffscreenBuffer` at `0x58d957c` still cannot be assigned to a concrete resource-factory method solely from these table dumps: the object pointer and its effective vptr/address point at that call must be traced through the preceding plugin-scope lookup. In particular, do not identify the `THmiPluginProxy` table's generic `PluginProxy` methods as the offscreen-buffer creation implementation. The plugin manager's internal thunk-to-implementation edge is closed; the plugin usage/proxy-to-`RamsesResourceFactory::createOffscreenBuffer` edge remains open.
+
+The next trace should disassemble the proxy-specific function pointers present in the proxy vtable, identify the object returned by the plugin-scope lookup at `0x58d9520`, and trace its effective interface vptr through the call at `0x58d957c`. This remains a separate external-display path and does not change any production SuperStack render-target conclusions above.
