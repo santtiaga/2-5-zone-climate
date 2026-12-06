@@ -53,6 +53,9 @@ jobs:
           llvm-objdump -d --demangle --start-address=0xd333a28 --stop-address=0xd334068 "$HMI" > "$OUT/TRenderPass-InternalParse.disasm.txt"
           llvm-objdump -d --demangle --start-address=0xd345a80 --stop-address=0xd346170 "$HMI" > "$OUT/TRenderPass-InternalSerialize.disasm.txt"
           llvm-objdump -d --demangle --start-address=0xd333770 --stop-address=0xd333a28 "$HMI" > "$OUT/TScene-InternalParse.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0xd334508 --stop-address=0xd334aa4 "$HMI" > "$OUT/TMaterialLib-InternalParse.disasm.txt"
+          strings -a "$HMI" | grep -iE "TEBitmapType|TEPixelFormat|ERenderBufferType|Depth24|DepthStencil|TextureFilter|TextureWrap|offscreen_depth" > "$OUT/enum-and-depth-strings.txt" || true
+          python3 tools/inspect_mgu_panel_scene_pbx.py "$BASE" "$PROTO" "$BG" "$PANEL" --output "$OUT/scenegraph-index.json"
           llvm-objdump -d --demangle --start-address=0x51a1804 --stop-address=0x51a20fc "$HMI" > "$OUT/GalLoader-readSampler.disasm.txt"
           llvm-objdump -d --demangle --start-address=0x51a6b00 --stop-address=0x51a86b8 "$HMI" > "$OUT/GalLoader-readRenderTarget.disasm.txt"
           {
