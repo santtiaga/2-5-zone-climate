@@ -152,6 +152,33 @@ def parse_effect(data: bytes):
     return result
 
 
+def parse_render_target(data: bytes):
+    result = {"buffer_refs": [], "auxiliary_refs": []}
+    for number, wire, value in fields(data):
+        if number == 1 and wire == 0:
+            result["field1"] = value
+        elif number == 3 and wire == 0:
+            result["field3"] = value
+        elif number == 4 and wire == 2:
+            result["buffer_refs"].append(printable(value))
+        elif number == 5 and wire == 0:
+            result["field5"] = value
+        elif number == 6 and wire == 2:
+            result["auxiliary_refs"].append(printable(value))
+        elif number == 7 and wire == 0:
+            result["field7"] = value
+        elif number in (8, 9, 10, 14) and wire == 0:
+            result[f"field{number}"] = value
+        elif number == 11 and wire == 5:
+            result["field11_float"] = f32(value)
+        elif number == 12 and wire == 2:
+            result["discard_framebuffer"] = {
+                str(field): item for field, item_wire, item in fields(value)
+                if item_wire == 0
+            }
+    return result
+
+
 def parse_bitmap(data: bytes):
     result = {}
     for number, wire, value in fields(data):
@@ -253,7 +280,7 @@ def parse_scene(path: Path):
     root_payload = next(value for number, wire, value in top if number == 1 and wire == 2)
     root = parse_node(root_payload)
     container = next((value for number, wire, value in top if number == 3 and wire == 2), b"")
-    materials, effects, bitmaps, meshes = [], [], [], []
+    materials, effects, bitmaps, meshes, render_targets = [], [], [], [], []
     for kind, wire, payload in fields(container):
         if wire != 2:
             continue
@@ -265,6 +292,8 @@ def parse_scene(path: Path):
             bitmaps.append(parse_bitmap(payload))
         elif kind == 4:
             meshes.append(parse_mesh_definition(payload))
+        elif kind == 5:
+            render_targets.append(parse_render_target(payload))
     material_by_slot = {item.get("scene_slot"): item for item in materials}
     mesh_by_ref = {item.get("mesh_ref"): item for item in meshes}
     draw_list = []
@@ -324,6 +353,7 @@ def parse_scene(path: Path):
         "effects": effects,
         "bitmaps": bitmaps,
         "meshes": meshes,
+        "render_targets": render_targets,
         "draw_list": draw_list,
     }
 
