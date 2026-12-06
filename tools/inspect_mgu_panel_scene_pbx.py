@@ -189,6 +189,10 @@ def parse_bitmap(data: bytes):
     for number, wire, value in fields(data):
         if number == 1 and wire == 2:
             result["bitmap_name"] = printable(value)
+        elif number == 5 and wire == 5:
+            result["width_value"] = f32(value)
+        elif number == 6 and wire == 5:
+            result["height_value"] = f32(value)
         elif number == 3 and wire == 0:
             result["bitmap_type"] = value
         elif number == 7 and wire == 0:
