@@ -48,11 +48,14 @@ jobs:
           llvm-objdump -d --start-address=0x5258e80 --stop-address=0x525a54c "$FILE" > "$OUT/createRamsesSampler-Texture2DBuffer.disasm.txt"
           llvm-objdump -d --start-address=0x5254670 --stop-address=0x52547b0 "$FILE" > "$OUT/RamsesSamplerInternal-constructors.disasm.txt"
           llvm-objdump -d --start-address=0x5252eec --stop-address=0x5253500 "$FILE" > "$OUT/RamsesSamplerInternal-destructor.disasm.txt"
+          llvm-objdump -d --start-address=0xd36bbe8 --stop-address=0xd36e320 "$FILE" > "$OUT/CSystemPropertyService-initializeSystemProperties.disasm.txt"
+          llvm-objdump -d --start-address=0xd36e110 --stop-address=0xd36e190 "$FILE" > "$OUT/CSystemPropertyService-constructor.disasm.txt"
           {
             echo "Hmi8 identity is recorded in Hmi8.sha256."
             echo "Primary target: RamsesSamplerInternal::createSamplerInternal at 0x5253530."
             echo "Compare its selected branch/call targets with the explicit RenderBuffer and Texture2D template instantiations."
             echo "Do not infer the branch predicate from resource enum names; derive it from the loaded GalResource/GalSampler object fields and machine instructions."
+            echo "Additional target: CSystemPropertyService::initializeSystemProperties at 0xd36bbe8; inspect for the runtime property registry and display-dimension sources."
           } > "$OUT/SCOPE.txt"
       - name: Upload sampler dispatch branch trace
         uses: actions/upload-artifact@v4
