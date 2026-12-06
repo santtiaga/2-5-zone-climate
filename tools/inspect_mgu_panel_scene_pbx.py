@@ -125,18 +125,20 @@ def parse_texture(data: bytes):
 
 
 def parse_material(data: bytes):
-    result = {"textures": [], "uniform_defaults": []}
+    result = {"textures": [], "uniforms": []}
     for number, wire, value in fields(data):
         if number == 1 and wire == 2:
             result["scene_slot"] = printable(value)
+        elif number == 2 and wire == 2:
+            result["uniforms"].append({"raw_hex": value.hex()})
         elif number == 3 and wire == 2:
             result["effect"] = printable(value)
-        elif number in (2, 4) and wire == 2:
-            texture = parse_texture(value)
-            texture["material_field"] = number
-            result["textures"].append(texture)
+        elif number == 4 and wire == 2:
+            result["textures"].append(parse_texture(value))
+        elif number == 5 and wire == 0:
+            result["scope"] = value
         elif number == 6 and wire == 2:
-            result["uniform_defaults"].append(parse_uniform(value))
+            result["render_mode_raw"] = value.hex()
     return result
 
 
