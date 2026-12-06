@@ -90,6 +90,7 @@ jobs:
           extract(0xd416fe8, 24, 'Ramses-filter-lookup-table')
           extract(0xfb9d1d0, 224, 'GalRenderBuffer-vtable')
           extract(0xfb9c0d8, 224, 'RamsesRenderBuffer-vtable')
+          extract(0xd3eb1f8, 128, 'GalLoader-renderbuffer-dimension-service-name')
           names = [b'TEBitmapType_Resource', b'TEBitmapType_Texture', b'TEBitmapType_RenderBuffer', b'TEBitmapType_TextureBuffer', b'TEPixelFormat_R8', b'TEPixelFormat_RG8', b'TEPixelFormat_RGB8', b'TEPixelFormat_RGBA8', b'TEPixelFormat_R16F', b'TEPixelFormat_RG16F', b'TEPixelFormat_RGB16F', b'TEPixelFormat_RGBA16F', b'TEPixelFormat_R32F', b'TEPixelFormat_RG32F', b'TEPixelFormat_RGB32F', b'TEPixelFormat_RGBA32F', b'TEPixelFormat_DEPTH24_STENCIL8', b'TETextureFilter_Nearest', b'TETextureFilter_Linear', b'TETextureWrapMode_Repeat', b'TETextureWrapMode_ClampToEdge']
           with (out_dir / 'enum-name-context.txt').open('w') as stream:
               for name in names:
