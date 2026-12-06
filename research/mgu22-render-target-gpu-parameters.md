@@ -74,6 +74,42 @@ Thus minification/magnification and wrap modes are scenegraph-resource inputs, n
 - Workflow: `.github/workflows/temporary-mgu22-superstack-sampler-filter-trace.yml`
 - Workflow: `.github/workflows/temporary-mgu22-renderbuffer-resource-and-sample-trace.yml`
 
-The first two completed successfully and produced artifacts. The third is running to extend the trace through scenegraph renderbuffer/target loading and sampler enum conversion. Results must be appended only after inspecting its artifact.
+All three workflows completed successfully and their artifacts were inspected. The third trace is artifact 15960832603 from run 47586470535 (commit c8d1ce5a).
 
 All work is confined to `research/mgu22-research-consolidation`. No changes were made to `main` or `work/mgu22-native-climate-shell`.
+
+## Additional findings from the completed resource-loader trace
+
+### Scenegraph bitmap to GalRenderBuffer
+
+GalLoader::readRenderBuffer(const TBitmap&) at 0x51a50c0 is the resource-loading entry point. Its first path attempts to resolve an existing resource through the current plugin/resource-provider interface. Only when that lookup does not return a resource does it proceed through the bitmap metadata path and ask the provider to construct a Gal renderbuffer. This is an indirect/plugin-mediated path; the trace does not show a direct machine-code call from this loader to RamsesScene::createRenderBuffer.
+
+In the construction path, the loader populates the renderbuffer through six virtual setter slots, in this order:
+
+1. width (vtable + 0x50)
+2. height (vtable + 0x60)
+3. buffer type (vtable + 0x70)
+4. pixel format (vtable + 0x80)
+5. access mode (vtable + 0x90)
+6. samples (vtable + 0xa0)
+
+The slot order matches the GalRenderBuffer setter family and the fields listed above. The pixel-format input is explicitly obtained by calling GalResourceLoader::readPixelFormat on the TBitmap field at offset 0x64. Width and height are selected from bitmap dimension metadata and scale/type fields; their final numerical values are still resource-dependent. The loader also reads optional metadata/flags for the remaining properties, but this binary trace alone does not provide the concrete values in the SuperStack resource records.
+
+Important distinction: this establishes the loader-to-setter data path, not the final SuperStack renderbuffer values. A pre-existing plugin-provided GalRenderBuffer may bypass this construction path entirely, so the actual resource/provider result must be traced for each target attachment.
+
+### Scenegraph render target to GalRenderTarget
+
+GalLoader::readRenderTarget(const TRenderTarget&, ...) at 0x51a6b00 resolves render-target resources through the same plugin-mediated resource-provider pattern. It reads a repeated string collection beginning at TRenderTarget + 0x18 and iterates its entries to resolve the named buffer resources. The target's dimensions and sample property are populated through the target setter interface (width, height, samples); the renderbuffer names are then resolved individually before target assembly.
+
+This confirms that attachment membership is data-driven by the TRenderTarget resource and the resolved buffer objects. It does not reveal which concrete SuperStack records are color versus depth/stencil, nor the values in those records. The remaining fields in TRenderTarget must be decoded against the actual scenegraph schema/resource payload before assigning semantics to individual attachments.
+
+### What the trace does and does not settle
+
+- **Settled:** the complete loader-side setter sequence for a newly constructed GalRenderBuffer; pixel format comes from TBitmap + 0x64 through readPixelFormat.
+- **Settled:** a TRenderTarget carries a repeated collection of named buffer references that the loader resolves before target assembly.
+- **Not settled:** whether SuperStack buffers are plugin-provided or constructed through the fallback path.
+- **Not settled:** concrete buffer type, pixel format, access mode, sample count, or dimensions for each SuperStack attachment.
+- **Not settled:** presence and format of depth/stencil attachments. The discard flags remain insufficient evidence.
+- **Not settled:** actual SuperStack sampler filter/wrap enum values or mipmap policy. The conversion functions use lookup tables, but the relevant resource records have not yet been decoded.
+
+Artifact inspected: mgu22-renderbuffer-resource-and-sample-trace (artifact ID 15960832603; run ID 47586470535). Binary SHA-256 matches the identity recorded at the top of this report.
