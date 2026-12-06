@@ -263,3 +263,37 @@ The resource join established above resolves `blur_superstack_panel/tex0` to `su
 The dispatch predicate is now established at the class level: the candidate pointer at sampler-internal offset `+0x50` must be non-null and `__dynamic_cast` must return non-null. The current trace does not yet decode the two GOT-loaded RTTI operands at `0x5253990–0x5253998` through their relocation entries; do not claim their exact source/target descriptor slot mapping without that additional relocation dump. This does not affect the identified successful branch target or the production resource-to-specialization join.
 
 The runtime numerical values of system properties `0x10006` (ScreenWidth) and `0x10003` (ScreenHeight) remain unknown without a runtime system-property dump.
+
+
+## RTTI descriptor operands for RenderBuffer sampler dispatch — resolved (2026-12-06)
+
+The follow-up artifact with ELF dynamic relocations completed successfully:
+- Workflow run: `47628027407` (job `trace-sampler-dispatch`, success).
+- Artifact: `15978586444` (`mgu22-sampler-dispatch-branch-trace`).
+- Binary SHA-256: unchanged, `9913ca569bfc78eb2b6174d0660855dc324a7b261667e0b9d20bc9352308062c`.
+- Evidence files: `RamsesSamplerInternal-createSamplerInternal.disasm.txt`, `relocations.txt`, `symbols.txt`.
+
+The disassembly at `0x5253988–0x5253998` loads the two RTTI arguments for the call to `__dynamic_cast`:
+
+| Address | Instruction | Result |
+|---|---|---|
+| `0x5253988` | `adrp x2, 0x10649000` | GOT page for destination type operand |
+| `0x525398c` | `adrp x1, 0x10683000` | GOT page for source type operand |
+| `0x5253990` | `mov x3, #0` | `src2dst_offset = 0` |
+| `0x5253994` | `ldr x1, [x1, #0x478]` | Load pointer from GOT address `0x10683478` |
+| `0x5253998` | `ldr x2, [x2, #0x458]` | Load pointer from GOT address `0x10649458` |
+| `0x525399c` | `bl __dynamic_cast@plt` | Perform cast |
+
+The relocation dump resolves these GOT slots exactly:
+
+- `0x10683478`: `R_AARCH64_RELATIVE` addend `0xfb9bf80`; the ELF symbol table identifies this address as `_ZTIN3gal16IGalRenderBufferE` (24-byte RTTI object).
+- `0x10649458`: `R_AARCH64_RELATIVE` addend `0xfb9c0c0`; the ELF symbol table identifies this address as `_ZTIN3gal8internal18RamsesRenderBufferE` (24-byte RTTI object).
+
+Under the AArch64 Itanium C++ ABI calling convention for `__dynamic_cast`, the arguments are therefore:
+- source type (`x1`): `gal::IGalRenderBuffer`;
+- destination type (`x2`): `gal::internal::RamsesRenderBuffer`;
+- source-to-destination offset hint (`x3`): zero.
+
+This resolves the prior “Precision boundary” note: the RenderBuffer branch is specifically a runtime cast from the `IGalRenderBuffer` interface to `RamsesRenderBuffer`, after checking that the candidate pointer at sampler-internal offset `+0x50` is non-null. A successful cast reaches `createRamsesSampler<RamsesRenderBuffer>()` at `0x525bc20`; a null result branches to `0x5253a70`. This is direct relocation-backed evidence, not inference from the specialization name.
+
+The runtime numerical values of system properties `0x10006` (ScreenWidth) and `0x10003` (ScreenHeight) remain unknown; they require a runtime system-property dump. No fixed display resolution is inferred.
