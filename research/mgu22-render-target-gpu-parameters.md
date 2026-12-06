@@ -472,3 +472,36 @@ This proves that the call uses a plugin-provided interface object and passes the
 - **Not yet proven:** the effective service-interface vptr and concrete method target at `0x58d957c`; therefore the connection from that call to `RamsesResourceFactory::createOffscreenBuffer` remains open.
 
 The next trace must resolve the object returned by the plugin-scope/proxy lookup and follow the interface pointer returned by `getImplementedInterface()` into the effective vtable used at `0x58d957c`. This remains the separate external-display offscreen path, not the production SuperStack `Scene::createRenderBuffer` path.
+
+
+## External offscreen manager interface dispatch: slot target resolved (2026-12-06)
+
+Artifact 15986813907 (workflow run 47648290219) contains the complete call window for `initializeOffscreenBuffer` and the manager/proxy vtable dumps.
+
+At `0x58d94dc–0x58d500`, `initializeOffscreenBuffer` constructs `CHmiPluginUsage` with the interface-name string at `0xd3ea228), whose decoded value is `IHmiExternalSceneOffscreenBufferManager`. The plugin-usage object is then queried for its proxy/interface.
+
+The call sequence is:
+
+1. `0x58d9520`: load the proxy object's vptr.
+2. `0x58d9524`: load proxy vtable slot `+0x20).
+3. `0x58d9528`: indirect call. In the generic proxy vtable, this slot is `PluginProxy::getImplementedInterface()`.
+4. The returned `x0) is the implemented interface pointer.
+5. `0x58d9534`: load that interface object's vptr.
+6. `0x58d9560`: load interface vtable slot `+0x20).
+7. `0x58d957c`: indirect call through that slot.
+
+The registered concrete proxy type is `THmiPluginProxy<CHmiExternalSceneOffscreenBufferManager, IHmiExternalSceneOffscreenBufferManager>`; its vtable is at `0xfd81630`. The manager vtable is at `0xfd815d0). Its address-point slot `+0x20) is the public `setupOffscreenBuffer` thunk at `0x58d8c60), which in turn dispatches via manager vtable slot `+0x28) to the full implementation at `0x58da230).
+
+Consequently, the method selected by the interface slot at `0x58d957c) is the `IHmiExternalSceneOffscreenBufferManager::setupOffscreenBuffer` interface method, whose concrete manager thunk is `0x58d8c60). **It is not a direct call to `RamsesResourceFactory::createOffscreenBuffer`.** The call's arguments include the stored width/height and option fields; the interface call is a manager-level setup operation.
+
+The setup implementation at `0x58da230) itself calls `initializeOffscreenBuffer` at `0x58d942c` on its new/update path (e.g. `0x58da530`). This means the manager-level interface dispatch and the internal initialization routine form a re-entrant/plugin-mediated flow. The precise plugin-scope instance/lifetime semantics and the lower-level creation service invoked by the resolved interface implementation still need to be established; do not simplify this into a direct factory call or assume the proxy necessarily resolves to the same manager instance.
+
+### Corrected boundary
+
+- **Proven:** plugin lookup is for `IHmiExternalSceneOffscreenBufferManager`.
+- **Proven:** proxy slot `+0x20` obtains the implemented interface.
+- **Proven:** interface slot `+0x20` selects `setupOffscreenBuffer` (manager thunk `0x58d8c60`).
+- **Proven:** thunk slot `+0x28` reaches full manager implementation `0x58da230`.
+- **Not proven:** a direct edge from this interface call to `RamsesResourceFactory::createOffscreenBuffer`; this remains a distinct unresolved lower-level path.
+
+A follow-up trace has been added to collect the manager helper at `0x58da8e0`, plugin-scope lookup/lifecycle, manager entry helpers, and the complete setup-thunk window. This is still the external display offscreen subsystem and must not be used to revise production SuperStack render-target attachments.
