@@ -22,6 +22,12 @@ jobs:
           lfs: false
           fetch-depth: 1
 
+      - name: Install focused analysis tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y llvm binutils
+
       - name: Hydrate only SuperStack and prototype scene PBX resources
         shell: bash
         run: |
