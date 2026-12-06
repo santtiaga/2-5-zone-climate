@@ -56,6 +56,10 @@ jobs:
           llvm-objdump -d --demangle --start-address=0x4f98020 --stop-address=0x4f98980 "$HMI" > "$OUT/SystemPropertyService-getProperty-helper.disasm.txt"
           llvm-objdump -d --demangle --start-address=0x5274c00 --stop-address=0x52756a0 "$HMI" > "$OUT/GalTexture2D-methods.disasm.txt"
           llvm-objdump -d --demangle --start-address=0x5254900 --stop-address=0x5254c80 "$HMI" > "$OUT/RamsesTexture2D-sampler-create.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x52431e0 --stop-address=0x52434c0 "$HMI" > "$OUT/RamsesTexture2D-constructor.disasm.txt"
+          llvm-objdump -t --demangle "$HMI" | grep -i "GalTexture2D" > "$OUT/GalTexture2D-symbol-table.txt" || true
+          readelf -sW "$HMI" | grep -i "GalTexture2D" > "$OUT/GalTexture2D-readelf-symbols.txt" || true
+          llvm-objdump -d --demangle "$HMI" | grep -B3 -A3 -E "527550c|5275520|52755e8" > "$OUT/GalTexture2D-mipmap-direct-xrefs.txt" || true
           llvm-nm -C "$HMI" | grep -E "GalTexture2D|SystemPropertyService|SystemProperty|createTextureSampler|mapToRamses\(gal::EPixelFormat\)" > "$OUT/relevant-symbols.txt" || true
           strings -a -t x "$HMI" | grep -E "SystemProperty|HmiDataProvider|OffscreenBuffer|Display.*(Width|Height)|Screen.*(Width|Height)|Resolution|Viewport" > "$OUT/dimension-related-strings.txt" || true
           python3 tools/inspect_mgu_panel_scene_pbx.py "$SCENE" --output "$OUT/scene_base_superstack.scene-pbx-index.json" || true
