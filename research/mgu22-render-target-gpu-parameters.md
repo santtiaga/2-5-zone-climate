@@ -214,3 +214,52 @@ A focused disassembly collection was added to the already-proven renderbuffer re
 **Execution status:** as of this note, `fetch_commit_workflow_runs` returned an empty run list for both new commits, and the combined status endpoint returned no status checks for `28b67bb`. The prior successful run `47586470535` / artifact `15960832603` predates these added disassembly commands and does not contain the factory disassembly. Consequently, the machine-level dispatch predicate, compared object fields, conditional branch addresses, and selected call target remain **unverified**. Do not infer the predicate from the resource type or from the existence of the two template specializations.
 
 Next required evidence: retrieve a fresh artifact containing the three disassemblies, then annotate the conditional branch(es) in `createSamplerInternal` and trace the tested object field / vtable / resource type to the selected specialization. Runtime values of system properties `0x10006` (ScreenWidth) and `0x10003` (ScreenHeight) also remain unavailable without a runtime system-property dump.
+
+
+## Machine-level sampler dispatch — confirmed (2026-12-06)
+
+Fresh AArch64 disassembly was obtained from the production `Hmi8` binary. Binary SHA-256 in the artifact is `9913ca569bfc78eb2b6174d0660855dc324a7b261667e0b9d20bc9352308062c`, matching the identity at the top of this report.
+
+Evidence:
+- Workflow run `47627784869`, successful; artifact `15978975019` (`mgu22-sampler-dispatch-branch-trace`).
+- The already-successful renderbuffer trace workflow was also extended and completed as run `47627806231`; artifact `15979025016`.
+- Primary disassembly: `RamsesSamplerInternal-createSamplerInternal.disasm.txt`.
+- Candidate specializations: `createRamsesSampler-Texture2D.disasm.txt` and `createRamsesSampler-RenderBuffer.disasm.txt`.
+
+### RenderBuffer dispatch path
+
+The function is `RamsesSamplerInternal::createSamplerInternal()` at `0x5253530`.
+
+The RenderBuffer candidate branch is:
+
+| Address | Instruction / action | Meaning |
+|---|---|---|
+| `0x5253980` | `ldr x0, [x19, #0x50]` | Load candidate resource pointer from the sampler-internal object at offset `+0x50`. |
+| `0x5253984` | `cbz x0, 0x5253a70` | Null pointer skips this candidate and reaches fallback handling. |
+| `0x5253988–0x5253998` | Load RTTI arguments into `x1` and `x2`; set `x3=0`. | Prepare a C++ runtime type check. |
+| `0x525399c` | `bl __dynamic_cast@plt` | Perform the runtime class cast on the candidate pointer. |
+| `0x52539a4` | `cbz x0, 0x5253a70` | A failed cast skips the RenderBuffer specialization. |
+| `0x52539a8–0x52539cc` | Success-side setup; `mov x0, x19`. | Continue through the successful candidate path. |
+| `0x52539d0` | `bl 0x525bc20` | Call `createRamsesSampler<RamsesRenderBuffer>`. |
+
+The symbol table identifies `0x525bc20` as `RamsesSamplerInternal::createRamsesSampler<RamsesRenderBuffer>`. It also contains the RTTI symbol `_ZTIN3gal8internal18RamsesRenderBufferE` at `0xfb9c0c0`. The machine-code branch therefore establishes that the RenderBuffer specialization is selected by a **successful C++ RTTI dynamic cast of the candidate resource pointer**, not by a numeric pixel-format, bitmap-type, or sampler-filter enum comparison.
+
+For comparison, the ordinary Texture2D path is also a runtime cast:
+- candidate pointer loaded from `[x19 + 0x30]` at `0x5253560`;
+- `__dynamic_cast` at `0x52535a0`;
+- null-result branch at `0x52535a8`;
+- successful path calls `createRamsesSampler<RamsesTexture2D>` at `0x52535d4` (target `0x5254960`).
+
+The dispatch function also checks other candidate resource slots and classes (stream textures and texture buffers) before reaching the RenderBuffer candidate at `[x19 + 0x50]`. This is an ordered runtime-type dispatch chain, not a single enum switch.
+
+### Application to production SuperStack
+
+The resource join established above resolves `blur_superstack_panel/tex0` to `superstack_offscreen_bitmap_vertical`, whose loaded resource object is `GalRenderBuffer` and whose RAMSES wrapper is `RamsesRenderBuffer`. The newly recovered machine branch independently shows how a `RamsesRenderBuffer` candidate reaches the RenderBuffer sampler specialization. Together these establish the production path:
+
+`superstack_offscreen_bitmap_vertical` → `GalRenderBuffer` → `RamsesRenderBuffer` → successful RTTI cast in `createSamplerInternal()` → `createRamsesSampler<RamsesRenderBuffer>()` at `0x525bc20`.
+
+### Precision boundary
+
+The dispatch predicate is now established at the class level: the candidate pointer at sampler-internal offset `+0x50` must be non-null and `__dynamic_cast` must return non-null. The current trace does not yet decode the two GOT-loaded RTTI operands at `0x5253990–0x5253998` through their relocation entries; do not claim their exact source/target descriptor slot mapping without that additional relocation dump. This does not affect the identified successful branch target or the production resource-to-specialization join.
+
+The runtime numerical values of system properties `0x10006` (ScreenWidth) and `0x10003` (ScreenHeight) remain unknown without a runtime system-property dump.
