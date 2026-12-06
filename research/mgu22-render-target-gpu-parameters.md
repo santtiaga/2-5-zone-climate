@@ -113,3 +113,60 @@ This confirms that attachment membership is data-driven by the TRenderTarget res
 - **Not settled:** actual SuperStack sampler filter/wrap enum values or mipmap policy. The conversion functions use lookup tables, but the relevant resource records have not yet been decoded.
 
 Artifact inspected: mgu22-renderbuffer-resource-and-sample-trace (artifact ID 15960832603; run ID 47586470535). Binary SHA-256 matches the identity recorded at the top of this report.
+
+## Production SuperStack offscreen resource join (2026-12-06)
+
+The scenegraph value index was corrected to distinguish `TMaterial` field 2 (uniform records) from field 4 (sampler records), and to parse `TRenderTarget` field 7 as the nested discard-framebuffer message and field 12 as the target name.
+
+### Confirmed enum values
+
+The serialized protobuf enum descriptors in the Hmi8 binary give the following numeric assignments:
+
+- `TEBitmapType_Resource = 0`
+- `TEBitmapType_Texture = 1`
+- `TEBitmapType_RenderBuffer = 2`
+- `TEBitmapType_TextureBuffer = 3`
+- `TEPixelFormat_DEPTH24 = 11`
+- `TEPixelFormat_RGBA8 = 23`
+- `TEPixelFormat_R32F = 28`
+- `TEPixelFormat_RGB32F = 30`
+- `TETextureFilter_Linear = 2`
+- `TETextureWrapMode_ClampToEdge = 2`
+
+This corrects the earlier tentative interpretation of pixel-format value 23: it is **RGBA8**, not RGB32F.
+
+### Production SuperStack scene
+
+In `scene_base_superstack`, the three offscreen bitmap resources are all `TEBitmapType_Texture` (1), `TEPixelFormat_RGBA8` (23), and access mode 1. Their scale factors are 1.0 for `default_offscreen_bitmap` and 0.25 for `superstack_offscreen_horizontal` and `superstack_offscreen_vertical`.
+
+The three `TRenderTarget` records each reference exactly one corresponding bitmap:
+- `default_offscreen` → `default_offscreen_bitmap`
+- `superstack_offscreen_horizontal` → `superstack_offscreen_horizontal`
+- `superstack_offscreen_vertical` → `superstack_offscreen_vertical`
+
+All three have an empty auxiliary-reference list. There is no depth bitmap or second attachment in this production SuperStack scene.
+
+The generic prototype `scene_base` is different: it contains a separate `default_offscreen_depth` resource with `TEBitmapType_RenderBuffer` (2), `TEPixelFormat_DEPTH24` (11), and access mode 0. That resource is absent from `scene_base_superstack`. Therefore the production SuperStack scene does **not declare an explicit depth attachment**. The discard-framebuffer flags in a target record do not create an attachment and are not evidence that one exists.
+
+The bitmap's field 7 is zero in these records. Because the production resources are Texture2D resources, not RenderBuffer resources, this field must not be reported as a confirmed MSAA sample count. The `RamsesTexture2D::renewResource` path creates texture data through `ResourceDataPool::addTexture2DData`, which has no multisample-count parameter. The production offscreen textures are therefore ordinary single-sample Texture2D resources; no MSAA is requested.
+
+### Sampler and shader evidence
+
+The production panel material's `tex0` sampler record has:
+- minification and magnification filter: `TETextureFilter_Linear` (2)
+- U and V wrap: `TETextureWrapMode_ClampToEdge` (2)
+- anisotropy passed to the RAMSES sampler creation call: 1
+
+The conversion tables prove the full mapping:
+- TE filter 2 → internal `ETextureFilter` 1 → RAMSES `ETextureSamplingMethod` 1 (**Linear**)
+- TE wrap 2 → internal `ETextureWrapMode` 1 → RAMSES `ETextureAddressMode` 0 (**Clamp**)
+
+Thus the explicit `tex0` sampler is **Linear / Linear, Clamp / Clamp, anisotropy 1**. Neither filter selects a mipmap-dependent mode.
+
+The sampler loader resolves the referenced image through `CHmiResourceImage::getTexture()`; the RAMSES Texture2D sampler overload is the relevant path for this material. A separate `RamsesRenderBuffer` sampler overload exists, but it is not the path selected by this `TTexture` sampler.
+
+The production `blur_superstack_background/effects.res` contains the copy, horizontal Gaussian-blur, and vertical Gaussian-blur shader sources. They sample `sampler2D tex0`, use texture coordinates/textureSize, and process color values; they are not depth-only shaders. The effect resource records `RamsesVersion:27.0.140`.
+
+### Remaining open point
+
+The protobuf format and resource type are now identified as Texture2D/RGBA8. The exact numeric value returned by the bundled `mapToRamses(EPixelFormat)` conversion for RGBA8 is being checked against the Hmi8 jump table; this does not change the protobuf-level RGBA8 identification. The field-9 mipmap-generation flag's full loader-to-runtime join is also not yet proven. The sampler itself uses non-mipmap Linear filters.
