@@ -128,3 +128,21 @@ jobs:
 # Trace plugin vtable dispatch and registration for external offscreen buffer service.
 
 # Use bounded raw file reads for vtables to avoid whole-section dumps.
+
+      - name: Assemble compact plugin-dispatch trace
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="recovery/sampler-dispatch-branch-trace"
+          DST="recovery/plugin-dispatch-compact"
+          mkdir -p "$DST"
+          for f in plugin-interface-name-string.dump.txt manager-type-check-target.disasm.txt PluginProxy-getImplementedInterface.disasm.txt PluginProxy-implementsInterface.disasm.txt PluginProxy-getAbstractPluginPointer.disasm.txt initializeOffscreenBuffer-exact-dispatch-bytes.disasm.txt plugin-usage-global-pointer.dump.txt plugin-usage-interface-name-global.dump.txt GalService-vtable.dump.txt RamsesService-vtable.dump.txt THmiPluginProxy-RamsesService-IGalService-vtable.dump.txt THmiPluginUsage-IGalService-vtable.dump.txt GalService-interface-methods.disasm.txt RamsesService-interface-methods.disasm.txt initializeOffscreenBuffer-plugin-scope-and-dispatch.disasm.txt getCurrentThreadPluginScope-full.disasm.txt; do
+            test -f "$SRC/$f" && cp "$SRC/$f" "$DST/"
+          done
+      - name: Upload compact plugin-dispatch trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: mgu22-plugin-dispatch-compact
+          path: recovery/plugin-dispatch-compact/
+          if-no-files-found: error
+          retention-days: 7
