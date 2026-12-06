@@ -350,3 +350,45 @@ The public thunk does not expose the implementation's allocation decisions. A fo
 - `RamsesClientService::createOffscreenBuffer` at `0x5169000`.
 
 Until those disassemblies are inspected, the exact external-buffer depth/stencil selection and the relationship between the manager's input dimensions and its stored `OffscreenBufferData` remain open. No external API result is being treated as a SuperStack attachment.
+
+
+## External offscreen-buffer implementation and depth/stencil flags — traced (2026-12-06)
+
+A second successful artifact extends the external-buffer trace:
+- Workflow run 47646219185, job trace-sampler-dispatch, success.
+- Artifact 15986336183 (mgu22-sampler-dispatch-branch-trace).
+- Binary SHA-256: 9913ca569bfc78eb2b6174d0660855dc324a7b261667e0b9d20bc9352308062c.
+
+### Manager data record and lazy initialization
+
+CHmiExternalSceneOffscreenBufferManager::setupOffscreenBuffer implementation is at 0x58da230 (1408 bytes). The public entry at 0x58d8c60 is a forwarding layer; the actual implementation is the longer overload at 0x58da230.
+
+On the creation/update path, the implementation stores the supplied width and height in OffscreenBufferData at offsets +0x18 and +0x1c. The buffer ID/result is stored at +0x20. The two boolean options are stored separately at +0x50 and +0x51; initialization state is tracked at +0x52. When the lazy-initialization flag is false, setup calls initializeOffscreenBuffer at 0x58d942c before adding/updating the manager entry.
+
+initializeOffscreenBuffer reads width/height from +0x18/+0x1c and the two booleans from +0x50/+0x51. It passes those values through the plugin-provided service interface; on success it writes the returned offscreen-buffer identifier to +0x20 and marks +0x52 initialized. This is the concrete bridge from the manager's stored dimensions/options to the external offscreen-buffer creation service.
+
+### Depth/stencil option mapping in RamsesResourceFactory::createOffscreenBuffer
+
+At 0x522efc8, the resource factory receives two boolean options. The disassembly shows:
+- w4 is masked to one byte and preserved as the first boolean;
+- w5 is masked to one byte and tested;
+- the outgoing depth-buffer enum argument (w3) is selected as the first boolean when the second boolean is false, and numeric value 2 when the second boolean is true;
+- the outgoing sample-count argument (w2) is explicitly zero.
+
+The resource factory then calls RamsesClientService::createOffscreenBuffer at 0x5169000 with the requested width/height, clear-mode data, sample count zero, and selected depth-buffer enum. This confirms that the two manager booleans are not renderbuffer sample settings: they feed the separate external-display depth-buffer selection. The enum's semantic labels are not assigned here beyond the numeric branch result.
+
+### Ramses renderer boundary
+
+At 0x5169080, RamsesClientService::createOffscreenBuffer calls RamsesRenderer::createOffscreenBuffer with:
+- display ID loaded from the client-service state;
+- width and height loaded from the supplied 2D unsigned-size vector;
+- sample count passed as the fourth scalar argument;
+- depth-buffer enum passed as the final argument.
+
+The external display-buffer path therefore has its own explicit width/height, sample-count and depth-buffer configuration. It is not the scenegraph renderbuffer path.
+
+### Consequence for the SuperStack investigation
+
+This trace does not change the production SuperStack conclusions. SuperStack render targets are created through RamsesRenderBuffer::create → ramses::Scene::createRenderBuffer and assembled with ramses::Scene::createRenderTarget. External display buffers are created through RamsesResourceFactory → RamsesClientService → RamsesRenderer::createOffscreenBuffer. The depth-buffer enum and two boolean options from the latter route must not be retroactively applied to the SuperStack render-target attachments.
+
+The external route is now traced through its manager record, lazy initialization, boolean-to-enum selection, sample-count argument and renderer call. The actual runtime values of those external manager booleans for a particular display/content instance remain data/runtime-dependent; no claim is made that this path is active for the three production SuperStack targets.
