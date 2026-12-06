@@ -392,3 +392,8 @@ The external display-buffer path therefore has its own explicit width/height, sa
 This trace does not change the production SuperStack conclusions. SuperStack render targets are created through RamsesRenderBuffer::create → ramses::Scene::createRenderBuffer and assembled with ramses::Scene::createRenderTarget. External display buffers are created through RamsesResourceFactory → RamsesClientService → RamsesRenderer::createOffscreenBuffer. The depth-buffer enum and two boolean options from the latter route must not be retroactively applied to the SuperStack render-target attachments.
 
 The external route is now traced through its manager record, lazy initialization, boolean-to-enum selection, sample-count argument and renderer call. The actual runtime values of those external manager booleans for a particular display/content instance remain data/runtime-dependent; no claim is made that this path is active for the three production SuperStack targets.
+
+
+### Dispatch precision boundary
+
+The manager's initialize routine is proven to invoke a plugin-provided interface with its stored dimensions and two boolean options. The resource-factory function is independently proven to map two boolean inputs to the depth-buffer enum and then call the Ramses client service; the client service is proven to call the renderer API. The exact plugin vtable implementation address joining the manager's indirect interface call to the resource-factory function has not yet been recovered in this artifact. Accordingly, the manager-to-interface leg and resource-factory-to-renderer leg are documented as adjacent proven paths, not as a fully resolved single direct call chain.
