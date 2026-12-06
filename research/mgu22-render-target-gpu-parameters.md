@@ -578,3 +578,52 @@ The Hmi8 symbol table identifies these production scenegraph path functions (bin
 - Pixel-format mapping helper: `0x5205b2c`.
 
 Workflow run 47655853111 (run number 15) has been started to extract these function bodies into a dedicated `mgu22-superstack-renderbuffer-pipeline` artifact. The old full sampler artifact upload is disabled to avoid repeating the oversized archive. Until the new function bodies are inspected, no new claim is made about the source or numeric values of SuperStack target dimensions.
+
+
+## Workflow 15: production SuperStack RenderBuffer path (2026-12-06)
+
+- Workflow run: 47655853111; job 146101950093; success.
+- Focused artifact: 15990431234 (`mgu22-superstack-renderbuffer-pipeline`, 46,578 bytes).
+- Hmi8 SHA-256: `9913ca569bfc78eb2b6174d0660855dc324a7b261667e0b9d20bc9352308062c`.
+
+### Confirmed creation chain
+
+`GalLoader::readRenderBuffer(TBitmap const&)` at `0x51a50c0` creates/populates the GAL-side `GalRenderBuffer`. It obtains the scenegraph bitmap's dimension inputs, computes width and height, and writes the resulting values through the GalRenderBuffer interface. The vtable setter calls in the loader correspond to:
+- slot `+0x50`: `GalRenderBuffer::setWidth` → member `+0x28`;
+- slot `+0x60`: `setHeight` → member `+0x2c`;
+- slot `+0x70`: `setBufferType` → member `+0x34`;
+- slot `+0x80`: `setPixelFormat` → member `+0x38`;
+- slot `+0x90`: `setSamples` → member `+0x30`;
+- slot `+0xa0`: `setAccessMode` → member `+0x3c`.
+
+The `GalRenderBuffer` getters are confirmed by their bodies: width reads `+0x28`, height `+0x2c`, samples `+0x30`, type `+0x34`, pixel format `+0x38`, access mode `+0x3c`.
+
+`RamsesRenderBuffer::create()` at `0x5262010` reads those getters via vtable slots `+0x58` (width), `+0x68` (height), `+0x78` (buffer type), `+0x88` (pixel format), `+0x98` (samples), and `+0xa8` (access mode). It maps the enum fields and calls the Ramses API:
+```
+0x5262250  ramses::Scene::createRenderBuffer(
+             width, height, bufferType, format, accessMode, samples, name)
+```
+The returned Ramses renderbuffer is wrapped and stored in the `RamsesRenderBuffer` resource.
+
+`RamsesScene::createRenderBuffer()` at `0x51cf844` delegates to `RamsesScene::createSceneResource<RamsesRenderBuffer>()` at `0x51e3660`. The latter allocates the GAL resource wrapper and constructs `RamsesRenderBuffer`. `RamsesScene::createRenderTarget()` follows the parallel `createSceneResource<RamsesRenderTarget>()` path. `RamsesRenderTarget::addRenderBuffer()` checks compatibility through the buffer/target interfaces before attaching the resource.
+
+This establishes the actual production path from scenegraph bitmap resource to Ramses renderbuffer creation. It is separate from the external-display `CGfxUtility::createOffscreenBuffer` / `RamsesResourceFactory::createOffscreenBuffer` path.
+
+### Dimension calculation: narrowed, not yet numerically resolved
+
+In `GalLoader::readRenderBuffer`:
+- The bitmap flags are read from `TBitmap +0x10`.
+- The ordinary/fixed width and height values are read from `TBitmap +0x54` and `TBitmap +0x58`.
+- If flag bit 11 is set, the width selector is read from `TBitmap +0x6c`; otherwise the fixed width field is used.
+- If flag bit 12 is set, the height selector is read from `TBitmap +0x70`; otherwise the fixed height field is used.
+- If flag bit 14 is set, the scale factor is read from `TBitmap +0x78`; otherwise the scale factor is exactly 1.0.
+- The selector path queries six property IDs: `0x01000002`, `0x01000003`, `0x01000006`, `0x01000007`, `0x01000008`, and `0x01000009`. The selected property value is converted to float, multiplied by the scale factor, and converted to an unsigned integer before being passed to `setWidth` / `setHeight`.
+
+The selector values observed in the switch are 0, 1, 4, 5, 6, and 7, selecting among those six property values. The semantic names/order of these property IDs and the enum labels are not yet decoded. Therefore this trace proves the resource-driven width/height formula and scale field, but does not yet justify assigning a particular property ID to physical screen width/height or asserting a fixed pixel size.
+
+### Next dimension trace
+
+1. Decode the interface name at `0xd3eb1f8` used by the property lookup helper in `readRenderBuffer`.
+2. Inspect the helper at `0x4f98820` and its data/property lookup path, then map all six IDs to semantic property names.
+3. Inspect the actual SuperStack `TBitmap` / `TRenderTarget` resource records and resolve their flag bits, selector values, fixed dimensions, and scale factor.
+4. Only after those joins, calculate the concrete SuperStack RenderBuffer dimensions. Do not substitute the panel's nominal 1920×720 resolution unless the source records and property mapping prove it.
