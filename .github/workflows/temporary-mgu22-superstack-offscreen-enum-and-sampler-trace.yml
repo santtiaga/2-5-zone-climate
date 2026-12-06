@@ -56,40 +56,40 @@ jobs:
           python3 tools/inspect_mgu_panel_scene_pbx.py "$SCENE" --output "$OUT/scene_base_superstack.scene-pbx-index.json" || true
           readelf -rW "$HMI" | grep -iE 'fb9d1|fb9c0' > "$OUT/renderbuffer-vtable-relocations.txt" || true
           python3 - "$HMI" "$OUT" <<'PY'
-import pathlib, struct, sys
-elf_path, out_dir = sys.argv[1], pathlib.Path(sys.argv[2])
-data = pathlib.Path(elf_path).read_bytes()
-shoff = struct.unpack_from('<Q', data, 0x28)[0]
-shentsize = struct.unpack_from('<H', data, 0x3a)[0]
-shnum = struct.unpack_from('<H', data, 0x3c)[0]
-shstrndx = struct.unpack_from('<H', data, 0x3e)[0]
-sections = []
-for i in range(shnum):
-    off = shoff + i * shentsize
-    name, typ, flags, addr, fileoff, size, link, info, align, entsize = struct.unpack_from('<IIQQQQIIQQ', data, off)
-    sections.append((name, addr, fileoff, size))
-_, _, names_off, names_size = sections[shstrndx]
-section_names = data[names_off:names_off+names_size]
-def secname(n):
-    end = section_names.find(b'\0', n)
-    return section_names[n:end].decode('ascii', 'replace')
-def extract(addr, size, stem):
-    for name, base, fileoff, section_size in sections:
-        if base <= addr and addr + size <= base + section_size:
-            start = fileoff + addr - base
-            raw = data[start:start+size]
-            (out_dir / (stem + '.bin')).write_bytes(raw)
-            (out_dir / (stem + '.hex.txt')).write_text(raw.hex() + '\n')
-            (out_dir / (stem + '.section.txt')).write_text(secname(name) + f' vaddr=0x{addr:x} file_offset=0x{start:x} size={size}\n')
-            return
-    raise SystemExit(f'virtual range 0x{addr:x}+{size} not found in ELF sections')
-extract(0xd410d50, 5, 'TETextureFilter-lookup-table')
-extract(0xd416fd8, 3, 'Ramses-wrap-lookup-table')
-extract(0xd416fe8, 6, 'Ramses-filter-lookup-table')
-extract(0xfb9d1d0, 224, 'GalRenderBuffer-vtable')
-extract(0xfb9c0d8, 224, 'RamsesRenderBuffer-vtable')
-PY
-          llvm-objdump -d --demangle --start-address=0xd2775a4 --stop-address=0xd277614 "$HMI" > "$OUT/TETextureFilter-descriptor.disasm.txt"
+          import pathlib, struct, sys
+          elf_path, out_dir = sys.argv[1], pathlib.Path(sys.argv[2])
+          data = pathlib.Path(elf_path).read_bytes()
+          shoff = struct.unpack_from('<Q', data, 0x28)[0]
+          shentsize = struct.unpack_from('<H', data, 0x3a)[0]
+          shnum = struct.unpack_from('<H', data, 0x3c)[0]
+          shstrndx = struct.unpack_from('<H', data, 0x3e)[0]
+          sections = []
+          for i in range(shnum):
+              off = shoff + i * shentsize
+              name, typ, flags, addr, fileoff, size, link, info, align, entsize = struct.unpack_from('<IIQQQQIIQQ', data, off)
+              sections.append((name, addr, fileoff, size))
+          _, _, names_off, names_size = sections[shstrndx]
+          section_names = data[names_off:names_off+names_size]
+          def secname(n):
+              end = section_names.find(b'\0', n)
+              return section_names[n:end].decode('ascii', 'replace')
+          def extract(addr, size, stem):
+              for name, base, fileoff, section_size in sections:
+                  if base <= addr and addr + size <= base + section_size:
+                      start = fileoff + addr - base
+                      raw = data[start:start+size]
+                      (out_dir / (stem + '.bin')).write_bytes(raw)
+                      (out_dir / (stem + '.hex.txt')).write_text(raw.hex() + '\n')
+                      (out_dir / (stem + '.section.txt')).write_text(secname(name) + f' vaddr=0x{addr:x} file_offset=0x{start:x} size={size}\n')
+                      return
+              raise SystemExit(f'virtual range 0x{addr:x}+{size} not found in ELF sections')
+          extract(0xd410d50, 5, 'TETextureFilter-lookup-table')
+          extract(0xd416fd8, 3, 'Ramses-wrap-lookup-table')
+          extract(0xd416fe8, 6, 'Ramses-filter-lookup-table')
+          extract(0xfb9d1d0, 224, 'GalRenderBuffer-vtable')
+          extract(0xfb9c0d8, 224, 'RamsesRenderBuffer-vtable')
+          PY
+                    llvm-objdump -d --demangle --start-address=0xd2775a4 --stop-address=0xd277614 "$HMI" > "$OUT/TETextureFilter-descriptor.disasm.txt"
           llvm-objdump -d --demangle --start-address=0xd277644 --stop-address=0xd277674 "$HMI" > "$OUT/TETextureWrapMode-descriptor.disasm.txt"
           llvm-objdump -d --demangle --start-address=0xd2776e0 --stop-address=0xd277710 "$HMI" > "$OUT/TEPixelFormat-descriptor.disasm.txt"
           {
