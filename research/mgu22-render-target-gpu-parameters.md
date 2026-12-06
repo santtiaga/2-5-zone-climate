@@ -433,3 +433,42 @@ The symbol table identifies the proxy vtable at `0xfd81630` as `THmiPluginProxy<
 However, the indirect call inside `initializeOffscreenBuffer` at `0x58d957c` still cannot be assigned to a concrete resource-factory method solely from these table dumps: the object pointer and its effective vptr/address point at that call must be traced through the preceding plugin-scope lookup. In particular, do not identify the `THmiPluginProxy` table's generic `PluginProxy` methods as the offscreen-buffer creation implementation. The plugin manager's internal thunk-to-implementation edge is closed; the plugin usage/proxy-to-`RamsesResourceFactory::createOffscreenBuffer` edge remains open.
 
 The next trace should disassemble the proxy-specific function pointers present in the proxy vtable, identify the object returned by the plugin-scope lookup at `0x58d9520`, and trace its effective interface vptr through the call at `0x58d957c`. This remains a separate external-display path and does not change any production SuperStack render-target conclusions above.
+
+
+## Plugin proxy vtable and interface-dispatch correction (2026-12-06)
+
+A fresh successful trace was inspected:
+- Workflow run: 47648290219, job 146078246039, success.
+- Artifact: 15986813907 (mgu22-sampler-dispatch-branch-trace).
+- Hmi8 SHA-256: 9913ca569bfc78eb2b6174d0660855dc324a7b261667e0b9d20bc9352308062c.
+
+The bounded `THmiPluginProxy` vtable dump at VMA `0xfd81630` has the Itanium ABI address point at `+0x10`. Its generic `PluginFramework::PluginProxy` entries resolve as follows:
+
+| Address-point offset | Function pointer | Symbol |
+|---:|---:|---|
+| +0x00 | 0x50228c0 | `PluginProxy::getImplementedInterface()` |
+| +0x08 | 0x50228cc | `PluginProxy::getVersion()` |
+| +0x10 | 0x5022970 | `PluginProxy::getMetaInformation()` |
+| +0x18 | 0x50228e0 | `PluginProxy::reloadMetaInformation()` |
+
+**Correction to the previous note:** the generic proxy slot at address-point offset `+0x00` (absolute vtable byte offset `+0x20` from the vtable symbol) is `getImplementedInterface()`, not `getVersion()`. `getVersion()` is the next slot, at address-point offset `+0x08` (absolute `+0x28`). The earlier short-form statement that the call at `0x58d9524` selected `getVersion` was incorrect.
+
+The manager's own vtable mapping remains independently confirmed: its address-point offset `+0x20` points to the public `setupOffscreenBuffer` thunk at `0x58d8c60`, and offset `+0x28` points to the full implementation at `0x58da230`.
+
+### What initializeOffscreenBuffer proves
+
+At `0x58d94d4–0x58d9500`, `initializeOffscreenBuffer` obtains the current-thread plugin scope, constructs a `CHmiPluginUsage`, and passes the stored OffscreenBufferData values onward. At `0x58d9534`, it loads an object vptr; at `0x58d9560`, it loads that object's vtable slot at `+0x20`; at `0x58d957c`, it invokes the slot indirectly. The argument registers are populated from:
+- `w1/w2`: width and height from OffscreenBufferData `+0x18/+0x1c`;
+- `w4/w5`: the two flags from `+0x50/+0x51`;
+- other fields copied from `+0x30`, `+0x32`, `+0x34`, `+0x3c`, and `+0x44`.
+
+This proves that the call uses a plugin-provided interface object and passes the dimensions/options, but the currently collected dump does not yet identify the effective interface object's vptr/address point at `0x58d9534`. The generic `PluginProxy` vtable must not be mistaken for that service-interface vtable.
+
+### Current boundary
+
+- **Proven:** manager vtable thunk `0x58d8c60` → manager implementation `0x58da230`.
+- **Proven:** generic `PluginProxy` slot meanings, including `getImplementedInterface` and `getVersion`.
+- **Proven:** `initializeOffscreenBuffer` passes its stored width, height and flags through an indirect plugin-interface call.
+- **Not yet proven:** the effective service-interface vptr and concrete method target at `0x58d957c`; therefore the connection from that call to `RamsesResourceFactory::createOffscreenBuffer` remains open.
+
+The next trace must resolve the object returned by the plugin-scope/proxy lookup and follow the interface pointer returned by `getImplementedInterface()` into the effective vtable used at `0x58d957c`. This remains the separate external-display offscreen path, not the production SuperStack `Scene::createRenderBuffer` path.
