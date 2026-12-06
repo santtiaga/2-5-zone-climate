@@ -38,18 +38,11 @@ jobs:
           BG="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_background/scene.pbx"
           PANEL="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/blur_superstack_panel/scene.pbx"
           STAGE="MGU22_filesystem/extracted/swfk_0000a6b1_007_023_004/rootfs/id8/widgetasset/stage_superstack/scene.pbx"
-          HMI="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
-          git lfs pull --include="$HMI,$BASE,$PROTO,$BG,$PANEL,$STAGE" --exclude=''
+          git lfs pull --include="$BASE,$PROTO,$BG,$PANEL,$STAGE" --exclude=''
           OUT="recovery/superstack-scenegraph-value-index"
           mkdir -p "$OUT"
           sha256sum "$BASE" "$PROTO" "$BG" "$PANEL" "$STAGE" > "$OUT/input-sha256.txt"
           python3 tools/inspect_mgu_panel_scene_pbx.py "$BASE" "$PROTO" "$BG" "$PANEL" "$STAGE" --output "$OUT/scenegraph-value-index.json"
-          {
-            echo "Filter lookup table (TETextureFilter values 2..6):"
-            llvm-objdump -s --start-address=0xd410d50 --stop-address=0xd410d68 "$HMI"
-            echo "Ramses wrap/filter lookup tables:"
-            llvm-objdump -s --start-address=0xd416fd8 --stop-address=0xd417010 "$HMI"
-          } > "$OUT/sampler-enum-lookup-tables.txt"
           {
             echo "The index includes TBitmap fields: bitmap_type, sample_count, pixel_format, dimension selectors, scale and access_mode."
             echo "It includes TTexture fields: filter_a, filter_b, wrap_a, wrap_b, sampler name and bitmap name."
