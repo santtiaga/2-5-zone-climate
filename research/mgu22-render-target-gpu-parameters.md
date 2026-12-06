@@ -627,3 +627,29 @@ The selector values observed in the switch are 0, 1, 4, 5, 6, and 7, selecting a
 2. Inspect the helper at `0x4f98820` and its data/property lookup path, then map all six IDs to semantic property names.
 3. Inspect the actual SuperStack `TBitmap` / `TRenderTarget` resource records and resolve their flag bits, selector values, fixed dimensions, and scale factor.
 4. Only after those joins, calculate the concrete SuperStack RenderBuffer dimensions. Do not substitute the panel's nominal 1920×720 resolution unless the source records and property mapping prove it.
+
+
+### Workflow 17: protobuf field-number join and property-service interface
+
+- Workflow run: 47656267178; job 146103296096; success.
+- Artifact: 15989504959 (`mgu22-superstack-renderbuffer-pipeline`, 74,640 bytes).
+- Confirmed the resource type is protobuf `HmiScenegraph::TBitmap`; `GalLoader::readRenderBuffer` consumes the parsed message object directly.
+
+The `TBitmap::_InternalParse` machine code maps the relevant protobuf tags to the in-memory fields used by the loader:
+- protobuf field 4 (tag `0x20`) → `TBitmap +0x54`, fixed width;
+- protobuf field 5 (tag `0x28`) → `TBitmap +0x58`, fixed height;
+- protobuf field 8 (tag `0x40`) → `TBitmap +0x64`, validated `TEPixelFormat`;
+- protobuf field 12 (tag `0x60`) → `TBitmap +0x6c`, validated `TESemanticValue`;
+- protobuf field 13 (tag `0x68`) → `TBitmap +0x70`, validated `TESemanticValue`;
+- protobuf field 14 (tag `0x70`) → `TBitmap +0x74`, another `TESemanticValue`;
+- protobuf field 15 (fixed32 tag `0x7d`) → `TBitmap +0x78`, floating-point scale;
+- protobuf field 18 (tag `0x90`) → `TBitmap +0x7c`, `TERenderBufferAccessMode`.
+
+The parser sets the has-bits corresponding to field 12 and field 13 at `TBitmap +0x10` masks `0x800` and `0x1000`, matching the loader's dynamic-width and dynamic-height tests. Field 15 sets mask `0x4000`, matching the loader's scale-present test. This is a direct parser-to-consumer join, not a guessed struct layout.
+
+The property-service string at `0xd3eb1f8` begins with `ISystemPropertyService`. `readRenderBuffer` constructs a `CHmiPluginUsage` for that interface, then requests property IDs `0x01000002`, `0x01000003`, `0x01000006`, `0x01000007`, `0x01000008`, and `0x01000009`. The lookup helper at `0x4f98820` dispatches through the service object's vtable slot `+0x18` and returns a property object; the loader reads a 32-bit value at returned-object offset `+0x10`, converts it to float, applies field-15 scale, then converts to unsigned integer for width/height.
+
+The selector enum values (0, 1, 4, 5, 6, 7) are therefore specifically `TESemanticValue` values, not a generic width/height enum. Their human-readable names are not yet established. The semantic enum descriptor is generated through `TESemanticValue_descriptor` at `0xd328d90`; workflow 18 is extracting that descriptor path, the default `TBitmap` instance, and relevant strings. Until that is decoded, the six selectors cannot safely be labelled as panel/display/viewport dimensions.
+
+The `CSystemPropertyService` vtable and `THmiPluginWrapperProxy<CSystemPropertyService,ISystemPropertyService>` vtable were also dumped. The lookup helper's indirect call is now localized to the service vtable slot, but the concrete symbol name of that slot's implementation has not yet been recovered. Do not equate this property-service lookup with the separate external offscreen-buffer manager path.
+
