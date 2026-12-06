@@ -71,7 +71,7 @@ for i in range(shnum):
 _, _, names_off, names_size = sections[shstrndx]
 section_names = data[names_off:names_off+names_size]
 def secname(n):
-    end = section_names.find(b'\\0', n)
+    end = section_names.find(b'\0', n)
     return section_names[n:end].decode('ascii', 'replace')
 def extract(addr, size, stem):
     for name, base, fileoff, section_size in sections:
@@ -79,8 +79,8 @@ def extract(addr, size, stem):
             start = fileoff + addr - base
             raw = data[start:start+size]
             (out_dir / (stem + '.bin')).write_bytes(raw)
-            (out_dir / (stem + '.hex.txt')).write_text(raw.hex() + '\\n')
-            (out_dir / (stem + '.section.txt')).write_text(secname(name) + f' vaddr=0x{addr:x} file_offset=0x{start:x} size={size}\\n')
+            (out_dir / (stem + '.hex.txt')).write_text(raw.hex() + '\n')
+            (out_dir / (stem + '.section.txt')).write_text(secname(name) + f' vaddr=0x{addr:x} file_offset=0x{start:x} size={size}\n')
             return
     raise SystemExit(f'virtual range 0x{addr:x}+{size} not found in ELF sections')
 extract(0xd410d50, 5, 'TETextureFilter-lookup-table')
