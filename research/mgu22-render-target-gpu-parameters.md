@@ -318,3 +318,35 @@ The next trace has been prepared to cover:
 - binary strings containing screen/display/render/offscreen dimension labels.
 
 This should establish whether the dimensions are supplied by the generic offscreen-buffer manager, a graphics utility, or the renderbuffer resource path. The follow-up extraction workflow has been updated in commit `05c91c48722f91443528f0e8977cdce2bccce7c2`; a corresponding Actions run has not yet appeared in the run listing, so no findings from those additional functions are claimed here. The runtime values of `ScreenWidth` and `ScreenHeight` remain unverified.
+
+
+## External display offscreen-buffer API: first call-path separation (2026-12-06)
+
+A fresh trace of the external display-buffer path was obtained from the same `Hmi8` binary (artifact `15986301179`, run `47645659882`; SHA-256 matches the report identity).
+
+### `CGfxUtility::createOffscreenBuffer` at `0x535d260`
+
+The function signature is `createOffscreenBuffer(uint32_t, uint32_t, GalClearMode, bool, bool)`. It preserves the first two integer arguments in `w23` / `w24` and passes them as the width and height arguments to a plugin-provided interface method. The method is reached indirectly through the `CHmiPluginUsage` proxy/vtable, rather than by a direct call to `RamsesResourceFactory::createOffscreenBuffer`.
+
+The `GalClearMode` and two boolean options are copied into a temporary argument structure before the indirect call. This routine therefore receives dimensions from its caller; it does not calculate them from `ScreenWidth` / `ScreenHeight` in the inspected body.
+
+### `CHmiExternalSceneOffscreenBufferManager::setupOffscreenBuffer` at `0x58d8c60`
+
+The recovered symbol is a short 188-byte forwarding/thunk layer. It packages the supplied width and height together with identifiers, clear-mode data and flags, then calls a method through the manager object's vtable at offset `+0x28`. It is not the full implementation of setup. The symbol table identifies a second, 1408-byte implementation overload at `0x58da230`, plus `initializeOffscreenBuffer` at `0x58d942c`; these are the next targets required to trace how the supplied dimensions and depth/stencil options are stored and applied.
+
+### Boundary with production SuperStack
+
+This external display offscreen-buffer path is distinct from the production SuperStack render-target path already joined from scenegraph resources:
+
+`scene_base_superstack bitmap → GalLoader::readRenderBuffer → GalRenderBuffer → RamsesRenderBuffer::create → Scene::createRenderBuffer`.
+
+The external API uses `RamsesClientService::createOffscreenBuffer` / `RamsesRenderer::createOffscreenBuffer`, while the SuperStack resources use `Scene::createRenderBuffer` and `Scene::createRenderTarget`. Therefore the external path's depth-buffer enum or depth/stencil flags must not be used to revise the established SuperStack conclusion: the production SuperStack target records contain only their single RGBA8 renderbuffer attachment and declare no separate depth attachment.
+
+### Next trace
+
+The public thunk does not expose the implementation's allocation decisions. A follow-up artifact is being collected for:
+- `CHmiExternalSceneOffscreenBufferManager::setupOffscreenBuffer` implementation at `0x58da230`;
+- `CHmiExternalSceneOffscreenBufferManager::initializeOffscreenBuffer` at `0x58d942c`;
+- `RamsesClientService::createOffscreenBuffer` at `0x5169000`.
+
+Until those disassemblies are inspected, the exact external-buffer depth/stencil selection and the relationship between the manager's input dimensions and its stored `OffscreenBufferData` remain open. No external API result is being treated as a SuperStack attachment.
