@@ -1,4 +1,5 @@
 name: Temporary MGU22 sampler dispatch branch trace
+# Re-trigger targeted binary trace after the initial workflow file commit.
 
 on:
   push:
