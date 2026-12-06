@@ -58,6 +58,10 @@ jobs:
           python3 tools/inspect_mgu_panel_scene_pbx.py "$BASE" "$PROTO" "$BG" "$PANEL" --output "$OUT/scenegraph-index.json"
           llvm-objdump -d --demangle --start-address=0x51a1804 --stop-address=0x51a20fc "$HMI" > "$OUT/GalLoader-readSampler.disasm.txt"
           llvm-objdump -d --demangle --start-address=0x51a6b00 --stop-address=0x51a86b8 "$HMI" > "$OUT/GalLoader-readRenderTarget.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x51b09a8 --stop-address=0x51b1558 "$HMI" > "$OUT/GalLoader-readLibrary.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x52437c8 --stop-address=0x5243edc "$HMI" > "$OUT/RamsesTexture2DBuffer-createResource.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x5242d08 --stop-address=0x5242d60 "$HMI" > "$OUT/RamsesTexture2D-setData.disasm.txt"
+          llvm-objdump -d --demangle --start-address=0x52065a0 --stop-address=0x5206da0 "$HMI" > "$OUT/EPixelFormat-to-RamsesTextureFormat.disasm.txt"
           {
             echo "Hydrated production blur_superstack_background and blur_superstack_panel scene PBX, production scene_base_superstack, and prototype scene_base."
             echo "Includes TMaterial, TRenderPass, TScene parse/serialize and GalLoader sampler/target loading traces."
