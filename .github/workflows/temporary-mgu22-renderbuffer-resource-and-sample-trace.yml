@@ -116,6 +116,15 @@ jobs:
           cat "$OUT/system-property-service-symbols.txt"
           echo "===== PROPERTY-RELATED STRINGS ====="
           cat "$OUT/system-property-strings.txt"
+          echo "===== PROXY SLOT +0x18 THUNK ====="
+          llvm-objdump -d --start-address=0x5022860 --stop-address=0x5022a20 "$FILE"
+          echo "===== CSYSTEMPROPERTY SERVICE VTABLE TARGETS ====="
+          for RANGE in "0xd36b800:0xd36bb20" "0x5b02340:0x5b02420" "0x52c7a40:0x52c7b20" "0x52cad60:0x52cae40"; do
+            START="${RANGE%%:*}"; END="${RANGE##*:}"
+            llvm-objdump -d --start-address="$START" --stop-address="$END" "$FILE"
+          done
+          echo "===== EXACT DISPLAY STRING OFFSETS ====="
+          strings -a -t x "$FILE" | grep -E 'storeScreenHeight|va_DISPLAY_RES_(WIDTH|HEIGHT)_' || true
       - name: Upload renderbuffer resource trace
         uses: actions/upload-artifact@v4
         with:
