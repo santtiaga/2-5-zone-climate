@@ -113,20 +113,22 @@ jobs:
           FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
           OUT="recovery/renderbuffer-resource-and-sample-trace"
           test -s "$FILE"
-          echo "===== PROXY VTABLE METHOD TARGETS ====="
-          llvm-objdump -d --start-address=0x5b03380 --stop-address=0x5b03b40 "$FILE"
-          echo "===== CSystemPropertyService VTABLE METHODS ====="
-          llvm-objdump -d --start-address=0x5b02340 --stop-address=0x5b02440 "$FILE"
+          echo "===== EXACT PROPERTY LOOKUP HELPER ====="
+          llvm-objdump -d --start-address=0x4f987c0 --stop-address=0x4f98920 "$FILE"
+          echo "===== SYSTEM PROPERTY SERVICE SYMBOLS / VTABLE SYMBOLS ====="
+          readelf -Ws "$FILE" | c++filt | grep -E 'CSystemPropertyService|THmiPluginWrapperProxy|ISystemPropertyService|vtable for' | head -n 180 || true
+          echo "===== RAW RELOCATION RECORDS AROUND PROPERTY VTABLES ====="
+          readelf -Wr "$FILE" | grep -Ei '1063e3|fda5f|CSystemPropertyService|SystemProperty' || true
+          echo "===== CSystemPropertyService CONSTRUCTOR / DESTRUCTOR / COPY ====="
+          llvm-objdump -d --start-address=0xd36b700 --stop-address=0xd36bb30 "$FILE"
+          echo "===== FUNCTION AT PREVIOUSLY MISIDENTIFIED 0x5b02380 ====="
+          llvm-objdump -d --start-address=0x5b02340 --stop-address=0x5b02430 "$FILE"
+          echo "===== FUNCTION AT PREVIOUSLY MISIDENTIFIED 0x52c7a80 ====="
           llvm-objdump -d --start-address=0x52c7a40 --stop-address=0x52c7b40 "$FILE"
-          llvm-objdump -d --start-address=0x52cad60 --stop-address=0x52cae60 "$FILE"
-          echo "===== PROXY METHOD CANDIDATES FROM SECONDARY TABLE ====="
-          llvm-objdump -d --start-address=0x5022880 --stop-address=0x5022a20 "$FILE"
-          echo "===== SERVICE PROPERTY INITIALIZER: INITIAL PROPERTY IDS ====="
-          llvm-objdump -d --start-address=0xd36bbe8 --stop-address=0xd36c280 "$FILE"
-          echo "===== SERVICE PROPERTY INITIALIZER: LATER PROPERTY IDS ====="
-          llvm-objdump -d --start-address=0xd36c280 --stop-address=0xd36c680 "$FILE"
-          echo "===== PROPERTY-RELATED STRINGS ====="
-          strings -a -t x "$FILE" | grep -Ei 'storeScreenHeight|va_DISPLAY_RES_(WIDTH|HEIGHT)_|ScreenWidth|ScreenHeight|display.*width|display.*height' || true
+          echo "===== PROPERTY INITIALIZER: IDs AND CALLS ONLY ====="
+          llvm-objdump -d --start-address=0xd36bbe8 --stop-address=0xd36e100 "$FILE" | grep -E '^[[:space:]]*[0-9a-f]+:.*(mov[zk]?|adrp|bl[[:space:]]|blr|ldr|str).*|^0+[0-9a-f]+ <' | grep -E '0x(1000[0-9a-f]+|[0-9a-f]+)|initializeSystemProperties|mov[zk]?[[:space:]]+w[0-9]+, #0x(1|2|3|4|5|6|7|8|9|a|b|c|d|e|f)' || true
+          echo "===== DISPLAY PROPERTY NAME STRINGS ====="
+          strings -a -t x "$FILE" | grep -Ei 'storeScreenHeight|va_DISPLAY_RES_(WIDTH|HEIGHT)_|ScreenWidth|ScreenHeight' || true
       - name: Upload renderbuffer resource trace
         uses: actions/upload-artifact@v4
         with:
