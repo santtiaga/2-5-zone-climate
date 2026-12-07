@@ -697,3 +697,26 @@ Next trace:
 2. Recover the actual `_ZTV` symbol addresses and relocation-backed entries for `CSystemPropertyService` and the concrete `ISystemPropertyService` wrapper; do not infer vtable identity from a guessed address range.
 3. Identify the function at `0xc990c08` and trace the initialization path for IDs `0x01000006` and `0x01000003`.
 4. Only then identify the producer of `va_DISPLAY_RES_WIDTH_*` / `va_DISPLAY_RES_HEIGHT_*` and determine which variant is active.
+
+
+### Workflow 22: property lookup helper and display-resolution variants
+
+- Workflow run: 47929773937; job 147014763656; success.
+- Artifact: `mgu22-renderbuffer-resource-and-sample-trace.zip`, artifact ID `16109666939`.
+- Hmi8 SHA-256 remains `9913ca569bfc78eb2b6174d0660855dc324a7b261667e0b9d20bc9352308062c`.
+
+Confirmed from the focused output:
+
+- The code at `0x4f98820` performs a virtual call through the receiver's vtable slot `+0x18`: it loads `x3=[x0]`, then `x2=[x3,#0x18]`, and calls `blr x2`. The 32-bit request value arrives in `w1); the function uses the AArch64 indirect-result register `x8` to receive a small result structure, and later reads fields from that result. This proves a generic interface dispatch, not the concrete receiver type.
+- The previous assumption that this helper's receiver was necessarily `CSystemPropertyService` remains unproven. Its callsite in `GalLoader::readRenderBuffer` and the origin of `x0` still need explicit disassembly.
+- `CSystemPropertyService::initializeSystemProperties()` at `0xd36bbe8` constructs property ID `0x01000001` (`mov w1,#1; movk w1,#0x100,lsl #16`) and calls `0xc990c08`, then reads a 32-bit field at returned-object offset `+0x10`. The initializer also contains IDs `0x01000004` and `0x01000005`, among many other IDs. This is not yet a trace of `ScreenWidth` or `ScreenHeight` values.
+- The binary contains display-resolution variant strings:
+  - heights: `1496`, `1660`, `480`, `540`, `640`, `720`, `960`, and `VariantVal`;
+  - widths: `1280`, `1440`, `1536`, `1752`, `1920`, `2880`, `800`, and `VariantVal`.
+  These strings establish the set of compiled variants, not which variant is selected at runtime.
+- The attempted symbol-table query `readelf -Ws` only exposed dynamic symbols and did not reveal the relevant local vtable symbols. The raw relocation grep also did not provide a usable symbol-to-vtable mapping. The old vtable address interpretation must remain provisional.
+
+Next trace in commit `c24372c7be28db6627006ef10d92f81062e8b8f5`:
+1. Disassemble the complete `GalLoader::readRenderBuffer` callsite and locate the BL to `0x4f98820`; recover `x0` and `w1` immediately before the call.
+2. Follow `0xc990c08` and nearby property-map helpers; determine how the `+0x10` value is produced.
+3. Search code references to the display variant strings and map the selected width/height variants to system-property IDs.
