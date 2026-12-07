@@ -37,6 +37,38 @@ jobs:
           sha256sum "$FILE" > "$OUT/Hmi8.sha256"
           readelf -SW "$FILE" > "$OUT/sections.txt"
           readelf -Ws "$FILE" > "$OUT/symbols.txt"
+          readelf -lW "$FILE" > "$OUT/program-headers.txt"
+          readelf -Wr "$FILE" > "$OUT/relocations.txt"
+          c++filt < "$OUT/symbols.txt" | grep -E 'CSystemPropertyService|THmiPluginWrapperProxy|SystemProperty' > "$OUT/system-property-service-symbols.txt" || true
+          grep -Ei '(^|[[:space:]])(0*1063e3[0-9a-f]*|0*0fda5f[0-9a-f]*)' "$OUT/relocations.txt" > "$OUT/system-property-vtable-relocations.txt" || true
+          python3 - "$FILE" "$OUT/program-headers.txt" <<'PY'
+          import re,struct,sys
+          from pathlib import Path
+          binary=Path(sys.argv[1]).read_bytes()
+          ph=Path(sys.argv[2]).read_text()
+          loads=[]
+          for line in ph.splitlines():
+            m=re.match(r"\s*LOAD\s+(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)",line)
+            if m:
+              off,va,pa,filesz,memsz=(int(x,16) for x in m.groups())
+              loads.append((off,va,filesz))
+          targets={"CSystemPropertyService-vtable":0x1063e318,"THmiPluginWrapperProxy-vtable":0xfda5f18}
+          out=[]
+          for name,va in targets.items():
+            out.append(f"[{name}] VMA={va:#x}")
+            for off in range(0,0x80,8):
+              addr=va+off
+              match=next(((fo+(addr-v),fs-(addr-v)) for fo,v,fs in loads if v<=addr<v+fs),None)
+              if match is None or match[1]<8:
+                out.append(f"{addr:#x}: <not file-backed>")
+              else:
+                fileoff=match[0]
+                value=struct.unpack_from("<Q",binary,fileoff)[0]
+                out.append(f"{addr:#x} fileoff={fileoff:#x} raw={value:#018x}")
+          Path(sys.argv[1]+".vtable-raw.txt").write_text("\n".join(out)+"\n")
+          PY
+          mv "$FILE.vtable-raw.txt" "$OUT/system-property-vtables-raw.txt"
+          strings -a "$FILE" | grep -Ei 'ScreenWidth|ScreenHeight|display.*width|display.*height|resolution|system.?property' > "$OUT/system-property-strings.txt" || true
           # Follow the factory dispatch and compare the two candidate sampler specializations.
           llvm-objdump -d --start-address=0x5253530 --stop-address=0x5253b50 "$FILE" > "$OUT/RamsesSamplerInternal-createSamplerInternal.disasm.txt"
           llvm-objdump -d --start-address=0x5254960 --stop-address=0x5255c34 "$FILE" > "$OUT/createRamsesSampler-Texture2D.disasm.txt"
