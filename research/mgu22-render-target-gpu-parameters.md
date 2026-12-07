@@ -673,3 +673,27 @@ Next:
 1. Disassemble proxy thunk `0x050228c0` and follow its indirect/virtual delegation to the concrete service method.
 2. Identify the property-registration or property-update path that creates `0x01000006` and `0x01000003`.
 3. Trace the `va_DISPLAY_RES_WIDTH_*` / `va_DISPLAY_RES_HEIGHT_*` variant selection and the `storeScreenHeight` caller to runtime values. Do not infer the active display size from the presence of a string variant.
+
+
+### Workflow 21: correcting property-service dispatch attribution
+
+- Workflow run: 47922127046; job 146987672475; success.
+- Commit used for the corrected trace setup: `4f887015966dd7df97598f010e6ecd3f813c84d5`.
+- Hmi8 SHA-256: `9913ca569bfc78eb2b6174d0660855dc324a7b261667e0b9d20bc9352308062c`.
+
+The focused disassembly invalidates several earlier address attributions:
+
+- `0x050228c0` is `PluginFramework::PluginProxy::getImplementedInterface()`. Its body is `add x0, x0, #0x48; ret`; it returns the proxy's implemented-interface storage at `this+0x48`. It is not a forwarding thunk to `CSystemPropertyService`.
+- `0x05b038c0` lies inside `CLifecycleMainProcess::init()`; it is not a property-proxy method.
+- `0x05b02380` allocates 0x68 bytes and calls `CSystemPropertyService::C2(CSystemPropertyService const&)` at `0xd36bac0`; it is a copy-construction path, not a property getter.
+- `0x052c7a80` is inside the demangled `identifierCompareLess<EGfxIdentifierType...>` implementation, not a system-property getter.
+
+Therefore the previous proposed direct mapping from the raw vtable words to a property-getter call chain is not accepted. The vtable address-point / relocation interpretation and the exact object used by `GalLoader::readRenderBuffer` must be reconstructed from symbol-backed vtable records and the lookup helper's actual instructions. Do not treat the addresses above as confirmed property-service virtual methods.
+
+The initializer `CSystemPropertyService::initializeSystemProperties()` at `0xd36bbe8` begins by forming property identifier `0x01000001`, calls `0xc990c08`, and reads a 32-bit value at returned-object offset `+0x10`. The same routine contains ordered-tree lookup/insert operations keyed by 32-bit property identifiers. This indicates the service initializer participates in building/maintaining an identifier-keyed property map, but the upstream source of display dimensions is not yet established.
+
+Next trace:
+1. Disassemble the exact loader helper at `0x4f98820` with its callsite and register setup.
+2. Recover the actual `_ZTV` symbol addresses and relocation-backed entries for `CSystemPropertyService` and the concrete `ISystemPropertyService` wrapper; do not infer vtable identity from a guessed address range.
+3. Identify the function at `0xc990c08` and trace the initialization path for IDs `0x01000006` and `0x01000003`.
+4. Only then identify the producer of `va_DISPLAY_RES_WIDTH_*` / `va_DISPLAY_RES_HEIGHT_*` and determine which variant is active.
