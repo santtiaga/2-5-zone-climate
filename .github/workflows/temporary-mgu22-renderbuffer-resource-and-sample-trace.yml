@@ -69,6 +69,9 @@ jobs:
           PY
           mv "$FILE.vtable-raw.txt" "$OUT/system-property-vtables-raw.txt"
           strings -a "$FILE" | grep -Ei 'ScreenWidth|ScreenHeight|display.*width|display.*height|resolution|system.?property' > "$OUT/system-property-strings.txt" || true
+          llvm-objdump -d --start-address=0x5b02b00 --stop-address=0x5b04b80 "$FILE" > "$OUT/SystemPropertyProxy-vtable-methods.disasm.txt"
+          llvm-objdump -d --start-address=0xd36b700 --stop-address=0xd36bc80 "$FILE" > "$OUT/CSystemPropertyService-vtable-methods.disasm.txt"
+          llvm-objdump -d --start-address=0xd36bbe8 --stop-address=0xd36c600 "$FILE" > "$OUT/CSystemPropertyService-initialize-properties.disasm.txt"
           # Follow the factory dispatch and compare the two candidate sampler specializations.
           llvm-objdump -d --start-address=0x5253530 --stop-address=0x5253b50 "$FILE" > "$OUT/RamsesSamplerInternal-createSamplerInternal.disasm.txt"
           llvm-objdump -d --start-address=0x5254960 --stop-address=0x5255c34 "$FILE" > "$OUT/createRamsesSampler-Texture2D.disasm.txt"
@@ -116,6 +119,12 @@ jobs:
           cat "$OUT/system-property-service-symbols.txt"
           echo "===== PROPERTY-RELATED STRINGS ====="
           cat "$OUT/system-property-strings.txt"
+          echo "===== PROXY VTABLE METHOD DISASSEMBLY ====="
+          cat "$OUT/SystemPropertyProxy-vtable-methods.disasm.txt"
+          echo "===== SERVICE VTABLE METHOD DISASSEMBLY ====="
+          cat "$OUT/CSystemPropertyService-vtable-methods.disasm.txt"
+          echo "===== PROPERTY INITIALIZATION DISASSEMBLY ====="
+          cat "$OUT/CSystemPropertyService-initialize-properties.disasm.txt"
           echo "===== PROXY SLOT +0x18 THUNK ====="
           llvm-objdump -d --start-address=0x5022860 --stop-address=0x5022a20 "$FILE"
           echo "===== CSYSTEMPROPERTY SERVICE VTABLE TARGETS ====="
