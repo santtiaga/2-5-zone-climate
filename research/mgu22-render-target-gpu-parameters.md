@@ -619,7 +619,7 @@ In `GalLoader::readRenderBuffer`:
 - If flag bit 14 is set, the scale factor is read from `TBitmap +0x78`; otherwise the scale factor is exactly 1.0.
 - The selector path queries six property IDs: `0x01000002`, `0x01000003`, `0x01000006`, `0x01000007`, `0x01000008`, and `0x01000009`. The selected property value is converted to float, multiplied by the scale factor, and converted to an unsigned integer before being passed to `setWidth` / `setHeight`.
 
-The selector values observed in the switch are 0, 1, 4, 5, 6, and 7, selecting among those six property values. The semantic names/order of these property IDs and the enum labels are not yet decoded. Therefore this trace proves the resource-driven width/height formula and scale field, but does not yet justify assigning a particular property ID to physical screen width/height or asserting a fixed pixel size.
+The selector values observed in the switch are 0, 1, 4, 5, 6, and 7, selecting among those six property values. The semantic enum is now decoded: `TESemanticValue` value 0 is `ScreenWidth` and value 1 is `ScreenHeight`. In `readRenderBuffer`, these select system-property IDs `0x01000006` and `0x01000003`, respectively. The dimension formulas are therefore `uint32(ScreenWidth × scale)` and `uint32(ScreenHeight × scale)`; when the scale field is absent, it is 1.0. The concrete runtime values of those two properties are still unresolved.
 
 ### Next dimension trace
 
@@ -649,7 +649,27 @@ The parser sets the has-bits corresponding to field 12 and field 13 at `TBitmap 
 
 The property-service string at `0xd3eb1f8` begins with `ISystemPropertyService`. `readRenderBuffer` constructs a `CHmiPluginUsage` for that interface, then requests property IDs `0x01000002`, `0x01000003`, `0x01000006`, `0x01000007`, `0x01000008`, and `0x01000009`. The lookup helper at `0x4f98820` dispatches through the service object's vtable slot `+0x18` and returns a property object; the loader reads a 32-bit value at returned-object offset `+0x10`, converts it to float, applies field-15 scale, then converts to unsigned integer for width/height.
 
-The selector enum values (0, 1, 4, 5, 6, 7) are therefore specifically `TESemanticValue` values, not a generic width/height enum. Their human-readable names are not yet established. The semantic enum descriptor is generated through `TESemanticValue_descriptor` at `0xd328d90`; workflow 18 is extracting that descriptor path, the default `TBitmap` instance, and relevant strings. Until that is decoded, the six selectors cannot safely be labelled as panel/display/viewport dimensions.
+The selector enum values (0, 1, 4, 5, 6, 7) are specifically `TESemanticValue` values. Values 0 and 1 are confirmed as `ScreenWidth` and `ScreenHeight`; their corresponding system-property IDs are `0x01000006` and `0x01000003`. The remaining selector values still require mapping before they can be assigned semantic names.
 
 The `CSystemPropertyService` vtable and `THmiPluginWrapperProxy<CSystemPropertyService,ISystemPropertyService>` vtable were also dumped. The lookup helper's indirect call is now localized to the service vtable slot, but the concrete symbol name of that slot's implementation has not yet been recovered. Do not equate this property-service lookup with the separate external offscreen-buffer manager path.
 
+
+
+### Workflow 20: concrete property-service vtable dispatch
+
+- Workflow run 47896519297; job 146900441525; success; branch `research/mgu22-research-consolidation`.
+- Commit that added focused vtable/log output: `6eb7341fc8532acc250b622ad36a713e0e05332b`.
+- Hmi8 SHA-256 remains `9913ca569bfc78eb2b6174d0660855dc324a7b261667e0b9d20bc9352308062c`.
+
+The raw vtable dump establishes two distinct address points:
+- `CSystemPropertyService` vtable address point: `0x1063e328` (the preceding two words at `0x1063e318` are the Itanium ABI offset-to-top/typeinfo prefix).
+- `THmiPluginWrapperProxy<CSystemPropertyService,ISystemPropertyService>` vtable address point: `0xfda5f28` (prefix at `0xfda5f18`).
+
+The proxy vtable's function entries include `0x050228cc` at slot `+0x10` and `0x050228c0` at slot `+0x18`. The loader helper `0x4f98820` invokes slot `+0x18`, so `0x050228c0` is the immediate proxy thunk candidate—not yet the final CSystemPropertyService implementation. The CSystemPropertyService vtable itself contains function pointers beginning at `0x0d36b840`, `0x0d36ba90`, `0x05b02380`, `0x052c7a80`, and `0x052cada0`; their exact method identities still need disassembly and interface-slot alignment.
+
+The string table also contains `storeScreenHeight`, `va_DISPLAY_RES_WIDTH_1280`, `va_DISPLAY_RES_WIDTH_1440`, `va_DISPLAY_RES_WIDTH_1536`, `va_DISPLAY_RES_WIDTH_1752`, `va_DISPLAY_RES_WIDTH_1920`, `va_DISPLAY_RES_WIDTH_2880`, `va_DISPLAY_RES_WIDTH_800`, and multiple `va_DISPLAY_RES_HEIGHT_*` entries (480, 540, 640, 720, 960, 1496, 1660). These prove the binary contains display-resolution property names/variants, but do not by themselves prove which variant is active at runtime or who supplies it.
+
+Next:
+1. Disassemble proxy thunk `0x050228c0` and follow its indirect/virtual delegation to the concrete service method.
+2. Identify the property-registration or property-update path that creates `0x01000006` and `0x01000003`.
+3. Trace the `va_DISPLAY_RES_WIDTH_*` / `va_DISPLAY_RES_HEIGHT_*` variant selection and the `storeScreenHeight` caller to runtime values. Do not infer the active display size from the presence of a string variant.
