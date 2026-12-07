@@ -110,30 +110,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
           OUT="recovery/renderbuffer-resource-and-sample-trace"
-          echo "===== RAW VTABLE ENTRIES ====="
-          cat "$OUT/system-property-vtables-raw.txt"
-          echo "===== VTABLE RELOCATIONS ====="
-          cat "$OUT/system-property-vtable-relocations.txt"
-          echo "===== DEMANGLED SERVICE SYMBOLS ====="
-          cat "$OUT/system-property-service-symbols.txt"
+          test -s "$FILE"
+          echo "===== PROXY VTABLE METHOD TARGETS ====="
+          llvm-objdump -d --start-address=0x5b03380 --stop-address=0x5b03b40 "$FILE"
+          echo "===== CSystemPropertyService VTABLE METHODS ====="
+          llvm-objdump -d --start-address=0x5b02340 --stop-address=0x5b02440 "$FILE"
+          llvm-objdump -d --start-address=0x52c7a40 --stop-address=0x52c7b40 "$FILE"
+          llvm-objdump -d --start-address=0x52cad60 --stop-address=0x52cae60 "$FILE"
+          echo "===== PROXY METHOD CANDIDATES FROM SECONDARY TABLE ====="
+          llvm-objdump -d --start-address=0x5022880 --stop-address=0x5022a20 "$FILE"
+          echo "===== SERVICE PROPERTY INITIALIZER: INITIAL PROPERTY IDS ====="
+          llvm-objdump -d --start-address=0xd36bbe8 --stop-address=0xd36c280 "$FILE"
+          echo "===== SERVICE PROPERTY INITIALIZER: LATER PROPERTY IDS ====="
+          llvm-objdump -d --start-address=0xd36c280 --stop-address=0xd36c680 "$FILE"
           echo "===== PROPERTY-RELATED STRINGS ====="
-          cat "$OUT/system-property-strings.txt"
-          echo "===== PROXY VTABLE METHOD DISASSEMBLY ====="
-          cat "$OUT/SystemPropertyProxy-vtable-methods.disasm.txt"
-          echo "===== SERVICE VTABLE METHOD DISASSEMBLY ====="
-          cat "$OUT/CSystemPropertyService-vtable-methods.disasm.txt"
-          echo "===== PROPERTY INITIALIZATION DISASSEMBLY ====="
-          cat "$OUT/CSystemPropertyService-initialize-properties.disasm.txt"
-          echo "===== PROXY SLOT +0x18 THUNK ====="
-          llvm-objdump -d --start-address=0x5022860 --stop-address=0x5022a20 "$FILE"
-          echo "===== CSYSTEMPROPERTY SERVICE VTABLE TARGETS ====="
-          for RANGE in "0xd36b800:0xd36bb20" "0x5b02340:0x5b02420" "0x52c7a40:0x52c7b20" "0x52cad60:0x52cae40"; do
-            START="${RANGE%%:*}"; END="${RANGE##*:}"
-            llvm-objdump -d --start-address="$START" --stop-address="$END" "$FILE"
-          done
-          echo "===== EXACT DISPLAY STRING OFFSETS ====="
-          strings -a -t x "$FILE" | grep -E 'storeScreenHeight|va_DISPLAY_RES_(WIDTH|HEIGHT)_' || true
+          strings -a -t x "$FILE" | grep -Ei 'storeScreenHeight|va_DISPLAY_RES_(WIDTH|HEIGHT)_|ScreenWidth|ScreenHeight|display.*width|display.*height' || true
       - name: Upload renderbuffer resource trace
         uses: actions/upload-artifact@v4
         with:
