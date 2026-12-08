@@ -113,8 +113,15 @@ jobs:
           FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
           test -s "$FILE"
           echo "===== FOLLOW-UP TRACE REVISION 2 ====="
-          echo "===== PROPERTY SERVICE IMPLEMENTATION TARGET (PLT 0xc990c08 -> 0x4f99460) ====="
-          llvm-objdump -d --start-address=0x4f99420 --stop-address=0x4f99680 "$FILE"
+          echo "===== PROPERTY LOOKUP HELPER ====="
+          llvm-objdump -d --start-address=0x4f987e0 --stop-address=0x4f98890 "$FILE"
+          echo "===== ADDRESS 0xc990c08: CALL STUB / THUNK BYTES ====="
+          llvm-objdump -d --start-address=0xc990bd0 --stop-address=0xc990c40 "$FILE"
+          echo "===== ADDRESS 0xc990c08: SYMBOL AND RELOCATION CONTEXT ====="
+          readelf -Ws "$FILE" | grep -Ei 'c990c08|SystemProperty|property' | head -n 100 || true
+          readelf -Wr "$FILE" | grep -Ei 'c990c08|c990c00|c990c10|4f99460' || true
+          echo "===== FORMER TARGET 0x4f99460 CONTEXT (CONTROL / NOT ASSUMED SERVICE) ====="
+          llvm-objdump -d --start-address=0x4f99380 --stop-address=0x4f994a8 "$FILE"
           echo "===== PROPERTY SERVICE INIT TARGET / ID MAP ====="
           llvm-objdump -d --start-address=0xd36bbe8 --stop-address=0xd36e500 "$FILE" | grep -B 5 -A 8 -E 'mov[[:space:]]+w[0-9]+, #[0-9]+|movk[[:space:]]+w[0-9]+, #0x100|bl[[:space:]]+0xc990c08|#0x10'
           echo "===== GALLOADER PROPERTY ID CALLS ====="
@@ -123,6 +130,12 @@ jobs:
           strings -a -t x "$FILE" | grep -Ei 'ISystemPropertyService|va_DISPLAY_RES_(WIDTH|HEIGHT)_(1920|1752|1536|1440|1280|800|720|640|540|480)'
           echo "===== RELEVANT PROPERTY SERVICE GLOBALS / RELOCATIONS ====="
           readelf -Wr "$FILE" | grep -Ei '4f994|d36bb|1063e3|ISystemPropertyService' || true
+          echo "===== DISPLAY PROPERTY NAME REFERENCES ====="
+          strings -a -t x "$FILE" | grep -Ei 'storeScreenHeight|va_DISPLAY_RES_(WIDTH|HEIGHT)_' || true
+          echo "===== PROPERTY REGISTRATION / SETTER SYMBOLS ====="
+          readelf -Ws "$FILE" | c++filt | grep -Ei 'CSystemPropertyService|ISystemPropertyService|setValue|storeScreenHeight|Display.*Res|Resolution' | head -n 240 || true
+          echo "===== PROPERTY INITIALIZER ENTRY ====="
+          llvm-objdump -d --start-address=0xd36bbe8 --stop-address=0xd36bd80 "$FILE"
       - name: Upload renderbuffer resource trace
         uses: actions/upload-artifact@v4
         with:
