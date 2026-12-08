@@ -765,3 +765,28 @@ What remains established:
 The actual implementation behind the helper's virtual slot, the exact implementation of the `0xc990c08` call target, and the producer/registration of the display dimensions remain unresolved. The fact that `0x4f99460` is a tree helper does not identify those missing pieces.
 
 Workflow 12 was started with an expanded trace to inspect the exact `0xc990c08` bytes, the helper at `0x4f98820`, relocation/symbol context, and property registration/setter symbols. No findings from that run are accepted until its job completes and the output is examined.
+
+
+### Workflow 12: helper dispatch and correction of the 0xc990c08 lead
+
+- Run: 47953148203; job: 147096205762; conclusion: success.
+- Hmi8 SHA-256 unchanged: 9913ca569bfc78eb2b6174d0660855dc324a7b261667e0b9d20bc9352308062c.
+
+The exact stub at 0xc990c08 is a three-instruction branch veneer:
+- 0xc990c08: adrp x16, 0x4f98000
+- 0xc990c0c: add x16, x16, #0x460
+- 0xc990c10: br x16
+
+Thus it branches to 0x4f99460. The latter address is inside the demangled std::_Rb_tree<CGfxIdentifier<...>>::_M_get_insert_hint_unique_pos routine. It is not a property getter. Calls to this veneer in the system-property initializer must therefore be treated as tree/container operations unless a distinct call-site context proves otherwise; they do not establish the property read path.
+
+The helper at 0x4f98820, called by GalLoader::readRenderBuffer, has this relevant sequence:
+- ldr x3,[x0]: load receiver vtable.
+- ldr x2,[x3,#0x18]: select virtual slot +0x18.
+- blr x2: invoke it indirectly.
+- The call receives an output area at stack sp+0x8; subsequent code reads the returned object/pointer from sp+0x8 and sp+0x10, then follows the success/null branches.
+
+This is consistent with the previously established generic interface dispatch, but does not identify the concrete implementation address because the vtable belongs to the runtime interface object returned by plugin usage. It also does not establish that the call stub at 0xc990c08 is the implementation of this virtual slot.
+
+The strings/symbol scan again confirms the registration type name CHmiPluginRegistrationAuto<CSystemPropertyService,ISystemPropertyService>, and the early exchange service constructor symbol CEarlySystemPropertyExchangeService. It did not expose a symbol named for a display-resolution setter or a direct storeScreenHeight string in this executable. This negative result is limited to the queried symbols/strings.
+
+Next trace: resolve the concrete ISystemPropertyService implementation from the correct vtable address point and trace the producer/registration of IDs 0x01000003 and 0x01000006. Do not infer the runtime display mode from the compiled variant strings alone.
