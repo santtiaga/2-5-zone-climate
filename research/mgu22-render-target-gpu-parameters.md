@@ -741,3 +741,27 @@ Important distinction: `0xc990c08` is a PLT-style branch stub, not the implement
 The six queried IDs match the selector table previously recovered from `GalLoader::readRenderBuffer`. The two semantic selectors already identified are `ScreenHeight` → `0x01000003` and `ScreenWidth` → `0x01000006`. The remaining four IDs are queried by the same loader path, but their semantic names still require proof.
 
 Next: disassemble `0x4f99460` and its callees, then trace registration/assignment of `0x01000003` and `0x01000006` to a display-resolution provider. The strings `va_DISPLAY_RES_WIDTH_*` and `va_DISPLAY_RES_HEIGHT_*` are compiled variants only; none is yet proven active at runtime.
+
+
+### Workflow 24: correction of the property lookup implementation target
+
+- Workflow run 47952713164; job 147094706852; success.
+- Hmi8 SHA-256 remains `9913ca569bfc78eb2b6174d0660855dc324a7b261667e0b9d20bc9352308062c`.
+
+The previous note that `0xc990c08` branches to a property-service implementation at `0x4f99460` is withdrawn.
+
+The focused disassembly at `0x4f99420–0x4f994a4` identifies `0x4f99460` as an interior instruction range of the demangled libstdc++ template function:
+
+`std::_Rb_tree<CGfxIdentifier<...>, ...>::_M_get_insert_hint_unique_pos(...)`
+
+The surrounding instructions perform red-black-tree insertion-position logic; they do not access a system-property value or implement `ISystemPropertyService`. Thus the prior interpretation of `0xc990c08 → 0x4f99460` as the property lookup path is not supported and must not be used.
+
+What remains established:
+- `GalLoader::readRenderBuffer` obtains `ISystemPropertyService` through `CHmiPluginUsage`.
+- It calls the generic helper at `0x4f98820` with property IDs `0x01000002`, `0x01000003`, `0x01000006`, `0x01000007`, `0x01000008`, and `0x01000009`.
+- The helper performs a virtual dispatch through receiver vtable slot `+0x18` and consumes the returned small structure's value at offset `+0x10`.
+- `ScreenHeight` and `ScreenWidth` remain mapped to `0x01000003` and `0x01000006` respectively.
+
+The actual implementation behind the helper's virtual slot, the exact implementation of the `0xc990c08` call target, and the producer/registration of the display dimensions remain unresolved. The fact that `0x4f99460` is a tree helper does not identify those missing pieces.
+
+Workflow 12 was started with an expanded trace to inspect the exact `0xc990c08` bytes, the helper at `0x4f98820`, relocation/symbol context, and property registration/setter symbols. No findings from that run are accepted until its job completes and the output is examined.
