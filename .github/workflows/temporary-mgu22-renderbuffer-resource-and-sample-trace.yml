@@ -111,20 +111,17 @@ jobs:
         run: |
           set -euo pipefail
           FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
-          OUT="recovery/renderbuffer-resource-and-sample-trace"
           test -s "$FILE"
-          echo "===== GALLOADER readRenderBuffer CALLSITE / LOOKUP HELPER XREF ====="
-          llvm-objdump -d --start-address=0x51a50c0 --stop-address=0x51a6b00 "$FILE" | grep -B 14 -A 18 -E '4f98820|4f988[0-9a-f]{2}|blr[[:space:]]+x[0-9]+' || true
-          echo "===== PROPERTY LOOKUP HELPER FULL BODY ====="
-          llvm-objdump -d --start-address=0x4f98820 --stop-address=0x4f98a80 "$FILE"
-          echo "===== PROPERTY SERVICE CONSTRUCTOR / INITIALIZER ====="
-          llvm-objdump -d --start-address=0xd36e110 --stop-address=0xd36e500 "$FILE"
-          llvm-objdump -d --start-address=0xd36bbe8 --stop-address=0xd36c600 "$FILE"
-          echo "===== PROPERTY ID ACCESS HELPERS ====="
-          llvm-objdump -d --start-address=0xc990b80 --stop-address=0xc990d00 "$FILE"
-          llvm-objdump -d --start-address=0xc98f900 --stop-address=0xc990100 "$FILE"
-          echo "===== DISPLAY RESOLUTION STRING ADDRESS REFERENCES ====="
-          llvm-objdump -d "$FILE" | grep -B 3 -A 3 -E '0xddae000|0xddae0f0|0xddae110|0xddae130|0xddae150|0xddae170|0xddae190|0xddae1b0|0xddae1d0|0xddae1f8|0xddae218|0xddae238|0xddae258|0xddae278|0xddae298|0xddae2b8|0xddae2d8' || true
+          echo "===== PROPERTY SERVICE IMPLEMENTATION TARGET (PLT 0xc990c08 -> 0x4f99460) ====="
+          llvm-objdump -d --start-address=0x4f99420 --stop-address=0x4f99680 "$FILE"
+          echo "===== PROPERTY SERVICE INIT TARGET / ID MAP ====="
+          llvm-objdump -d --start-address=0xd36bbe8 --stop-address=0xd36e500 "$FILE" | grep -B 5 -A 8 -E 'mov[[:space:]]+w[0-9]+, #[0-9]+|movk[[:space:]]+w[0-9]+, #0x100|bl[[:space:]]+0xc990c08|#0x10'
+          echo "===== GALLOADER PROPERTY ID CALLS ====="
+          llvm-objdump -d --start-address=0x51a52a0 --stop-address=0x51a6900 "$FILE" | grep -E -B 3 -A 5 'mov[[:space:]]+w1, #[0-9]+|movk[[:space:]]+w1, #0x100|bl[[:space:]]+0x4f98820'
+          echo "===== INTERFACE STRING AND DISPLAY VARIANT STRING OFFSETS ====="
+          strings -a -t x "$FILE" | grep -Ei 'ISystemPropertyService|va_DISPLAY_RES_(WIDTH|HEIGHT)_(1920|1752|1536|1440|1280|800|720|640|540|480)'
+          echo "===== RELEVANT PROPERTY SERVICE GLOBALS / RELOCATIONS ====="
+          readelf -Wr "$FILE" | grep -Ei '4f994|d36bb|1063e3|ISystemPropertyService' || true
       - name: Upload renderbuffer resource trace
         uses: actions/upload-artifact@v4
         with:
