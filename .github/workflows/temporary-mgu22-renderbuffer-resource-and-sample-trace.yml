@@ -268,6 +268,23 @@ jobs:
           llvm-objdump -d --start-address=0xd36a740 --stop-address=0xd36adf0 "$FILE"
           echo "===== DISPLAY PROPERTY ID CONSTANT XREFS ====="
           llvm-objdump -d "$FILE" | grep -B 10 -A 10 -E 'movk[[:space:]]+w[0-9]+, #0x100|mov[[:space:]]+w[0-9]+, #0x3([[:space:]]|$)|mov[[:space:]]+w[0-9]+, #0x6([[:space:]]|$)' | head -n 1200 || true
+      - name: Trace system-property setter callsites and initial values
+        shell: bash
+        run: |
+          set -euo pipefail
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          OUT="recovery/renderbuffer-resource-and-sample-trace"
+          echo "===== ALL SETVALUE SYMBOLS ====="
+          readelf -Ws "$FILE" | c++filt | grep -E 'setValue<|setValue\(' | head -n 300 || true
+          echo "===== PROPERTY INITIALIZER COMPLETE SYMBOL RANGE ====="
+          llvm-objdump -d --start-address=0xd36bbe8 --stop-address=0xd36e100 "$FILE" > "$OUT/CSystemPropertyService-initialize-complete.disasm.txt"
+          grep -E -B 4 -A 6 'mov[[:space:]]+w[0-9]+, #[0-9]+|movk[[:space:]]+w[0-9]+, #0x100|bl[[:space:]]' "$OUT/CSystemPropertyService-initialize-complete.disasm.txt" | head -n 800 || true
+          echo "===== ALL IMMEDIATE PROPERTY-ID CANDIDATES ====="
+          llvm-objdump -d "$FILE" | grep -E 'mov[[:space:]]+w[0-9]+, #[0-9]+|movk[[:space:]]+w[0-9]+, #0x100' | head -n 600 || true
+          echo "===== DIRECT BRANCH CALLS TO SETVALUE UINT32/FLOAT ====="
+          llvm-objdump -d "$FILE" | grep -B 8 -A 8 -E 'bl[[:space:]]+0x5c37da0|bl[[:space:]]+0x5c388a0' || true
+          echo "===== PROPERTY NAME STRING TABLE REFERENCES ====="
+          strings -a -t x "$FILE" | grep -Ei 'ScreenWidth|ScreenHeight|DISPLAY_RES|display.*(width|height)|resolution' | head -n 200 || true
       - name: Upload renderbuffer resource trace
         uses: actions/upload-artifact@v4
         with:
