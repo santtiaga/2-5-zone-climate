@@ -157,6 +157,28 @@ jobs:
           llvm-objdump -d --start-address=0x4f98820 --stop-address=0x4f98b80 "$FILE"
           echo "===== INTERFACE AND IMPLEMENTATION TYPEINFO / VTABLE SYMBOLS ====="
           readelf -Ws "$FILE" | c++filt | grep -E 'vtable for (I?SystemPropertyService|hmiplugin::THmiPluginWrapperProxy<CSystemPropertyService)|typeinfo for (I?SystemPropertyService|CSystemPropertyService)' || true
+          echo "===== RAW VTABLE POINTER WORDS ====="
+          python3 - "$FILE" <<'PY'
+          import re,struct,subprocess,sys
+          from pathlib import Path
+          b=Path(sys.argv[1]).read_bytes()
+          ph=subprocess.check_output(["readelf","-lW",sys.argv[1]],text=True)
+          loads=[]
+          for line in ph.splitlines():
+            m=re.match(r"\s*LOAD\s+(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)",line)
+            if m:
+              off,va,fs,ms=(int(x,16) for x in m.groups()); loads.append((off,va,fs))
+          for name,va in [("CSystemPropertyService",0x1063e318),("THmiPluginWrapperProxy",0xfda5f18)]:
+            print("["+name+"]",hex(va))
+            for i in range(0,0x80,8):
+              a=va+i; m=next(((fo+a-v) for fo,v,fs in loads if v<=a<v+fs-7),None)
+              print(hex(a), "unmapped" if m is None else hex(struct.unpack_from("<Q",b,m)[0]))
+          PY
+          echo "===== SYMBOLIZED CANDIDATE TARGETS ====="
+          readelf -Ws "$FILE" | awk '$2 ~ /^0000000005b0[0-9a-f]+$/ || $2 ~ /^0000000005c3[0-9a-f]+$/ || $2 ~ /^000000000d36[0-9a-f]+$/ {print}' | c++filt
+          echo "===== SERVICE VTABLE AND RELOCATION DETAILS ====="
+          readelf -Ws "$FILE" | c++filt | grep -E 'vtable for|typeinfo for' | grep -E 'SystemProperty|THmiPluginWrapperProxy' || true
+          readelf -Wr "$FILE" | grep -Ei 'fda5f|1063e3' || true
       - name: Upload renderbuffer resource trace
         uses: actions/upload-artifact@v4
         with:
