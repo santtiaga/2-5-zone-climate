@@ -144,6 +144,19 @@ jobs:
           readelf -Ws "$FILE" | c++filt | grep -E 'CSystemPropertyService|ISystemPropertyService|CEarlySystemPropertyExchangeService' || true
           echo "===== ALL DIRECT CALLS TO THE 0xc990c08 STUB ====="
           llvm-objdump -d "$FILE" | grep -B 5 -A 3 'bl[[:space:]]*0xc990c08' || true
+          echo "===== SYSTEM PROPERTY WRAPPER VTABLE: ADDRESS POINT AND RELOCATIONS ====="
+          readelf -Ws "$FILE" | grep -E '000000000fda5f18|000000001063e318|0000000005b0[0-9a-f]{4}|0000000005c3[0-9a-f]{4}' | c++filt || true
+          readelf -Wr "$FILE" | grep -Ei 'fda5f[0-9a-f]|1063e3[0-9a-f]' || true
+          echo "===== PROXY WRAPPER TARGETS: DEMANGLED SYMBOLS ====="
+          readelf -Ws "$FILE" | awk '$2 ~ /^0000000005b0[0-9a-f]+$/ || $2 ~ /^0000000005c3[0-9a-f]+$/ {print}' | c++filt
+          echo "===== PROXY WRAPPER TARGET DISASSEMBLY ====="
+          llvm-objdump -d --start-address=0x5b02000 --stop-address=0x5b05500 "$FILE"
+          echo "===== SYSTEM PROPERTY SERVICE METHODS AND CONSTRUCTORS ====="
+          llvm-objdump -d --start-address=0xd36b700 --stop-address=0xd36e500 "$FILE"
+          echo "===== COMPLETE PROPERTY LOOKUP HELPER ====="
+          llvm-objdump -d --start-address=0x4f98820 --stop-address=0x4f98b80 "$FILE"
+          echo "===== INTERFACE AND IMPLEMENTATION TYPEINFO / VTABLE SYMBOLS ====="
+          readelf -Ws "$FILE" | c++filt | grep -E 'vtable for (I?SystemPropertyService|hmiplugin::THmiPluginWrapperProxy<CSystemPropertyService)|typeinfo for (I?SystemPropertyService|CSystemPropertyService)' || true
       - name: Upload renderbuffer resource trace
         uses: actions/upload-artifact@v4
         with:
