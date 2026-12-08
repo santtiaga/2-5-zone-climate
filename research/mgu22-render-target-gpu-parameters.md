@@ -720,3 +720,24 @@ Next trace in commit `c24372c7be28db6627006ef10d92f81062e8b8f5`:
 1. Disassemble the complete `GalLoader::readRenderBuffer` callsite and locate the BL to `0x4f98820`; recover `x0` and `w1` immediately before the call.
 2. Follow `0xc990c08` and nearby property-map helpers; determine how the `+0x10` value is produced.
 3. Search code references to the display variant strings and map the selected width/height variants to system-property IDs.
+
+
+### Workflow 23: concrete ISystemPropertyService acquisition in GalLoader
+
+- Workflow run: `47930172660`; job `147016170775`; conclusion: success.
+- Hmi8 SHA-256: `9913ca569bfc78eb2b6174d0660855dc324a7b261667e0b9d20bc9352308062c`.
+
+New direct callsite evidence from `GalLoader::readRenderBuffer`:
+
+- At `0x51a5304–0x51a5320`, the code obtains the current plugin scope, constructs `CHmiPluginUsage`, and passes the interface-name address `0xd3eb1f8). The string at that address is `ISystemPropertyService`.
+- At `0x51a5280–0x51a52a4`, it obtains the service interface pointer through the plugin-usage object's virtual dispatch and stores the returned pointer in a stack slot.
+- At `0x51a52a8–0x51a52b4`, it passes that pointer in `x0` and property ID `0x01000002` in `w1` to `0x4f98820`.
+- The same interface lookup helper is then called for IDs `0x01000003`, `0x01000006`, `0x01000007`, `0x01000008`, and `0x01000009` at callsites `0x51a537c`, `0x51a5444`, `0x51a550c`, `0x51a55d4`, and `0x51a569c`.
+- This ties the six property IDs directly to `ISystemPropertyService` requests made by `GalLoader::readRenderBuffer`. It no longer relies on the earlier speculative service-vtable attribution.
+- The helper at `0x4f98820` performs a vtable call at receiver slot `+0x18), passing the requested ID, and returns a small structure whose value is consumed by the loader. The value used for dimensions is read at result offset `+0x10).
+
+Important distinction: `0xc990c08` is a PLT-style branch stub, not the implementation body. Its instructions branch to `0x4f99460` (`adrp x16,0x4f98000; add x16,#0x1460; br x16`). The implementation at `0x4f99460` has not yet been inspected, so the exact property-map lookup/value producer remains open.
+
+The six queried IDs match the selector table previously recovered from `GalLoader::readRenderBuffer`. The two semantic selectors already identified are `ScreenHeight` → `0x01000003` and `ScreenWidth` → `0x01000006`. The remaining four IDs are queried by the same loader path, but their semantic names still require proof.
+
+Next: disassemble `0x4f99460` and its callees, then trace registration/assignment of `0x01000003` and `0x01000006` to a display-resolution provider. The strings `va_DISPLAY_RES_WIDTH_*` and `va_DISPLAY_RES_HEIGHT_*` are compiled variants only; none is yet proven active at runtime.
