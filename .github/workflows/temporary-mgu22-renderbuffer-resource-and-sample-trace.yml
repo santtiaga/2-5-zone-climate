@@ -179,6 +179,36 @@ jobs:
           echo "===== SERVICE VTABLE AND RELOCATION DETAILS ====="
           readelf -Ws "$FILE" | c++filt | grep -E 'vtable for|typeinfo for' | grep -E 'SystemProperty|THmiPluginWrapperProxy' || true
           readelf -Wr "$FILE" | grep -Ei 'fda5f|1063e3' || true
+      - name: Resolve concrete system-property getter and setter dispatch
+        shell: bash
+        run: |
+          set -euo pipefail
+          FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
+          OUT="recovery/renderbuffer-resource-and-sample-trace"
+          mkdir -p "$OUT"
+          echo "===== PROPERTY SETTER TEMPLATE: UINT32 ====="
+          llvm-objdump -d --start-address=0x5c37da0 --stop-address=0x5c38060 "$FILE"
+          echo "===== PROPERTY SETTER TEMPLATE: FLOAT ====="
+          llvm-objdump -d --start-address=0x5c388a0 --stop-address=0x5c38b60 "$FILE"
+          echo "===== PROPERTY NAME LOOKUP ====="
+          llvm-objdump -d --start-address=0x5c326c0 --stop-address=0x5c32fe0 "$FILE"
+          echo "===== SERVICE CONSTRUCTOR AND INITIALIZER ENTRY ====="
+          llvm-objdump -d --start-address=0xd36e110 --stop-address=0xd36e190 "$FILE"
+          echo "===== SERVICE INITIALIZER: PROPERTY MAP SETUP ====="
+          llvm-objdump -d --start-address=0xd36bbe8 --stop-address=0xd36c600 "$FILE"
+          echo "===== EARLY EXCHANGE SERVICE CONSTRUCTOR / METHODS ====="
+          llvm-objdump -d --start-address=0xd36a740 --stop-address=0xd36adf0 "$FILE"
+          echo "===== PROXY VTABLE CANDIDATE TARGETS ====="
+          llvm-objdump -d --start-address=0x5b03380 --stop-address=0x5b03a00 "$FILE"
+          echo "===== PROXY WRAPPER FULL FUNCTION SYMBOLS ====="
+          readelf -Ws "$FILE" | awk '$4=="FUNC" && $2 >= "0000000005b02000" && $2 <= "0000000005b05500" {print}' | c++filt
+          echo "===== ALL REFERENCES TO DISPLAY PROPERTY IDS IN EXECUTABLE ====="
+          llvm-objdump -d "$FILE" | grep -B 4 -A 5 -E 'mov[[:space:]]+w[0-9]+, #[0-9]+|movk[[:space:]]+w[0-9]+, #0x100000[36]' | grep -B 6 -A 6 -E '0x01000003|0x01000006|#0x3|#0x6' | head -n 500 || true
+          echo "===== SETVALUE HELPER CALL REFERENCES ====="
+          llvm-objdump -d "$FILE" | grep -B 5 -A 5 -E 'bl[[:space:]]+0x5c37da0|bl[[:space:]]+0x5c388a0|bl[[:space:]]+0x5c385e0' || true
+          echo "===== VTABLE SYMBOLS AND EXACT RELOCATIONS ====="
+          readelf -Ws "$FILE" | c++filt | grep -E 'vtable for (CSystemPropertyService|hmiplugin::THmiPluginWrapperProxy<CSystemPropertyService|CEarlySystemPropertyExchangeService|hmiplugin::THmiPluginWrapperProxy<CEarlySystemPropertyExchangeService)' || true
+          readelf -Wr "$FILE" | grep -Ei 'fda5f|1063e3|fda5e' || true
       - name: Upload renderbuffer resource trace
         uses: actions/upload-artifact@v4
         with:
