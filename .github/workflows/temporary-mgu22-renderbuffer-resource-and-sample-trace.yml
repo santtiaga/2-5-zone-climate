@@ -112,6 +112,7 @@ jobs:
           set -euo pipefail
           FILE="MGU22_filesystem/extracted/ivi_fs/rootfs/usr/bin/Hmi8"
           test -s "$FILE"
+          echo "===== FOLLOW-UP TRACE REVISION 2 ====="
           echo "===== PROPERTY SERVICE IMPLEMENTATION TARGET (PLT 0xc990c08 -> 0x4f99460) ====="
           llvm-objdump -d --start-address=0x4f99420 --stop-address=0x4f99680 "$FILE"
           echo "===== PROPERTY SERVICE INIT TARGET / ID MAP ====="
