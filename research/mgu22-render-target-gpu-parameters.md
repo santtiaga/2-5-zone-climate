@@ -790,3 +790,22 @@ This is consistent with the previously established generic interface dispatch, b
 The strings/symbol scan again confirms the registration type name CHmiPluginRegistrationAuto<CSystemPropertyService,ISystemPropertyService>, and the early exchange service constructor symbol CEarlySystemPropertyExchangeService. It did not expose a symbol named for a display-resolution setter or a direct storeScreenHeight string in this executable. This negative result is limited to the queried symbols/strings.
 
 Next trace: resolve the concrete ISystemPropertyService implementation from the correct vtable address point and trace the producer/registration of IDs 0x01000003 and 0x01000006. Do not infer the runtime display mode from the compiled variant strings alone.
+
+
+### Workflow 25: system-property name lookup and setter caller classification
+
+- Workflow run: `48035416051`; job: `147370805043`; conclusion: success.
+- Hmi8 SHA-256 remains `9913ca569bfc78eb2b6174d0660855dc324a7b261667e0b9d20bc9352308062c`.
+
+The follow-up disassembly resolves the role of two previously investigated helpers:
+
+- `getSystemPropertyName(unsigned int)` at `0x5c326c0` is a name-formatting routine used by `CHmiSystemPropertiesWebInspector::handleInspectionEvent`. Direct callsites occur at `0x5c33e54`, `0x5c344d0`, `0x5c3462c`, and `0x5c34814` inside that inspector handler. It is not a property registration or value setter.
+- The function dispatches through a compact switch/jump table for a bounded range of IDs, but the corresponding name table has not yet been decoded to individual property names.
+- `setValue<unsigned int>` at `0x5c37da0` is directly called at `0x5c333a8` from the web-inspector handler after parsing an HTTP integer request parameter. The float specialization at `0x5c388a0` is called at `0x5c342e8` and `0x5c3482c` after parsing an HTTP float parameter.
+- Therefore, the observed direct references to these `setValue<T>` instantiations belong to the diagnostic/web-inspector write path. They do not establish that startup display dimensions are initialized through these calls.
+
+The previous evidence that `setValue<T>` compares the current property value, stores a changed value at property-object offset `+0x10`, and notifies delegates remains valid as a description of the generic update mechanism. Its use as evidence for the producer of `ScreenWidth`/`ScreenHeight` is withdrawn.
+
+A follow-up trace has been added to inspect `PropertyID::getName(unsigned int)`, the complete name-switch table and its read-only data, the full `CSystemPropertyService::initializeSystemProperties()` body, and candidate display-dimension producers. Its run is tracked separately and is not yet treated as evidence.
+
+Next unresolved target: establish which component first populates property IDs `0x01000003` and `0x01000006`, and recover the concrete runtime implementation behind the `ISystemPropertyService` interface call used by `GalLoader::readRenderBuffer`.
