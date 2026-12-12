@@ -34,7 +34,7 @@ node "$ROOT/tests/climate_scale_geometry.test.js"
 
 (
   cd "$UPSTREAM"
-  python3 kit/tools/build.py zone_climate
+  python3 kit/tools/make_kit.py zone_climate
 )
 
 set -- "$UPSTREAM"/dist/zone_climate@*.mgu
@@ -45,4 +45,8 @@ fi
 
 mkdir -p "$ROOT/dist"
 cp "$1" "$ROOT/dist/"
+cp "$UPSTREAM/dist/mgu-custom-apps.tar.gz" "$ROOT/dist/"
+rm -rf "$ROOT/dist/mgu-custom-apps"
+cp -R "$UPSTREAM/dist/mgu-custom-apps" "$ROOT/dist/"
 echo "Installable ID7 package: $ROOT/dist/$(basename "$1")"
+echo "Complete MGU install kit: $ROOT/dist/mgu-custom-apps.tar.gz"
