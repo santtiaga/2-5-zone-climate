@@ -16,12 +16,12 @@ mkdir -p x_call
 tar xzf x_call@*.tgz -C x_call
 ```
 
-Check out the upstream kit at the revision pinned in `.github/workflows/mgu-preview.yml`, then extract the SDK:
+Use the upstream App Kit revision pinned by this backup branch, then extract the SDK:
 
 ```sh
 git clone https://github.com/cauliflowermossgrape/idrive7-apps.git
 cd idrive7-apps
-git checkout 23e128fc4c92d7803ba6daf32ef7c543de31a1d7
+git checkout 60ffd3c80c311d6ac410754f258725816cb76b67
 node kit/tools/extract_sdk.js ../x_call/javascript/app.js
 ```
 
