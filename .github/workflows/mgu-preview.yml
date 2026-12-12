@@ -2,7 +2,7 @@ name: MGU preview
 
 on:
   push:
-    branches: [main, backup/id7-installable]
+    branches: [main, backup/id7-installable, store/id7-source-build]
   pull_request:
     branches: [main]
 
@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: cauliflowermossgrape/idrive7-apps
-          ref: 23e128fc4c92d7803ba6daf32ef7c543de31a1d7
+          ref: 60ffd3c80c311d6ac410754f258725816cb76b67
           path: upstream
 
       - name: Set up Node
@@ -42,7 +42,7 @@ jobs:
       - name: Stage app in the upstream kit
         run: |
           mkdir -p upstream/apps/zone_climate
-          cp app.json main.js climate_state.js climate_scale_geometry.js catalog_grabber.js someip_interpreter.js upstream/apps/zone_climate/
+          cp apps/zone_climate/* upstream/apps/zone_climate/
 
       - name: Build preview package
         working-directory: upstream
