@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "components": [
+    {
+      "id": "zone_climate",
+      "kind": "app",
+      "path": "apps/zone_climate",
+      "title": "2-5 Zone Climate",
+      "description": "Rear-zone climate status for BMW iDrive 7",
+      "mguHmi": [
+        "ID7"
+      ],
+      "build": {
+        "python": "tools/build_unit.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "oap-sdk",
+        "output": "dist/{id}@{version}.tgz",
+        "network": true
+      }
+    }
+  ]
+}
