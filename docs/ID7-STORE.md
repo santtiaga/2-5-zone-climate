@@ -23,12 +23,12 @@ Then select **2-5 Zone Climate** and install it. There is no separate SDK extrac
 
 ## Build requirements and limits
 
-- The MGU must be running a compatible version of MGU Store / mgu-updater that supports repo-tree build scripts, the `sdk` field and the `network` build permission.
-- The MGU needs internet access while the build downloads the pinned public App Kit archive from GitHub.
+- The MGU must be running a compatible MGU Store / mgu-updater. The `build.sdk` path requires `mgu-deploy` 0.3.2 or newer; the Store resolves the Python build tool and deploy dependency for the build.
+- The MGU needs internet access while the build downloads the pinned public App Kit archive from GitHub. The repository explicitly enables the Store's per-build network proxy (`build.network: true`); no separate proxy setup is needed.
 - The updater must be able to find a stock BMW donor app and generate `oap-sdk`. If it cannot, the Store build will stop with an SDK-donor error rather than installing a partial package.
 - The app is marked for **ID7 only** in the repository source.
 - The build uses the app's existing read-only climate status implementation. It does not write IHKA signals or actuate climate hardware.
-- The app's dependency declarations for the renderer and controller gate still need those components to be available from an installed/added source.
+- The app declares `idrive7-renderd` and `mgu-inputgate` as dependencies. MGU Store must be able to resolve compatible versions of both before installation.
 
 ## Versioning
 
