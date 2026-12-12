@@ -33,6 +33,23 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Validate MGU Store source build
+        run: |
+          python3 -m py_compile tools/build_unit.py
+          python3 - <<'PY'
+          import json
+          with open("mgu-repo.json", encoding="utf-8") as f:
+              repo = json.load(f)
+          with open("app.json", encoding="utf-8") as f:
+              app = json.load(f)
+          component = repo["components"][0]
+          assert component["id"] == app["id"] == "zone_climate"
+          assert component["path"] == "."
+          assert component["build"]["sdk"] == "oap-sdk"
+          assert set(component["mguHmi"]) == {"ID7", "ID8"}
+          print("MGU Store metadata matches current root app", app["version"])
+          PY
+
       - name: Test climate and IHKA models
         run: |
           node tests/state.test.js
