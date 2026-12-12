@@ -15,7 +15,7 @@ Add this public GitHub repository to MGU Store and choose the default branch
 2. The Store prepares `oap-sdk` from a stock BMW app already installed on that
    head unit, using its SDK-donor mechanism.
 3. `tools/build_unit.py` downloads the pinned public App Kit revision
-   `60ffd3c80c311d6ac410754f258725816cb76b67`.
+   `23e128fc4c92d7803ba6daf32ef7c543de31a1d7`.
 4. The builder stages the current root-level JavaScript modules and assets into a
    temporary `apps/zone_climate` directory, then invokes the upstream App Kit.
    The temporary copy is removed after the build; the repository remains the
