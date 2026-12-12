@@ -35,7 +35,7 @@ From the root of this application repository, with the extracted SDK copied to `
 sh scripts/build-id7.sh
 ```
 
-Alternatively set `OAP_SDK_DIR=/absolute/path/to/oap-sdk`. The script stages only the ID7 backup app, runs the existing model/geometry tests, invokes the full (not `--preview-only`) MGU App Kit build, and copies the resulting `.mgu` into `dist/`.
+Alternatively set `OAP_SDK_DIR=/absolute/path/to/oap-sdk`. The script stages only the ID7 backup app, runs the existing model/geometry tests, invokes the upstream full-kit builder (not preview-only), and copies both the `.mgu` and complete install kit into `dist/`: `mgu-custom-apps.tar.gz` plus the unpacked `mgu-custom-apps/` directory.
 
 The resulting package is installable-format output; successful build does not by itself prove compatibility with the vehicle's exact firmware or climate SOME/IP catalog. Validate the package and target firmware before installation. Do not copy BMW's SDK into public Git history.
 
@@ -46,3 +46,22 @@ The resulting package is installable-format output; successful build does not by
 - Version: `0.1.10`
 - UI palette: graphite / neutral grey with amber `#E58A24`
 - The earlier exact checkpoint remains at `checkpoint/id7-palette-before-neutral-orange` (commit `f03128a`).
+
+
+## Install on the MGU
+
+The full kit is built from the upstream deploy tooling, not from a hand-written installer. First run the non-mutating compatibility check:
+
+```sh
+HU=root@<MGU-IP> PORT=22 KEY=/path/to/id_mgu deploy/push-to-car.sh check
+```
+
+Only if the check reports that the target is supported, install:
+
+```sh
+HU=root@<MGU-IP> PORT=22 KEY=/path/to/id_mgu deploy/push-to-car.sh install
+```
+
+The upstream installer backs up the files it will touch before changing anything. It can restore the stock state with `deploy/push-to-car.sh restore`. Keep the first backup and do not proceed if `check` reports an unknown MainApp/firmware version. Installation requires an already-authorized root SSH connection; this project does not provide or bypass root access. The installer may restart the app platform and, depending on the renderer/controller-gate setup, reboot the head unit. Keep the vehicle parked and on stable 12 V power.
+
+The generated kit contains the app plus the upstream deployment scripts, renderer assets and checksums. The standalone `.mgu` is the app bundle; the `.tar.gz` is the complete deployment kit intended for `push-to-car.sh`.
