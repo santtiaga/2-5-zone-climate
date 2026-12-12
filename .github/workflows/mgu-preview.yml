@@ -57,6 +57,8 @@ jobs:
               with open(entry["path"] + "/component.json", encoding="utf-8") as f:
                   tool = json.load(f)
               assert tool["id"] == tool_id and tool["kind"] == "tool"
+              if tool_id == "idrive7-renderd":
+                  assert tool["mguProvides"] == "renderer"
               for item in tool.get("files", []):
                   assert __import__("os").path.isfile(entry["path"] + "/" + item["path"])
           for tool_id, minimum in app["requires"].items():
