@@ -2,7 +2,7 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-KIT_REF="23e128fc4c92d7803ba6daf32ef7c543de31a1d7"
+KIT_REF="60ffd3c80c311d6ac410754f258725816cb76b67"
 SDK_DIR="${OAP_SDK_DIR:-$ROOT/oap-sdk}"
 WORK_DIR="${BUILD_DIR:-$(mktemp -d)}"
 KEEP_BUILD_DIR="${KEEP_BUILD_DIR:-0}"
