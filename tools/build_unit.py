@@ -14,7 +14,7 @@ import tempfile
 import urllib.request
 from pathlib import Path, PurePosixPath
 
-UPSTREAM_COMMIT = "60ffd3c80c311d6ac410754f258725816cb76b67"
+UPSTREAM_COMMIT = "23e128fc4c92d7803ba6daf32ef7c543de31a1d7"
 ARCHIVE_URL = (
     "https://codeload.github.com/cauliflowermossgrape/idrive7-apps/"
     "tar.gz/" + UPSTREAM_COMMIT
