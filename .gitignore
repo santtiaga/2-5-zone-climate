@@ -1,0 +1,12 @@
+# BMW firmware SDK: extract locally from the target MGU; never commit.
+oap-sdk/
+
+# Generated installable packages and build staging.
+dist/
+upstream/
+x_call/
+
+# Local Node/Python artifacts.
+node_modules/
+__pycache__/
+*.pyc
