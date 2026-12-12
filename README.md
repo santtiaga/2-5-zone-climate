@@ -1,3 +1,11 @@
+## Install on iDrive 7 through MGU Store
+
+This branch is a Store source repository. Add `santtiaga/2-5-zone-climate` on channel `branch:store/id7-source-build`; MGU Store builds the app on the head unit using its own BMW SDK donor. No manual SDK extraction, desktop build or SSH installation is needed.
+
+See [docs/ID7-STORE.md](docs/ID7-STORE.md).
+
+---
+
 # 2-5 Zone Climate
 
 Custom climate-control app for BMW MGU (iDrive 7), developed from a clean repository.
