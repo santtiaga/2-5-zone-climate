@@ -1,14 +1,13 @@
 {
   "id": "zone_climate",
   "title": "2-5 Zone Climate",
-  "description": "Rear-zone climate interface and IHKA diagnostics for BMW MGU",
-  "version": "0.1.9",
+  "description": "Rear-zone climate interface for BMW MGU iDrive 7",
+  "version": "0.1.10",
   "vendor": "custom",
   "loggingId": "OAZC",
   "iconGlyph": "temp",
   "mguHmi": [
-    "ID7",
-    "ID8"
+    "ID7"
   ],
   "requires": {
     "idrive7-renderd": "2.1.18",
