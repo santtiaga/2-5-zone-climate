@@ -93,9 +93,9 @@ mgu.run({
             statusActualValuePowerACCompressor: (v) => state.update('compressorPower', v)
         });
 
-        // MGU22 visual tokens: deep blue-black surfaces, cool neutral text and restrained ice-blue accent.
+        // ID7 palette: graphite surfaces, neutral text and the saved amber accent.
         // This is a consistent app-level skin, not a claim to reproduce BMW's proprietary HMI assets.
-        const mgu22Theme = Object.assign({}, ctx.theme(), {
+        const id7Theme = Object.assign({}, ctx.theme(), {
             bg: '#090909', panelTop: '#242424', panelBottom: '#171717',
             panelEdge: '#414141', track: '#303030', tick: '#777777',
             text: '#f2f2f2', dim: '#a3a3a3', accent: '#e58a24', off: '#626262',
@@ -119,7 +119,7 @@ mgu.run({
             if (title) cv.text(String(title), x + 18, y + 42, 26, t.text, { font: 'bold' });
         }
 
-        // Shared MGU22 component primitives. Keep geometry and state semantics
+        // Shared ID7 component primitives. Keep geometry and state semantics
         // consistent across the vehicle-facing screen and diagnostic pages.
         function drawSectionLabel(cv, t, x, y, label) {
             cv.text(String(label).toUpperCase(), x, y, 15, t.dim,
@@ -335,7 +335,7 @@ mgu.run({
         }
 
         async function render() {
-            const theme = mgu22Theme;
+            const theme = id7Theme;
             const cv = ctx.canvas(W, H).clear(theme.bg);
             if (page === 0) drawRear(cv, theme);
             else if (page === 1) drawStatus(cv, theme);
@@ -358,7 +358,7 @@ mgu.run({
         ui.onClick('BTN_GRAB_CATALOG', runCatalogGrab);
         ctx.onTab((index) => { if (index !== page) setPage(index); });
         ctx.loop('MAIN', 4, render);
-        render().then(() => log.info('2-5 Zone Climate 0.1.5 ready (read-only)'))
+        render().then(() => log.info('2-5 Zone Climate 0.1.10 ready (read-only)'))
             .catch((error) => log.warn('first render: ' + (error && error.message || error)));
     }
 });
