@@ -2,7 +2,7 @@ name: MGU preview
 
 on:
   push:
-    branches: [main]
+    branches: [main, backup/id7-installable]
   pull_request:
     branches: [main]
 
