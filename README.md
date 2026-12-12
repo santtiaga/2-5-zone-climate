@@ -24,18 +24,26 @@ The app must detect capabilities at runtime where possible. The initial target i
 - `tests/` — host-side tests for state transitions, limits and command encoding.
 - `main.js`, `app.json` — MGU application entry point and manifest.
 
-## MGU runtime and build
+## MGU runtime, preview and Store build
 
 The app uses the public [iDrive Custom Apps MGU App Kit](https://github.com/cauliflowermossgrape/idrive7-apps).
-The build workflow checks out that project at a pinned revision, stages this app under
-`apps/zone_climate`, runs its `build.py --preview-only`, and launches its stubbed-HMI
-preview. The upstream kit's `kit/runtime` files are packaged as `./kit/*` in the staged
-application; they are not duplicated in this repository.
+The GitHub Actions preview workflow checks out a pinned App Kit revision, stages the
+current root-level application files and runs a preview-only build with a stubbed HMI.
+This verifies the app's preview path; it does not produce an installable package.
 
-The preview build does **not** contain BMW's `oap-sdk`, does not create an installable
-`.mgu` package and does not prove that the target car exposes every declared climate signal.
-A real installable build still requires the SDK extracted from the target head unit and
-validation against that unit's SOME/IP interface catalog.
+The default `main` branch is also an MGU Store repo-tree source. Its root
+`mgu-repo.json` points to the current app, and `tools/build_unit.py` builds it on
+the head unit using the SDK donor supplied by MGU Store. The builder downloads a
+pinned public App Kit revision, temporarily stages the current root-level JavaScript
+modules and assets under `apps/zone_climate`, builds the OAP package, and removes
+the temporary staging directory. The repository does not contain BMW's
+`oap-sdk`, donor application, VIN or provisioning data.
+
+The Store build requires a compatible repo-tree implementation, the SDK-donor
+integration (`mgu-deploy` 0.3.2 or newer), internet access on the MGU for the
+pinned App Kit download, and resolvable `idrive7-renderd` / `mgu-inputgate`
+dependencies. A successful CI preview is not proof of SDK extraction or installation
+on a physical head unit. See [MGU Store installation](docs/MGU-STORE.md).
 
 ## MGU22 visual system
 
