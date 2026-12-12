@@ -74,7 +74,7 @@ def fetch_kit():
 
 def main():
     sdk = ROOT / "oap-sdk"
-    if not (sdk / "index.js").is_file() and not (sdk / "package.json").is_file():
+    if not (sdk / "index.js").is_file() or not (sdk / "package.json").is_file():
         raise RuntimeError(
             "The MGU Store did not provide oap-sdk. Check build.sdk in mgu-repo.json."
         )
