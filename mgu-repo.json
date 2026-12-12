@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "components": [
+    {
+      "id": "zone_climate",
+      "kind": "app",
+      "path": ".",
+      "title": "2.5 Zone Climate",
+      "description": "Climate interface and IHKA diagnostics for BMW iDrive 7 and iDrive 8",
+      "mguHmi": ["ID7", "ID8"],
+      "build": {
+        "python": "tools/build_unit.py",
+        "args": ["{id}"],
+        "sdk": "oap-sdk",
+        "output": "dist/{id}@{version}.tgz",
+        "network": true
+      }
+    }
+  ]
+}
