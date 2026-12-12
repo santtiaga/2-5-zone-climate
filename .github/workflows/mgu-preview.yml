@@ -44,10 +44,27 @@ jobs:
               app = json.load(f)
           component = repo["components"][0]
           assert component["id"] == app["id"] == "zone_climate"
-          assert component["path"] == "."
+          assert component["path"] == "store/zone_climate"
           assert component["build"]["sdk"] == "oap-sdk"
           assert set(component["mguHmi"]) == {"ID7", "ID8"}
-          print("MGU Store metadata matches current root app", app["version"])
+          with open("store/zone_climate/app.json", encoding="utf-8") as f:
+              assert json.load(f) == app
+          tools = {item["id"]: item for item in repo["tools"]}
+          assert set(tools) == {"idrive7-renderd", "mgu-inputgate"}
+          assert tools["idrive7-renderd"]["provides"] == "renderer"
+          assert tools["mgu-inputgate"]["needs"] == ["renderer"]
+          for tool_id, entry in tools.items():
+              with open(entry["path"] + "/component.json", encoding="utf-8") as f:
+                  tool = json.load(f)
+              assert tool["id"] == tool_id and tool["kind"] == "tool"
+              for item in tool.get("files", []):
+                  assert __import__("os").path.isfile(entry["path"] + "/" + item["path"])
+          for tool_id, minimum in app["requires"].items():
+              assert tool_id in tools
+              with open(tools[tool_id]["path"] + "/component.json", encoding="utf-8") as f:
+                  actual = json.load(f)["version"]
+              assert tuple(map(int, actual.split("."))) >= tuple(map(int, minimum.split(".")))
+          print("MGU Store metadata and native tool packages match current app", app["version"])
           PY
 
       - name: Test climate and IHKA models
