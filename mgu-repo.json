@@ -4,17 +4,50 @@
     {
       "id": "zone_climate",
       "kind": "app",
-      "path": ".",
+      "path": "store/zone_climate",
       "title": "2.5 Zone Climate",
       "description": "Climate interface and IHKA diagnostics for BMW iDrive 7 and iDrive 8",
-      "mguHmi": ["ID7", "ID8"],
+      "mguHmi": [
+        "ID7",
+        "ID8"
+      ],
       "build": {
         "python": "tools/build_unit.py",
-        "args": ["{id}"],
+        "args": [
+          "{id}"
+        ],
         "sdk": "oap-sdk",
         "output": "dist/{id}@{version}.tgz",
         "network": true
       }
+    }
+  ],
+  "tools": [
+    {
+      "id": "idrive7-renderd",
+      "path": "kit/renderd/prebuilt",
+      "title": "GPU renderer",
+      "description": "GPU renderer for the iDrive 7 / iDrive 8 app surface",
+      "provides": "renderer",
+      "mguHmi": [
+        "ID7",
+        "ID8"
+      ]
+    },
+    {
+      "id": "mgu-inputgate",
+      "path": "kit/renderd/inputgate/tool",
+      "title": "Controller gate",
+      "description": "Controller focus gate for custom apps on iDrive 7 / iDrive 8",
+      "needs": [
+        "renderer"
+      ],
+      "optional": false,
+      "uninstallable": true,
+      "mguHmi": [
+        "ID7",
+        "ID8"
+      ]
     }
   ]
 }

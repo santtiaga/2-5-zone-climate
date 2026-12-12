@@ -40,10 +40,11 @@ the temporary staging directory. The repository does not contain BMW's
 `oap-sdk`, donor application, VIN or provisioning data.
 
 The Store build requires a compatible repo-tree implementation, the SDK-donor
-integration (`mgu-deploy` 0.3.2 or newer), internet access on the MGU for the
-pinned App Kit download, and resolvable `idrive7-renderd` / `mgu-inputgate`
-dependencies. A successful CI preview is not proof of SDK extraction or installation
-on a physical head unit. See [MGU Store installation](docs/MGU-STORE.md).
+integration, `mgu-python`, and `mgu-deploy` 0.6.1 or newer. The repository
+includes the renderer and controller-gate tool packages required by the app.
+The MGU needs internet access to download the pinned App Kit revision. A
+successful CI preview is not proof of SDK extraction or installation on a
+physical head unit. See [MGU Store installation](docs/MGU-STORE.md).
 
 ## MGU22 visual system
 
